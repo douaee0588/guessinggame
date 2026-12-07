@@ -1,0 +1,12 @@
+<FilesMatch "^\.env(?:\..*)?$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "(?i)\.(?:sql|sql\.gz|dump|bak|log|pem|key|p12|pfx)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:\.git|database|backend/config|backend/cli|checkpoints|recovery)(?:/|$) - [F,END,NC]
+</IfModule>

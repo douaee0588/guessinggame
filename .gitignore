@@ -1,0 +1,46 @@
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime logs
+*.log
+
+# Database exports and local backups
+*.sql.gz
+*.dump
+*.bak
+database/dumps/
+database/backups/
+
+# Private uploads and developer-only files
+business-documents/
+private/
+checkpoints/
+recovery/
+step-*-stage*/
+*-checkpoint*/
+*.tmp
+*.swp
+Thumbs.db
+Desktop.ini
+
+# Development prototypes and internal notes
+/CHECKPOINT.md
+/cinematic-preview/
+/prototype-3d/
+
+# Database exports
+*.sql
+!database/*.sql
+
+# Academic report compilation artifacts
+*.aux
+*.toc
+*.out
+*.synctex.gz
+
