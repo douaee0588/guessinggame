@@ -54,3 +54,4 @@ The CLI administrator provisioner is under `backend/cli/` and is restricted from
 - Third-party hosted fonts and Cloudflare verification need network access.
 - The demonstration business and local accounts are not included by the schema installer. Provision test/demo data through the authorized application or CLI workflow.
 - No payment processor or external AI provider is configured.
+- Known problems to fix and suggested improvements (in French): [`docs/PROBLEMES-ET-AMELIORATIONS.md`](docs/PROBLEMES-ET-AMELIORATIONS.md).
