@@ -1,0 +1,27 @@
+/* Module 36 — styles des graphiques (complète modules/_core/module.css). */
+.analytics-figure { margin: 0; }
+.analytics-chart { width: 100%; height: auto; display: block; font-family: inherit; }
+.analytics-grid { stroke: #e7e7e7; stroke-width: 1; }
+.analytics-baseline { stroke: #c2c2c2; stroke-width: 1; }
+.analytics-tick { fill: #666666; font-size: 11px; }
+.analytics-value { fill: #191919; font-size: 12px; font-weight: 600; }
+.analytics-hit { fill: transparent; }
+.analytics-bar { outline: none; }
+.analytics-bar:hover .analytics-hit, .analytics-bar:focus-visible .analytics-hit { fill: rgba(37, 125, 224, .08); }
+.analytics-bar:focus-visible .analytics-hit { stroke: var(--module-accent); stroke-width: 2; }
+.analytics-heatmap { border-collapse: separate; border-spacing: 2px; font-size: .7rem; width: 100%; table-layout: fixed; }
+.analytics-heatmap thead th { overflow: visible; padding: 0; }
+.analytics-heatmap thead th:first-child, .analytics-heatmap tbody th { width: 2.6rem; }
+.analytics-heatmap th { color: #666666; font-weight: 500; text-align: left; padding: 0 .25rem; white-space: nowrap; }
+.analytics-heatmap td { height: 22px; background: #f1f1f4; border-radius: 3px; }
+.analytics-heatmap td:hover, .analytics-heatmap td:focus-visible { outline: 2px solid #191919; outline-offset: 0; }
+.analytics-legend { display: flex; align-items: center; gap: 2px; margin-top: .5rem; font-size: .8rem; color: #666666; }
+.analytics-legend i { display: inline-block; width: 18px; height: 10px; border-radius: 2px; }
+.analytics-legend .analytics-zero { background: #f1f1f4; margin-right: 4px; }
+.analytics-legend span { margin: 0 .4rem; }
+.analytics-delta { font-size: .8rem; }
+.module-kpi .analytics-delta-up { color: #006c10; }
+.module-kpi .analytics-delta-down { color: #b3261e; }
+.analytics-inline-bar { display: block; height: 6px; border-radius: 3px; background: #257de0; min-width: 2px; }
+.analytics-two { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+@media (max-width: 520px) { .analytics-two { grid-template-columns: 1fr; } }

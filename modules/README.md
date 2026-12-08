@@ -1,0 +1,102 @@
+# Modules SYNKRA
+
+Chaque service de la plateforme est un module indépendant, dans son propre dossier `modules/NN-nom/` :
+
+```
+modules/
+├── _core/                  Noyau commun à tous les modules
+│   ├── bootstrap.php       Charge le backend SYNKRA + les fichiers ci-dessous
+│   ├── helpers.php         Validation des entrées, accès aux entreprises, transactions, audit, JSON
+│   ├── layout.php          En-tête, menu, pied de page, pagination, champs CSRF
+│   └── module.css          Styles communs (préfixe « module- »)
+├── tools/
+│   ├── install.php         Installe le SQL des modules (avec leurs dépendances)
+│   ├── build-schema.php    Régénère database/services_extension.sql
+│   ├── schema_lib.php      Fonctions partagées par ces deux outils
+│   └── split_schema.py     Script de découpage d'origine (conservé pour mémoire)
+└── NN-nom/
+    ├── schema.sql          Tables du module (source de vérité)
+    ├── nom.php             Fonctions métier (aucun affichage)
+    ├── *.php               Pages et API
+    └── README.md           Documentation du module
+```
+
+## État des 36 modules
+
+| Module | Service | SQL | PHP |
+|---|---|---|---|
+| [01-business-types](01-business-types/README.md) | Nouveaux types d'entreprises | ✅ | ⏳ à faire |
+| [02-team](02-team/README.md) | Équipe de l'entreprise | ✅ | ⏳ à faire |
+| [03-services-staff](03-services-staff/README.md) | Prestations et employés | ✅ | ⏳ à faire |
+| [04-classes](04-classes/README.md) | Cours collectifs / sessions à places limitées | ✅ | ⏳ à faire |
+| [05-locations](05-locations/README.md) | Multi-sites : une entreprise avec plusieurs adresses | ✅ | ⏳ à faire |
+| [06-media](06-media/README.md) | Photos et médias envoyés par les entreprises | ✅ | ⏳ à faire |
+| [07-cancellation-policies](07-cancellation-policies/README.md) | Politiques d'annulation et acomptes | ✅ | ⏳ à faire |
+| [08-dynamic-pricing](08-dynamic-pricing/README.md) | Tarification dynamique | ✅ | ⏳ à faire |
+| [09-payments](09-payments/README.md) | Paiements, remboursements et commissions | ✅ | ⏳ à faire |
+| [10-invoices](10-invoices/README.md) | Factures et devis | ✅ | ⏳ à faire |
+| [11-subscriptions](11-subscriptions/README.md) | Abonnements des entreprises | ✅ | ⏳ à faire |
+| [12-promo-codes](12-promo-codes/README.md) | Codes promo | ✅ | ✅ complet |
+| [13-loyalty](13-loyalty/README.md) | Fidélité, packs de séances et cartes cadeaux | ✅ | ⏳ à faire |
+| [14-reviews](14-reviews/README.md) | Avis et notes | ✅ | ✅ complet |
+| [15-favorites](15-favorites/README.md) | Favoris | ✅ | ✅ complet |
+| [16-waitlist](16-waitlist/README.md) | Liste d'attente | ✅ | ⏳ à faire |
+| [17-recurring-group](17-recurring-group/README.md) | Réservations récurrentes et réservations de groupe | ✅ | ⏳ à faire |
+| [18-access-codes](18-access-codes/README.md) | Accès sans clé | ✅ | ⏳ à faire |
+| [19-messaging](19-messaging/README.md) | Messagerie client ↔ entreprise | ✅ | ⏳ à faire |
+| [20-notifications](20-notifications/README.md) | Notifications (e-mail, SMS, WhatsApp, in-app) et rappels | ✅ | ✅ complet |
+| [21-crm](21-crm/README.md) | CRM : notes et étiquettes sur les clients | ✅ | ✅ complet |
+| [22-marketing](22-marketing/README.md) | Campagnes marketing | ✅ | ⏳ à faire |
+| [23-products](23-products/README.md) | Produits, stock et options ajoutées à une réservation | ✅ | ⏳ à faire |
+| [24-contracts](24-contracts/README.md) | Contrats et signature électronique | ✅ | ⏳ à faire |
+| [25-domains](25-domains/README.md) | Domaines personnalisés | ✅ | ⏳ à faire |
+| [26-calendars](26-calendars/README.md) | Synchronisation de calendriers | ✅ | ⏳ à faire |
+| [27-marketplace](27-marketplace/README.md) | Marketplace publique et géolocalisation | ✅ | ⏳ à faire |
+| [28-translations](28-translations/README.md) | Traductions du site | ✅ | ⏳ à faire |
+| [29-two-factor](29-two-factor/README.md) | Double authentification | ✅ | ⏳ à faire |
+| [30-referrals](30-referrals/README.md) | Parrainage | ✅ | ⏳ à faire |
+| [31-reports](31-reports/README.md) | Signalements | ✅ | ⏳ à faire |
+| [32-support](32-support/README.md) | Centre d'aide et tickets de support | ✅ | ⏳ à faire |
+| [33-api-webhooks](33-api-webhooks/README.md) | API publique et webhooks | ✅ | ⏳ à faire |
+| [34-ai-assistant](34-ai-assistant/README.md) | Assistant IA | ✅ | ⏳ à faire |
+| [35-audit-log](35-audit-log/README.md) | Journal d'audit | ✅ | ⏳ à faire |
+| [36-analytics](36-analytics/README.md) | Statistiques : table journalière + vues prêtes à l'emploi | ✅ | ✅ complet |
+
+## Installation
+
+1. **Sauvegardez la base**, puis installez `database/install.sql` comme indiqué dans le README principal.
+2. Installez les modules depuis la racine du projet, avec la même connexion que l'application (fichier `.env`) :
+
+```bash
+php modules/tools/install.php
+```
+
+Un seul module, avec ses dépendances : `php modules/tools/install.php 14-reviews`. Liste et dépendances : `php modules/tools/install.php --list`.
+
+Le script vérifie que `users.id`, `businesses.id`, `resources.id` et `reservations.id` sont des `INT UNSIGNED`. Si ce sont des `BIGINT`, adaptez les colonnes qui y font référence.
+
+3. Planifiez les tâches en ligne de commande :
+   - `php modules/20-notifications/worker.php` toutes les 5 minutes (rappels et envois) ;
+   - `php modules/36-analytics/cron.php` une fois par nuit (historique des statistiques).
+4. Branchez l'envoi des e-mails (`synkra_mail_send()`, voir [20-notifications](20-notifications/README.md)).
+
+## Modifier le SQL
+
+Les fichiers `NN-nom/schema.sql` sont la source de vérité. Après une modification, régénérez le fichier complet :
+
+```bash
+php modules/tools/build-schema.php
+```
+
+## Conventions pour écrire un module
+
+- Chaque page commence par `require_once __DIR__ . '/../_core/bootstrap.php';`.
+- Les pages pro appellent `module_select_business()` : l'entreprise est toujours vérifiée côté serveur (propriétaire, ou membre de l'équipe avec un rôle autorisé). Aucun identifiant interne n'est exposé : les URL utilisent les `public_id` (UUID).
+- Tout POST passe par `module_require_post_csrf()`, puis redirige (303) avec un message flash.
+- Les écritures liées se font dans `module_transaction()`. Les entrées sont lues avec `module_text()`, `module_int()`, `module_money()`, etc., qui refusent les tableaux et limitent la longueur.
+- L'affichage passe toujours par `module_h()`. Les erreurs techniques vont dans `error_log()` ; l'utilisateur ne voit que des messages sûrs (`ModuleException`).
+- Les actions sensibles sont inscrites au journal avec `module_audit()`.
+
+## Tests effectués
+
+Les 6 modules PHP ont été testés sur MariaDB 10.11 et PHP 8.3, avec un faux `backend/` (votre dossier `backend/` n'est pas dans le dépôt) qui reprend les mêmes noms de fonctions. Ont été vérifiés : les pages, les droits d'accès (l'entreprise d'un autre propriétaire est refusée), le CSRF, l'échappement HTML, l'utilisation simultanée d'un code promo, la déduplication des rappels et le rendu visuel des pages principales. Un test sur votre vraie installation reste nécessaire.

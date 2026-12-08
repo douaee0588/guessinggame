@@ -15,7 +15,7 @@ No PHP or JavaScript framework is required. Three.js, GSAP and ScrollTrigger for
 1. Copy the project into `C:\xampp\htdocs\syynkra` or another Apache document root.
 2. Start Apache and MariaDB in XAMPP.
 3. Create an empty MariaDB database (default name: `plateforme_saas_v2`, `utf8mb4`), then import `database/install.sql` into that database. It installs schema and the public coworking category reference row only; it contains no users, credentials, businesses or reservations.
-   Optional: to add the tables for the extra services (payments, invoices, reviews, staff, notifications, marketplace, etc.), also import `database/services_extension.sql` into the same database after `install.sql`. Back up an existing database first.
+   Optional: to add the extra services (reviews, favorites, promo codes, CRM, notifications, analytics, and the database for 30 more), back up the database, then run `php modules/tools/install.php` from the project root (or import `database/services_extension.sql` after `install.sql`). See [`modules/README.md`](modules/README.md).
 4. Copy `.env.example` to a private file outside the document root, for example `C:\xampp\private\syynkra\.env`. Set `SYNKRA_ENV_FILE` in Apache/PHP if the private file is elsewhere. Fill in database, application URL, SMTP and Turnstile values. Set `PRIVATE_DOCUMENTS_PATH` to a directory outside the web root with permissions for Apache.
 5. Restart Apache after changing environment configuration.
 6. Open `http://localhost/syynkra/platform.php`.

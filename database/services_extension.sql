@@ -1,73 +1,72 @@
 -- =====================================================================
 -- SYNKRA — Extension de la base de données pour les nouveaux services
 -- =====================================================================
--- À exécuter APRÈS database/install.sql, sur la même base
--- (par défaut : plateforme_saas_v2). Compatible MariaDB 10.4+.
+-- FICHIER GÉNÉRÉ par modules/tools/build-schema.php : ne pas le modifier
+-- à la main. La source de chaque service est modules/NN-nom/schema.sql.
 --
+-- À exécuter APRÈS database/install.sql, sur la même base :
 --   mysql -u root -p plateforme_saas_v2 < database/services_extension.sql
+-- ou, module par module :
+--   php modules/tools/install.php 14-reviews 15-favorites
 --
 -- Avant de l'exécuter sur une base qui contient des données :
 --   1. Faites une sauvegarde (mysqldump) et vérifiez-la.
 --   2. Vérifiez le type des clés primaires existantes :
 --        SHOW CREATE TABLE users;  SHOW CREATE TABLE businesses;
---      Ce script suppose que users.id, businesses.id, resources.id et
---      reservations.id sont des INT UNSIGNED. Si ce sont des BIGINT UNSIGNED,
+--      Ce script suppose des INT UNSIGNED. Si ce sont des BIGINT UNSIGNED,
 --      remplacez « INT UNSIGNED » par « BIGINT UNSIGNED » dans les colonnes
---      qui y font référence (sinon les clés étrangères seront refusées).
+--      qui y font référence.
 --
--- Le script est ré-exécutable : CREATE TABLE IF NOT EXISTS,
--- ADD COLUMN IF NOT EXISTS, INSERT IGNORE.
---
--- Conventions reprises du schéma existant :
---   - id INT UNSIGNED interne + public_id CHAR(36) (UUID) exposé dans les URL
---   - dates en UTC (DATETIME), montants DECIMAL(10,2), devise CHAR(3)
---   - utf8mb4 / InnoDB
---
--- Sommaire :
---   01. Nouveaux types d'entreprises (modèles)
---   02. Équipe de l'entreprise (rôles internes)
---   03. Prestations et employés (salon, clinique, cours…)
---   04. Cours collectifs / sessions à places limitées
---   05. Multi-sites (plusieurs adresses)
---   06. Photos et médias
---   07. Politiques d'annulation et acomptes
---   08. Tarification dynamique
---   09. Paiements, remboursements et commissions
---   10. Factures et devis
---   11. Abonnements des entreprises (plans SYNKRA)
---   12. Codes promo
---   13. Fidélité, packs de séances et cartes cadeaux
---   14. Avis et notes
---   15. Favoris
---   16. Liste d'attente
---   17. Réservations récurrentes et participants (groupe)
---   18. Accès sans clé (QR code / code d'accès)
---   19. Messagerie client ↔ entreprise
---   20. Notifications (e-mail, SMS, WhatsApp, in-app) et rappels
---   21. CRM : notes et étiquettes clients
---   22. Campagnes marketing
---   23. Produits, stock et options de réservation
---   24. Contrats et signature électronique
---   25. Domaines personnalisés
---   26. Synchronisation de calendriers
---   27. Marketplace publique et géolocalisation
---   28. Traductions du site
---   29. Double authentification (2FA)
---   30. Parrainage
---   31. Signalements
---   32. Centre d'aide
---   33. API publique et webhooks
---   34. Assistant IA
---   35. Journal d'audit
---   36. Statistiques (tables + vues)
+-- Modules inclus :
+--   01-business-types
+--   02-team
+--   03-services-staff
+--   04-classes
+--   05-locations
+--   06-media
+--   07-cancellation-policies
+--   08-dynamic-pricing
+--   09-payments
+--   10-invoices
+--   11-subscriptions
+--   12-promo-codes
+--   13-loyalty
+--   14-reviews
+--   15-favorites
+--   16-waitlist
+--   17-recurring-group
+--   18-access-codes
+--   19-messaging
+--   20-notifications
+--   21-crm
+--   22-marketing
+--   23-products
+--   24-contracts
+--   25-domains
+--   26-calendars
+--   27-marketplace
+--   28-translations
+--   29-two-factor
+--   30-referrals
+--   31-reports
+--   32-support
+--   33-api-webhooks
+--   34-ai-assistant
+--   35-audit-log
+--   36-analytics
 -- =====================================================================
 
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
--- ---------------------------------------------------------------------
--- 01. Nouveaux types d'entreprises (modèles)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 01 — Nouveaux types d'entreprises (modèles)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : business_types
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 -- La table business_types existe déjà (coworking). Le site public filtre
 -- aujourd'hui sur type_key='coworking' : il faudra adapter site.php
 -- et créer un template par type avant d'activer ces lignes (is_active=1).
@@ -95,9 +94,14 @@ INSERT IGNORE INTO business_types (type_key, name, is_active, booking_mode, defa
 UPDATE business_types SET booking_mode='time_slot', default_template_key='reservation', sort_order=10
  WHERE type_key='coworking';
 
--- ---------------------------------------------------------------------
--- 02. Équipe de l'entreprise (plusieurs membres par entreprise)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 02 — Équipe de l'entreprise (plusieurs membres par entreprise)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS business_members (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   business_id      INT UNSIGNED NOT NULL,
@@ -119,9 +123,14 @@ CREATE TABLE IF NOT EXISTS business_members (
   CONSTRAINT fk_business_members_inviter FOREIGN KEY (invited_by_user_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 03. Prestations et employés (salon, clinique, auto-école…)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 03 — Prestations et employés (salon, clinique, auto-école…)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, resources
+-- Modules requis avant celui-ci   : 02-team
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS business_services (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,
@@ -222,9 +231,14 @@ ALTER TABLE reservations
   ADD CONSTRAINT fk_reservations_staff FOREIGN KEY IF NOT EXISTS (staff_id) REFERENCES staff_members(id);
 CREATE INDEX IF NOT EXISTS idx_reservations_staff_time ON reservations (staff_id, starts_at, ends_at);
 
--- ---------------------------------------------------------------------
--- 04. Cours collectifs / sessions à places limitées (yoga, ateliers…)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 04 — Cours collectifs / sessions à places limitées (yoga, ateliers…)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, resources, users
+-- Modules requis avant celui-ci   : 03-services-staff
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS class_sessions (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,
@@ -267,9 +281,14 @@ CREATE TABLE IF NOT EXISTS class_bookings (
   CONSTRAINT fk_class_bookings_client FOREIGN KEY (client_user_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 05. Multi-sites : une entreprise avec plusieurs adresses
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 05 — Multi-sites : une entreprise avec plusieurs adresses
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, resources
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS business_locations (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,
@@ -296,9 +315,14 @@ ALTER TABLE resources ADD COLUMN IF NOT EXISTS location_id INT UNSIGNED NULL;
 ALTER TABLE resources
   ADD CONSTRAINT fk_resources_location FOREIGN KEY IF NOT EXISTS (location_id) REFERENCES business_locations(id) ON DELETE SET NULL;
 
--- ---------------------------------------------------------------------
--- 06. Photos et médias envoyés par les entreprises
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 06 — Photos et médias envoyés par les entreprises
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, resources, users
+-- Modules requis avant celui-ci   : 03-services-staff
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 -- Les fichiers restent hors du dossier web (comme les documents de
 -- vérification). Seul storage_key est enregistré, jamais un chemin libre.
 CREATE TABLE IF NOT EXISTS media_files (
@@ -339,9 +363,14 @@ CREATE TABLE IF NOT EXISTS resource_media (
 ALTER TABLE staff_members
   ADD CONSTRAINT fk_staff_members_photo FOREIGN KEY IF NOT EXISTS (photo_media_id) REFERENCES media_files(id) ON DELETE SET NULL;
 
--- ---------------------------------------------------------------------
--- 07. Politiques d'annulation et acomptes
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 07 — Politiques d'annulation et acomptes
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, resources
+-- Modules requis avant celui-ci   : 03-services-staff
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS cancellation_policies (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   business_id      INT UNSIGNED NOT NULL,
@@ -372,9 +401,14 @@ ALTER TABLE reservations
   ADD COLUMN IF NOT EXISTS payment_status ENUM('not_required','unpaid','deposit_paid','paid','partially_refunded','refunded')
       NOT NULL DEFAULT 'not_required';
 
--- ---------------------------------------------------------------------
--- 08. Tarification dynamique (heures creuses, week-end, saison…)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 08 — Tarification dynamique (heures creuses, week-end, saison…)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, resources
+-- Modules requis avant celui-ci   : 03-services-staff
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS pricing_rules (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   business_id      INT UNSIGNED NOT NULL,
@@ -399,9 +433,14 @@ CREATE TABLE IF NOT EXISTS pricing_rules (
   CONSTRAINT chk_pricing_rules_mask CHECK (weekday_mask BETWEEN 1 AND 127)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 09. Paiements, remboursements et commissions
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 09 — Paiements, remboursements et commissions
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, users
+-- Modules requis avant celui-ci   : 04-classes
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 -- Ne JAMAIS stocker de numéro de carte : seulement les identifiants
 -- renvoyés par le prestataire (Stripe, CMI, PayPal…).
 CREATE TABLE IF NOT EXISTS business_payment_accounts (
@@ -486,9 +525,14 @@ CREATE TABLE IF NOT EXISTS payouts (
   CONSTRAINT fk_payouts_business FOREIGN KEY (business_id) REFERENCES businesses(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 10. Factures et devis
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 10 — Factures et devis
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 -- Numérotation continue par entreprise et par année (obligation légale).
 CREATE TABLE IF NOT EXISTS invoice_sequences (
   business_id      INT UNSIGNED NOT NULL,
@@ -553,9 +597,14 @@ ALTER TABLE businesses
   ADD COLUMN IF NOT EXISTS default_tax_rate DECIMAL(5,2) NOT NULL DEFAULT 20.00,
   ADD COLUMN IF NOT EXISTS invoice_footer VARCHAR(500) NULL;
 
--- ---------------------------------------------------------------------
--- 11. Abonnements des entreprises (modèle économique SYNKRA)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 11 — Abonnements des entreprises (modèle économique SYNKRA)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS platform_plans (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   plan_key         VARCHAR(40) NOT NULL,
@@ -601,9 +650,14 @@ CREATE TABLE IF NOT EXISTS business_subscriptions (
   CONSTRAINT fk_business_subscriptions_plan FOREIGN KEY (plan_id) REFERENCES platform_plans(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 12. Codes promo
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 12 — Codes promo
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, users
+-- Modules requis avant celui-ci   : 09-payments
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS promo_codes (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   business_id      INT UNSIGNED NULL COMMENT 'NULL = code de la plateforme SYNKRA',
@@ -647,9 +701,14 @@ ALTER TABLE reservations
 ALTER TABLE reservations
   ADD CONSTRAINT fk_reservations_promo FOREIGN KEY IF NOT EXISTS (promo_code_id) REFERENCES promo_codes(id);
 
--- ---------------------------------------------------------------------
--- 13. Fidélité, packs de séances et cartes cadeaux
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 13 — Fidélité, packs de séances et cartes cadeaux
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, users
+-- Modules requis avant celui-ci   : 04-classes, 09-payments
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS loyalty_programs (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   business_id      INT UNSIGNED NOT NULL,
@@ -754,9 +813,14 @@ CREATE TABLE IF NOT EXISTS gift_card_transactions (
   CONSTRAINT fk_gift_card_transactions_reservation FOREIGN KEY (reservation_id) REFERENCES reservations(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 14. Avis et notes
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 14 — Avis et notes
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, resources, users
+-- Modules requis avant celui-ci   : 03-services-staff
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 -- Un avis n'est possible qu'après une réservation terminée (1 avis par réservation).
 CREATE TABLE IF NOT EXISTS reviews (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -792,9 +856,14 @@ CREATE TABLE IF NOT EXISTS reviews (
       AND (rating_value IS NULL OR rating_value BETWEEN 1 AND 5))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 15. Favoris
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 15 — Favoris
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS user_favorites (
   user_id          INT UNSIGNED NOT NULL,
   business_id      INT UNSIGNED NOT NULL,
@@ -806,9 +875,14 @@ CREATE TABLE IF NOT EXISTS user_favorites (
   CONSTRAINT fk_user_favorites_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 16. Liste d'attente
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 16 — Liste d'attente
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, resources, users
+-- Modules requis avant celui-ci   : 03-services-staff, 04-classes
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS waitlist_entries (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,
@@ -836,9 +910,14 @@ CREATE TABLE IF NOT EXISTS waitlist_entries (
   CONSTRAINT chk_waitlist_range CHECK (desired_end > desired_start)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 17. Réservations récurrentes et réservations de groupe
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 17 — Réservations récurrentes et réservations de groupe
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, resources, users
+-- Modules requis avant celui-ci   : 09-payments
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 -- Une série génère des lignes normales dans reservations (series_id),
 -- ce qui garde la vérification de disponibilité existante.
 CREATE TABLE IF NOT EXISTS reservation_series (
@@ -886,9 +965,14 @@ CREATE TABLE IF NOT EXISTS reservation_participants (
   CONSTRAINT fk_reservation_participants_payment FOREIGN KEY (payment_id) REFERENCES payments(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 18. Accès sans clé (QR code / code de porte)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 18 — Accès sans clé (QR code / code de porte)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, users
+-- Modules requis avant celui-ci   : 04-classes
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS reservation_access_codes (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   reservation_id   INT UNSIGNED NOT NULL,
@@ -924,9 +1008,14 @@ CREATE TABLE IF NOT EXISTS check_ins (
   CONSTRAINT fk_check_ins_staff FOREIGN KEY (checked_in_by_user_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 19. Messagerie client ↔ entreprise
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 19 — Messagerie client ↔ entreprise
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, users
+-- Modules requis avant celui-ci   : 06-media
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS conversations (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,
@@ -963,9 +1052,14 @@ CREATE TABLE IF NOT EXISTS messages (
   CONSTRAINT fk_messages_attachment FOREIGN KEY (attachment_media_id) REFERENCES media_files(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 20. Notifications (e-mail, SMS, WhatsApp, in-app) et rappels
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 20 — Notifications (e-mail, SMS, WhatsApp, in-app) et rappels
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS notification_preferences (
   user_id          INT UNSIGNED NOT NULL,
   event_key        VARCHAR(60) NOT NULL COMMENT 'Ex. reservation_reminder, new_message, marketing',
@@ -1029,9 +1123,14 @@ CREATE TABLE IF NOT EXISTS business_reminder_settings (
   CONSTRAINT fk_business_reminder_settings_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 21. CRM : notes et étiquettes sur les clients
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 21 — CRM : notes et étiquettes sur les clients
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS customer_notes (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   business_id      INT UNSIGNED NOT NULL,
@@ -1066,9 +1165,14 @@ CREATE TABLE IF NOT EXISTS customer_tag_assignments (
   CONSTRAINT fk_customer_tag_assignments_user FOREIGN KEY (customer_user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 22. Campagnes marketing (e-mail / SMS / WhatsApp)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 22 — Campagnes marketing (e-mail / SMS / WhatsApp)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : 12-promo-codes, 20-notifications
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 -- Consentement explicite et révocable, par entreprise (loi 09-08 / RGPD).
 CREATE TABLE IF NOT EXISTS marketing_consents (
   business_id      INT UNSIGNED NOT NULL,
@@ -1116,9 +1220,14 @@ CREATE TABLE IF NOT EXISTS campaign_recipients (
   CONSTRAINT fk_campaign_recipients_notification FOREIGN KEY (notification_id) REFERENCES notification_queue(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 23. Produits, stock et options ajoutées à une réservation
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 23 — Produits, stock et options ajoutées à une réservation
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS products (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,
@@ -1167,9 +1276,14 @@ CREATE TABLE IF NOT EXISTS reservation_addons (
   CONSTRAINT chk_reservation_addons_qty CHECK (quantity > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 24. Contrats et signature électronique (location de bureau au mois…)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 24 — Contrats et signature électronique (location de bureau au mois…)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, users
+-- Modules requis avant celui-ci   : 17-recurring-group
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS contract_templates (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   business_id      INT UNSIGNED NOT NULL,
@@ -1211,9 +1325,14 @@ CREATE TABLE IF NOT EXISTS contracts (
   CONSTRAINT fk_contracts_series FOREIGN KEY (series_id) REFERENCES reservation_series(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 25. Domaines personnalisés (www.monentreprise.ma)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 25 — Domaines personnalisés (www.monentreprise.ma)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS business_domains (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   business_id      INT UNSIGNED NOT NULL,
@@ -1233,9 +1352,14 @@ CREATE TABLE IF NOT EXISTS business_domains (
 ALTER TABLE businesses ADD COLUMN IF NOT EXISTS public_slug VARCHAR(80) NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_businesses_public_slug ON businesses (public_slug);
 
--- ---------------------------------------------------------------------
--- 26. Synchronisation de calendriers (Google, Outlook, flux iCal)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 26 — Synchronisation de calendriers (Google, Outlook, flux iCal)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, resources, users
+-- Modules requis avant celui-ci   : 03-services-staff
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 -- Les jetons OAuth doivent être chiffrés par l'application (clé dans .env)
 -- avant d'être enregistrés ici.
 CREATE TABLE IF NOT EXISTS calendar_connections (
@@ -1289,9 +1413,14 @@ CREATE TABLE IF NOT EXISTS external_busy_slots (
 -- Lien de visio pour les rendez-vous en ligne
 ALTER TABLE reservations ADD COLUMN IF NOT EXISTS meeting_url VARCHAR(500) NULL;
 
--- ---------------------------------------------------------------------
--- 27. Marketplace publique et géolocalisation
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 27 — Marketplace publique et géolocalisation
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, resources
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS marketplace_listings (
   business_id      INT UNSIGNED NOT NULL PRIMARY KEY,
   is_listed        TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'L''entreprise choisit d''apparaître ou non',
@@ -1343,9 +1472,14 @@ CREATE TABLE IF NOT EXISTS resource_amenities (
   CONSTRAINT fk_resource_amenities_amenity FOREIGN KEY (amenity_id) REFERENCES amenities(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 28. Traductions du site (français, arabe, anglais…)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 28 — Traductions du site (français, arabe, anglais…)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 ALTER TABLE businesses
   ADD COLUMN IF NOT EXISTS default_locale VARCHAR(10) NOT NULL DEFAULT 'fr',
   ADD COLUMN IF NOT EXISTS enabled_locales VARCHAR(60) NOT NULL DEFAULT 'fr' COMMENT 'Ex. fr,ar,en';
@@ -1366,9 +1500,14 @@ CREATE TABLE IF NOT EXISTS content_translations (
   CONSTRAINT fk_content_translations_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 29. Double authentification (2FA)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 29 — Double authentification (2FA)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS user_two_factor (
   user_id          INT UNSIGNED NOT NULL PRIMARY KEY,
   method           ENUM('totp','email_code','sms_code') NOT NULL DEFAULT 'totp',
@@ -1402,9 +1541,14 @@ CREATE TABLE IF NOT EXISTS user_trusted_devices (
   CONSTRAINT fk_user_trusted_devices_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 30. Parrainage
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 30 — Parrainage
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS referral_codes (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id          INT UNSIGNED NOT NULL,
@@ -1432,9 +1576,14 @@ CREATE TABLE IF NOT EXISTS referrals (
   CONSTRAINT fk_referrals_business FOREIGN KEY (referred_business_id) REFERENCES businesses(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 31. Signalements (faux établissement, avis abusif, message…)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 31 — Signalements (faux établissement, avis abusif, message…)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS content_reports (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,
@@ -1455,9 +1604,14 @@ CREATE TABLE IF NOT EXISTS content_reports (
   CONSTRAINT fk_content_reports_handler FOREIGN KEY (handled_by_user_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 32. Centre d'aide et tickets de support
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 32 — Centre d'aide et tickets de support
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS help_articles (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   slug             VARCHAR(120) NOT NULL,
@@ -1507,9 +1661,14 @@ CREATE TABLE IF NOT EXISTS support_ticket_messages (
   CONSTRAINT fk_support_ticket_messages_author FOREIGN KEY (author_user_id) REFERENCES users(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 33. API publique et webhooks
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 33 — API publique et webhooks
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS api_keys (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,
@@ -1561,9 +1720,14 @@ CREATE TABLE IF NOT EXISTS webhook_deliveries (
   CONSTRAINT fk_webhook_deliveries_endpoint FOREIGN KEY (webhook_endpoint_id) REFERENCES webhook_endpoints(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 34. Assistant IA (chatbot, génération du site, réponses aux avis)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 34 — Assistant IA (chatbot, génération du site, réponses aux avis)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS ai_conversations (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,
@@ -1619,9 +1783,14 @@ CREATE TABLE IF NOT EXISTS ai_usage_monthly (
   CONSTRAINT fk_ai_usage_monthly_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------
--- 35. Journal d'audit (qui a fait quoi, quand)
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 35 — Journal d'audit (qui a fait quoi, quand)
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : aucune
+-- Modules requis avant celui-ci   : aucun
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 CREATE TABLE IF NOT EXISTS audit_logs (
   id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   actor_user_id    INT UNSIGNED NULL,
@@ -1639,9 +1808,14 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 -- Pas de clé étrangère volontairement : le journal doit survivre
 -- à la suppression d'un compte ou d'une entreprise.
 
--- ---------------------------------------------------------------------
--- 36. Statistiques : table journalière + vues prêtes à l'emploi
--- ---------------------------------------------------------------------
+-- =====================================================================
+-- Module 36 — Statistiques : table journalière + vues prêtes à l'emploi
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, reservations, resources
+-- Modules requis avant celui-ci   : 14-reviews
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- =====================================================================
+
 -- Remplie chaque nuit par un script cron (plus rapide que recalculer à chaque visite).
 CREATE TABLE IF NOT EXISTS business_daily_stats (
   business_id      INT UNSIGNED NOT NULL,
@@ -1728,7 +1902,3 @@ SELECT business_id,
 FROM reviews
 WHERE status = 'published'
 GROUP BY business_id;
-
--- =====================================================================
--- Fin du script
--- =====================================================================
