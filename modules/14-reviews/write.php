@@ -48,40 +48,43 @@ if ($existing && (int)$existing['editable'] !== 1) {
 if ($values === [] && $existing) $values = $existing;
 $value = static fn(string $key): string => is_scalar($values[$key] ?? null) ? (string)$values[$key] : '';
 
-module_page_start($existing ? 'Modifier mon avis' : 'Donner mon avis', ['area' => 'client',
-    'subtitle' => $reservation['resource_name'] . ' · ' . $reservation['business_name']]);
+module_page_start($existing ? 'Modifier mon avis' : 'Donner mon avis', ['area' => 'client', 'icon' => 'star',
+    'back' => ['Mes avis', 'mine.php'], 'eyebrow' => $reservation['business_name'],
+    'subtitle' => $reservation['resource_name'] . ' · ' . module_format_datetime($reservation['ends_at'] ?? null, 'Africa/Casablanca', false)]);
 ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
-<form method="post" class="module-card module-form">
+<form method="post" class="module-card module-form module-review-form">
   <?= module_form_tokens() ?>
   <input type="hidden" name="reservation" value="<?= module_h($reservation['public_id']) ?>">
 
-  <fieldset style="border:0;padding:0;margin:0">
-    <legend class="module-label">Note globale <span aria-hidden="true">*</span></legend>
-    <div class="module-actions" role="radiogroup">
+  <fieldset class="module-fieldset module-rating-block">
+    <legend class="module-label">Votre note <span aria-hidden="true">*</span></legend>
+    <div class="module-rating">
       <?php for ($i = 5; $i >= 1; $i--): ?>
-        <label class="module-button module-button-light module-button-small"><input type="radio" name="rating" value="<?= $i ?>" required <?= $value('rating') === (string)$i ? 'checked' : '' ?>> <?= str_repeat('★', $i) ?> <span class="module-sr-only"><?= $i ?> sur 5</span></label>
+        <input type="radio" id="rating-<?= $i ?>" name="rating" value="<?= $i ?>" required <?= $value('rating') === (string)$i ? 'checked' : '' ?>>
+        <label for="rating-<?= $i ?>" title="<?= $i ?> sur 5">★<span class="module-sr-only"><?= $i ?> sur 5</span></label>
       <?php endfor; ?>
     </div>
+    <p class="module-rating-words" aria-hidden="true"><span>Décevant</span><span>Moyen</span><span>Bien</span><span>Très bien</span><span>Exceptionnel</span></p>
   </fieldset>
 
   <div class="module-row">
     <?php foreach (['rating_cleanliness' => 'Propreté', 'rating_comfort' => 'Confort', 'rating_value' => 'Rapport qualité-prix'] as $key => $label): ?>
-      <div><label for="<?= $key ?>"><?= $label ?> <span class="module-meta">(facultatif)</span></label>
+      <div><label for="<?= $key ?>"><?= $label ?> <span class="module-optional">(facultatif)</span></label>
         <select id="<?= $key ?>" name="<?= $key ?>"><option value="">—</option>
-          <?php for ($i = 5; $i >= 1; $i--): ?><option value="<?= $i ?>" <?= $value($key) === (string)$i ? 'selected' : '' ?>><?= $i ?> / 5</option><?php endfor; ?>
+          <?php for ($i = 5; $i >= 1; $i--): ?><option value="<?= $i ?>" <?= $value($key) === (string)$i ? 'selected' : '' ?>><?= str_repeat('★', $i) ?> (<?= $i ?>/5)</option><?php endfor; ?>
         </select></div>
     <?php endforeach; ?>
   </div>
 
-  <div><label for="title">Titre <span class="module-meta">(facultatif)</span></label>
-    <input id="title" name="title" type="text" maxlength="<?= REVIEW_TITLE_MAX ?>" value="<?= module_h($value('title')) ?>"></div>
-  <div><label for="body">Votre expérience <span class="module-meta">(facultatif)</span></label>
-    <textarea id="body" name="body" maxlength="<?= REVIEW_BODY_MAX ?>"><?= module_h($value('body')) ?></textarea>
+  <div><label for="title">Titre <span class="module-optional">(facultatif)</span></label>
+    <input id="title" name="title" type="text" maxlength="<?= REVIEW_TITLE_MAX ?>" value="<?= module_h($value('title')) ?>" placeholder="En une phrase…"></div>
+  <div><label for="body">Votre expérience <span class="module-optional">(facultatif)</span></label>
+    <textarea id="body" name="body" maxlength="<?= REVIEW_BODY_MAX ?>" data-counter placeholder="Ce que vous avez aimé, ce qui pourrait être amélioré…"><?= module_h($value('body')) ?></textarea>
     <p class="module-hint">Votre avis sera public avec votre prénom et l’initiale de votre nom. Vous pourrez le modifier pendant <?= REVIEW_EDIT_WINDOW_DAYS ?> jours.</p></div>
 
-  <div class="module-actions"><button class="module-button" type="submit"><?= $existing ? 'Enregistrer' : 'Publier mon avis' ?></button>
-    <a class="module-button module-button-light" href="mine.php">Annuler</a></div>
+  <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('send') ?><?= $existing ? 'Enregistrer' : 'Publier mon avis' ?></button>
+    <a class="module-button module-button-ghost" href="mine.php">Annuler</a></div>
 </form>
 <?php
 module_page_end();

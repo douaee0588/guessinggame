@@ -30,27 +30,29 @@ $contact->execute([$userId]);
 $contact = $contact->fetch(PDO::FETCH_ASSOC) ?: ['phone' => null, 'phone_verified_at' => null];
 $isPro = auth_user_has_role('business_owner') || module_manageable_businesses($db, $userId) !== [];
 
-module_page_start('Préférences de notification', ['area' => 'client', 'subtitle' => 'Choisissez comment SYNKRA vous prévient.']);
+module_page_start('Préférences de notification', ['area' => 'auto', 'icon' => 'sliders', 'eyebrow' => 'Notifications',
+    'back' => ['Notifications', 'index.php'], 'subtitle' => 'Choisissez comment SYNKRA vous prévient.']);
 ?>
 <?php if ($contact['phone_verified_at'] === null): ?>
-  <div class="module-flash module-flash-notice" role="status">Les SMS et messages WhatsApp ne seront envoyés qu’après la vérification de votre numéro de téléphone dans <a href="<?= module_h(module_url('account.php?theme=platform')) ?>">votre compte</a>.</div>
+  <div class="module-flash module-flash-info" role="note"><?= module_icon('alert') ?><span>Les SMS et messages WhatsApp ne seront envoyés qu’après la vérification de votre numéro de téléphone dans <a href="<?= module_h(module_url('account.php?theme=platform')) ?>">votre compte</a>.</span></div>
 <?php endif; ?>
 <form method="post" class="module-card">
   <?= module_form_tokens() ?>
   <div class="module-table-wrap">
     <table class="module-table">
       <caption class="module-sr-only">Canaux activés pour chaque type de notification</caption>
-      <thead><tr><th scope="col">Événement</th><?php foreach (NOTIFICATION_CHANNELS as $channel): ?><th scope="col" class="num"><?= module_h(notifications_channel_label($channel)) ?></th><?php endforeach; ?></tr></thead>
+      <thead><tr><th scope="col">Événement</th><?php foreach (NOTIFICATION_CHANNELS as $channel): ?><th scope="col" class="center"><?= module_h(notifications_channel_label($channel)) ?></th><?php endforeach; ?></tr></thead>
       <tbody>
       <?php foreach (notifications_events() as $event => $definition): if ($definition['audience'] === 'pro' && !$isPro) continue; ?>
         <tr>
-          <th scope="row"><?= module_h($definition['label']) ?><?php if ($definition['audience'] === 'pro'): ?> <span class="module-status">Pro</span><?php endif; ?></th>
+          <th scope="row"><?= module_h($definition['label']) ?><?php if ($definition['audience'] === 'pro'): ?> <?= module_status('Pro', 'info') ?><?php endif; ?></th>
           <?php foreach (NOTIFICATION_CHANNELS as $channel): ?>
-            <td class="num">
+            <td class="center">
               <?php if (in_array($channel, $definition['channels'], true)): $id = 'pref-' . $event . '-' . $channel; ?>
-                <label class="module-sr-only" for="<?= module_h($id) ?>"><?= module_h($definition['label'] . ' — ' . notifications_channel_label($channel)) ?></label>
-                <input id="<?= module_h($id) ?>" type="checkbox" name="prefs[<?= module_h($event) ?>][<?= module_h($channel) ?>]" value="1" <?= $preferences[$event][$channel] ? 'checked' : '' ?>>
-              <?php else: ?><span aria-hidden="true">—</span><?php endif; ?>
+                <label class="module-switch" for="<?= module_h($id) ?>">
+                  <input id="<?= module_h($id) ?>" type="checkbox" name="prefs[<?= module_h($event) ?>][<?= module_h($channel) ?>]" value="1" <?= $preferences[$event][$channel] ? 'checked' : '' ?>>
+                  <span aria-hidden="true"></span><span class="module-sr-only"><?= module_h($definition['label'] . ' — ' . notifications_channel_label($channel)) ?></span></label>
+              <?php else: ?><span class="module-meta" aria-hidden="true">—</span><?php endif; ?>
             </td>
           <?php endforeach; ?>
         </tr>
@@ -58,8 +60,8 @@ module_page_start('Préférences de notification', ['area' => 'client', 'subtitl
       </tbody>
     </table>
   </div>
-  <p class="module-hint">En cochant WhatsApp, vous acceptez de recevoir ces messages sur WhatsApp. Vous pouvez décocher à tout moment.</p>
-  <div class="module-actions"><button class="module-button" type="submit">Enregistrer</button></div>
+  <p class="module-hint">En activant WhatsApp, vous acceptez de recevoir ces messages sur WhatsApp. Vous pouvez désactiver à tout moment.</p>
+  <div class="module-actions module-form-spaced"><button class="module-button" type="submit"><?= module_icon('check') ?>Enregistrer</button></div>
 </form>
 <?php
 module_page_end();

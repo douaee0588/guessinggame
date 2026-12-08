@@ -89,6 +89,6 @@ function favorites_button(bool $isFavorite, string $businessPublicId, ?string $r
         . module_form_tokens()
         . '<input type="hidden" name="business" value="' . module_h($businessPublicId) . '">'
         . ($resourcePublicId ? '<input type="hidden" name="resource" value="' . module_h($resourcePublicId) . '">' : '')
-        . '<button type="submit" class="module-button module-button-small module-button-light" aria-pressed="' . ($isFavorite ? 'true' : 'false') . '">'
-        . ($isFavorite ? '♥ Retirer des favoris' : '♡ Ajouter aux favoris') . '</button></form>';
+        . '<button type="submit" class="module-heart' . ($isFavorite ? ' is-on' : '') . '" aria-pressed="' . ($isFavorite ? 'true' : 'false') . '">'
+        . module_icon('heart') . '<span>' . ($isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris') . '</span></button></form>';
 }

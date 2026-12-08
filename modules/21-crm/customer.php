@@ -59,73 +59,84 @@ $currency = (string)($stats['currency'] ?? 'MAD');
 $assigned = array_column($profile['tags'], 'id');
 $statusLabels = ['pending' => 'En attente', 'confirmed' => 'Confirmée', 'cancelled' => 'Annulée', 'refused' => 'Refusée'];
 
-module_page_start($customer['first_name'] . ' ' . $customer['last_name'], ['business' => $business,
-    'subtitle' => $customer['email'] . ($customer['phone'] ? ' · ' . $customer['phone'] : '')]);
+$customerName = $customer['first_name'] . ' ' . $customer['last_name'];
+module_page_start($customerName, ['business' => $business, 'icon' => 'user',
+    'back' => ['Tous les clients', 'customers.php?business=' . rawurlencode($business['public_id'])],
+    'subtitle' => $customer['email'] . ($customer['phone'] ? ' · ' . $customer['phone'] : ''),
+    'actions' => module_avatar($customerName)]);
 ?>
-<p><a href="customers.php?business=<?= module_h(rawurlencode($business['public_id'])) ?>">← Tous les clients</a></p>
+<div class="module-grid">
+  <?= module_kpi('Réservations confirmées', (string)(int)$stats['confirmed'], 'calendar', module_h((int)$stats['cancelled'] . ' annulation(s)'), (float)$stats['confirmed'], 0) ?>
+  <?= module_kpi('Total dépensé', module_format_money((string)$stats['total_spent'], $currency), 'tag', '', (float)$stats['total_spent'], 1) ?>
+  <?= module_kpi('Première visite', module_format_datetime($stats['first_visit'], 'Africa/Casablanca', false), 'sparkle',
+      $stats['next_visit'] ? module_h('Prochaine : ' . module_format_datetime($stats['next_visit'])) : '', null, 2) ?>
+  <?= module_kpi('Dernière visite', module_format_datetime($stats['last_visit'], 'Africa/Casablanca', false), 'clock',
+      $profile['membership'] ? module_h('Inscrit(e) le ' . module_format_datetime($profile['membership']['registered_at'], 'Africa/Casablanca', false)) : '', null, 3) ?>
+</div>
 
-<div class="module-grid" style="margin-bottom:1.25rem">
-  <div class="module-kpi"><span>Réservations confirmées</span><strong><?= (int)$stats['confirmed'] ?></strong><small><?= (int)$stats['cancelled'] ?> annulation(s)</small></div>
-  <div class="module-kpi"><span>Total dépensé</span><strong><?= module_h(module_format_money((string)$stats['total_spent'], $currency)) ?></strong></div>
-  <div class="module-kpi"><span>Première visite</span><strong style="font-size:1.1rem"><?= module_h(module_format_datetime($stats['first_visit'], 'Africa/Casablanca', false)) ?></strong>
-    <?php if ($stats['next_visit']): ?><small>Prochaine : <?= module_h(module_format_datetime($stats['next_visit'])) ?></small><?php endif; ?></div>
-  <div class="module-kpi"><span>Dernière visite</span><strong style="font-size:1.1rem"><?= module_h(module_format_datetime($stats['last_visit'], 'Africa/Casablanca', false)) ?></strong>
-    <?php if ($profile['membership']): ?><small>Inscrit(e) le <?= module_h(module_format_datetime($profile['membership']['registered_at'], 'Africa/Casablanca', false)) ?></small><?php endif; ?></div>
+<div class="module-two">
+  <section class="module-card">
+    <h2><?= module_icon('message') ?>Notes privées</h2>
+    <form method="post" class="module-form"><?= module_form_tokens($business) ?>
+      <input type="hidden" name="customer" value="<?= module_h($customer['public_id']) ?>"><input type="hidden" name="action" value="add_note">
+      <label for="note-body" class="module-sr-only">Nouvelle note</label>
+      <textarea id="note-body" name="body" maxlength="<?= CRM_NOTE_MAX ?>" required placeholder="Préférences, demandes particulières… (visible seulement par votre équipe)"></textarea>
+      <div class="module-spread"><label class="module-check"><input type="checkbox" name="pinned" value="1"> Épingler en haut</label>
+        <button class="module-button module-button-small" type="submit"><?= module_icon('plus') ?>Ajouter la note</button></div>
+    </form>
+    <?php if ($profile['notes'] !== []): ?>
+      <ul class="module-list module-form-spaced">
+        <?php foreach ($profile['notes'] as $note): $pinned = (int)$note['is_pinned'] === 1; ?>
+          <li class="module-note<?= $pinned ? ' is-pinned' : '' ?>">
+            <?php if ($pinned): ?><?= module_status('Épinglée', 'info') ?><?php endif; ?>
+            <p><?= nl2br(module_h($note['body'])) ?></p>
+            <div class="module-spread"><span class="module-meta"><?= module_h($note['author_first_name']) ?> · <?= module_h(module_format_datetime($note['created_at'])) ?></span>
+              <span class="module-actions">
+              <?php foreach ([$pinned ? 'unpin' : 'pin' => $pinned ? 'Désépingler' : 'Épingler', 'delete' => 'Supprimer'] as $action => $label): ?>
+                <form method="post" class="module-inline"><?= module_form_tokens($business) ?>
+                  <input type="hidden" name="customer" value="<?= module_h($customer['public_id']) ?>"><input type="hidden" name="id" value="<?= (int)$note['id'] ?>"><input type="hidden" name="action" value="<?= $action ?>">
+                  <button class="module-button module-button-small <?= $action === 'delete' ? 'module-button-danger' : 'module-button-ghost' ?>" type="submit"><?= module_icon($action === 'delete' ? 'trash' : 'pin') ?><?= $label ?></button></form>
+              <?php endforeach; ?></span></div>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    <?php endif; ?>
+  </section>
+
+  <section class="module-card">
+    <h2><?= module_icon('tag') ?>Étiquettes</h2>
+    <p class="module-meta">Cliquez pour ajouter ou retirer.</p>
+    <div class="module-actions">
+      <?php $allTags = crm_tags($db, $business['id']); foreach ($allTags as $tag): $on = in_array($tag['id'], $assigned, true); ?>
+        <form method="post" class="module-inline"><?= module_form_tokens($business) ?>
+          <input type="hidden" name="customer" value="<?= module_h($customer['public_id']) ?>"><input type="hidden" name="id" value="<?= $tag['id'] ?>">
+          <input type="hidden" name="action" value="<?= $on ? 'remove_tag' : 'add_tag' ?>">
+          <button type="submit" class="module-tag" style="--tag-color: <?= module_h($tag['color']) ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>"><?= module_h($tag['name']) ?></button>
+        </form>
+      <?php endforeach; ?>
+    </div>
+    <?php if ($allTags === []): ?><p class="module-meta">Aucune étiquette pour l’instant.</p><?php endif; ?>
+    <p><a class="module-meta" href="customers.php?business=<?= module_h(rawurlencode($business['public_id'])) ?>#tag-name">Gérer les étiquettes →</a></p>
+  </section>
 </div>
 
 <section class="module-card">
-  <h2>Étiquettes</h2>
-  <div class="module-actions">
-    <?php foreach (crm_tags($db, $business['id']) as $tag): $on = in_array($tag['id'], $assigned, true); ?>
-      <form method="post" class="module-inline"><?= module_form_tokens($business) ?>
-        <input type="hidden" name="customer" value="<?= module_h($customer['public_id']) ?>"><input type="hidden" name="id" value="<?= $tag['id'] ?>">
-        <input type="hidden" name="action" value="<?= $on ? 'remove_tag' : 'add_tag' ?>">
-        <button type="submit" class="module-tag" style="--tag-color: <?= module_h($tag['color']) ?>; cursor:pointer; border-top:0;border-right:0;border-bottom:0; <?= $on ? '' : 'opacity:.45' ?>" aria-pressed="<?= $on ? 'true' : 'false' ?>"><?= $on ? '✓ ' : '+ ' ?><?= module_h($tag['name']) ?></button>
-      </form>
-    <?php endforeach; ?>
-    <a class="module-meta" href="customers.php?business=<?= module_h(rawurlencode($business['public_id'])) ?>#tag-name">Gérer les étiquettes</a>
-  </div>
-</section>
-
-<section class="module-card">
-  <h2>Notes privées</h2>
-  <form method="post" class="module-form"><?= module_form_tokens($business) ?>
-    <input type="hidden" name="customer" value="<?= module_h($customer['public_id']) ?>"><input type="hidden" name="action" value="add_note">
-    <label for="note-body" class="module-sr-only">Nouvelle note</label>
-    <textarea id="note-body" name="body" maxlength="<?= CRM_NOTE_MAX ?>" required placeholder="Préférences, demandes particulières… (visible seulement par votre équipe)"></textarea>
-    <div class="module-actions"><label><input type="checkbox" name="pinned" value="1"> Épingler en haut</label><button class="module-button module-button-small" type="submit">Ajouter la note</button></div>
-  </form>
-  <?php if ($profile['notes'] !== []): ?>
-    <ul class="module-list" style="margin-top:1rem">
-      <?php foreach ($profile['notes'] as $note): ?>
-        <li <?= (int)$note['is_pinned'] === 1 ? 'class="module-unread"' : '' ?>>
-          <?php if ((int)$note['is_pinned'] === 1): ?><span class="module-status">📌 Épinglée</span><?php endif; ?>
-          <p style="margin:.25rem 0"><?= nl2br(module_h($note['body'])) ?></p>
-          <div class="module-actions"><span class="module-meta"><?= module_h($note['author_first_name']) ?> · <?= module_h(module_format_datetime($note['created_at'])) ?></span>
-            <?php foreach ([(int)$note['is_pinned'] === 1 ? 'unpin' : 'pin' => (int)$note['is_pinned'] === 1 ? 'Désépingler' : 'Épingler', 'delete' => 'Supprimer'] as $action => $label): ?>
-              <form method="post" class="module-inline"><?= module_form_tokens($business) ?>
-                <input type="hidden" name="customer" value="<?= module_h($customer['public_id']) ?>"><input type="hidden" name="id" value="<?= (int)$note['id'] ?>"><input type="hidden" name="action" value="<?= $action ?>">
-                <button class="module-button module-button-small <?= $action === 'delete' ? 'module-button-danger' : 'module-button-light' ?>" type="submit"><?= $label ?></button></form>
-            <?php endforeach; ?></div>
+  <h2><?= module_icon('calendar') ?>Historique des réservations</h2>
+  <?php if ($profile['reservations'] === []): ?>
+    <?= module_empty_state('calendar', 'Aucune réservation pour l’instant') ?>
+  <?php else: ?>
+    <ol class="module-timeline">
+      <?php foreach ($profile['reservations'] as $reservation):
+          $tone = ['confirmed' => 'ok', 'pending' => 'warn', 'cancelled' => 'off', 'refused' => 'off'][$reservation['status']] ?? 'info'; ?>
+        <li class="module-timeline-<?= $tone ?>">
+          <div class="module-spread">
+            <span><strong><?= module_h($reservation['resource_name']) ?></strong><br><span class="module-meta"><?= module_h(module_format_datetime($reservation['starts_at'])) ?></span></span>
+            <span class="module-actions"><?= module_status($statusLabels[$reservation['status']] ?? $reservation['status'], $tone) ?>
+              <strong class="module-amount"><?= module_h(module_format_money((string)$reservation['total_price'], (string)$reservation['currency'])) ?></strong></span>
+          </div>
         </li>
       <?php endforeach; ?>
-    </ul>
-  <?php endif; ?>
-</section>
-
-<section class="module-card">
-  <h2>Historique des réservations</h2>
-  <?php if ($profile['reservations'] === []): ?>
-    <p class="module-empty">Aucune réservation pour l’instant.</p>
-  <?php else: ?>
-    <div class="module-table-wrap"><table class="module-table">
-      <thead><tr><th>Date</th><th>Espace</th><th>Statut</th><th class="num">Montant</th></tr></thead>
-      <tbody><?php foreach ($profile['reservations'] as $reservation): ?>
-        <tr><td><?= module_h(module_format_datetime($reservation['starts_at'])) ?></td><td><?= module_h($reservation['resource_name']) ?></td>
-          <td><span class="module-status module-status-<?= $reservation['status'] === 'confirmed' ? 'active' : 'inactive' ?>"><?= module_h($statusLabels[$reservation['status']] ?? $reservation['status']) ?></span></td>
-          <td class="num"><?= module_h(module_format_money((string)$reservation['total_price'], (string)$reservation['currency'])) ?></td></tr>
-      <?php endforeach; ?></tbody>
-    </table></div>
+    </ol>
   <?php endif; ?>
 </section>
 <?php

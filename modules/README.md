@@ -7,8 +7,9 @@ modules/
 ├── _core/                  Noyau commun à tous les modules
 │   ├── bootstrap.php       Charge le backend SYNKRA + les fichiers ci-dessous
 │   ├── helpers.php         Validation des entrées, accès aux entreprises, transactions, audit, JSON
-│   ├── layout.php          En-tête, menu, pied de page, pagination, champs CSRF
-│   └── module.css          Styles communs (préfixe « module- »)
+│   ├── layout.php          Barre latérale, en-tête animé, icônes, composants (indicateurs, états vides…)
+│   ├── module.css          Design commun : couleurs, mode sombre, composants, animations (préfixe « module- »)
+│   └── module.js           Animations et petits comportements (aucune dépendance)
 ├── tools/
 │   ├── install.php         Installe le SQL des modules (avec leurs dépendances)
 │   ├── build-schema.php    Régénère database/services_extension.sql
@@ -87,6 +88,39 @@ Les fichiers `NN-nom/schema.sql` sont la source de vérité. Après une modifica
 ```bash
 php modules/tools/build-schema.php
 ```
+
+## Design
+
+Les pages des modules ont leur propre design, aux couleurs de la page d'accueil SYNKRA
+(lilas `#c9adff`, abricot `#f4b69a`, menthe `#93d9ca`, ciel `#accdf7`, nuit `#0d0b1a`).
+Elles ne chargent plus `css/style.css` : aucun conflit avec les styles existants.
+
+**Structure d'une page** : barre latérale sombre (marque, entreprise, menu groupé avec icônes
+et page active), puis un en-tête animé (titre, icône, actions) et le contenu.
+Sur mobile, le menu s'ouvre avec le bouton ☰ (fermeture par Échap ou en touchant à côté).
+
+**Composants** (dans `_core/layout.php`) :
+
+| Fonction | Rôle |
+|---|---|
+| `module_page_start($titre, [...])` | Options : `icon`, `subtitle`, `eyebrow`, `back` (lien retour), `actions` (boutons dans l'en-tête), `area` (`pro`, `client` ou `auto`) |
+| `module_kpi($libellé, $valeur, $icône, $pied, $nombre, $teinte)` | Tuile d'indicateur ; `$nombre` active le compteur animé |
+| `module_empty_state($icône, $titre, $texte, [$libellé, $url])` | État vide illustré, avec une action |
+| `module_segmented($items, $actif, $lien, $label)` | Filtre en pastilles |
+| `module_status($texte, 'ok'\|'warn'\|'off'\|'info')` | Pastille d'état (texte + point, jamais la couleur seule) |
+| `module_avatar($nom)`, `module_meter($pourcent)`, `module_stars($note)`, `module_icon($nom)` | Avatar à initiales, jauge, étoiles, icône |
+
+**Mouvement** : apparition en cascade au défilement, compteurs qui défilent jusqu'à leur valeur,
+halos de couleur qui dérivent lentement, barres du graphique qui montent, cases de la carte de
+chaleur qui apparaissent en diagonale, coupons qui se soulèvent au survol, aperçu du coupon en
+direct pendant la saisie, étoiles et interrupteurs animés. **Toutes les animations s'arrêtent**
+si le système de l'utilisateur demande moins de mouvement (`prefers-reduced-motion`).
+
+**Mode sombre** : automatique, selon le réglage du système. Les couleurs des graphiques sont
+choisies séparément pour chaque mode (`36-analytics/analytics.css`).
+
+**Sans JavaScript**, tout reste utilisable : le contenu est visible, les formulaires fonctionnent,
+le menu s'affiche en haut de page.
 
 ## Conventions pour écrire un module
 

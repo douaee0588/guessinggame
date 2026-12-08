@@ -10,9 +10,12 @@ declare(strict_types=1);
  * et au clavier (élément <title> + tabindex), tableau de données pour chaque graphique.
  */
 
-const ANALYTICS_SERIES_COLOR = '#257de0';
-/** Échelle séquentielle (du clair au foncé) pour la carte de chaleur. */
-const ANALYTICS_SEQUENTIAL = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
+/**
+ * Couleurs : définies dans analytics.css (--analytics-series, --analytics-s1 … s7),
+ * avec des teintes choisies séparément pour le mode clair et le mode sombre.
+ * Ici, seulement le nombre de paliers de l'échelle séquentielle.
+ */
+const ANALYTICS_SEQUENTIAL_STEPS = 7;
 const ANALYTICS_WEEKDAYS = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi', 7 => 'Dimanche'];
 
 /** Graduation « propre » (1, 2, 2.5, 5 × 10^n) pour l'axe vertical. @return array{max:float, step:float} */
@@ -72,7 +75,7 @@ function analytics_column_chart(array $points, string $title, string $unit): str
         if ($h >= 0.5) {
             $r = min(4, $h, $barW / 2);
             // Bout arrondi en haut, coins carrés sur la ligne de base.
-            $svg .= '<path fill="' . ANALYTICS_SERIES_COLOR . '" d="M' . $x . ' ' . round($top + $plotH, 1)
+            $svg .= '<path class="analytics-bar-fill" style="--n: ' . $i . '" d="M' . $x . ' ' . round($top + $plotH, 1)
                 . ' V' . round($topY + $r, 1) . ' Q' . $x . ' ' . round($topY, 1) . ' ' . round($x + $r, 1) . ' ' . round($topY, 1)
                 . ' H' . round($x + $barW - $r, 1) . ' Q' . round($x + $barW, 1) . ' ' . round($topY, 1) . ' ' . round($x + $barW, 1) . ' ' . round($topY + $r, 1)
                 . ' V' . round($top + $plotH, 1) . ' Z"/>';
@@ -95,10 +98,10 @@ function analytics_heatmap(array $grid): string
     $hasNight = false;
     foreach ($grid as $hours) for ($h = 0; $h < 6; $h++) if ($hours[$h] > 0) $hasNight = true;
     $hours = range($hasNight ? 0 : 6, 23);
-    $color = static function (int $value) use ($max): string {
-        if ($value === 0 || $max === 0) return '';
-        $index = (int)min(count(ANALYTICS_SEQUENTIAL) - 1, floor(($value / $max) * (count(ANALYTICS_SEQUENTIAL) - 1) + 0.0001));
-        return ANALYTICS_SEQUENTIAL[max(0, $index)];
+    // Palier 1 à 7 (0 = aucune réservation).
+    $step = static function (int $value) use ($max): int {
+        if ($value === 0 || $max === 0) return 0;
+        return 1 + (int)min(ANALYTICS_SEQUENTIAL_STEPS - 1, floor(($value / $max) * (ANALYTICS_SEQUENTIAL_STEPS - 1) + 0.0001));
     };
 
     $html = '<div class="module-table-wrap"><table class="analytics-heatmap"><caption class="module-sr-only">Nombre de réservations par jour et par heure de début</caption>';
@@ -109,16 +112,16 @@ function analytics_heatmap(array $grid): string
         $html .= '<tr><th scope="row">' . module_h(mb_substr($dayName, 0, 3)) . '</th>';
         foreach ($hours as $h) {
             $value = $grid[$day][$h] ?? 0;
-            $fill = $color($value);
+            $level = $step($value);
             $label = $dayName . ' ' . $h . 'h : ' . $value . ' réservation' . ($value > 1 ? 's' : '');
-            $html .= '<td tabindex="0" title="' . module_h($label) . '"' . ($fill !== '' ? ' style="background:' . $fill . '"' : '') . '>'
+            $html .= '<td tabindex="0" title="' . module_h($label) . '" class="analytics-s' . $level . '">'
                 . '<span class="module-sr-only">' . module_h($label) . '</span></td>';
         }
         $html .= '</tr>';
     }
     $html .= '</tbody></table></div>';
-    $html .= '<div class="analytics-legend" aria-hidden="true"><span>0</span><i class="analytics-zero"></i>';
-    foreach (ANALYTICS_SEQUENTIAL as $step) $html .= '<i style="background:' . $step . '"></i>';
+    $html .= '<div class="analytics-legend" aria-hidden="true"><span>0</span><i class="analytics-s0"></i>';
+    for ($level = 1; $level <= ANALYTICS_SEQUENTIAL_STEPS; $level++) $html .= '<i class="analytics-s' . $level . '"></i>';
     $html .= '<span>' . $max . ' réservation' . ($max > 1 ? 's' : '') . '</span></div>';
     return $html;
 }
