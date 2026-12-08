@@ -1,0 +1,251 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Module 21 — CRM : fichier clients d'une entreprise, notes privées et étiquettes.
+ *
+ * Un « client » de l'entreprise = un utilisateur inscrit chez elle (business_customers)
+ * OU qui a déjà réservé chez elle. L'entreprise ne voit jamais les autres utilisateurs.
+ * Les notes et étiquettes sont privées : le client ne les voit pas.
+ */
+
+const CRM_NOTE_MAX = 2000;
+const CRM_TAG_COLORS = ['#ad91f4' => 'Lilas', '#f4b69a' => 'Abricot', '#93d9ca' => 'Menthe', '#accdf7' => 'Ciel', '#f2d479' => 'Soleil', '#e89aa8' => 'Rose', '#b8b4c2' => 'Gris'];
+
+/** Sous-requête : identifiants des clients de l'entreprise (2 paramètres : business_id, business_id). */
+function crm_customer_ids_sql(): string
+{
+    return '(SELECT user_id FROM business_customers WHERE business_id = ?
+             UNION SELECT client_user_id FROM reservations WHERE business_id = ?)';
+}
+
+/**
+ * @return array{items: list<array>, total: int}
+ */
+function crm_customers(PDO $db, int $businessId, string $search, ?int $tagId, int $page, int $perPage = 25, string $sort = 'last_visit'): array
+{
+    $where = ['u.deleted_at IS NULL'];
+    $params = [$businessId, $businessId];
+    if ($search !== '') {
+        $where[] = '(u.first_name LIKE ? OR u.last_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)';
+        $like = '%' . addcslashes($search, '%_\\') . '%';
+        array_push($params, $like, $like, $like, $like);
+    }
+    if ($tagId !== null) {
+        $where[] = 'EXISTS (SELECT 1 FROM customer_tag_assignments a INNER JOIN customer_tags t ON t.id = a.tag_id
+                    WHERE a.customer_user_id = u.id AND a.tag_id = ? AND t.business_id = ?)';
+        array_push($params, $tagId, $businessId);
+    }
+    $whereSql = implode(' AND ', $where);
+    $orderSql = match ($sort) {
+        'spent' => 'total_spent DESC, u.id',
+        'name' => 'u.last_name, u.first_name, u.id',
+        'visits' => 'confirmed_reservations DESC, u.id',
+        default => 'MAX(CASE WHEN r.status = \'confirmed\' AND r.starts_at <= UTC_TIMESTAMP() THEN r.starts_at END) IS NULL, last_visit DESC, u.id',
+    };
+
+    $count = $db->prepare('SELECT COUNT(*) FROM users u WHERE u.id IN ' . crm_customer_ids_sql() . " AND {$whereSql}");
+    $count->execute($params);
+
+    $query = $db->prepare('SELECT u.id, u.public_id, u.first_name, u.last_name, u.email, u.phone,
+            COUNT(r.id) AS reservations,
+            COALESCE(SUM(r.status = \'confirmed\'), 0) AS confirmed_reservations,
+            COALESCE(SUM(CASE WHEN r.status = \'confirmed\' THEN r.total_price END), 0) AS total_spent,
+            MAX(CASE WHEN r.status = \'confirmed\' AND r.starts_at <= UTC_TIMESTAMP() THEN r.starts_at END) AS last_visit,
+            (SELECT GROUP_CONCAT(CONCAT(t.id, \':\', t.color, \':\', t.name) ORDER BY t.name SEPARATOR \'|\')
+               FROM customer_tag_assignments a INNER JOIN customer_tags t ON t.id = a.tag_id
+               WHERE a.customer_user_id = u.id AND t.business_id = ?) AS tags
+        FROM users u
+        LEFT JOIN reservations r ON r.client_user_id = u.id AND r.business_id = ?
+        WHERE u.id IN ' . crm_customer_ids_sql() . " AND {$whereSql}
+        GROUP BY u.id
+        ORDER BY {$orderSql}
+        LIMIT {$perPage} OFFSET " . (($page - 1) * $perPage));
+    $query->execute(array_merge([$businessId, $businessId], $params));
+    $items = $query->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($items as &$item) $item['tags'] = crm_parse_tags($item['tags']);
+    return ['items' => $items, 'total' => (int)$count->fetchColumn()];
+}
+
+/** « 3:#ad91f4:VIP|5:#93d9ca:Étudiant » → liste d'étiquettes. @return list<array{id:int,color:string,name:string}> */
+function crm_parse_tags(?string $concat): array
+{
+    if ($concat === null || $concat === '') return [];
+    $tags = [];
+    foreach (explode('|', $concat) as $part) {
+        [$id, $color, $name] = array_pad(explode(':', $part, 3), 3, '');
+        $tags[] = ['id' => (int)$id, 'color' => $color, 'name' => $name];
+    }
+    return $tags;
+}
+
+/** Client de l'entreprise à partir de son identifiant public ; 404 s'il n'est pas lié à l'entreprise. */
+function crm_find_customer(PDO $db, int $businessId, string $customerPublicId): array
+{
+    if (!module_is_uuid($customerPublicId)) throw new ModuleException('Client introuvable.', 404);
+    $query = $db->prepare('SELECT u.id, u.public_id, u.first_name, u.last_name, u.email, u.phone, u.created_at
+        FROM users u WHERE u.public_id = ? AND u.deleted_at IS NULL AND u.id IN ' . crm_customer_ids_sql());
+    $query->execute([strtolower($customerPublicId), $businessId, $businessId]);
+    $customer = $query->fetch(PDO::FETCH_ASSOC);
+    if (!$customer) throw new ModuleException('Client introuvable.', 404);
+    return $customer;
+}
+
+/** Fiche complète : statistiques, réservations récentes, notes, étiquettes. */
+function crm_customer_profile(PDO $db, int $businessId, array $customer): array
+{
+    $customerId = (int)$customer['id'];
+    $stats = $db->prepare("SELECT COUNT(*) AS reservations,
+            COALESCE(SUM(status = 'confirmed'), 0) AS confirmed,
+            COALESCE(SUM(status = 'cancelled'), 0) AS cancelled,
+            COALESCE(SUM(CASE WHEN status = 'confirmed' THEN total_price END), 0) AS total_spent,
+            MIN(CASE WHEN status = 'confirmed' AND starts_at <= UTC_TIMESTAMP() THEN starts_at END) AS first_visit,
+            MAX(CASE WHEN status = 'confirmed' AND starts_at <= UTC_TIMESTAMP() THEN starts_at END) AS last_visit,
+            MIN(CASE WHEN status IN ('pending','confirmed') AND starts_at > UTC_TIMESTAMP() THEN starts_at END) AS next_visit,
+            MAX(currency) AS currency
+        FROM reservations WHERE business_id = ? AND client_user_id = ?");
+    $stats->execute([$businessId, $customerId]);
+
+    $reservations = $db->prepare('SELECT r.public_id, r.starts_at, r.ends_at, r.status, r.total_price, r.currency, rs.name AS resource_name
+        FROM reservations r INNER JOIN resources rs ON rs.id = r.resource_id
+        WHERE r.business_id = ? AND r.client_user_id = ? ORDER BY r.starts_at DESC LIMIT 20');
+    $reservations->execute([$businessId, $customerId]);
+
+    $notes = $db->prepare('SELECT n.id, n.body, n.is_pinned, n.created_at, n.author_user_id, a.first_name AS author_first_name
+        FROM customer_notes n INNER JOIN users a ON a.id = n.author_user_id
+        WHERE n.business_id = ? AND n.customer_user_id = ? AND n.deleted_at IS NULL
+        ORDER BY n.is_pinned DESC, n.created_at DESC');
+    $notes->execute([$businessId, $customerId]);
+
+    $tags = $db->prepare('SELECT t.id, t.name, t.color FROM customer_tag_assignments a INNER JOIN customer_tags t ON t.id = a.tag_id
+        WHERE a.customer_user_id = ? AND t.business_id = ? ORDER BY t.name');
+    $tags->execute([$customerId, $businessId]);
+
+    $member = $db->prepare('SELECT registered_at, status FROM business_customers WHERE business_id = ? AND user_id = ?');
+    $member->execute([$businessId, $customerId]);
+
+    return [
+        'stats' => $stats->fetch(PDO::FETCH_ASSOC),
+        'reservations' => $reservations->fetchAll(PDO::FETCH_ASSOC),
+        'notes' => $notes->fetchAll(PDO::FETCH_ASSOC),
+        'tags' => $tags->fetchAll(PDO::FETCH_ASSOC),
+        'membership' => $member->fetch(PDO::FETCH_ASSOC) ?: null,
+    ];
+}
+
+/* ---------------------------------------------------------------------
+ * Notes privées
+ * ------------------------------------------------------------------- */
+
+function crm_add_note(PDO $db, int $businessId, int $customerId, int $authorId, string $bodyInput, bool $pinned): int
+{
+    $errors = [];
+    $body = module_text(['body' => $bodyInput], 'body', 'Note', CRM_NOTE_MAX, true, $errors);
+    if ($errors !== []) throw new ModuleException(implode(' ', $errors));
+    $db->prepare('INSERT INTO customer_notes (business_id, customer_user_id, author_user_id, body, is_pinned) VALUES (?, ?, ?, ?, ?)')
+        ->execute([$businessId, $customerId, $authorId, $body, $pinned ? 1 : 0]);
+    return (int)$db->lastInsertId();
+}
+
+function crm_update_note(PDO $db, int $businessId, int $customerId, int $noteId, string $action): void
+{
+    $sql = match ($action) {
+        'pin' => 'UPDATE customer_notes SET is_pinned = 1 WHERE id = ? AND business_id = ? AND customer_user_id = ? AND deleted_at IS NULL',
+        'unpin' => 'UPDATE customer_notes SET is_pinned = 0 WHERE id = ? AND business_id = ? AND customer_user_id = ? AND deleted_at IS NULL',
+        'delete' => 'UPDATE customer_notes SET deleted_at = UTC_TIMESTAMP() WHERE id = ? AND business_id = ? AND customer_user_id = ? AND deleted_at IS NULL',
+        default => throw new ModuleException('Action inconnue.'),
+    };
+    $query = $db->prepare($sql);
+    $query->execute([$noteId, $businessId, $customerId]);
+    if ($query->rowCount() === 0) {
+        $check = $db->prepare('SELECT 1 FROM customer_notes WHERE id = ? AND business_id = ? AND customer_user_id = ? AND deleted_at IS NULL');
+        $check->execute([$noteId, $businessId, $customerId]);
+        if (!$check->fetchColumn()) throw new ModuleException('Note introuvable.', 404);
+    }
+}
+
+/* ---------------------------------------------------------------------
+ * Étiquettes
+ * ------------------------------------------------------------------- */
+
+/** @return list<array{id:int,name:string,color:string,customers:int}> */
+function crm_tags(PDO $db, int $businessId): array
+{
+    $query = $db->prepare('SELECT t.id, t.name, t.color, COUNT(a.customer_user_id) AS customers
+        FROM customer_tags t LEFT JOIN customer_tag_assignments a ON a.tag_id = t.id
+        WHERE t.business_id = ? GROUP BY t.id ORDER BY t.name');
+    $query->execute([$businessId]);
+    return array_map(static fn(array $r): array => ['id' => (int)$r['id'], 'name' => (string)$r['name'],
+        'color' => (string)$r['color'], 'customers' => (int)$r['customers']], $query->fetchAll(PDO::FETCH_ASSOC));
+}
+
+function crm_create_tag(PDO $db, int $businessId, array $input): int
+{
+    $errors = [];
+    $name = module_text($input, 'name', 'Nom de l’étiquette', 60, true, $errors);
+    $color = module_choice($input, 'color', array_keys(CRM_TAG_COLORS), '#ad91f4');
+    if ($errors !== []) throw new ModuleException(implode(' ', $errors));
+    $count = $db->prepare('SELECT COUNT(*) FROM customer_tags WHERE business_id = ?');
+    $count->execute([$businessId]);
+    if ((int)$count->fetchColumn() >= 50) throw new ModuleException('50 étiquettes au maximum.');
+    try {
+        $db->prepare('INSERT INTO customer_tags (business_id, name, color) VALUES (?, ?, ?)')->execute([$businessId, $name, $color]);
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23000') throw new ModuleException("L’étiquette « {$name} » existe déjà.");
+        throw $e;
+    }
+    return (int)$db->lastInsertId();
+}
+
+function crm_delete_tag(PDO $db, int $businessId, int $tagId): void
+{
+    $query = $db->prepare('DELETE FROM customer_tags WHERE id = ? AND business_id = ?');
+    $query->execute([$tagId, $businessId]);
+    if ($query->rowCount() === 0) throw new ModuleException('Étiquette introuvable.', 404);
+}
+
+function crm_set_tag(PDO $db, int $businessId, int $customerId, int $tagId, bool $assign): void
+{
+    $tag = $db->prepare('SELECT 1 FROM customer_tags WHERE id = ? AND business_id = ?');
+    $tag->execute([$tagId, $businessId]);
+    if (!$tag->fetchColumn()) throw new ModuleException('Étiquette introuvable.', 404);
+    $db->prepare($assign
+        ? 'INSERT IGNORE INTO customer_tag_assignments (tag_id, customer_user_id) VALUES (?, ?)'
+        : 'DELETE FROM customer_tag_assignments WHERE tag_id = ? AND customer_user_id = ?')->execute([$tagId, $customerId]);
+}
+
+/* ---------------------------------------------------------------------
+ * Export
+ * ------------------------------------------------------------------- */
+
+/** Neutralise les formules Excel (=, +, -, @) dans une cellule CSV. */
+function crm_csv_cell(string|int|float|null $value): string
+{
+    $value = (string)$value;
+    if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) $value = "'" . $value;
+    return $value;
+}
+
+/** Envoie le fichier clients en CSV (séparateur « ; » pour Excel en français, UTF-8 avec BOM). */
+function crm_export_csv(PDO $db, array $business): never
+{
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="clients-' . gmdate('Y-m-d') . '.csv"');
+    header('Cache-Control: private, no-store');
+    header('X-Content-Type-Options: nosniff');
+    $out = fopen('php://output', 'w');
+    fwrite($out, "\xEF\xBB\xBF");
+    fputcsv($out, ['Prénom', 'Nom', 'E-mail', 'Téléphone', 'Réservations', 'Confirmées', 'Total dépensé', 'Dernière visite (UTC)', 'Étiquettes'], ';');
+    $page = 1;
+    do {
+        $result = crm_customers($db, $business['id'], '', null, $page, 500, 'name');
+        foreach ($result['items'] as $row) {
+            fputcsv($out, array_map('crm_csv_cell', [$row['first_name'], $row['last_name'], $row['email'], $row['phone'],
+                $row['reservations'], $row['confirmed_reservations'], $row['total_spent'], $row['last_visit'],
+                implode(', ', array_column($row['tags'], 'name'))]), ';');
+        }
+        $page++;
+    } while (count($result['items']) === 500);
+    fclose($out);
+    exit;
+}

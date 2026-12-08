@@ -8,5 +8,5 @@
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^(?:\.git|database|backend/config|backend/cli|checkpoints|recovery)(?:/|$) - [F,END,NC]
+    RewriteRule ^(?:\.git|database|backend/config|backend/cli|checkpoints|recovery|modules/tools)(?:/|$) - [F,END,NC]
 </IfModule>
