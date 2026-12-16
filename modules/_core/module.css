@@ -701,3 +701,4 @@ a.module-slot:hover, a.module-slot:focus-visible { transform: translateY(-2px); 
 .module-chips { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .35rem; }
 .module-list-item.is-off { opacity: .6; }
 @media (max-width: 560px) { .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; } .module-grid .module-kpi-value { font-size: 1.25rem; } }
+[data-filter-item][hidden], [data-filter-empty][hidden] { display: none !important; }

@@ -241,4 +241,22 @@
     const message = event.target instanceof HTMLFormElement ? event.target.dataset.confirm : '';
     if (message && !window.confirm(message)) event.preventDefault();
   });
+
+  /* Recherche instantanée dans une liste (input[data-filter-input]) ------- */
+  document.querySelectorAll('input[data-filter-input]').forEach((input) => {
+    const name = input.dataset.filterInput;
+    const list = document.querySelector(`[data-filter-list="${name}"]`);
+    const empty = document.querySelector(`[data-filter-empty="${name}"]`);
+    const words = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    input.addEventListener('input', () => {
+      const query = words(input.value.trim());
+      let shown = 0;
+      document.querySelectorAll('[data-filter-item]').forEach((item) => {
+        const match = query === '' || words(item.dataset.filterItem).includes(query);
+        item.hidden = !match;
+        if (match && list && list.contains(item)) shown++;
+      });
+      if (empty) empty.hidden = shown > 0 || !list;
+    });
+  });
 })();
