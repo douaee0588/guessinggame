@@ -202,6 +202,7 @@ function module_nav_groups(string $area, ?array $business): array
         $groups = [
             'Pilotage' => [
                 $external('professional-workspace.php', 'Espace pro', 'home'),
+                $item('00-services', 'index.php', 'Tous les services', 'sparkle'),
                 $item('36-analytics', 'dashboard.php', 'Statistiques', 'chart', $query),
             ],
             'Clientèle' => [
@@ -243,6 +244,7 @@ function module_nav_groups(string $area, ?array $business): array
     } else {
         $groups = [
             'Mon espace' => [
+                $item('00-services', 'index.php', 'Tous les services', 'sparkle'),
                 $external('account.php?theme=platform', 'Mon compte', 'user'),
                 $external('reservations.php?theme=platform', 'Mes réservations', 'calendar'),
                 $item('15-favorites', 'index.php', 'Favoris', 'heart'),

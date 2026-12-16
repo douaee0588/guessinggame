@@ -26,6 +26,7 @@ modules/
 
 | Module | Service | SQL | PHP |
 |---|---|---|---|
+| [00-services](00-services/README.md) | **Tous les services** : une seule page qui liste tout ce qui est utilisable | — | ✅ complet |
 | [01-business-types](01-business-types/README.md) | Nouveaux types d'entreprises | ✅ | ⏳ à faire |
 | [02-team](02-team/README.md) | Équipe de l'entreprise | ✅ | ⏳ à faire |
 | [03-services-staff](03-services-staff/README.md) | Prestations et employés | ✅ | ⏳ à faire |
