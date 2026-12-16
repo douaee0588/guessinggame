@@ -45,7 +45,7 @@ function module_page_start(string $title, array $options = []): void
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#0d0b1a">
+  <meta name="theme-color" content="#173B57">
   <title><?= module_h($title) ?> · SYNKRA</title>
   <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/ribbon.svg')) ?>">
   <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css')) ?>">

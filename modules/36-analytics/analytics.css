@@ -1,29 +1,29 @@
 /* Module 36 — graphiques (complète modules/_core/module.css).
-   Une seule série → une seule teinte (bleu). Échelle séquentielle : une teinte, du proche du fond vers le contraste fort.
+   Une seule série → une seule teinte (turquoise). Échelle séquentielle : une teinte, du proche du fond vers le contraste fort.
    Les paliers sombres sont choisis pour le fond sombre (pas une simple inversion). */
 :root {
-  --analytics-series: #257de0;
-  --analytics-grid: #ece9f2;
-  --analytics-baseline: #c9c4d4;
-  --analytics-tick: #6b6678;
-  --analytics-value: #15121f;
-  --analytics-s0: #f1eff6;
-  --analytics-s1: #cce3fd; --analytics-s2: #9dc8f7; --analytics-s3: #6aabf1; --analytics-s4: #338ced;
-  --analytics-s5: #2370cd; --analytics-s6: #1757ac; --analytics-s7: #0e3d7e;
+  --analytics-series: #1b9285;
+  --analytics-grid: #E5EDF2;
+  --analytics-baseline: #c3d1db;
+  --analytics-tick: #5a6b7a;
+  --analytics-value: #173B57;
+  --analytics-s0: #eef3f6;
+  --analytics-s1: #d4f0ec; --analytics-s2: #a6e0d8; --analytics-s3: #6fcbbf; --analytics-s4: #20A698;
+  --analytics-s5: #188a7e; --analytics-s6: #126c63; --analytics-s7: #0c4d47;
   --analytics-up: #17703f;
   --analytics-down: #b3261e;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --analytics-series: #338ced;
-    --analytics-grid: #262233;
-    --analytics-baseline: #4a4459;
-    --analytics-tick: #a6a0b6;
-    --analytics-value: #efecf6;
-    --analytics-s0: #1e1a2a;
+    --analytics-series: #2cbfae;
+    --analytics-grid: #1d3a52;
+    --analytics-baseline: #34536c;
+    --analytics-tick: #9fb2c1;
+    --analytics-value: #e9f0f5;
+    --analytics-s0: #132a3d;
     /* Sur fond sombre, l'intensité monte vers le clair */
-    --analytics-s1: #0e3d7e; --analytics-s2: #1757ac; --analytics-s3: #2370cd; --analytics-s4: #338ced;
-    --analytics-s5: #6aabf1; --analytics-s6: #9dc8f7; --analytics-s7: #cce3fd;
+    --analytics-s1: #0c4d47; --analytics-s2: #126c63; --analytics-s3: #188a7e; --analytics-s4: #20A698;
+    --analytics-s5: #4fd1c1; --analytics-s6: #8fe3d8; --analytics-s7: #c6f1eb;
     --analytics-up: #6fd69b;
     --analytics-down: #ff8f86;
   }

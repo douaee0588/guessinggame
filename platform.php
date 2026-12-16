@@ -76,8 +76,8 @@ function platform_icon(string $name): string
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d0b1a">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#F5F8FA">
+<meta name="color-scheme" content="light">
 <title>SYNKRA — Imagine it. Build it. Make it yours.</title>
 <meta name="description" content="Explore SYNKRA’s business templates, try your visual identity and discover the coworking reservation experience.">
 <link rel="icon" href="assets/platform/brand/ribbon.svg">
@@ -138,7 +138,7 @@ function platform_icon(string $name): string
       </div>
 
       <div class="hero-art" data-parallax aria-hidden="true">
-        <svg class="ribbon" viewBox="0 0 600 600"><defs><linearGradient id="ribbon-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9adff"/><stop offset=".55" stop-color="#a27ef6"/><stop offset="1" stop-color="#f4b69a"/></linearGradient></defs>
+        <svg class="ribbon" viewBox="0 0 600 600"><defs><linearGradient id="ribbon-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173B57"/><stop offset=".55" stop-color="#1f6f80"/><stop offset="1" stop-color="#20A698"/></linearGradient></defs>
           <path d="M60 380 C 120 120, 360 60, 470 190 S 420 520, 230 470 S 80 250, 300 210 S 560 330, 540 420"/></svg>
         <div class="float-card card-main" data-depth="12">
           <div class="mock-head"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><b>Atelier Nord</b></div>
@@ -209,8 +209,8 @@ function platform_icon(string $name): string
           <label for="business-name">Business name</label><input id="business-name" maxlength="42" value="Atelier Nord">
           <label for="tagline">Tagline</label><input id="tagline" maxlength="85" value="Room for a different kind of work.">
           <fieldset><legend>Accent</legend><div class="swatches">
-            <?php foreach (['Lilac' => '#c9adff', 'Apricot' => '#f4b69a', 'Mint' => '#93d9ca', 'Sky' => '#accdf7'] as $color => $hex): ?>
-              <label style="--swatch:<?= $hex ?>"><input type="radio" name="accent" aria-label="<?= $color ?>" value="<?= $hex ?>" <?= $color === 'Lilac' ? 'checked' : '' ?>><span></span></label>
+            <?php foreach (['Turquoise' => '#20A698', 'Deep blue' => '#173B57', 'Ocean' => '#2f7fb5', 'Slate' => '#263746'] as $color => $hex): ?>
+              <label style="--swatch:<?= $hex ?>"><input type="radio" name="accent" aria-label="<?= $color ?>" value="<?= $hex ?>" <?= $color === 'Turquoise' ? 'checked' : '' ?>><span></span></label>
             <?php endforeach; ?></div></fieldset>
           <label for="style">Visual style</label>
           <select id="style"><option value="editorial">Editorial</option><option value="gallery">Gallery</option><option value="bold">Bold</option></select>
@@ -221,7 +221,7 @@ function platform_icon(string $name): string
             <button type="button" data-device="desktop" aria-pressed="true">Desktop</button><button type="button" data-device="mobile" aria-pressed="false">Mobile</button>
             <span class="picker-indicator" aria-hidden="true"></span>
           </div>
-          <div class="mini" data-style="editorial" data-device="desktop" style="--accent:#c9adff">
+          <div class="mini" data-style="editorial" data-device="desktop" style="--accent:#20A698">
             <div class="mini-head"><b id="mini-name">Atelier Nord</b><span aria-hidden="true"><i></i><i></i><i></i></span></div>
             <div class="mini-layout">
               <div class="mini-copy"><h3 id="mini-tag">Room for a different kind of work.</h3><span class="mini-cta">Explore spaces ↗</span></div>
@@ -308,6 +308,6 @@ function platform_icon(string $name): string
     <div><?php if ($platformUser): ?><a class="btn btn-ghost btn-small" href="account.php?theme=platform">Manage account ↗</a><?php else: ?><a class="btn btn-ghost btn-small" href="login.php?theme=platform&amp;next=platform">Account sign in ↗</a><?php endif; ?></div>
   </div>
 </footer>
-<?php $assistantContext = 'platform'; $assistantBusinessPublicId = ''; $assistantBusinessName = ''; $assistantAccent = '#ad91f4'; $assistantCsrf = auth_csrf_token(); require __DIR__ . '/templates/assistant-widget.php'; ?>
+<?php $assistantContext = 'platform'; $assistantBusinessPublicId = ''; $assistantBusinessName = ''; $assistantAccent = '#20A698'; $assistantCsrf = auth_csrf_token(); require __DIR__ . '/templates/assistant-widget.php'; ?>
 </body>
 </html>

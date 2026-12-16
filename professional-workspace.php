@@ -53,7 +53,7 @@ foreach ($assistantBusinessOptions as $assistantBusinessOption) {
     }
 }
 if ($assistantBusinessPublicId !== '' && $assistantBusinessName === '') foreach ($assistantBusinessOptions as $assistantBusinessOption) if (hash_equals((string)$assistantBusinessOption['public_id'], $assistantBusinessPublicId)) $assistantBusinessName = (string)$assistantBusinessOption['display_name'];
-$assistantAccent = '#ad91f4';
+$assistantAccent = '#20A698';
 $assistantCsrf = auth_csrf_token();
 $notice = (string)($_SESSION['professional_enrollment_notice'] ?? '');
 unset($_SESSION['professional_enrollment_notice']);
