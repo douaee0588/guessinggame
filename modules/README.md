@@ -22,7 +22,7 @@ modules/
     └── README.md           Documentation du module
 ```
 
-## État des 36 modules
+## État des 42 modules
 
 | Module | Service | SQL | PHP |
 |---|---|---|---|
@@ -62,6 +62,12 @@ modules/
 | [34-ai-assistant](34-ai-assistant/README.md) | Assistant IA | ✅ | ⏳ à faire |
 | [35-audit-log](35-audit-log/README.md) | Journal d'audit | ✅ | ⏳ à faire |
 | [36-analytics](36-analytics/README.md) | Statistiques : table journalière + vues prêtes à l'emploi | ✅ | ✅ complet |
+| [37-car-rental](37-car-rental/README.md) | Location de voitures | ✅ | ✅ complet |
+| [38-moroccan-food](38-moroccan-food/README.md) | Cuisine marocaine : plats traditionnels à commander (livraison, à emporter, événements) | ✅ | ✅ complet |
+| [39-private-chef](39-private-chef/README.md) | Chef à domicile | ✅ | ✅ complet |
+| [40-item-rental](40-item-rental/README.md) | Location de caftans et tenues, de vélos et scooters | ✅ | ✅ complet |
+| [41-experiences](41-experiences/README.md) | Cours de cuisine marocaine, excursions et guides | ✅ | ✅ complet |
+| [42-appointments](42-appointments/README.md) | Hammam et spa, studio photo, chauffeur privé | ✅ | ✅ complet |
 
 ## Installation
 
@@ -87,6 +93,34 @@ Les fichiers `NN-nom/schema.sql` sont la source de vérité. Après une modifica
 
 ```bash
 php modules/tools/build-schema.php
+```
+
+## Nouvelles activités
+
+Les modules 37 à 42 ajoutent douze **types d'entreprises** (dans `01-business-types`). Dans l'espace pro,
+le groupe **Activité** du menu n'affiche que les pages du type de l'entreprise choisie. Côté client, le menu
+propose **Réserver et commander** et **Mes commandes**.
+
+| Type (`type_key`) | Activité | Module | Pages pro |
+|---|---|---|---|
+| `car_rental` | Location de voitures | 37 | Flotte, Locations |
+| `moroccan_kitchen` | Cuisine marocaine | 38 | Menu, Commandes |
+| `wedding_caterer` | Traiteur de fêtes et mariages | 38 | Menu, Commandes |
+| `pastry_orders` | Pâtisserie marocaine sur commande | 38 | Menu, Commandes |
+| `private_chef` | Chef à domicile | 39 | Profil et menus, Demandes |
+| `outfit_rental` | Location de caftans et tenues | 40 | Articles et stock, Locations |
+| `bike_scooter` | Location de vélos et scooters | 40 | Articles et stock, Locations |
+| `cooking_class` | Cours de cuisine marocaine | 41 | Activités et séances, Participants |
+| `desert_tours` | Excursions et guides | 41 | Activités et séances, Participants |
+| `hammam_spa` | Hammam et spa | 42 | Prestations et horaires, Agenda |
+| `photo_studio` | Studio photo et d'enregistrement | 42 | Prestations et horaires, Agenda |
+| `driver_service` | Chauffeur privé et transferts aéroport | 42 | Prestations et horaires, Agenda |
+
+Pour donner une activité à une entreprise, changez son `business_type_id` :
+
+```sql
+UPDATE businesses SET business_type_id = (SELECT id FROM business_types WHERE type_key = 'hammam_spa')
+ WHERE public_id = '<uuid de l''entreprise>';
 ```
 
 ## Design

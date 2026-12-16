@@ -332,7 +332,7 @@ function module_h(string|int|float|null $value): string
 
 function module_format_money(string|float $amount, string $currency): string
 {
-    return number_format((float)$amount, 2, ',', ' ') . ' ' . $currency;
+    return number_format((float)$amount, 2, ',', "\u{00A0}") . "\u{00A0}" . $currency; // espaces insécables : le montant ne se coupe pas
 }
 
 /** Date UTC de la base → texte lisible dans le fuseau donné. */
@@ -353,4 +353,105 @@ function module_short_name(string $firstName, string $lastName): string
 {
     $initial = mb_substr(trim($lastName), 0, 1);
     return trim($firstName) . ($initial !== '' ? ' ' . mb_strtoupper($initial) . '.' : '');
+}
+
+/* ---------------------------------------------------------------------
+ * Dates locales, entreprises publiques et notifications
+ * (utilisés par les services 37 à 39 : voitures, cuisine, chef)
+ * ------------------------------------------------------------------- */
+
+/** « AAAA-MM-JJ HH:MM:SS » saisi dans le fuseau de l'entreprise → même format en UTC (stockage). */
+function module_local_to_utc(string $local, string $timeZone): string
+{
+    try { $tz = new DateTimeZone($timeZone); } catch (Throwable) { $tz = new DateTimeZone('UTC'); }
+    return (new DateTimeImmutable($local, $tz))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+}
+
+/** Date UTC de la base → valeur d'un champ datetime-local dans le fuseau donné. */
+function module_utc_to_local_input(?string $utc, string $timeZone): string
+{
+    if ($utc === null || $utc === '') return '';
+    try { $tz = new DateTimeZone($timeZone); } catch (Throwable) { $tz = new DateTimeZone('UTC'); }
+    return (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone($tz)->format('Y-m-d\TH:i');
+}
+
+/** Clé du type de l'entreprise (« coworking », « car_rental »…), mise en cache pour la requête. */
+function module_business_type_key(PDO $db, int $businessId): string
+{
+    static $cache = [];
+    if (!isset($cache[$businessId])) {
+        $query = $db->prepare('SELECT t.type_key FROM businesses b INNER JOIN business_types t ON t.id = b.business_type_id WHERE b.id = ?');
+        $query->execute([$businessId]);
+        $cache[$businessId] = (string)$query->fetchColumn();
+    }
+    return $cache[$businessId];
+}
+
+/**
+ * Entreprise visible par le public (approuvée et active), trouvée par son public_id.
+ * @return array{id:int,public_id:string,display_name:string,city:?string,time_zone:string,owner_user_id:int}|null
+ */
+function module_public_business(PDO $db, string $publicId): ?array
+{
+    if (!module_is_uuid($publicId)) return null;
+    $query = $db->prepare("SELECT id, public_id, display_name, city, time_zone, owner_user_id FROM businesses
+        WHERE public_id = ? AND verification_status = 'approved' AND operational_status = 'active'");
+    $query->execute([strtolower($publicId)]);
+    $row = $query->fetch(PDO::FETCH_ASSOC);
+    if (!$row) return null;
+    $row['id'] = (int)$row['id'];
+    $row['owner_user_id'] = (int)$row['owner_user_id'];
+    return $row;
+}
+
+/**
+ * Envoie une notification si le module 20 est installé. Ne fait jamais échouer
+ * l'action principale : une notification perdue vaut mieux qu'une commande perdue.
+ */
+function module_notify(PDO $db, int $userId, ?int $businessId, string $event, string $title, string $body, ?string $link = null): void
+{
+    if (!function_exists('notifications_notify') || !module_table_exists($db, 'in_app_notifications')) return;
+    try {
+        notifications_notify($db, $userId, $businessId, $event, $title, $body, $link);
+    } catch (Throwable) {
+        error_log('SYNKRA notification failed: ' . $event);
+    }
+}
+
+/** Valeur entière positive d'un identifiant envoyé en POST (sinon null). */
+function module_post_id(string $key): ?int
+{
+    $id = filter_var($_POST[$key] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    return $id === false ? null : $id;
+}
+
+/** Centimes (entiers) ↔ montant « 123.45 » : tous les calculs d'argent passent par là. */
+function module_cents(string|float|int|null $amount): int
+{
+    return (int)round((float)$amount * 100);
+}
+
+function module_from_cents(int $cents): string
+{
+    return number_format($cents / 100, 2, '.', '');
+}
+
+/** Fuseau horaire de l'entreprise (pour afficher les heures locales). */
+function module_business_time_zone(PDO $db, int $businessId): string
+{
+    static $cache = [];
+    if (!isset($cache[$businessId])) {
+        $query = $db->prepare('SELECT time_zone FROM businesses WHERE id = ?');
+        $query->execute([$businessId]);
+        $cache[$businessId] = (string)($query->fetchColumn() ?: 'UTC');
+    }
+    return $cache[$businessId];
+}
+
+/** Nom lisible du type de l'entreprise (« Traiteur de fêtes et mariages »…). */
+function module_business_type_name(PDO $db, int $businessId): string
+{
+    $query = $db->prepare('SELECT t.name FROM businesses b INNER JOIN business_types t ON t.id = b.business_type_id WHERE b.id = ?');
+    $query->execute([$businessId]);
+    return (string)$query->fetchColumn();
 }

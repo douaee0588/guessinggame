@@ -1,0 +1,155 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Module 40 — Location d'articles (client).
+ *   browse.php                              → boutiques (caftans et tenues, vélos et scooters)
+ *   browse.php?shop=<uuid>&start_date&end_date → articles libres sur ces dates
+ *   browse.php?shop=<uuid>&item=<uuid>…      → demande de location
+ */
+
+require_once __DIR__ . '/../_core/bootstrap.php';
+require_once __DIR__ . '/item_rental.php';
+
+$user = module_require_user('modules/40-item-rental/browse.php');
+$db = auth_db();
+$shopId = module_input($_GET, 'shop') ?? module_input($_POST, 'shop') ?? '';
+
+/* Boutiques ------------------------------------------------------------- */
+if ($shopId === '') {
+    $city = mb_substr(trim(module_input($_GET, 'city') ?? ''), 0, 100);
+    $shops = rental_shops($db, $city);
+    module_page_start('Louer pour un jour ou une semaine', ['area' => 'client', 'icon' => 'dress',
+        'subtitle' => 'Un caftan pour le mariage, une takchita pour le henné, un vélo ou un scooter pour explorer la ville.']);
+    ?>
+    <section class="module-card">
+      <form method="get" class="module-filters">
+        <div class="module-input-icon"><?= module_icon('location') ?><label class="module-sr-only" for="city">Ville</label>
+          <input id="city" name="city" maxlength="100" value="<?= module_h($city) ?>" placeholder="Votre ville"></div>
+        <button class="module-button" type="submit"><?= module_icon('search') ?>Chercher</button>
+      </form>
+    </section>
+    <?php if ($shops === []): ?>
+      <section class="module-card"><?= module_empty_state('dress', 'Aucune boutique trouvée', 'Essayez une autre ville.') ?></section>
+    <?php else: ?>
+      <div class="module-favorites">
+        <?php foreach ($shops as $i => $s): $outfit = rental_is_outfit_shop((string)$s['type_key']); ?>
+          <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
+            <div class="module-favorite-art" aria-hidden="true"><?= module_icon($outfit ? 'dress' : 'bike') ?><span class="module-art-label"><?= (int)$s['items'] ?> article(s)</span><i></i><i></i></div>
+            <div class="module-favorite-body">
+              <h2><?= module_h($s['display_name']) ?></h2>
+              <p class="module-meta"><?= module_h($s['type_name']) ?> · <?= module_icon('location') ?> <?= module_h((string)$s['city']) ?></p>
+              <div class="module-spread"><span class="module-favorite-price">dès <?= module_h(module_format_money((string)$s['from_price'], (string)$s['currency'])) ?> <span class="module-meta">/ jour</span></span>
+                <a class="module-button module-button-small" href="browse.php?shop=<?= module_h($s['public_id']) ?>">Voir<?= module_icon('arrow-right') ?></a></div>
+            </div>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    <?php endif;
+    module_page_end();
+    exit;
+}
+
+/* Une boutique ------------------------------------------------------------ */
+$business = module_public_business($db, $shopId);
+if (!$business) synkra_render_status_page(404, 'Boutique introuvable', 'Cette boutique n’existe pas ou n’est plus en ligne.', [['label' => 'Voir les boutiques', 'href' => 'browse.php']]);
+$outfit = rental_is_outfit_shop(module_business_type_key($db, $business['id']));
+$tz = (string)$business['time_zone'];
+$tomorrow = (new DateTimeImmutable('tomorrow', new DateTimeZone($tz)));
+$values = [
+    'start_date' => module_input($_GET, 'start_date') ?? $tomorrow->format('Y-m-d'),
+    'end_date' => module_input($_GET, 'end_date') ?? $tomorrow->modify($outfit ? '+1 day' : '+2 days')->format('Y-m-d'),
+    'quantity' => '1', 'item' => module_input($_GET, 'item') ?? '',
+];
+$errors = [];
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $values = array_merge($values, array_filter($_POST, 'is_string'));
+    try {
+        module_require_post_csrf();
+        if (!auth_rate_allowed('rental-book', (string)$user['id'], 15, 60)) throw new ModuleException('Trop de demandes en peu de temps. Réessayez dans un moment.', 429);
+        $bookingId = rental_book($db, (int)$user['id'], $business, $_POST);
+        module_audit($db, (int)$user['id'], $business['id'], 'rental.booking_requested', 'rental_item_booking', null, ['booking' => $bookingId]);
+        module_flash('notice', 'Demande envoyée à ' . $business['display_name'] . ' !');
+        module_redirect_after_post('mine.php');
+    } catch (ModuleException $e) {
+        $errors[] = $e->getMessage();
+    }
+}
+$periodErrors = [];
+[$start, $end, $days] = rental_read_period($values, $tz, $periodErrors);
+$items = rental_catalog($db, $business['id'], $start, $end);
+$chosen = null;
+foreach ($items as $item) if ($item['public_id'] === strtolower((string)$values['item'])) $chosen = $item;
+$value = static fn(string $key): string => (string)($values[$key] ?? '');
+$query = ['shop' => $business['public_id'], 'start_date' => $value('start_date'), 'end_date' => $value('end_date')];
+
+module_page_start($business['display_name'], ['area' => 'client', 'icon' => $outfit ? 'dress' : 'bike', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
+    'subtitle' => $outfit ? 'Choisissez vos dates : retrait la veille ou le jour même, retour le lendemain de la fête.' : 'Choisissez vos dates : le prix se compte par jour, retrait et retour compris.',
+    'back' => $chosen ? ['Tous les articles', 'browse.php?' . http_build_query($query)] : ['Toutes les boutiques', 'browse.php']]);
+?>
+<?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
+<?php if ($periodErrors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($periodErrors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
+
+<?php if (!$chosen): ?>
+  <section class="module-card">
+    <form method="get" class="module-filters"><input type="hidden" name="shop" value="<?= module_h($business['public_id']) ?>">
+      <div><label for="start_date">Retrait</label><input id="start_date" name="start_date" type="date" required value="<?= module_h($value('start_date')) ?>"></div>
+      <div><label for="end_date">Retour</label><input id="end_date" name="end_date" type="date" required value="<?= module_h($value('end_date')) ?>"></div>
+      <button class="module-button" type="submit"><?= module_icon('search') ?>Voir les disponibilités</button>
+      <span class="module-meta"><?= $days > 0 ? $days . ' jour(s)' : '' ?></span>
+    </form>
+  </section>
+  <?php if ($items === []): ?>
+    <section class="module-card"><?= module_empty_state($outfit ? 'dress' : 'bike', 'Rien à louer pour l’instant', 'Cette boutique prépare sa collection.') ?></section>
+  <?php else: ?>
+    <div class="module-favorites">
+      <?php foreach ($items as $i => $item): [$kindLabel, $kindIcon] = RENTAL_KINDS[$item['kind']]; $free = (int)$item['free']; ?>
+        <article class="module-favorite module-tone-<?= $i % 4 ?><?= $free > 0 ? '' : ' is-off' ?>" data-reveal>
+          <div class="module-favorite-art" aria-hidden="true"><?= module_icon($kindIcon) ?><span class="module-art-label"><?= module_h($kindLabel) ?></span><i></i><i></i></div>
+          <div class="module-favorite-body">
+            <div class="module-spread"><h2><?= module_h($item['name']) ?></h2><?= $start !== null ? ($free > 0 ? module_status($free . ' libre(s)', 'ok') : module_status('Déjà loué', 'off')) : '' ?></div>
+            <?php if ($item['description']): ?><p class="module-meta"><?= module_h($item['description']) ?></p><?php endif; ?>
+            <ul class="module-specs"><?php if ($item['size']): ?><li>Taille <?= module_h($item['size']) ?></li><?php endif; ?><?php if ($item['color']): ?><li><?= module_h($item['color']) ?></li><?php endif; ?><?php if ((int)$item['min_days'] > 1): ?><li><?= (int)$item['min_days'] ?> jours min.</li><?php endif; ?></ul>
+            <p class="module-favorite-price"><?= module_h(module_format_money((string)$item['daily_price'], (string)$item['currency'])) ?> <span class="module-meta">/ jour<?= $days > 0 ? ' · ' . module_h(module_format_money(module_from_cents($days * module_cents($item['daily_price'])), (string)$item['currency'])) . ' au total' : '' ?></span></p>
+            <?php if ($free > 0 && $start !== null): ?><a class="module-button module-button-small" href="browse.php?<?= module_h(http_build_query($query + ['item' => $item['public_id']])) ?>">Réserver<?= module_icon('arrow-right') ?></a><?php endif; ?>
+          </div>
+        </article>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+
+<?php else: [$kindLabel] = RENTAL_KINDS[$chosen['kind']]; ?>
+  <form method="post" id="rental-booking" class="module-checkout">
+    <section class="module-card">
+      <?= module_form_tokens() ?><input type="hidden" name="shop" value="<?= module_h($business['public_id']) ?>"><input type="hidden" name="item" value="<?= module_h($chosen['public_id']) ?>">
+      <h2><?= module_icon(RENTAL_KINDS[$chosen['kind']][1]) ?><?= module_h($chosen['name']) ?></h2>
+      <p class="module-meta"><?= module_h($kindLabel) ?><?= $chosen['size'] ? ' · taille ' . module_h($chosen['size']) : '' ?><?= $chosen['color'] ? ' · ' . module_h($chosen['color']) : '' ?></p>
+      <?php if ($chosen['description']): ?><p><?= module_h($chosen['description']) ?></p><?php endif; ?>
+      <div class="module-row module-form-spaced">
+        <div><label for="start_date">Retrait</label><input id="start_date" name="start_date" type="date" required value="<?= module_h($value('start_date')) ?>"></div>
+        <div><label for="end_date">Retour</label><input id="end_date" name="end_date" type="date" required value="<?= module_h($value('end_date')) ?>"></div>
+        <div><label for="quantity">Quantité</label><input id="quantity" name="quantity" type="number" min="1" max="<?= max(1, (int)$chosen['free']) ?>" required value="<?= module_h($value('quantity')) ?>"></div>
+      </div>
+      <div class="module-form module-form-spaced">
+        <label for="contact_phone">Téléphone</label><input id="contact_phone" name="contact_phone" type="tel" maxlength="30" required autocomplete="tel" value="<?= module_h($value('contact_phone')) ?>">
+        <?php if ((int)$chosen['needs_license'] === 1): ?><label for="license_number">Numéro de permis</label><input id="license_number" class="module-upper" name="license_number" maxlength="40" required value="<?= module_h($value('license_number')) ?>"><?php endif; ?>
+        <label for="notes">Remarques <span class="module-optional">(facultatif)</span></label>
+        <textarea id="notes" name="notes" rows="2" maxlength="500" placeholder="<?= $outfit ? 'Occasion, retouches souhaitées, essayage…' : 'Taille du cycliste, siège enfant…' ?>"><?= module_h($value('notes')) ?></textarea>
+      </div>
+    </section>
+    <aside>
+      <section class="module-card">
+        <h2><?= module_icon('tag') ?>Votre prix</h2>
+        <dl class="module-summary">
+          <div><dt>Prix par jour</dt><dd><?= module_h(module_format_money((string)$chosen['daily_price'], (string)$chosen['currency'])) ?></dd></div>
+          <div><dt>Durée</dt><dd><?= $days > 0 ? $days . ' jour(s)' : '—' ?></dd></div>
+          <div class="is-total"><dt>Total (1 exemplaire)</dt><dd><?= module_h(module_format_money(module_from_cents(max(1, $days) * module_cents($chosen['daily_price'])), (string)$chosen['currency'])) ?></dd></div>
+        </dl>
+        <ul class="module-specs"><li>Caution : <?= module_h(module_format_money((string)$chosen['deposit'], (string)$chosen['currency'])) ?> par exemplaire</li><li><?= (int)$chosen['free'] ?> libre(s) sur ces dates</li></ul>
+        <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('send') ?>Envoyer la demande</button></div>
+        <p class="module-hint">La boutique confirme puis vous attend au retrait. Paiement et caution sur place.</p>
+      </section>
+    </aside>
+  </form>
+<?php endif;
+module_page_end();
