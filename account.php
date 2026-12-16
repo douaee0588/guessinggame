@@ -65,11 +65,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!auth_verify_csrf()) {
         $errors[] = 'Your security token expired. Reload the page and try again.';
     } else {
-        $action = (string)($_POST['account_action'] ?? '');
+        $action = (is_string($_POST['account_action'] ?? null) ? $_POST['account_action'] : '');
         try {
             if ($action === 'delete_account') {
-                $currentPassword = (string)($_POST['delete_password'] ?? '');
-                $confirmation = strtoupper(trim((string)($_POST['delete_confirmation'] ?? '')));
+                $currentPassword = (is_string($_POST['delete_password'] ?? null) ? $_POST['delete_password'] : '');
+                $confirmation = strtoupper(trim((is_string($_POST['delete_confirmation'] ?? null) ? $_POST['delete_confirmation'] : '')));
                 if ($currentPassword === '') $errors[] = 'Enter your current password to continue.';
                 if ($confirmation !== 'DELETE') $errors[] = 'Type DELETE exactly to confirm account deletion.';
                 if (empty($_POST['confirm_delete'])) $errors[] = 'Confirm that you understand this action is permanent.';
@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         auth_redirect('login.php');
                     }
                 }            } elseif ($action === 'save_profile') {
-                foreach ($profile as $key => $_) $profile[$key] = trim((string)($_POST[$key] ?? ''));
+                foreach ($profile as $key => $_) $profile[$key] = trim(is_string($_POST[$key] ?? null) ? $_POST[$key] : '');
                 if ($profile['first_name'] === '' || mb_strlen($profile['first_name']) > 100) $errors[] = 'Enter a first name up to 100 characters.';
                 if ($profile['last_name'] === '' || mb_strlen($profile['last_name']) > 100) $errors[] = 'Enter a last name up to 100 characters.';
                 if (!filter_var($profile['email'], FILTER_VALIDATE_EMAIL) || strlen($profile['email']) > 190) $errors[] = 'Enter a valid email address.';
@@ -143,9 +143,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
             } elseif ($action === 'change_password') {
-                $currentPassword = (string)($_POST['current_password'] ?? '');
-                $newPassword = (string)($_POST['new_password'] ?? '');
-                $confirmPassword = (string)($_POST['confirm_password'] ?? '');
+                $currentPassword = (is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '');
+                $newPassword = (is_string($_POST['new_password'] ?? null) ? $_POST['new_password'] : '');
+                $confirmPassword = (is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '');
                 if (!password_verify($currentPassword, (string)$account['password_hash'])) $errors[] = 'Your current password is incorrect.';
                 if ($passwordError = auth_password_error($newPassword)) $errors[] = $passwordError;
                 if ($newPassword !== $confirmPassword) $errors[] = 'The new passwords do not match.';

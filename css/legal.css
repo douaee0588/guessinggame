@@ -1,0 +1,23 @@
+/* SYNKRA — pages légales (legal/*.php). Lisible avant tout, clair et sombre. */
+:root { --bg: #f6f4fb; --card: #fff; --ink: #1d1830; --muted: #625b78; --line: #e4e0ef; --accent: #6d4fd6; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d0b1a; --card: #161229; --ink: #f1eefa; --muted: #aaa3c2; --line: #2a2444; --accent: #c9adff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+.legal-top { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; align-items: center; justify-content: space-between; padding: 1rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid var(--line); background: var(--card); }
+.legal-brand { font-weight: 800; letter-spacing: .2em; text-decoration: none; color: var(--ink); }
+.legal-top nav { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .92rem; }
+.legal-top nav a { text-decoration: none; color: var(--muted); }
+.legal-top nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.legal-page { width: min(46rem, calc(100% - 2rem)); margin: 2.5rem auto; padding: 2rem clamp(1.2rem, 4vw, 2.5rem); background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+.legal-page h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.2; }
+.legal-page h2 { margin: 2rem 0 .5rem; font-size: 1.15rem; }
+.legal-updated { margin: .3rem 0 1.5rem; color: var(--muted); font-size: .9rem; }
+.legal-page table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: .5rem 0; }
+.legal-page th, .legal-page td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
+.legal-page th { color: var(--muted); font-weight: 600; }
+.legal-facts { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1.5rem; }
+.legal-facts dt { color: var(--muted); }
+.legal-facts dd { margin: 0; }
+.legal-foot { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 1rem 2.5rem; }
+@media (max-width: 560px) { .legal-page table, .legal-page thead, .legal-page tbody, .legal-page tr, .legal-page td { display: block; } .legal-page thead { display: none; } .legal-page tr { padding: .5rem 0; border-bottom: 1px solid var(--line); } .legal-page td { border: 0; padding: .15rem 0; } .legal-page td:first-child { font-weight: 600; } .legal-facts { grid-template-columns: 1fr; gap: .1rem; } .legal-facts dd { margin-bottom: .6rem; } }

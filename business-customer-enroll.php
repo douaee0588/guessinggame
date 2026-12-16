@@ -31,7 +31,7 @@ $membershipStatus = business_customer_status($db, (int)$user['id'], (int)$busine
 $errors = [];
 $notice = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($businessPublicId, strtolower(trim((string)($_POST['business_public_id'] ?? ''))))) {
+    if (!hash_equals($businessPublicId, strtolower(trim((is_string($_POST['business_public_id'] ?? null) ? $_POST['business_public_id'] : ''))))) {
         $errors[] = 'The business context changed. Reload this page and try again.';
     } elseif (!auth_verify_csrf()) {
         $errors[] = 'Your security token expired. Reload the page and try again.';

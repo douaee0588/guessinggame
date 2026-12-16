@@ -1,0 +1,51 @@
+# Vérifications automatiques à chaque envoi sur GitHub et à chaque pull request.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP, JavaScript et tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, pdo_mysql, mbstring
+          coverage: none
+      - name: Syntaxe PHP
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+      - name: Syntaxe JavaScript
+        run: find . -name '*.js' -not -path './node_modules/*' -print0 | xargs -0 -n1 node --check
+      - name: Tests des règles métier
+        run: php tests/run.php
+      - name: Le SQL combiné est à jour
+        run: |
+          php modules/tools/build-schema.php
+          git diff --exit-code database/services_extension.sql || { echo "Lancez php modules/tools/build-schema.php puis envoyez le fichier."; exit 1; }
+
+  sql:
+    name: Installation du SQL sur MariaDB
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: test
+          MARIADB_DATABASE: synkra_test
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tables du cœur (version de test)
+        run: mysql -h127.0.0.1 -uroot -ptest synkra_test < tests/fixtures/core_stub.sql
+      - name: Services, deux fois de suite (le script doit être ré-exécutable)
+        run: |
+          mysql -h127.0.0.1 -uroot -ptest --default-character-set=utf8mb4 synkra_test < database/services_extension.sql
+          mysql -h127.0.0.1 -uroot -ptest --default-character-set=utf8mb4 synkra_test < database/services_extension.sql

@@ -38,6 +38,7 @@ Desktop.ini
 *.sql
 !database/*.sql
 !modules/*/schema.sql
+!tests/fixtures/*.sql
 
 # Academic report compilation artifacts
 *.aux

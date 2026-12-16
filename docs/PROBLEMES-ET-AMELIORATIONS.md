@@ -18,6 +18,23 @@ Chaque point indique **où** se trouve le problème, **pourquoi** il est gênant
 
 ---
 
+## État des corrections (16 décembre 2026)
+
+| Point | État |
+|---|---|
+| 3.1 Dépôt incomplet (`backend/`, `templates/`, `assets/`, `admin/`, `install.sql`) | ⏳ à envoyer depuis ton ordinateur |
+| 3.2 `makefile` et `guessinggame.sh` | ✅ supprimés |
+| 3.3 Connexion qui révèle les e-mails | ✅ corrigé dans `login.php` (mot de passe toujours vérifié) |
+| 3.4 Pages légales | ✅ `legal/terms.php`, `privacy.php`, `cookies.php`, `notice.php` — informations de la société à compléter |
+| 3.5 Compte `root` | ✅ `database/create_app_user.sql` et avertissement dans `.env.example` |
+| 3.6 Protection des dossiers | ✅ `.htaccess` renforcé (marche aussi sans `mod_rewrite`), règles Nginx dans `docs/DEPLOIEMENT.md` ; dossier `public/` séparé à faire |
+| 3.7 Paramètres d'URL | ✅ 32 lectures vérifiées dans 7 pages |
+| 3.8 Tests automatiques | ✅ `tests/run.php` (30 vérifications) et `.github/workflows/tests.yml` |
+| 3.9 Lignes trop longues | ⏳ à faire avec `templates/` |
+| 3.10 JavaScript dans le HTML | ⏳ à faire (pages légales et modules : déjà sans script en ligne) |
+| 3.11 Site en anglais | ⏳ à faire |
+| 3.12 « Coming soon » | ✅ Food et Services disponibles sur `platform.php` ; reste `business-onboarding.php` (modèles de site) |
+
 ## 1. Résumé
 
 | Priorité | Problème | Fichier(s) |

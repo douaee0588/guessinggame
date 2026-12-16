@@ -10,7 +10,7 @@ $authBusiness = $authContext['business'];
 $platformTheme = $authTheme === 'platform';
 $errors = [];
 $notice = '';
-$token = (string)($_POST['token'] ?? $_GET['token'] ?? '');
+$token = (is_string($_POST['token'] ?? null) ? $_POST['token'] : (is_string($_GET['token'] ?? null) ? $_GET['token'] : ''));
 $tokenFormatValid = preg_match('/^[a-f0-9]{64}$/', $token) === 1;
 $resetAccount = null;
 $db = null;
@@ -37,8 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!$tokenFormatValid || !$resetAccount) {
         $errors[] = 'This reset link is invalid, expired, or already used. Request a new link.';
     } else {
-        $password = (string)($_POST['password'] ?? '');
-        $confirmation = (string)($_POST['password_confirm'] ?? '');
+        $password = (is_string($_POST['password'] ?? null) ? $_POST['password'] : '');
+        $confirmation = (is_string($_POST['password_confirm'] ?? null) ? $_POST['password_confirm'] : '');
         if ($passwordError = auth_password_error($password)) $errors[] = $passwordError;
         if ($password !== $confirmation) $errors[] = 'Passwords do not match.';
         if (!$errors) {

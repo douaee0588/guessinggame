@@ -15,7 +15,7 @@ $notice = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = strtolower(trim((string)($_POST['email'] ?? '')));
+    $email = strtolower(trim((is_string($_POST['email'] ?? null) ? $_POST['email'] : '')));
     if (!auth_verify_csrf()) {
         $errors[] = 'Your security token expired. Reload the page and try again.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
