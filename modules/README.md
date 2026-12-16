@@ -22,7 +22,7 @@ modules/
     └── README.md           Documentation du module
 ```
 
-## État des 36 modules
+## État des 39 modules
 
 | Module | Service | SQL | PHP |
 |---|---|---|---|
@@ -62,6 +62,9 @@ modules/
 | [34-ai-assistant](34-ai-assistant/README.md) | Assistant IA | ✅ | ⏳ à faire |
 | [35-audit-log](35-audit-log/README.md) | Journal d'audit | ✅ | ⏳ à faire |
 | [36-analytics](36-analytics/README.md) | Statistiques : table journalière + vues prêtes à l'emploi | ✅ | ✅ complet |
+| [37-car-rental](37-car-rental/README.md) | Location de voitures | ✅ | ✅ complet |
+| [38-moroccan-food](38-moroccan-food/README.md) | Cuisine marocaine : plats traditionnels à commander (livraison, à emporter, événements) | ✅ | ✅ complet |
+| [39-private-chef](39-private-chef/README.md) | Chef à domicile | ✅ | ✅ complet |
 
 ## Installation
 
@@ -88,6 +91,26 @@ Les fichiers `NN-nom/schema.sql` sont la source de vérité. Après une modifica
 ```bash
 php modules/tools/build-schema.php
 ```
+
+## Nouvelles activités : voitures, cuisine marocaine, chef à domicile
+
+Les modules 37, 38 et 39 ajoutent trois **types d'entreprises** (dans `01-business-types`) :
+`car_rental`, `moroccan_kitchen` et `private_chef`. Dans l'espace pro, le groupe **Activité** du menu
+n'affiche que les pages du type de l'entreprise choisie (Flotte et Locations, Menu et Commandes,
+ou Profil et menus et Demandes). Côté client, le menu propose toujours **Réserver et commander**
+(louer une voiture, cuisine marocaine, chef à domicile) et **Mes commandes**.
+
+Pour créer une agence, une cuisine ou un chef, donnez à l'entreprise le bon `business_type_id` :
+
+```sql
+UPDATE businesses SET business_type_id = (SELECT id FROM business_types WHERE type_key = 'car_rental')
+ WHERE public_id = '<uuid de l''entreprise>';
+```
+
+D'autres activités sont déjà préparées (inactives) dans `01-business-types` pour la suite :
+traiteur de fêtes et mariages, pâtisserie marocaine sur commande, cours de cuisine marocaine,
+hammam et spa, location de caftans et tenues, excursions et guides, location de vélos et scooters,
+studio photo, chauffeur privé et transferts aéroport.
 
 ## Design
 

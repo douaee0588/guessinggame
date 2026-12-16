@@ -193,6 +193,12 @@ function module_nav_groups(string $area, ?array $business): array
     }
 
     if ($area === 'pro') {
+        // Les pages propres à une activité (voitures, cuisine, chef) n'apparaissent
+        // que pour les entreprises de ce type.
+        $type = '';
+        if ($business) {
+            try { $type = module_business_type_key(auth_db(), (int)$business['id']); } catch (Throwable) { $type = ''; }
+        }
         $groups = [
             'Pilotage' => [
                 $external('professional-workspace.php', 'Espace pro', 'home'),
@@ -202,6 +208,20 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('21-crm', 'customers.php', 'Clients', 'users', $query, ['customer.php']),
                 $item('14-reviews', 'manage.php', 'Avis', 'star', $query),
                 $item('12-promo-codes', 'manage.php', 'Codes promo', 'tag', $query),
+            ],
+            'Activité' => [
+                ...($type === 'car_rental' ? [
+                    $item('37-car-rental', 'fleet.php', 'Flotte', 'car', $query),
+                    $item('37-car-rental', 'rentals.php', 'Locations', 'key', $query),
+                ] : []),
+                ...($type === 'moroccan_kitchen' ? [
+                    $item('38-moroccan-food', 'menu.php', 'Menu', 'tajine', $query),
+                    $item('38-moroccan-food', 'orders.php', 'Commandes', 'cart', $query),
+                ] : []),
+                ...($type === 'private_chef' ? [
+                    $item('39-private-chef', 'chef.php', 'Profil et menus', 'chef', $query),
+                    $item('39-private-chef', 'bookings.php', 'Demandes', 'calendar', $query),
+                ] : []),
             ],
             'Communication' => [
                 $item('20-notifications', 'reminders.php', 'Rappels', 'clock', $query),
@@ -216,13 +236,23 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('15-favorites', 'index.php', 'Favoris', 'heart'),
                 $item('14-reviews', 'mine.php', 'Mes avis', 'star', [], ['write.php']),
             ],
+            'Réserver et commander' => [
+                $item('37-car-rental', 'search.php', 'Louer une voiture', 'car', [], ['book.php']),
+                $item('38-moroccan-food', 'order.php', 'Cuisine marocaine', 'tajine'),
+                $item('39-private-chef', 'book.php', 'Chef à domicile', 'chef'),
+            ],
+            'Mes commandes' => [
+                $item('37-car-rental', 'mine.php', 'Mes locations', 'key'),
+                $item('38-moroccan-food', 'mine.php', 'Mes repas', 'cart'),
+                $item('39-private-chef', 'mine.php', 'Mes chefs', 'calendar'),
+            ],
             'Messages' => [
                 $item('20-notifications', 'index.php', 'Notifications', 'bell', [], [], $unread),
                 $item('20-notifications', 'preferences.php', 'Préférences', 'sliders'),
             ],
         ];
     }
-    return array_map(static fn(array $items): array => array_values(array_filter($items)), $groups);
+    return array_filter(array_map(static fn(array $items): array => array_values(array_filter($items)), $groups));
 }
 
 function module_nav_icon_for(array $groups, string $current): ?string
@@ -270,6 +300,18 @@ function module_icon_paths(): array
         'sparkle' => '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
         'send' => '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
         'filter' => '<path d="M22 3H2l8 9.46V19l4 2v-8.54z"/>',
+        'car' => '<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5"/>',
+        'utensils' => '<path d="M4 2v7a3 3 0 0 0 3 3v10M10 2v7a3 3 0 0 1-3 3M7 2v6"/><path d="M17 22V2c2.5 1.5 4 4 4 8h-4"/>',
+        'chef' => '<path d="M6 13.9A4 4 0 0 1 7.5 6a5 5 0 0 1 9 0A4 4 0 0 1 18 13.9V21H6z"/><path d="M6 17h12"/>',
+        'tajine' => '<path d="M12 3v2"/><path d="M12 5c-3 3-6 7-7 11h14c-1-4-4-8-7-11z"/><path d="M2 16h20l-2 4H4z"/>',
+        'truck' => '<path d="M1 4h14v12H1zM15 8h4l3 4v4h-7"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>',
+        'location' => '<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+        'flame' => '<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 2-5 5-5 8a7 7 0 0 0 7 7z"/>',
+        'leaf' => '<path d="M11 20A7 7 0 0 1 4 13c0-6 6-10 16-10 0 10-4 16-9 17z"/><path d="M4 21c3-6 7-9 12-11"/>',
+        'key' => '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M14 9l2 2"/>',
+        'gauge' => '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0z"/>',
+        'cart' => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"/>',
+        'ban' => '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
     ];
 }
 

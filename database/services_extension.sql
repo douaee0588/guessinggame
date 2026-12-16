@@ -54,6 +54,9 @@
 --   34-ai-assistant
 --   35-audit-log
 --   36-analytics
+--   37-car-rental
+--   38-moroccan-food
+--   39-private-chef
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -79,6 +82,12 @@ ALTER TABLE business_types
   ADD COLUMN IF NOT EXISTS icon VARCHAR(40) NULL,
   ADD COLUMN IF NOT EXISTS sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 100;
 
+-- Modes ajoutés pour les services 37 à 39 (location de voitures, commande de
+-- repas, chef à domicile). MODIFY est sans effet si la colonne est déjà à jour.
+ALTER TABLE business_types
+  MODIFY COLUMN booking_mode ENUM('time_slot','service_appointment','class_session','nightly_stay','rental','table',
+      'vehicle_rental','food_order','chef_booking') NOT NULL DEFAULT 'time_slot' COMMENT 'Comment ce type de commerce réserve';
+
 -- Si votre table business_types a d'autres colonnes NOT NULL sans valeur par
 -- défaut (label, description…), ajoutez-les à cet INSERT.
 INSERT IGNORE INTO business_types (type_key, name, is_active, booking_mode, default_template_key, icon, sort_order) VALUES
@@ -93,6 +102,25 @@ INSERT IGNORE INTO business_types (type_key, name, is_active, booking_mode, defa
   ('restaurant',    'Restaurant',                 0, 'table',               'food',        'utensils', 100);
 UPDATE business_types SET booking_mode='time_slot', default_template_key='reservation', sort_order=10
  WHERE type_key='coworking';
+
+-- Nouveaux services avec leurs pages (modules 37, 38 et 39) : actifs.
+INSERT IGNORE INTO business_types (type_key, name, is_active, booking_mode, default_template_key, icon, sort_order) VALUES
+  ('car_rental',       'Location de voitures',               1, 'vehicle_rental', 'car_rental', 'car',      110),
+  ('moroccan_kitchen', 'Cuisine marocaine (plats à commander)', 1, 'food_order',  'food',       'tajine',   120),
+  ('private_chef',     'Chef à domicile',                    1, 'chef_booking',   'chef',       'chef',     130);
+
+-- Idées d'activités pour la suite : préparées mais inactives (is_active = 0)
+-- tant que leurs pages n'existent pas.
+INSERT IGNORE INTO business_types (type_key, name, is_active, booking_mode, default_template_key, icon, sort_order) VALUES
+  ('wedding_caterer',  'Traiteur de fêtes et mariages',      0, 'food_order',          'food',        'utensils', 140),
+  ('pastry_orders',    'Pâtisserie marocaine sur commande',  0, 'food_order',          'food',        'cake',     150),
+  ('cooking_class',    'Cours de cuisine marocaine',         0, 'class_session',       'classes',     'chef',     160),
+  ('hammam_spa',       'Hammam et spa',                      0, 'service_appointment', 'appointment', 'spa',      170),
+  ('outfit_rental',    'Location de caftans et tenues',      0, 'rental',              'rental',      'dress',    180),
+  ('desert_tours',     'Excursions et guides',               0, 'class_session',       'classes',     'map',      190),
+  ('bike_scooter',     'Location de vélos et scooters',      0, 'vehicle_rental',      'car_rental',  'bike',     200),
+  ('photo_studio',     'Studio photo et d''enregistrement',  0, 'time_slot',           'reservation', 'camera',   210),
+  ('driver_service',   'Chauffeur privé et transferts aéroport', 0, 'service_appointment', 'appointment', 'car',  220);
 
 -- =====================================================================
 -- Module 02 — Équipe de l'entreprise (plusieurs membres par entreprise)
@@ -1902,3 +1930,337 @@ SELECT business_id,
 FROM reviews
 WHERE status = 'published'
 GROUP BY business_id;
+
+-- =====================================================================
+-- Module 37 — Location de voitures
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : 01-business-types
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- Toutes les dates sont en UTC ; les montants en DECIMAL (jamais FLOAT).
+-- =====================================================================
+
+-- Flotte de l'agence
+CREATE TABLE IF NOT EXISTS car_rental_vehicles (
+  id                  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id           CHAR(36) NOT NULL,
+  business_id         INT UNSIGNED NOT NULL,
+  brand               VARCHAR(60) NOT NULL COMMENT 'Dacia, Renault, Toyota…',
+  model               VARCHAR(60) NOT NULL,
+  model_year          SMALLINT UNSIGNED NULL,
+  category            ENUM('city','sedan','suv','4x4','van','luxury','utility') NOT NULL DEFAULT 'city',
+  transmission        ENUM('manual','automatic') NOT NULL DEFAULT 'manual',
+  fuel                ENUM('petrol','diesel','hybrid','electric') NOT NULL DEFAULT 'diesel',
+  seats               TINYINT UNSIGNED NOT NULL DEFAULT 5,
+  has_air_conditioning TINYINT(1) NOT NULL DEFAULT 1,
+  plate_number        VARCHAR(20) NOT NULL COMMENT 'Visible par l''agence seulement',
+  mileage_km          INT UNSIGNED NOT NULL DEFAULT 0,
+  daily_price         DECIMAL(10,2) NOT NULL,
+  deposit_amount      DECIMAL(10,2) NOT NULL DEFAULT 0 COMMENT 'Caution bloquée à la prise du véhicule',
+  currency            CHAR(3) NOT NULL DEFAULT 'MAD',
+  included_km_per_day SMALLINT UNSIGNED NULL COMMENT 'NULL = kilométrage illimité',
+  min_driver_age      TINYINT UNSIGNED NOT NULL DEFAULT 21,
+  min_license_years   TINYINT UNSIGNED NOT NULL DEFAULT 2,
+  city                VARCHAR(100) NULL,
+  status              ENUM('available','maintenance','retired') NOT NULL DEFAULT 'available',
+  created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_car_vehicles_public (public_id),
+  UNIQUE KEY uq_car_vehicles_plate (business_id, plate_number),
+  KEY idx_car_vehicles_search (status, city, category),
+  CONSTRAINT fk_car_vehicles_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+  CONSTRAINT chk_car_vehicles_price CHECK (daily_price > 0 AND deposit_amount >= 0),
+  CONSTRAINT chk_car_vehicles_seats CHECK (seats BETWEEN 1 AND 30)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Options et frais de l'agence (une ligne par entreprise ; NULL = option non proposée)
+CREATE TABLE IF NOT EXISTS car_rental_settings (
+  business_id            INT UNSIGNED PRIMARY KEY,
+  currency               CHAR(3) NOT NULL DEFAULT 'MAD',
+  gps_per_day            DECIMAL(10,2) NULL,
+  child_seat_per_day     DECIMAL(10,2) NULL,
+  extra_driver_per_day   DECIMAL(10,2) NULL,
+  full_insurance_per_day DECIMAL(10,2) NULL COMMENT 'Assurance tous risques sans franchise',
+  airport_fee            DECIMAL(10,2) NULL COMMENT 'Remise du véhicule à l''aéroport',
+  hotel_delivery_fee     DECIMAL(10,2) NULL COMMENT 'Livraison à l''hôtel ou à domicile',
+  min_rental_days        TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  min_notice_hours       SMALLINT UNSIGNED NOT NULL DEFAULT 4 COMMENT 'Délai minimum avant la prise',
+  updated_at             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_car_settings_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Réservations de véhicules
+CREATE TABLE IF NOT EXISTS car_rental_bookings (
+  id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id         CHAR(36) NOT NULL,
+  business_id       INT UNSIGNED NOT NULL,
+  vehicle_id        INT UNSIGNED NOT NULL,
+  client_user_id    INT UNSIGNED NOT NULL,
+  pickup_at         DATETIME NOT NULL,
+  return_at         DATETIME NOT NULL,
+  rental_days       SMALLINT UNSIGNED NOT NULL,
+  pickup_place      ENUM('agency','airport','hotel') NOT NULL DEFAULT 'agency',
+  delivery_address  VARCHAR(255) NULL COMMENT 'Hôtel, adresse ou numéro de vol',
+  driver_name       VARCHAR(150) NOT NULL,
+  driver_birth_date DATE NOT NULL,
+  license_number    VARCHAR(40) NOT NULL,
+  license_issued_on DATE NOT NULL,
+  contact_phone     VARCHAR(30) NOT NULL,
+  extras_json       TEXT NULL COMMENT 'Options choisies avec leur prix au moment de la réservation',
+  daily_price       DECIMAL(10,2) NOT NULL COMMENT 'Prix figé au moment de la réservation',
+  rental_amount     DECIMAL(10,2) NOT NULL,
+  extras_amount     DECIMAL(10,2) NOT NULL DEFAULT 0,
+  total_price       DECIMAL(10,2) NOT NULL,
+  deposit_amount    DECIMAL(10,2) NOT NULL DEFAULT 0,
+  currency          CHAR(3) NOT NULL,
+  status            ENUM('pending','confirmed','picked_up','returned','cancelled','refused') NOT NULL DEFAULT 'pending',
+  mileage_out       INT UNSIGNED NULL,
+  mileage_in        INT UNSIGNED NULL,
+  agency_note       VARCHAR(500) NULL,
+  created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_car_bookings_public (public_id),
+  KEY idx_car_bookings_vehicle_period (vehicle_id, status, pickup_at, return_at),
+  KEY idx_car_bookings_business (business_id, status, pickup_at),
+  KEY idx_car_bookings_client (client_user_id, pickup_at),
+  CONSTRAINT fk_car_bookings_business FOREIGN KEY (business_id) REFERENCES businesses(id),
+  CONSTRAINT fk_car_bookings_vehicle FOREIGN KEY (vehicle_id) REFERENCES car_rental_vehicles(id),
+  CONSTRAINT fk_car_bookings_client FOREIGN KEY (client_user_id) REFERENCES users(id),
+  CONSTRAINT chk_car_bookings_period CHECK (return_at > pickup_at),
+  CONSTRAINT chk_car_bookings_mileage CHECK (mileage_in IS NULL OR mileage_out IS NULL OR mileage_in >= mileage_out)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================================
+-- Module 38 — Cuisine marocaine : plats traditionnels à commander
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : 01-business-types
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- Trois façons de commander : livraison, à emporter, ou pour un événement
+-- (fête, mariage, ftour de Ramadan…) avec un délai de préparation.
+-- =====================================================================
+
+-- Réglages de la cuisine (une ligne par entreprise)
+CREATE TABLE IF NOT EXISTS food_kitchen_settings (
+  business_id           INT UNSIGNED PRIMARY KEY,
+  is_open               TINYINT(1) NOT NULL DEFAULT 1 COMMENT '0 = commandes suspendues',
+  accepts_delivery      TINYINT(1) NOT NULL DEFAULT 1,
+  accepts_pickup        TINYINT(1) NOT NULL DEFAULT 1,
+  accepts_events        TINYINT(1) NOT NULL DEFAULT 1,
+  currency              CHAR(3) NOT NULL DEFAULT 'MAD',
+  delivery_fee          DECIMAL(10,2) NOT NULL DEFAULT 0,
+  free_delivery_from    DECIMAL(10,2) NULL COMMENT 'Livraison offerte à partir de ce montant',
+  min_order_amount      DECIMAL(10,2) NOT NULL DEFAULT 0,
+  prep_minutes          SMALLINT UNSIGNED NOT NULL DEFAULT 45 COMMENT 'Délai minimum d''une commande normale',
+  event_min_notice_hours SMALLINT UNSIGNED NOT NULL DEFAULT 48,
+  event_min_guests      SMALLINT UNSIGNED NOT NULL DEFAULT 10,
+  delivery_area         VARCHAR(255) NULL COMMENT 'Quartiers ou villes livrés (texte libre)',
+  updated_at            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_food_settings_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Carte : les plats de chaque cuisine
+CREATE TABLE IF NOT EXISTS food_dishes (
+  id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id        CHAR(36) NOT NULL,
+  business_id      INT UNSIGNED NOT NULL,
+  name             VARCHAR(120) NOT NULL,
+  description      VARCHAR(500) NULL,
+  category         ENUM('soup','salad','starter','tajine','couscous','grill','pastilla','bread','pastry','drink','platter') NOT NULL,
+  region           VARCHAR(60) NULL COMMENT 'Fès, Marrakech, Rif, Souss…',
+  price            DECIMAL(10,2) NOT NULL,
+  serves           TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Nombre de personnes pour une portion',
+  min_notice_hours SMALLINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Ex. 24 h pour un méchoui ou une tanjia',
+  is_vegetarian    TINYINT(1) NOT NULL DEFAULT 0,
+  spice_level      TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '0 doux à 3 très relevé',
+  is_available     TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order       SMALLINT UNSIGNED NOT NULL DEFAULT 100,
+  created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_food_dishes_public (public_id),
+  UNIQUE KEY uq_food_dishes_name (business_id, name),
+  KEY idx_food_dishes_menu (business_id, is_available, category, sort_order),
+  CONSTRAINT fk_food_dishes_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+  CONSTRAINT chk_food_dishes_price CHECK (price > 0),
+  CONSTRAINT chk_food_dishes_spice CHECK (spice_level <= 3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Catalogue partagé des classiques marocains : une cuisine peut les importer en un clic
+-- puis ajuster le prix. Les prix sont des suggestions en MAD.
+CREATE TABLE IF NOT EXISTS food_dish_catalog (
+  id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug             VARCHAR(60) NOT NULL,
+  name             VARCHAR(120) NOT NULL,
+  description      VARCHAR(500) NOT NULL,
+  category         ENUM('soup','salad','starter','tajine','couscous','grill','pastilla','bread','pastry','drink','platter') NOT NULL,
+  region           VARCHAR(60) NULL,
+  suggested_price  DECIMAL(10,2) NOT NULL,
+  serves           TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  min_notice_hours SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  is_vegetarian    TINYINT(1) NOT NULL DEFAULT 0,
+  spice_level      TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  UNIQUE KEY uq_food_catalog_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO food_dish_catalog (slug, name, description, category, region, suggested_price, serves, min_notice_hours, is_vegetarian, spice_level) VALUES
+  ('harira',            'Harira',                         'Soupe de tomates, lentilles et pois chiches, coriandre et céleri, servie avec dattes et chebakia.', 'soup', NULL, 25, 1, 0, 0, 1),
+  ('bissara',           'Bissara',                        'Velouté de fèves sèches à l''huile d''olive, cumin et paprika.', 'soup', 'Nord', 20, 1, 0, 1, 1),
+  ('salade-marocaine',  'Salade marocaine',               'Tomates, concombre, oignon et persil, citron et huile d''olive.', 'salad', NULL, 25, 1, 0, 1, 0),
+  ('zaalouk',           'Zaalouk',                        'Caviar d''aubergines fumées à la tomate, à l''ail et au cumin.', 'salad', NULL, 30, 2, 0, 1, 1),
+  ('taktouka',          'Taktouka',                       'Poivrons grillés et tomates mijotés aux épices.', 'salad', NULL, 30, 2, 0, 1, 1),
+  ('briouates',         'Briouates (6 pièces)',           'Feuilles de brick croustillantes : viande hachée, poulet ou fromage.', 'starter', NULL, 45, 2, 0, 0, 1),
+  ('tajine-poulet',     'Tajine de poulet au citron confit', 'Poulet fermier, citron confit, olives violettes et oignons fondants.', 'tajine', 'Fès', 95, 2, 0, 0, 1),
+  ('tajine-kefta',      'Tajine de kefta aux œufs',       'Boulettes de viande hachée épicée dans une sauce tomate, œufs cassés en fin de cuisson.', 'tajine', NULL, 85, 2, 0, 0, 2),
+  ('tajine-pruneaux',   'Tajine d''agneau aux pruneaux',  'Agneau fondant, pruneaux caramélisés, amandes grillées et sésame.', 'tajine', NULL, 140, 2, 0, 0, 0),
+  ('couscous-7',        'Couscous aux sept légumes',      'Le couscous du vendredi : semoule roulée à la main, bœuf ou poulet, sept légumes et bouillon parfumé.', 'couscous', NULL, 110, 2, 0, 0, 1),
+  ('couscous-tfaya',    'Couscous tfaya',                 'Couscous au poulet, oignons caramélisés aux raisins secs et à la cannelle, amandes frites.', 'couscous', NULL, 120, 2, 0, 0, 0),
+  ('rfissa',            'Rfissa',                         'Msemen effiloché, poulet beldi, lentilles et bouillon au ras el-hanout et fenugrec.', 'couscous', 'Marrakech', 130, 2, 12, 0, 1),
+  ('tanjia',            'Tanjia marrakchia',              'Jarret de bœuf cuit lentement dans une jarre au cumin, safran et citron confit.', 'grill', 'Marrakech', 160, 2, 24, 0, 1),
+  ('mechoui',           'Méchoui d''épaule d''agneau',    'Épaule rôtie des heures au four, servie avec cumin et sel. Pour les grandes tablées.', 'grill', NULL, 650, 6, 24, 0, 0),
+  ('brochettes',        'Brochettes mixtes',              'Kefta, bœuf mariné et poulet, cuits au charbon de bois.', 'grill', NULL, 90, 1, 0, 0, 1),
+  ('pastilla-poulet',   'Pastilla au poulet et amandes',  'Feuilles de warqa croustillantes, poulet, œufs, amandes, cannelle et sucre glace.', 'pastilla', 'Fès', 180, 4, 24, 0, 0),
+  ('pastilla-fruits-mer','Pastilla aux fruits de mer',    'Crevettes, calamars, vermicelles chinois et charmoula.', 'pastilla', 'Tétouan', 220, 4, 24, 0, 1),
+  ('msemen',            'Msemen (4 pièces)',              'Crêpes feuilletées dorées à la poêle, nature ou farcies.', 'bread', NULL, 20, 2, 0, 1, 0),
+  ('baghrir',           'Baghrir (6 pièces)',             'Crêpes mille trous servies avec beurre et miel.', 'bread', NULL, 25, 2, 0, 1, 0),
+  ('chebakia',          'Chebakia (500 g)',               'Fleurs de pâte au sésame, frites puis enrobées de miel parfumé à la fleur d''oranger.', 'pastry', NULL, 70, 4, 24, 1, 0),
+  ('cornes-gazelle',    'Cornes de gazelle (12 pièces)',  'Pâte fine farcie de pâte d''amande à la fleur d''oranger.', 'pastry', NULL, 90, 6, 24, 1, 0),
+  ('sellou',            'Sellou (500 g)',                 'Farine grillée, amandes, sésame, anis et miel : le classique de Ramadan.', 'pastry', NULL, 80, 6, 24, 1, 0),
+  ('the-menthe',        'Thé à la menthe (théière)',      'Thé vert gunpowder, menthe fraîche et sucre, servi à la marocaine.', 'drink', NULL, 25, 3, 0, 1, 0),
+  ('jus-avocat',        'Jus d''avocat aux dattes',       'Avocat, lait, dattes et une touche de fleur d''oranger.', 'drink', NULL, 30, 1, 0, 1, 0),
+  ('plateau-ftour',     'Plateau ftour pour 4',           'Harira, dattes, œufs, msemen, baghrir, chebakia et jus frais pour rompre le jeûne.', 'platter', NULL, 220, 4, 6, 0, 0),
+  ('plateau-fete',      'Plateau de fête (20 pers.)',     'Pastilla, briouates, salades marocaines et pâtisseries pour une réception.', 'platter', NULL, 2400, 20, 48, 0, 0);
+
+-- Commandes
+CREATE TABLE IF NOT EXISTS food_orders (
+  id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id         CHAR(36) NOT NULL,
+  business_id       INT UNSIGNED NOT NULL,
+  client_user_id    INT UNSIGNED NOT NULL,
+  fulfillment       ENUM('delivery','pickup','event') NOT NULL,
+  requested_for     DATETIME NOT NULL COMMENT 'Heure souhaitée (UTC)',
+  guests            SMALLINT UNSIGNED NULL COMMENT 'Événement : nombre d''invités',
+  occasion          VARCHAR(60) NULL COMMENT 'Mariage, ftour, anniversaire, aqiqa…',
+  delivery_address  VARCHAR(255) NULL,
+  contact_phone     VARCHAR(30) NOT NULL,
+  notes             VARCHAR(500) NULL COMMENT 'Allergies, étage, code d''entrée…',
+  subtotal          DECIMAL(10,2) NOT NULL,
+  delivery_fee      DECIMAL(10,2) NOT NULL DEFAULT 0,
+  total             DECIMAL(10,2) NOT NULL,
+  currency          CHAR(3) NOT NULL,
+  status            ENUM('pending','accepted','preparing','ready','on_the_way','completed','refused','cancelled') NOT NULL DEFAULT 'pending',
+  kitchen_note      VARCHAR(500) NULL,
+  status_changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_food_orders_public (public_id),
+  KEY idx_food_orders_board (business_id, status, requested_for),
+  KEY idx_food_orders_client (client_user_id, created_at),
+  CONSTRAINT fk_food_orders_business FOREIGN KEY (business_id) REFERENCES businesses(id),
+  CONSTRAINT fk_food_orders_client FOREIGN KEY (client_user_id) REFERENCES users(id),
+  CONSTRAINT chk_food_orders_total CHECK (total = subtotal + delivery_fee)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Lignes de commande : nom et prix figés au moment de la commande
+CREATE TABLE IF NOT EXISTS food_order_items (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_id    INT UNSIGNED NOT NULL,
+  dish_id     INT UNSIGNED NULL,
+  dish_name   VARCHAR(120) NOT NULL,
+  unit_price  DECIMAL(10,2) NOT NULL,
+  quantity    SMALLINT UNSIGNED NOT NULL,
+  line_total  DECIMAL(10,2) NOT NULL,
+  KEY idx_food_items_order (order_id),
+  CONSTRAINT fk_food_items_order FOREIGN KEY (order_id) REFERENCES food_orders(id) ON DELETE CASCADE,
+  CONSTRAINT fk_food_items_dish FOREIGN KEY (dish_id) REFERENCES food_dishes(id) ON DELETE SET NULL,
+  CONSTRAINT chk_food_items_qty CHECK (quantity BETWEEN 1 AND 500)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================================
+-- Module 39 — Chef à domicile
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : 01-business-types
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- Un chef (entreprise de type private_chef) propose des menus au prix par
+-- invité ; le client réserve une date, le chef confirme ou refuse.
+-- =====================================================================
+
+-- Profil du chef (une ligne par entreprise)
+CREATE TABLE IF NOT EXISTS chef_profiles (
+  business_id        INT UNSIGNED PRIMARY KEY,
+  headline           VARCHAR(160) NULL COMMENT 'Ex. : Cuisine fassie revisitée, 15 ans en palace',
+  bio                TEXT NULL,
+  specialties        VARCHAR(255) NULL COMMENT 'Séparées par des virgules',
+  cities_served      VARCHAR(255) NULL,
+  min_guests         SMALLINT UNSIGNED NOT NULL DEFAULT 2,
+  max_guests         SMALLINT UNSIGNED NOT NULL DEFAULT 30,
+  travel_fee         DECIMAL(10,2) NOT NULL DEFAULT 0 COMMENT 'Frais de déplacement par prestation',
+  currency           CHAR(3) NOT NULL DEFAULT 'MAD',
+  min_notice_days    TINYINT UNSIGNED NOT NULL DEFAULT 3,
+  max_events_per_day TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  is_accepting       TINYINT(1) NOT NULL DEFAULT 1,
+  updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_chef_profiles_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+  CONSTRAINT chk_chef_profiles_guests CHECK (min_guests >= 1 AND max_guests >= min_guests)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Menus proposés
+CREATE TABLE IF NOT EXISTS chef_menus (
+  id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id          CHAR(36) NOT NULL,
+  business_id        INT UNSIGNED NOT NULL,
+  title              VARCHAR(120) NOT NULL,
+  cuisine            ENUM('moroccan','mediterranean','french','fusion','vegetarian','pastry','other') NOT NULL DEFAULT 'moroccan',
+  description        VARCHAR(500) NULL,
+  courses            TEXT NOT NULL COMMENT 'Un plat par ligne',
+  price_per_guest    DECIMAL(10,2) NOT NULL,
+  min_guests         SMALLINT UNSIGNED NOT NULL DEFAULT 2,
+  includes_groceries TINYINT(1) NOT NULL DEFAULT 1 COMMENT 'Courses comprises',
+  includes_service   TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Service à table et vaisselle',
+  is_active          TINYINT(1) NOT NULL DEFAULT 1,
+  created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_chef_menus_public (public_id),
+  KEY idx_chef_menus_business (business_id, is_active),
+  CONSTRAINT fk_chef_menus_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+  CONSTRAINT chk_chef_menus_price CHECK (price_per_guest > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Jours où le chef n'est pas disponible (congés, autre engagement)
+CREATE TABLE IF NOT EXISTS chef_unavailable_days (
+  business_id INT UNSIGNED NOT NULL,
+  day         DATE NOT NULL COMMENT 'Date locale du chef',
+  reason      VARCHAR(120) NULL,
+  PRIMARY KEY (business_id, day),
+  CONSTRAINT fk_chef_days_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Réservations
+CREATE TABLE IF NOT EXISTS chef_bookings (
+  id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id        CHAR(36) NOT NULL,
+  business_id      INT UNSIGNED NOT NULL,
+  menu_id          INT UNSIGNED NULL,
+  menu_title       VARCHAR(120) NOT NULL COMMENT 'Figé au moment de la réservation',
+  client_user_id   INT UNSIGNED NOT NULL,
+  event_at         DATETIME NOT NULL COMMENT 'Heure du repas (UTC)',
+  event_day        DATE NOT NULL COMMENT 'Date locale du chef, pour la limite par jour',
+  guests           SMALLINT UNSIGNED NOT NULL,
+  occasion         ENUM('dinner','birthday','ftour','wedding','henna','aqiqa','corporate','other') NOT NULL DEFAULT 'dinner',
+  address          VARCHAR(255) NOT NULL,
+  city             VARCHAR(100) NOT NULL,
+  dietary_notes    VARCHAR(500) NULL COMMENT 'Allergies, halal, sans gluten…',
+  contact_phone    VARCHAR(30) NOT NULL,
+  price_per_guest  DECIMAL(10,2) NOT NULL,
+  travel_fee       DECIMAL(10,2) NOT NULL DEFAULT 0,
+  total_price      DECIMAL(10,2) NOT NULL,
+  currency         CHAR(3) NOT NULL,
+  status           ENUM('pending','confirmed','refused','cancelled','completed') NOT NULL DEFAULT 'pending',
+  chef_message     VARCHAR(500) NULL,
+  created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_chef_bookings_public (public_id),
+  KEY idx_chef_bookings_day (business_id, event_day, status),
+  KEY idx_chef_bookings_client (client_user_id, event_at),
+  CONSTRAINT fk_chef_bookings_business FOREIGN KEY (business_id) REFERENCES businesses(id),
+  CONSTRAINT fk_chef_bookings_menu FOREIGN KEY (menu_id) REFERENCES chef_menus(id) ON DELETE SET NULL,
+  CONSTRAINT fk_chef_bookings_client FOREIGN KEY (client_user_id) REFERENCES users(id),
+  CONSTRAINT chk_chef_bookings_guests CHECK (guests BETWEEN 1 AND 1000)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

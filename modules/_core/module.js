@@ -154,6 +154,81 @@
     update();
   });
 
+  /* Calcul du total en direct (voiture, repas, chef) ----------------------
+   * Le serveur recalcule toujours le prix : ceci n'est qu'un aperçu. */
+  const money = (cents, currency) =>
+    (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + currency;
+  const cents = (value) => Math.round(parseFloat(value || '0') * 100) || 0;
+  const bump = (el, text) => {
+    if (!el || el.textContent === text) return;
+    el.textContent = text;
+    if (reduceMotion) return;
+    el.classList.remove('is-bumped'); void el.offsetWidth; el.classList.add('is-bumped');
+  };
+
+  // Boutons − / + autour des champs de quantité
+  document.querySelectorAll('.module-qty').forEach((box) => {
+    const input = box.querySelector('input');
+    box.querySelectorAll('button[data-step]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const next = Math.min(Number(input.max || 99), Math.max(Number(input.min || 0), (Number(input.value) || 0) + Number(button.dataset.step)));
+        input.value = String(next);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+  });
+
+  document.querySelectorAll('form[data-quote]').forEach((form) => {
+    const currency = form.dataset.currency || 'MAD';
+    const out = (key) => form.querySelector(`[data-out="${key}"]`) || document.querySelector(`[data-out="${key}"][data-for="${form.id}"]`);
+    const kind = form.dataset.quote;
+
+    const update = () => {
+      let total = 0;
+      if (kind === 'food') {
+        let items = 0;
+        form.querySelectorAll('input[data-price]').forEach((input) => {
+          const qty = Math.max(0, Number(input.value) || 0);
+          items += qty * cents(input.dataset.price);
+          input.closest('.module-dish')?.classList.toggle('is-picked', qty > 0);
+        });
+        const mode = form.querySelector('input[name="fulfillment"]:checked');
+        let fee = mode && mode.value === 'delivery' ? cents(form.dataset.deliveryFee) : 0;
+        const freeFrom = cents(form.dataset.freeFrom);
+        if (freeFrom > 0 && items >= freeFrom) fee = 0;
+        form.querySelectorAll('[data-when-delivery]').forEach((el) => { el.hidden = !(mode && mode.value === 'delivery'); });
+        form.querySelectorAll('[data-when-event]').forEach((el) => { el.hidden = !(mode && mode.value === 'event'); });
+        bump(out('items'), money(items, currency));
+        bump(out('fee'), money(fee, currency));
+        total = items + fee;
+      } else if (kind === 'car') {
+        const from = Date.parse(form.elements.pickup_at?.value || '');
+        const to = Date.parse(form.elements.return_at?.value || '');
+        const days = isFinite(from) && isFinite(to) && to > from ? Math.max(1, Math.ceil((to - from) / 86400000)) : 0;
+        let extras = 0;
+        form.querySelectorAll('input[data-per-day]:checked').forEach((input) => { extras += cents(input.dataset.perDay) * days; });
+        const place = form.querySelector('input[name="pickup_place"]:checked');
+        const placeFee = place ? cents(place.dataset.fee) : 0;
+        const rent = days * cents(form.dataset.daily);
+        bump(out('days'), days ? days + (days > 1 ? ' jours' : ' jour') : '—');
+        bump(out('rent'), money(rent, currency));
+        bump(out('extras'), money(extras + placeFee, currency));
+        total = rent + extras + placeFee;
+      } else if (kind === 'chef') {
+        const menu = form.querySelector('input[name="menu"]:checked');
+        const guests = Math.max(0, Number(form.elements.guests?.value) || 0);
+        const food = menu ? cents(menu.dataset.price) * guests : 0;
+        const travel = cents(form.dataset.travelFee);
+        bump(out('food'), money(food, currency));
+        total = food + (menu && guests ? travel : 0);
+      }
+      bump(out('total'), money(total, currency));
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    update();
+  });
+
   /* Carte de chaleur : cascade diagonale des cases ----------------------- */
   document.querySelectorAll('.analytics-heatmap tbody tr').forEach((row, r) => {
     row.querySelectorAll('td').forEach((cell, c) => cell.style.setProperty('--d', String(r + c)));
