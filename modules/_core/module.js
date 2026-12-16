@@ -221,6 +221,8 @@
         const travel = cents(form.dataset.travelFee);
         bump(out('food'), money(food, currency));
         total = food + (menu && guests ? travel : 0);
+      } else if (kind === 'experience') {
+        total = Math.max(0, Number(form.elements.participants?.value) || 0) * cents(form.dataset.price);
       }
       bump(out('total'), money(total, currency));
     };
@@ -232,5 +234,11 @@
   /* Carte de chaleur : cascade diagonale des cases ----------------------- */
   document.querySelectorAll('.analytics-heatmap tbody tr').forEach((row, r) => {
     row.querySelectorAll('td').forEach((cell, c) => cell.style.setProperty('--d', String(r + c)));
+  });
+
+  /* Actions lourdes : demander confirmation (form[data-confirm]) --------- */
+  document.addEventListener('submit', (event) => {
+    const message = event.target instanceof HTMLFormElement ? event.target.dataset.confirm : '';
+    if (message && !window.confirm(message)) event.preventDefault();
   });
 })();

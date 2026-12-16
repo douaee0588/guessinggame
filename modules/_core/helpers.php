@@ -332,7 +332,7 @@ function module_h(string|int|float|null $value): string
 
 function module_format_money(string|float $amount, string $currency): string
 {
-    return number_format((float)$amount, 2, ',', ' ') . ' ' . $currency;
+    return number_format((float)$amount, 2, ',', "\u{00A0}") . "\u{00A0}" . $currency; // espaces insécables : le montant ne se coupe pas
 }
 
 /** Date UTC de la base → texte lisible dans le fuseau donné. */
@@ -446,4 +446,12 @@ function module_business_time_zone(PDO $db, int $businessId): string
         $cache[$businessId] = (string)($query->fetchColumn() ?: 'UTC');
     }
     return $cache[$businessId];
+}
+
+/** Nom lisible du type de l'entreprise (« Traiteur de fêtes et mariages »…). */
+function module_business_type_name(PDO $db, int $businessId): string
+{
+    $query = $db->prepare('SELECT t.name FROM businesses b INNER JOIN business_types t ON t.id = b.business_type_id WHERE b.id = ?');
+    $query->execute([$businessId]);
+    return (string)$query->fetchColumn();
 }

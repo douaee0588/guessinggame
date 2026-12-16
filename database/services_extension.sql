@@ -57,6 +57,9 @@
 --   37-car-rental
 --   38-moroccan-food
 --   39-private-chef
+--   40-item-rental
+--   41-experiences
+--   42-appointments
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -109,8 +112,8 @@ INSERT IGNORE INTO business_types (type_key, name, is_active, booking_mode, defa
   ('moroccan_kitchen', 'Cuisine marocaine (plats à commander)', 1, 'food_order',  'food',       'tajine',   120),
   ('private_chef',     'Chef à domicile',                    1, 'chef_booking',   'chef',       'chef',     130);
 
--- Idées d'activités pour la suite : préparées mais inactives (is_active = 0)
--- tant que leurs pages n'existent pas.
+-- Neuf activités de plus, servies par les modules 38 (commande de plats),
+-- 40 (location d'articles), 41 (séances à places limitées) et 42 (rendez-vous).
 INSERT IGNORE INTO business_types (type_key, name, is_active, booking_mode, default_template_key, icon, sort_order) VALUES
   ('wedding_caterer',  'Traiteur de fêtes et mariages',      0, 'food_order',          'food',        'utensils', 140),
   ('pastry_orders',    'Pâtisserie marocaine sur commande',  0, 'food_order',          'food',        'cake',     150),
@@ -119,8 +122,19 @@ INSERT IGNORE INTO business_types (type_key, name, is_active, booking_mode, defa
   ('outfit_rental',    'Location de caftans et tenues',      0, 'rental',              'rental',      'dress',    180),
   ('desert_tours',     'Excursions et guides',               0, 'class_session',       'classes',     'map',      190),
   ('bike_scooter',     'Location de vélos et scooters',      0, 'vehicle_rental',      'car_rental',  'bike',     200),
-  ('photo_studio',     'Studio photo et d''enregistrement',  0, 'time_slot',           'reservation', 'camera',   210),
+  ('photo_studio',     'Studio photo et d''enregistrement',  0, 'service_appointment',           'reservation', 'camera',   210),
   ('driver_service',   'Chauffeur privé et transferts aéroport', 0, 'service_appointment', 'appointment', 'car',  220);
+
+-- Ces neuf types ont maintenant leurs pages : on les active (aussi sur une base
+-- où ils avaient été installés inactifs) et on fixe leur mode de réservation.
+UPDATE business_types SET is_active = 1, booking_mode = 'food_order', default_template_key = 'food'
+ WHERE type_key IN ('wedding_caterer', 'pastry_orders');
+UPDATE business_types SET is_active = 1, booking_mode = 'rental', default_template_key = 'item_rental'
+ WHERE type_key IN ('outfit_rental', 'bike_scooter');
+UPDATE business_types SET is_active = 1, booking_mode = 'class_session', default_template_key = 'experiences'
+ WHERE type_key IN ('cooking_class', 'desert_tours');
+UPDATE business_types SET is_active = 1, booking_mode = 'service_appointment', default_template_key = 'appointments'
+ WHERE type_key IN ('hammam_spa', 'photo_studio', 'driver_service');
 
 -- =====================================================================
 -- Module 02 — Équipe de l'entreprise (plusieurs membres par entreprise)
@@ -2129,6 +2143,20 @@ INSERT IGNORE INTO food_dish_catalog (slug, name, description, category, region,
   ('plateau-ftour',     'Plateau ftour pour 4',           'Harira, dattes, œufs, msemen, baghrir, chebakia et jus frais pour rompre le jeûne.', 'platter', NULL, 220, 4, 6, 0, 0),
   ('plateau-fete',      'Plateau de fête (20 pers.)',     'Pastilla, briouates, salades marocaines et pâtisseries pour une réception.', 'platter', NULL, 2400, 20, 48, 0, 0);
 
+-- Classiques des traiteurs de fêtes et des pâtisseries marocaines (types
+-- wedding_caterer et pastry_orders, qui utilisent aussi ce module).
+INSERT IGNORE INTO food_dish_catalog (slug, name, description, category, region, suggested_price, serves, min_notice_hours, is_vegetarian, spice_level) VALUES
+  ('ghriba-amandes',    'Ghriba aux amandes (1 kg)',      'Biscuits craquelés aux amandes, citron et fleur d''oranger.', 'pastry', NULL, 180, 10, 24, 1, 0),
+  ('fekkas',            'Fekkas aux amandes et raisins (1 kg)', 'Biscuits secs croquants à l''anis, parfaits avec le thé.', 'pastry', NULL, 120, 10, 24, 1, 0),
+  ('mhencha',           'M''hencha (serpent aux amandes)', 'Grande spirale de pâte feuilletée farcie d''amandes, miel et cannelle.', 'pastry', NULL, 220, 10, 48, 1, 0),
+  ('briouates-miel',    'Briouates au miel et amandes (24 pièces)', 'Triangles croustillants à la pâte d''amande, trempés dans le miel.', 'pastry', NULL, 160, 8, 24, 1, 0),
+  ('plateau-patisseries','Plateau de pâtisseries marocaines (1 kg)', 'Assortiment : cornes de gazelle, ghriba, briouates, fekkas et makrout.', 'pastry', NULL, 250, 12, 48, 1, 0),
+  ('mechoui-entier',    'Méchoui d''agneau entier (30 pers.)', 'Agneau entier rôti au four traditionnel, servi avec cumin et pain maison.', 'platter', NULL, 4500, 30, 72, 0, 0),
+  ('couscous-fete-20',  'Couscous de fête (20 pers.)',    'Grand plat de couscous aux sept légumes et viande, en présentation de fête.', 'platter', NULL, 1800, 20, 48, 0, 1),
+  ('tajine-fete-20',    'Tajine de fête aux pruneaux (20 pers.)', 'Agneau aux pruneaux, amandes et œufs, servi en grands plats.', 'platter', NULL, 2600, 20, 48, 0, 0),
+  ('pastilla-geante',   'Pastilla géante au poulet (12 pers.)', 'La pastilla des grandes occasions, décorée à la cannelle.', 'pastilla', 'Fès', 550, 12, 48, 0, 0),
+  ('buffet-the',        'Buffet thé et douceurs (50 pers.)', 'Thé à la menthe servi à la théière, pâtisseries, msemen et baghrir, avec service.', 'platter', NULL, 3500, 50, 72, 1, 0);
+
 -- Commandes
 CREATE TABLE IF NOT EXISTS food_orders (
   id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -2263,4 +2291,221 @@ CREATE TABLE IF NOT EXISTS chef_bookings (
   CONSTRAINT fk_chef_bookings_menu FOREIGN KEY (menu_id) REFERENCES chef_menus(id) ON DELETE SET NULL,
   CONSTRAINT fk_chef_bookings_client FOREIGN KEY (client_user_id) REFERENCES users(id),
   CONSTRAINT chk_chef_bookings_guests CHECK (guests BETWEEN 1 AND 1000)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================================
+-- Module 40 — Location d'articles : caftans et tenues, vélos et scooters
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : 01-business-types
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- Un article peut exister en plusieurs exemplaires identiques (stock) :
+-- on peut louer tant qu'il reste des exemplaires libres sur toute la période.
+-- La location se compte en jours (du jour de retrait au jour de retour inclus).
+-- =====================================================================
+
+CREATE TABLE IF NOT EXISTS rental_items (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id     CHAR(36) NOT NULL,
+  business_id   INT UNSIGNED NOT NULL,
+  name          VARCHAR(120) NOT NULL COMMENT 'Ex. : Caftan brodé « Fassi », Vélo de ville, Scooter 125 cm³',
+  kind          ENUM('caftan','takchita','djellaba','jabador','jewelry','bike','ebike','scooter','accessory','other') NOT NULL,
+  description   VARCHAR(500) NULL,
+  size          VARCHAR(20) NULL COMMENT 'Taille (38, M…) ou cadre du vélo',
+  color         VARCHAR(40) NULL,
+  stock         SMALLINT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Exemplaires identiques',
+  daily_price   DECIMAL(10,2) NOT NULL,
+  deposit       DECIMAL(10,2) NOT NULL DEFAULT 0 COMMENT 'Caution par exemplaire',
+  currency      CHAR(3) NOT NULL DEFAULT 'MAD',
+  min_days      TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  needs_license TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Scooter : permis demandé',
+  is_active     TINYINT(1) NOT NULL DEFAULT 1,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_rental_items_public (public_id),
+  KEY idx_rental_items_business (business_id, is_active, kind),
+  CONSTRAINT fk_rental_items_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+  CONSTRAINT chk_rental_items_values CHECK (daily_price > 0 AND deposit >= 0 AND stock BETWEEN 1 AND 500)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS rental_item_bookings (
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id       CHAR(36) NOT NULL,
+  business_id     INT UNSIGNED NOT NULL,
+  item_id         INT UNSIGNED NOT NULL,
+  item_name       VARCHAR(120) NOT NULL COMMENT 'Figé au moment de la réservation',
+  client_user_id  INT UNSIGNED NOT NULL,
+  quantity        SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  start_date      DATE NOT NULL COMMENT 'Jour de retrait (date locale)',
+  end_date        DATE NOT NULL COMMENT 'Jour de retour (inclus)',
+  days            SMALLINT UNSIGNED NOT NULL,
+  unit_price      DECIMAL(10,2) NOT NULL COMMENT 'Prix par jour et par exemplaire',
+  total_price     DECIMAL(10,2) NOT NULL,
+  deposit_total   DECIMAL(10,2) NOT NULL DEFAULT 0,
+  currency        CHAR(3) NOT NULL,
+  contact_phone   VARCHAR(30) NOT NULL,
+  license_number  VARCHAR(40) NULL,
+  notes           VARCHAR(500) NULL COMMENT 'Retouches, occasion, hauteur du cycliste…',
+  status          ENUM('pending','confirmed','picked_up','returned','cancelled','refused') NOT NULL DEFAULT 'pending',
+  shop_note       VARCHAR(500) NULL,
+  created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_rental_bookings_public (public_id),
+  KEY idx_rental_bookings_item (item_id, status, start_date, end_date),
+  KEY idx_rental_bookings_business (business_id, status, start_date),
+  KEY idx_rental_bookings_client (client_user_id, start_date),
+  CONSTRAINT fk_rental_bookings_business FOREIGN KEY (business_id) REFERENCES businesses(id),
+  CONSTRAINT fk_rental_bookings_item FOREIGN KEY (item_id) REFERENCES rental_items(id),
+  CONSTRAINT fk_rental_bookings_client FOREIGN KEY (client_user_id) REFERENCES users(id),
+  CONSTRAINT chk_rental_bookings_period CHECK (end_date >= start_date AND quantity >= 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================================
+-- Module 41 — Expériences : cours de cuisine marocaine, excursions et guides
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : 01-business-types
+-- Ré-exécutable (IF NOT EXISTS). MariaDB 10.4+.
+-- Une expérience (« Tajine et pain maison », « Nuit au désert ») a des séances
+-- datées, chacune avec un nombre de places. La réservation est immédiate tant
+-- qu'il reste des places : pas de validation manuelle.
+-- Les dates sont stockées en UTC.
+-- =====================================================================
+
+CREATE TABLE IF NOT EXISTS experiences (
+  id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id         CHAR(36) NOT NULL,
+  business_id       INT UNSIGNED NOT NULL,
+  title             VARCHAR(120) NOT NULL,
+  kind              ENUM('cooking_class','tour','workshop','other') NOT NULL,
+  description       VARCHAR(1000) NULL,
+  duration_minutes  SMALLINT UNSIGNED NOT NULL COMMENT 'Durée d''une séance (jusqu''à 3 jours pour un circuit)',
+  meeting_point     VARCHAR(200) NULL,
+  includes          VARCHAR(500) NULL COMMENT 'Une ligne par élément inclus : repas, transport, tablier…',
+  languages         VARCHAR(80) NULL COMMENT 'Ex. : Français, Arabe, Anglais',
+  price_per_person  DECIMAL(10,2) NOT NULL,
+  currency          CHAR(3) NOT NULL DEFAULT 'MAD',
+  max_group         SMALLINT UNSIGNED NOT NULL DEFAULT 10,
+  is_active         TINYINT(1) NOT NULL DEFAULT 1,
+  created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_experiences_public (public_id),
+  KEY idx_experiences_business (business_id, is_active),
+  CONSTRAINT fk_experiences_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+  CONSTRAINT chk_experiences_values CHECK (price_per_person > 0 AND max_group BETWEEN 1 AND 200 AND duration_minutes BETWEEN 15 AND 4320)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS experience_sessions (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id      CHAR(36) NOT NULL,
+  experience_id  INT UNSIGNED NOT NULL,
+  business_id    INT UNSIGNED NOT NULL,
+  starts_at      DATETIME NOT NULL COMMENT 'UTC',
+  capacity       SMALLINT UNSIGNED NOT NULL,
+  status         ENUM('open','cancelled') NOT NULL DEFAULT 'open',
+  created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_experience_sessions_public (public_id),
+  UNIQUE KEY uq_experience_sessions_slot (experience_id, starts_at),
+  KEY idx_experience_sessions_business (business_id, status, starts_at),
+  CONSTRAINT fk_experience_sessions_experience FOREIGN KEY (experience_id) REFERENCES experiences(id) ON DELETE CASCADE,
+  CONSTRAINT fk_experience_sessions_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+  CONSTRAINT chk_experience_sessions_capacity CHECK (capacity BETWEEN 1 AND 200)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS experience_bookings (
+  id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id         CHAR(36) NOT NULL,
+  business_id       INT UNSIGNED NOT NULL,
+  session_id        INT UNSIGNED NOT NULL,
+  client_user_id    INT UNSIGNED NOT NULL,
+  participants      SMALLINT UNSIGNED NOT NULL,
+  price_per_person  DECIMAL(10,2) NOT NULL COMMENT 'Figé au moment de la réservation',
+  total_price       DECIMAL(10,2) NOT NULL,
+  currency          CHAR(3) NOT NULL,
+  contact_phone     VARCHAR(30) NOT NULL,
+  notes             VARCHAR(500) NULL COMMENT 'Allergies, âge des enfants, hôtel de prise en charge…',
+  status            ENUM('confirmed','cancelled') NOT NULL DEFAULT 'confirmed',
+  cancelled_by      ENUM('client','business') NULL,
+  created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_experience_bookings_public (public_id),
+  KEY idx_experience_bookings_session (session_id, status),
+  KEY idx_experience_bookings_client (client_user_id, created_at),
+  CONSTRAINT fk_experience_bookings_business FOREIGN KEY (business_id) REFERENCES businesses(id),
+  CONSTRAINT fk_experience_bookings_session FOREIGN KEY (session_id) REFERENCES experience_sessions(id),
+  CONSTRAINT fk_experience_bookings_client FOREIGN KEY (client_user_id) REFERENCES users(id),
+  CONSTRAINT chk_experience_bookings_values CHECK (participants >= 1 AND total_price >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================================
+-- Module 42 — Rendez-vous : hammam et spa, studio photo, chauffeur privé
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : businesses, users
+-- Modules requis avant celui-ci   : 01-business-types
+-- Ré-exécutable (IF NOT EXISTS). MariaDB 10.4+.
+-- L'entreprise décrit ses prestations (gommage au savon noir, séance photo
+-- famille, transfert aéroport…) et ses horaires. Les créneaux sont calculés :
+-- un créneau est libre tant que les rendez-vous qui le chevauchent restent
+-- moins nombreux que la capacité (cabines, plateaux ou véhicules).
+-- Les dates sont stockées en UTC.
+-- =====================================================================
+
+CREATE TABLE IF NOT EXISTS appointment_settings (
+  business_id        INT UNSIGNED NOT NULL PRIMARY KEY,
+  capacity           SMALLINT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Rendez-vous en parallèle : cabines, plateaux, véhicules',
+  slot_step_minutes  SMALLINT UNSIGNED NOT NULL DEFAULT 30,
+  opens_at           TIME NOT NULL DEFAULT '09:00:00' COMMENT 'Heure locale',
+  closes_at          TIME NOT NULL DEFAULT '20:00:00' COMMENT 'Heure locale ; un rendez-vous doit finir avant',
+  closed_days        VARCHAR(20) NOT NULL DEFAULT '' COMMENT 'Jours fermés, 0 = dimanche … 6 = samedi, ex. « 0,5 »',
+  min_notice_hours   SMALLINT UNSIGNED NOT NULL DEFAULT 2,
+  booking_days_ahead SMALLINT UNSIGNED NOT NULL DEFAULT 30,
+  auto_confirm       TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 : le rendez-vous est confirmé sans validation',
+  updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_appointment_settings_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+  CONSTRAINT chk_appointment_settings_values CHECK (capacity BETWEEN 1 AND 50 AND slot_step_minutes BETWEEN 10 AND 240 AND closes_at > opens_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS appointment_services (
+  id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id         CHAR(36) NOT NULL,
+  business_id       INT UNSIGNED NOT NULL,
+  name              VARCHAR(120) NOT NULL,
+  description       VARCHAR(500) NULL,
+  duration_minutes  SMALLINT UNSIGNED NOT NULL,
+  price             DECIMAL(10,2) NOT NULL,
+  currency          CHAR(3) NOT NULL DEFAULT 'MAD',
+  needs_address     TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Chauffeur : adresse de départ et destination demandées',
+  is_active         TINYINT(1) NOT NULL DEFAULT 1,
+  created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_appointment_services_public (public_id),
+  KEY idx_appointment_services_business (business_id, is_active),
+  CONSTRAINT fk_appointment_services_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
+  CONSTRAINT chk_appointment_services_values CHECK (price >= 0 AND duration_minutes BETWEEN 10 AND 720)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS appointments (
+  id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  public_id        CHAR(36) NOT NULL,
+  business_id      INT UNSIGNED NOT NULL,
+  service_id       INT UNSIGNED NOT NULL,
+  client_user_id   INT UNSIGNED NOT NULL,
+  starts_at        DATETIME NOT NULL COMMENT 'UTC',
+  ends_at          DATETIME NOT NULL COMMENT 'UTC',
+  service_name     VARCHAR(120) NOT NULL COMMENT 'Figé au moment de la réservation',
+  price            DECIMAL(10,2) NOT NULL,
+  currency         CHAR(3) NOT NULL,
+  people           TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Personnes ou passagers',
+  pickup_address   VARCHAR(200) NULL,
+  destination      VARCHAR(200) NULL,
+  contact_phone    VARCHAR(30) NOT NULL,
+  notes            VARCHAR(500) NULL COMMENT 'Numéro de vol, préférences, bagages…',
+  status           ENUM('pending','confirmed','completed','cancelled','refused','no_show') NOT NULL DEFAULT 'pending',
+  business_note    VARCHAR(500) NULL,
+  created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_appointments_public (public_id),
+  KEY idx_appointments_business (business_id, status, starts_at),
+  KEY idx_appointments_client (client_user_id, starts_at),
+  CONSTRAINT fk_appointments_business FOREIGN KEY (business_id) REFERENCES businesses(id),
+  CONSTRAINT fk_appointments_service FOREIGN KEY (service_id) REFERENCES appointment_services(id),
+  CONSTRAINT fk_appointments_client FOREIGN KEY (client_user_id) REFERENCES users(id),
+  CONSTRAINT chk_appointments_period CHECK (ends_at > starts_at AND people BETWEEN 1 AND 20)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

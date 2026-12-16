@@ -271,7 +271,7 @@
 .module-row { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .module-form label, .module-label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: .3rem; }
 .module-page input:not([type]), .module-page input[type=tel], .module-page input[type=text], .module-page input[type=number], .module-page input[type=email], .module-page input[type=search],
-.module-page input[type=date], .module-page input[type=datetime-local], .module-page select, .module-page textarea {
+.module-page input[type=date], .module-page input[type=datetime-local], .module-page input[type=time], .module-page select, .module-page textarea {
   width: 100%; padding: .65rem .85rem; font: inherit; color: inherit;
   background: var(--module-surface-2); border: 1.5px solid var(--module-line); border-radius: var(--module-radius-small);
   transition: border-color .2s, box-shadow .25s var(--module-ease), background .2s;
@@ -677,3 +677,27 @@ button.module-tag[aria-pressed="false"]:hover { opacity: 1; }
 }
 .module-dish-wide { grid-column: 1 / -1; }
 .module-ticket p { margin: 0; }
+.module-page input.module-input-narrow { width: 5.5rem; }
+
+/* =====================================================================
+ * 9. Créneaux et séances (modules 41 et 42)
+ * ===================================================================== */
+.module-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .55rem; margin: .5rem 0 0; }
+.module-slot { display: grid; gap: .1rem; padding: .6rem .75rem; border: 1px solid var(--module-line); border-radius: 12px; background: var(--module-surface-2); color: var(--module-ink); text-decoration: none; font-variant-numeric: tabular-nums; transition: transform .25s var(--module-ease), border-color .25s, box-shadow .25s; }
+.module-slot span { color: var(--module-muted); font-size: .8rem; }
+a.module-slot:hover, a.module-slot:focus-visible { transform: translateY(-2px); border-color: var(--brand-lilac); box-shadow: var(--module-shadow-hover); }
+.module-slot.is-off { opacity: .5; text-decoration: line-through; }
+.module-slot.is-picked { border-color: var(--brand-lilac); background: color-mix(in srgb, var(--brand-lilac) 22%, var(--module-surface)); }
+.module-slots-compact { grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); }
+.module-slots-compact .module-slot { text-align: center; }
+.module-day-tabs { display: flex; gap: .45rem; overflow-x: auto; padding-bottom: .25rem; margin: 0 0 .75rem; scrollbar-width: thin; }
+.module-day-tabs a { flex: 0 0 auto; display: grid; justify-items: center; min-width: 4rem; padding: .45rem .6rem; border: 1px solid var(--module-line); border-radius: 12px; color: var(--module-ink); text-decoration: none; font-size: .82rem; }
+.module-day-tabs a strong { font-size: 1.1rem; }
+.module-day-tabs a[aria-current="date"] { background: var(--module-gradient); border-color: transparent; color: #fff; }
+.module-agenda > li { display: grid; grid-template-columns: 4rem 1fr; gap: .9rem; align-items: start; }
+.module-agenda time { font-weight: 700; font-variant-numeric: tabular-nums; padding-top: .85rem; }
+@media (max-width: 560px) { .module-agenda > li { grid-template-columns: 1fr; gap: .3rem; } .module-agenda time { padding-top: 0; } }
+@media (prefers-reduced-motion: reduce) { .module-slot { transition: none; } }
+.module-chips { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .35rem; }
+.module-list-item.is-off { opacity: .6; }
+@media (max-width: 560px) { .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; } .module-grid .module-kpi-value { font-size: 1.25rem; } }

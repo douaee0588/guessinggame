@@ -214,13 +214,25 @@ function module_nav_groups(string $area, ?array $business): array
                     $item('37-car-rental', 'fleet.php', 'Flotte', 'car', $query),
                     $item('37-car-rental', 'rentals.php', 'Locations', 'key', $query),
                 ] : []),
-                ...($type === 'moroccan_kitchen' ? [
+                ...(in_array($type, ['moroccan_kitchen', 'wedding_caterer', 'pastry_orders'], true) ? [
                     $item('38-moroccan-food', 'menu.php', 'Menu', 'tajine', $query),
                     $item('38-moroccan-food', 'orders.php', 'Commandes', 'cart', $query),
                 ] : []),
                 ...($type === 'private_chef' ? [
                     $item('39-private-chef', 'chef.php', 'Profil et menus', 'chef', $query),
                     $item('39-private-chef', 'bookings.php', 'Demandes', 'calendar', $query),
+                ] : []),
+                ...(in_array($type, ['outfit_rental', 'bike_scooter'], true) ? [
+                    $item('40-item-rental', 'items.php', 'Articles et stock', 'dress', $query),
+                    $item('40-item-rental', 'rentals.php', 'Locations', 'key', $query),
+                ] : []),
+                ...(in_array($type, ['cooking_class', 'desert_tours'], true) ? [
+                    $item('41-experiences', 'manage.php', 'Activités et séances', 'compass', $query),
+                    $item('41-experiences', 'participants.php', 'Participants', 'users', $query),
+                ] : []),
+                ...(in_array($type, ['hammam_spa', 'photo_studio', 'driver_service'], true) ? [
+                    $item('42-appointments', 'services.php', 'Prestations et horaires', 'sliders', $query),
+                    $item('42-appointments', 'agenda.php', 'Agenda', 'calendar', $query),
                 ] : []),
             ],
             'Communication' => [
@@ -240,11 +252,17 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('37-car-rental', 'search.php', 'Louer une voiture', 'car', [], ['book.php']),
                 $item('38-moroccan-food', 'order.php', 'Cuisine marocaine', 'tajine'),
                 $item('39-private-chef', 'book.php', 'Chef à domicile', 'chef'),
+                $item('40-item-rental', 'browse.php', 'Caftans, vélos…', 'dress'),
+                $item('41-experiences', 'browse.php', 'Cours et excursions', 'compass'),
+                $item('42-appointments', 'browse.php', 'Hammam, studio, chauffeur', 'clock'),
             ],
             'Mes commandes' => [
                 $item('37-car-rental', 'mine.php', 'Mes locations', 'key'),
                 $item('38-moroccan-food', 'mine.php', 'Mes repas', 'cart'),
                 $item('39-private-chef', 'mine.php', 'Mes chefs', 'calendar'),
+                $item('40-item-rental', 'mine.php', 'Mes articles loués', 'key'),
+                $item('41-experiences', 'mine.php', 'Mes activités', 'compass'),
+                $item('42-appointments', 'mine.php', 'Mes rendez-vous', 'clock'),
             ],
             'Messages' => [
                 $item('20-notifications', 'index.php', 'Notifications', 'bell', [], [], $unread),
@@ -311,6 +329,11 @@ function module_icon_paths(): array
         'key' => '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M14 9l2 2"/>',
         'gauge' => '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0z"/>',
         'cart' => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"/>',
+        'dress' => '<path d="M9 3h6l1 3 5 4-2 3-3-2 2 10H6l2-10-3 2-2-3 5-4z"/><path d="M12 6v15M10 9h4"/>',
+        'compass' => '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+        'camera' => '<path d="M3 8a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/>',
+        'bike' => '<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17l4-8h6l3 8M9.5 9L8 6H6M12 17l3.5-8"/>',
+        'drop' => '<path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/>',
         'ban' => '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
     ];
 }
@@ -424,3 +447,21 @@ function module_stars(float $rating): string
     return '<span class="module-stars" role="img" aria-label="' . module_h(number_format($rating, 1, ',', '')) . ' sur 5">'
         . str_repeat('<i class="on">★</i>', $full) . str_repeat('<i>★</i>', 5 - $full) . '</span>';
 }
+
+/**
+ * Étapes d'avancement génériques.
+ * @param array<string,string> $steps clé d'état => libellé, dans l'ordre
+ */
+function module_steps(array $steps, string $current, bool $finished = false): string
+{
+    $keys = array_keys($steps);
+    $position = array_search($current, $keys, true);
+    if ($position === false) return '';
+    $html = '<ol class="module-steps" aria-label="Avancement">';
+    foreach ($keys as $index => $key) {
+        $state = $finished || $index < $position ? 'is-done' : ($index === $position ? 'is-current' : '');
+        $html .= '<li class="' . $state . '"' . ($state === 'is-current' ? ' aria-current="step"' : '') . '><span>' . module_h($steps[$key]) . '</span></li>';
+    }
+    return $html . '</ol>';
+}
+

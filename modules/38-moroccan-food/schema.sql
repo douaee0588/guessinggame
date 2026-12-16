@@ -100,6 +100,20 @@ INSERT IGNORE INTO food_dish_catalog (slug, name, description, category, region,
   ('plateau-ftour',     'Plateau ftour pour 4',           'Harira, dattes, œufs, msemen, baghrir, chebakia et jus frais pour rompre le jeûne.', 'platter', NULL, 220, 4, 6, 0, 0),
   ('plateau-fete',      'Plateau de fête (20 pers.)',     'Pastilla, briouates, salades marocaines et pâtisseries pour une réception.', 'platter', NULL, 2400, 20, 48, 0, 0);
 
+-- Classiques des traiteurs de fêtes et des pâtisseries marocaines (types
+-- wedding_caterer et pastry_orders, qui utilisent aussi ce module).
+INSERT IGNORE INTO food_dish_catalog (slug, name, description, category, region, suggested_price, serves, min_notice_hours, is_vegetarian, spice_level) VALUES
+  ('ghriba-amandes',    'Ghriba aux amandes (1 kg)',      'Biscuits craquelés aux amandes, citron et fleur d''oranger.', 'pastry', NULL, 180, 10, 24, 1, 0),
+  ('fekkas',            'Fekkas aux amandes et raisins (1 kg)', 'Biscuits secs croquants à l''anis, parfaits avec le thé.', 'pastry', NULL, 120, 10, 24, 1, 0),
+  ('mhencha',           'M''hencha (serpent aux amandes)', 'Grande spirale de pâte feuilletée farcie d''amandes, miel et cannelle.', 'pastry', NULL, 220, 10, 48, 1, 0),
+  ('briouates-miel',    'Briouates au miel et amandes (24 pièces)', 'Triangles croustillants à la pâte d''amande, trempés dans le miel.', 'pastry', NULL, 160, 8, 24, 1, 0),
+  ('plateau-patisseries','Plateau de pâtisseries marocaines (1 kg)', 'Assortiment : cornes de gazelle, ghriba, briouates, fekkas et makrout.', 'pastry', NULL, 250, 12, 48, 1, 0),
+  ('mechoui-entier',    'Méchoui d''agneau entier (30 pers.)', 'Agneau entier rôti au four traditionnel, servi avec cumin et pain maison.', 'platter', NULL, 4500, 30, 72, 0, 0),
+  ('couscous-fete-20',  'Couscous de fête (20 pers.)',    'Grand plat de couscous aux sept légumes et viande, en présentation de fête.', 'platter', NULL, 1800, 20, 48, 0, 1),
+  ('tajine-fete-20',    'Tajine de fête aux pruneaux (20 pers.)', 'Agneau aux pruneaux, amandes et œufs, servi en grands plats.', 'platter', NULL, 2600, 20, 48, 0, 0),
+  ('pastilla-geante',   'Pastilla géante au poulet (12 pers.)', 'La pastilla des grandes occasions, décorée à la cannelle.', 'pastilla', 'Fès', 550, 12, 48, 0, 0),
+  ('buffet-the',        'Buffet thé et douceurs (50 pers.)', 'Thé à la menthe servi à la théière, pâtisseries, msemen et baghrir, avec service.', 'platter', NULL, 3500, 50, 72, 1, 0);
+
 -- Commandes
 CREATE TABLE IF NOT EXISTS food_orders (
   id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

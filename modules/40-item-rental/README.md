@@ -1,0 +1,29 @@
+# Module 40 — Location d'articles : caftans et tenues, vélos et scooters
+
+**État : complet (SQL + PHP), testé.**
+
+Deux activités qui louent des articles à la journée :
+
+- **Location de caftans et tenues** (type `outfit_rental`) : caftans, takchitas, djellabas, jabadors, parures et bijoux, pour un mariage, des fiançailles ou un henné ;
+- **Location de vélos et scooters** (type `bike_scooter`) : vélos, vélos électriques, scooters (permis demandé).
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `schema.sql` | Tables `rental_items` (articles, stock, prix par jour, caution) et `rental_item_bookings` (locations) |
+| `item_rental.php` | Fonctions : articles, disponibilité jour par jour, demande `rental_book()`, suivi boutique, annulation client |
+| `items.php` | **Boutique** — articles avec taille, couleur, stock, prix, caution, durée minimum ; modifier le stock ; retirer / proposer |
+| `rentals.php` | **Boutique** — demandes à confirmer ou refuser avec un message, remise au client, retour |
+| `browse.php` | **Client** — boutiques, puis articles libres sur les dates choisies, puis demande de location |
+| `mine.php` | **Client** — mes locations avec leur avancement, annulation |
+
+## Règles
+
+- Un article existe en plusieurs exemplaires identiques (`stock`). Pour chaque jour de la période, exemplaires déjà réservés + quantité demandée ≤ stock.
+- Le contrôle se fait dans une transaction, l'article verrouillé (`FOR UPDATE`) : deux clients ne peuvent pas prendre le dernier exemplaire.
+- La location se compte en jours, du retrait au retour inclus (60 jours au plus). Durée minimum par article.
+- Total = jours × quantité × prix par jour ; caution = quantité × caution de l'article. Paiement et caution sur place.
+- Scooter : numéro de permis obligatoire.
+- Étapes : demande → confirmée → retiré → rendu (ou refusée / annulée).
+- Annulation par le client : demande en attente, ou location confirmée au moins 2 jours avant le retrait.

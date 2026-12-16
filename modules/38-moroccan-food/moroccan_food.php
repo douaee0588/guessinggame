@@ -166,10 +166,11 @@ function food_catalog_missing(PDO $db, int $businessId): array
 /** Cuisines ouvertes et approuvées, avec quelques plats phares. */
 function food_kitchens(PDO $db, string $city = ''): array
 {
-    $sql = "SELECT b.id, b.public_id, b.display_name, b.city, COUNT(d.id) AS dishes, MIN(d.price) AS from_price,
+    $sql = "SELECT b.id, b.public_id, b.display_name, b.city, t.name AS type_name, COUNT(d.id) AS dishes, MIN(d.price) AS from_price,
             SUBSTRING_INDEX(GROUP_CONCAT(d.name ORDER BY d.sort_order SEPARATOR '|'), '|', 3) AS highlights,
             COALESCE(s.is_open, 1) AS is_open, COALESCE(s.currency, 'MAD') AS currency
         FROM businesses b
+        INNER JOIN business_types t ON t.id = b.business_type_id
         INNER JOIN food_dishes d ON d.business_id = b.id AND d.is_available = 1
         LEFT JOIN food_kitchen_settings s ON s.business_id = b.id
         WHERE b.verification_status = 'approved' AND b.operational_status = 'active'";

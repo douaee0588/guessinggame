@@ -19,7 +19,7 @@ if ($kitchenId === '') {
     $city = mb_substr(trim(module_input($_GET, 'city') ?? ''), 0, 100);
     $kitchens = food_kitchens($db, $city);
     module_page_start('Cuisine marocaine', ['area' => 'client', 'icon' => 'tajine',
-        'subtitle' => 'Tajines, couscous du vendredi, pastilla, tanjia, pâtisseries… préparés par des cuisines de chez vous.']);
+        'subtitle' => 'Tajines, couscous du vendredi, pastilla, pâtisseries, traiteurs pour vos fêtes… préparés près de chez vous.']);
     ?>
     <section class="module-card">
       <form method="get" class="module-filters">
@@ -37,7 +37,7 @@ if ($kitchenId === '') {
             <div class="module-favorite-art" aria-hidden="true"><?= module_icon('tajine') ?><span class="module-art-label"><?= (int)$k['dishes'] ?> plats</span><i></i><i></i></div>
             <div class="module-favorite-body">
               <div class="module-spread"><h2><?= module_h($k['display_name']) ?></h2><?= $open ? module_status('Ouvert', 'ok') : module_status('Fermé', 'off') ?></div>
-              <p class="module-meta"><?= module_icon('location') ?> <?= module_h((string)$k['city']) ?></p>
+              <p class="module-meta"><?= module_h((string)$k['type_name']) ?> · <?= module_icon('location') ?> <?= module_h((string)$k['city']) ?></p>
               <p class="module-meta"><?= module_h(str_replace('|', ' · ', (string)$k['highlights'])) ?></p>
               <div class="module-spread"><span class="module-favorite-price">dès <?= module_h(module_format_money((string)$k['from_price'], (string)$k['currency'])) ?></span>
                 <a class="module-button module-button-small" href="order.php?kitchen=<?= module_h($k['public_id']) ?>">Voir la carte<?= module_icon('arrow-right') ?></a></div>
@@ -85,7 +85,7 @@ $currency = (string)$settings['currency'];
 $open = (int)$settings['is_open'] === 1;
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
-module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'tajine', 'eyebrow' => 'Cuisine marocaine · ' . $business['city'],
+module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'tajine', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $settings['delivery_area'] ? 'Livraison : ' . $settings['delivery_area'] : 'Commandez vos plats préférés, préparés le jour même.',
     'back' => ['Toutes les cuisines', 'order.php']]);
 ?>

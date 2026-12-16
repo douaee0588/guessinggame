@@ -23,6 +23,16 @@ brochettes, pastilla au poulet, pastilla aux fruits de mer, msemen, baghrir, che
 thé à la menthe, jus d'avocat, plateau ftour, plateau de fête. Chaque plat a une description, une région,
 un prix suggéré, le nombre de personnes et, si besoin, un délai (24 h pour une pastilla, un méchoui ou une tanjia).
 
+Dix classiques de plus servent aux **traiteurs de fêtes et mariages** et aux **pâtisseries sur commande** :
+ghriba, fekkas, m'hencha, briouates au miel, plateau de pâtisseries, méchoui entier (30 pers.), couscous de fête (20 pers.),
+tajine de fête (20 pers.), pastilla géante et buffet thé (50 pers.).
+
+## Traiteurs et pâtisseries
+
+Le module sert aussi les types d'entreprises `wedding_caterer` (traiteur de fêtes et mariages) et `pastry_orders`
+(pâtisserie marocaine sur commande) : mêmes pages Menu et Commandes, même commande client.
+La liste des cuisines côté client affiche le type de chaque entreprise.
+
 ## Règles
 
 - L'heure demandée respecte le plus long des délais : préparation normale, délai « événement », délai de chaque plat.

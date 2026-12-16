@@ -1,0 +1,29 @@
+# Module 42 — Rendez-vous : hammam et spa, studio photo, chauffeur privé
+
+**État : complet (SQL + PHP), testé.**
+
+Trois activités qui se réservent à l'heure :
+
+- **Hammam et spa** (type `hammam_spa`) : hammam, gommage au savon noir, rituel de la mariée, massage à l'argan ;
+- **Studio photo et d'enregistrement** (type `photo_studio`) : séance famille, portrait professionnel ;
+- **Chauffeur privé et transferts aéroport** (type `driver_service`) : transferts, chauffeur à la journée (adresse de départ et destination demandées).
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `schema.sql` | Tables `appointment_settings` (horaires, capacité), `appointment_services` (prestations) et `appointments` (rendez-vous) |
+| `appointments.php` | Fonctions : réglages, prestations, calcul des créneaux `appt_slots()`, réservation `appt_book()`, agenda |
+| `services.php` | **Professionnel** — prestations (durée, prix, adresse demandée), horaires, jours fermés, capacité, pas des créneaux, délai, confirmation automatique |
+| `agenda.php` | **Professionnel** — demandes à confirmer, agenda jour par jour, « terminé » ou « absent » une fois l'heure passée |
+| `browse.php` | **Client** — établissements, puis prestation, puis jour et heure, puis coordonnées |
+| `mine.php` | **Client** — mes rendez-vous, message de l'établissement, annulation |
+
+## Règles
+
+- Les créneaux sont calculés à partir des horaires (heure locale de l'entreprise), du pas et de la durée : un rendez-vous doit finir avant la fermeture.
+- Un créneau est libre tant que les rendez-vous qui le chevauchent sont moins nombreux que la capacité (cabines, plateaux, véhicules).
+- La réservation verrouille la ligne de réglages (`FOR UPDATE`) puis recalcule le créneau : pas de double réservation.
+- Jours fermés, délai minimum (en heures) et réservation jusqu'à N jours à l'avance.
+- Confirmation manuelle par défaut, ou automatique si l'entreprise le choisit.
+- Annulation par le client jusqu'à 6 h avant le rendez-vous.
