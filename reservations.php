@@ -134,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 is_string($_POST['reservation_public_id'] ?? null) ? $_POST['reservation_public_id'] : '',
                 $businessPublicId
             );
-            $cancelledReservationPublicId = (string)($_POST['reservation_public_id'] ?? '');
+            $cancelledReservationPublicId = (is_string($_POST['reservation_public_id'] ?? null) ? $_POST['reservation_public_id'] : '');
             $db->commit();
             if ($result['outcome'] === 'cancelled') synkra_email_after_commit($db, 'reservation_cancelled', static fn():int=>synkra_email_reservation_notice($db, $cancelledReservationPublicId, 'cancelled'));
             $_SESSION['reservation_notice'] = $result['outcome'] === 'expired'

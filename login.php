@@ -14,7 +14,7 @@ $authBusiness = $authContext['business'];
 $platformTheme = $authTheme === 'platform';
 $professionalRegistrationRequest = defined('SYNKRA_PROFESSIONAL_REGISTRATION') && SYNKRA_PROFESSIONAL_REGISTRATION === true;
 
-$mode = (string)($_GET['mode'] ?? 'login');
+$mode = (is_string($_GET['mode'] ?? null) ? $_GET['mode'] : 'login');
 if (!in_array($mode, ['login', 'signup'], true)) $mode = 'login';
 $user = auth_user();
 if ($user && $authBusiness !== '') {
@@ -32,25 +32,25 @@ $showVerifyLink = false;
 $notice = (string)($_SESSION['auth_notice'] ?? '');
 unset($_SESSION['auth_notice']);
 $values = [
-    'first_name' => (string)($_POST['first_name'] ?? ''),
-    'last_name' => (string)($_POST['last_name'] ?? ''),
-    'email' => (string)($_POST['email'] ?? ''),
-    'phone' => (string)($_POST['phone'] ?? ''),
+    'first_name' => (is_string($_POST['first_name'] ?? null) ? $_POST['first_name'] : ''),
+    'last_name' => (is_string($_POST['last_name'] ?? null) ? $_POST['last_name'] : ''),
+    'email' => (is_string($_POST['email'] ?? null) ? $_POST['email'] : ''),
+    'phone' => (is_string($_POST['phone'] ?? null) ? $_POST['phone'] : ''),
 ];
 $params = [];
 foreach (['space', 'date', 'duration', 'people', 'business'] as $key) {
-    if (isset($_GET[$key])) $params[$key] = (string)$_GET[$key];
-    if (isset($_POST[$key])) $params[$key] = (string)$_POST[$key];
+    if (is_string($_GET[$key] ?? null)) $params[$key] = $_GET[$key];
+    if (is_string($_POST[$key] ?? null)) $params[$key] = $_POST[$key];
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = (string)($_POST['action'] ?? 'login');
+    $action = (is_string($_POST['action'] ?? null) ? $_POST['action'] : 'login');
     $mode = $action === 'signup' ? 'signup' : 'login';
     if (!auth_verify_csrf()) {
         $errors[] = 'Your security token expired. Reload the page and try again.';
     } else {
-        $email = strtolower(trim((string)($_POST['email'] ?? '')));
-        $password = (string)($_POST['password'] ?? '');
+        $email = strtolower(trim((is_string($_POST['email'] ?? null) ? $_POST['email'] : '')));
+        $password = (is_string($_POST['password'] ?? null) ? $_POST['password'] : '');
         $values['email'] = $email;
 
         try {
@@ -59,9 +59,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             if ($action === 'signup') {
-                $firstName = trim((string)($_POST['first_name'] ?? ''));
-                $lastName = trim((string)($_POST['last_name'] ?? ''));
-                $phone = trim((string)($_POST['phone'] ?? ''));
+                $firstName = trim((is_string($_POST['first_name'] ?? null) ? $_POST['first_name'] : ''));
+                $lastName = trim((is_string($_POST['last_name'] ?? null) ? $_POST['last_name'] : ''));
+                $phone = trim((is_string($_POST['phone'] ?? null) ? $_POST['phone'] : ''));
                 $values['first_name'] = $firstName;
                 $values['last_name'] = $lastName;
                 $values['phone'] = $phone;
@@ -69,13 +69,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($lastName === '' || mb_strlen($lastName) > 100) $errors[] = 'Enter your last name (up to 100 characters).';
                 if ($phone !== '' && (strlen($phone) > 30 || preg_match('/^[+0-9().\-\s]+$/u', $phone) !== 1)) $errors[] = 'Enter a valid phone number with up to 30 characters.';
                 if ($passwordError = auth_password_error($password)) $errors[] = $passwordError;
-                if ($password !== (string)($_POST['password_confirm'] ?? '')) $errors[] = 'Passwords do not match.';
+                if ($password !== (is_string($_POST['password_confirm'] ?? null) ? $_POST['password_confirm'] : '')) $errors[] = 'Passwords do not match.';
                 if (empty($_POST['terms'])) $errors[] = 'Accept the Terms and Privacy Policy to create an account.';
                 if (!auth_rate_allowed('signup-ip', auth_client_ip(), 6, 60)) $errors[] = 'Too many sign-up attempts. Try again in an hour.';
                 if (!$errors) {
                     $turnstileError = turnstile_configuration_error();
                     if ($turnstileError !== null) $errors[] = $turnstileError;
-                    elseif (!turnstile_verify_token((string)($_POST['cf-turnstile-response'] ?? ''), 'signup')) {
+                    elseif (!turnstile_verify_token((is_string($_POST['cf-turnstile-response'] ?? null) ? $_POST['cf-turnstile-response'] : ''), 'signup')) {
                         $errors[] = 'Please complete the bot check and try again.';
                     }
                 }
@@ -138,7 +138,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         FROM users WHERE email=? AND deleted_at IS NULL LIMIT 1");
                     $query->execute([$email]);
                     $account = $query->fetch();
-                    if (!$account || !password_verify($password, $account['password_hash'])) {
+                    // Toujours vérifier un mot de passe, même sans compte : le temps de réponse ne révèle pas quels e-mails existent.
+                    $dummyHash = '$2y$10$slm10B2xDDg7S03zERNxEeWYqoK1pLgbqmCwwTAhf.aT63y65ChF.';
+                    $passwordOk = password_verify($password, is_array($account) ? (string)$account['password_hash'] : $dummyHash);
+                    if (!$account || !$passwordOk) {
                         $errors[] = 'Email address or password is incorrect.';
                     } elseif ($account['status'] === 'pending' || ($account['status'] === 'active' && empty($account['email_verified_at']))) {
                         $errors[] = 'Verify your email address before signing in.';
@@ -240,7 +243,7 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
           <label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="<?= $mode === 'signup' ? 'new-password' : 'current-password' ?>" minlength="8" maxlength="72" required /><button type="button" class="show-password" aria-label="Show password">Show</button></div><?php if ($platformTheme): ?><div class="platform-password-strength" id="platform-password-strength" data-score="0" hidden><div class="platform-password-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div><output id="platform-password-label">Password strength</output></div><?php endif; ?>
           <div id="confirm-field" class="confirm-field" <?= $mode === 'signup' ? '' : 'hidden' ?>><label for="confirm-password">Confirm password</label><input id="confirm-password" name="password_confirm" type="password" placeholder="Enter your password again" minlength="8" maxlength="72" <?= $mode === 'signup' ? 'required' : '' ?> autocomplete="new-password" /></div>
           <div class="signup-extras" id="signup-extras" <?= $mode === 'signup' ? '' : 'hidden' ?>>
-            <label class="terms-check"><input id="terms" name="terms" type="checkbox" value="1" <?= !empty($_POST['terms']) ? 'checked' : '' ?> <?= $mode === 'signup' ? 'required' : '' ?> /><span>I agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</span></label>
+            <label class="terms-check"><input id="terms" name="terms" type="checkbox" value="1" <?= !empty($_POST['terms']) ? 'checked' : '' ?> <?= $mode === 'signup' ? 'required' : '' ?> /><span>I agree to the <a href="legal/terms.php" target="_blank" rel="noopener">Terms</a> and <a href="legal/privacy.php" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
             <?php if ($turnstileSiteKey !== ''): ?><div class="turnstile-field"><div id="signup-turnstile" data-sitekey="<?= auth_h($turnstileSiteKey) ?>" data-theme="<?= $platformTheme ? 'dark' : 'light' ?>"></div></div><?php else: ?><p class="auth-feedback error" role="alert"><?= auth_h(turnstile_configuration_error() ?? 'Bot protection is not available.') ?></p><?php endif; ?>
           </div>
           <p class="forgot-password-link" id="forgot-password-link" <?= $mode === 'signup' ? 'hidden' : '' ?>><a href="<?= auth_h(platform_auth_url('forgot-password.php', $authTheme, $authNext, ['business' => $authBusiness])) ?>">Forgot password?</a></p>
@@ -249,7 +252,7 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
         </form>
         <p class="auth-switch"><span id="switch-copy"><?= $mode === 'signup' ? 'Already have an account?' : 'New to SYNKRA?' ?></span> <button type="button" id="switch-mode"><?= $mode === 'signup' ? 'Log in' : 'Create an account' ?></button></p>
         <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
-        <p class="auth-terms">By continuing, you agree to SYNKRA’s <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</p>
+        <p class="auth-terms">By continuing, you agree to SYNKRA’s <a href="legal/terms.php">Terms</a> and <a href="legal/privacy.php">Privacy Policy</a>.</p>
       </div></section>
     </main>
     <?php if ($platformTheme): ?>

@@ -16,7 +16,7 @@ $errors = [];
 $notice = (string)($_SESSION['auth_notice'] ?? '');
 $noticeError = !empty($_SESSION['auth_notice_error']);
 unset($_SESSION['auth_notice'], $_SESSION['auth_notice_error']);
-$token = (string)($_POST['token'] ?? $_GET['token'] ?? '');
+$token = (is_string($_POST['token'] ?? null) ? $_POST['token'] : (is_string($_GET['token'] ?? null) ? $_GET['token'] : ''));
 $tokenValid = preg_match('/^[a-f0-9]{64}$/', $token) === 1;
 $showConfirmation = false;
 
@@ -24,9 +24,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!auth_verify_csrf()) {
         $errors[] = 'Your security token expired. Reload the page and try again.';
     } else {
-        $action = (string)($_POST['verification_action'] ?? '');
+        $action = (is_string($_POST['verification_action'] ?? null) ? $_POST['verification_action'] : '');
         if ($action === 'resend') {
-            $email = strtolower(trim((string)($_POST['email'] ?? '')));
+            $email = strtolower(trim((is_string($_POST['email'] ?? null) ? $_POST['email'] : '')));
             if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
                 $errors[] = 'Enter a valid email address.';
             } elseif (!auth_rate_allowed('email-verify-ip', auth_client_ip(), 6, 60)
@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $turnstileError = turnstile_configuration_error();
                 if ($turnstileError !== null) {
                     $errors[] = $turnstileError;
-                } elseif (!turnstile_verify_token((string)($_POST['cf-turnstile-response'] ?? ''), 'resend')) {
+                } elseif (!turnstile_verify_token((is_string($_POST['cf-turnstile-response'] ?? null) ? $_POST['cf-turnstile-response'] : ''), 'resend')) {
                     $errors[] = 'Please complete the bot check and try again.';
                 }
             }

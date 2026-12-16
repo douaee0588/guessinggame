@@ -29,8 +29,8 @@ if ($platformUser) {
 // Public presentation content. All examples on this page are illustrative.
 $templates = [
     'reservation' => ['Reservation', 'Available', 'Bring your spaces online. Let clients find a room, choose a time and manage their reservations.'],
-    'commerce' => ['Commerce', 'Coming soon', 'Explore a storefront concept built around product photography, collections and discovery.'],
-    'food' => ['Food', 'Coming soon', 'Explore a menu concept that gives seasonal dishes and a restaurant’s identity room to shine.'],
+    'commerce' => ['Services', 'Available', 'Rent caftans, bikes or cars, book a hammam, a photo studio, a private driver, a cooking class or a desert tour.'],
+    'food' => ['Food', 'Available', 'Publish a Moroccan menu and take delivery, takeaway and event orders: tajines, couscous, pastilla, caterers and pastry shops.'],
 ];
 $workspace = [
     'Resources' => ['Catalogue', 'Set prices, capacity and availability for each workspace.', ['Meeting room', 'Hourly pricing', 'Active']],
@@ -185,6 +185,8 @@ function platform_icon(string $name): string
               <h3><?= $name ?> <em>Studio</em></h3>
               <p><?= $description ?></p>
               <?php if ($key === 'reservation'): ?><a class="btn btn-primary" href="coworking.php" target="_blank" rel="noopener noreferrer">Open coworking demo<?= platform_icon('arrow') ?></a><?php endif; ?>
+              <?php if ($key === 'food'): ?><a class="btn btn-primary" href="modules/38-moroccan-food/order.php">Order Moroccan food<?= platform_icon('arrow') ?></a><?php endif; ?>
+              <?php if ($key === 'commerce'): ?><a class="btn btn-primary" href="modules/00-services/index.php">See all services<?= platform_icon('arrow') ?></a><?php endif; ?>
             </div>
             <div class="devices" aria-hidden="true">
               <div class="laptop"><div class="screen">
@@ -304,7 +306,7 @@ function platform_icon(string $name): string
 <footer class="site-foot">
   <div class="wrap foot-grid">
     <div><a class="brand" href="platform.php#main" aria-label="Synkra home"><?php platform_brand(); ?></a><p>Imagine it. Build it. Make it yours.</p></div>
-    <nav aria-label="Footer"><a href="#templates">Templates</a><a href="#studio">Studio</a><a href="#features">Features</a><a href="#journey">Workspace</a></nav>
+    <nav aria-label="Footer"><a href="#templates">Templates</a><a href="#studio">Studio</a><a href="#features">Features</a><a href="#journey">Workspace</a><a href="modules/00-services/index.php">All services</a><a href="legal/terms.php">Terms</a><a href="legal/privacy.php">Privacy</a><a href="legal/notice.php">Legal notice</a></nav>
     <div><?php if ($platformUser): ?><a class="btn btn-ghost btn-small" href="account.php?theme=platform">Manage account ↗</a><?php else: ?><a class="btn btn-ghost btn-small" href="login.php?theme=platform&amp;next=platform">Account sign in ↗</a><?php endif; ?></div>
   </div>
 </footer>
