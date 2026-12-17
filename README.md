@@ -8,15 +8,16 @@ SYNKRA is a native PHP and MariaDB platform for professional business onboarding
 - PHP extensions: PDO, PDO MySQL, OpenSSL, Fileinfo, and JSON
 - A modern browser with JavaScript enabled; Cloudflare Turnstile requires an authorized hostname
 
-No PHP or JavaScript framework is required. Three.js, GSAP and ScrollTrigger for the central platform visuals are vendored locally under `assets/`.
+No PHP or JavaScript framework is required. GSAP (standard no-charge license) is vendored locally under `assets/platform/vendor/`; the 3D renders and interior images under `assets/` are pre-rendered files.
 
 ## Local setup
 
 1. Copy the project into `C:\xampp\htdocs\syynkra` or another Apache document root.
 2. Start Apache and MariaDB in XAMPP.
-3. Create an empty MariaDB database (default name: `plateforme_saas_v2`, `utf8mb4`), then import `database/install.sql` into that database. It installs schema and the public coworking category reference row only; it contains no users, credentials, businesses or reservations.
+3. Create an empty MariaDB database (default name: `plateforme_saas_v2`, `utf8mb4`), then import `database/install.sql` into that database. It installs the schema and the coworking category only; it contains no users, credentials, businesses or reservations. The script is safe to run again.
+   Optional, local only: import `database/demo_data.sql` afterwards to get three demo accounts (`admin@synkra.test`, `owner@synkra.test`, `client@synkra.test`, password `SynkraDemo2026`) and two published coworking businesses. Never import it on a public server.
    Optional: to add the extra services (reviews, favorites, promo codes, CRM, notifications, analytics, and the database for 30 more), back up the database, then run `php modules/tools/install.php` from the project root (or import `database/services_extension.sql` after `install.sql`). See [`modules/README.md`](modules/README.md).
-4. Copy `.env.example` to a private file outside the document root, for example `C:\xampp\private\syynkra\.env`. Set `SYNKRA_ENV_FILE` in Apache/PHP if the private file is elsewhere. Fill in database, application URL, SMTP and Turnstile values. Set `PRIVATE_DOCUMENTS_PATH` to a directory outside the web root with permissions for Apache.
+4. Copy `.env.example` to a private file outside the document root, for example `C:\xampp\private\syynkra\.env`. Set `SYNKRA_ENV_FILE` in Apache/PHP if the private file is elsewhere. Fill in database, application URL, SMTP and Turnstile values. For local tests without SMTP, set `MAIL_TRANSPORT=log`: emails are written as `.eml` files under `private/mail/`. Set `PRIVATE_DOCUMENTS_PATH` to a directory outside the web root with permissions for Apache.
 5. Restart Apache after changing environment configuration.
 6. Open `http://localhost/syynkra/platform.php`.
 
@@ -36,9 +37,9 @@ Keep real `.env` files, database exports and business verification documents out
 
 Authentication and roles use the shared `users`, `user_roles` and session/token tables. Customer access is additionally scoped through `business_customers`: the global `client` role alone does not grant access to every business. Registration from a published business explicitly enrolls the new account only with that business; an existing account must sign in and submit the separate enrollment form. Passwords remain part of one shared SYNKRA identity. Owner and administrator access is assigned only by authorized provisioning or review flows.
 
-For an existing database, first take and verify a logical database backup, then run `php database/business_customers_migration.php` from the project root. The repeat-safe migration adds the membership table and backfills only business/customer pairs evidenced by existing reservations. Backfilled `registered_at` values stay NULL because the original enrollment dates are unknown. Other accounts receive no inferred business memberships and must explicitly enroll. For a clean database, use the updated `database/install.sql`.
+For an existing database, take and verify a backup first, then import `database/install.sql`: it only creates missing tables (`CREATE TABLE IF NOT EXISTS`) and never deletes data.
 
-The CLI administrator provisioner is under `backend/cli/` and is restricted from HTTP access; run it only from a trusted command line following its prompts.
+To make an existing, verified account a SYNKRA administrator, run `php tools/grant-admin.php person@example.com` from a trusted command line (add `--revoke` to remove the role). The script refuses to run over HTTP. Administrators review business applications in SYNKRA Control (`/admin/`).
 
 ## Implemented areas
 
@@ -52,6 +53,6 @@ The CLI administrator provisioner is under `backend/cli/` and is restricted from
 
 - Use HTTPS and production-grade secrets before any public deployment. Localhost is accessible only on the same computer unless explicitly exposed.
 - Third-party hosted fonts and Cloudflare verification need network access.
-- The demonstration business and local accounts are not included by the schema installer. Provision test/demo data through the authorized application or CLI workflow.
-- No payment processor or external AI provider is configured.
+- Demonstration accounts and businesses live only in `database/demo_data.sql`, which is meant for local development.
+- No payment processor or external AI provider is configured. The built-in assistant answers from a local knowledge base and reads live figures only for the signed-in owner (`assistant.php`).
 - Known problems to fix and suggested improvements (in French): [`docs/PROBLEMES-ET-AMELIORATIONS.md`](docs/PROBLEMES-ET-AMELIORATIONS.md).

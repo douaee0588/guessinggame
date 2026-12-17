@@ -19,12 +19,12 @@ Options -Indexes
 # Dossiers privés : bloqués avec mod_rewrite…
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^(?:\.git|\.github|database|docs|tests|backend/config|backend/cli|checkpoints|recovery|private|business-documents|modules/tools)(?:/|$) - [F,END,NC]
+    RewriteRule ^(?:\.git|\.github|database|docs|tests|backend|tools|checkpoints|recovery|private|business-documents|modules/tools)(?:/|$) - [F,END,NC]
 </IfModule>
 
 # … et aussi sans mod_rewrite (mod_alias est presque toujours actif) : la protection ne disparaît plus en silence.
 <IfModule !mod_rewrite.c>
-    RedirectMatch 403 (?i)^/(?:.*/)?(?:\.git|\.github|database|docs|tests|backend/config|backend/cli|checkpoints|recovery|private|business-documents|modules/tools)(?:/|$)
+    RedirectMatch 403 (?i)^/(?:.*/)?(?:\.git|\.github|database|docs|tests|backend|tools|checkpoints|recovery|private|business-documents|modules/tools)(?:/|$)
 </IfModule>
 
 # En-têtes de sécurité du navigateur.

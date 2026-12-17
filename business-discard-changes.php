@@ -29,6 +29,7 @@ try {
     $current = business_site_locked_settings($db, $business);
     if (!$current['exists']) throw new BusinessPublicationException('The editable design is missing. Contact support before discarding changes.', 409);
     $published = business_site_locked_publication($db, $business);
+    if (!$published['exists']) throw new BusinessPublicationException('This website has not been published yet, so there are no live changes to restore.', 409);
     $expectedSettings = business_site_require_expected_hash($_POST['expected_settings_hash'] ?? null);
     $expectedPublished = business_site_require_expected_hash($_POST['expected_published_hash'] ?? null);
     $settingsHash = business_site_settings_hash($current['settings'], (string)$business['display_name']);
