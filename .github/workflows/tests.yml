@@ -90,7 +90,7 @@ jobs:
           php -S 127.0.0.1:8080 > server.log 2>&1 &
           sleep 2
           fail=0
-          for page in index.php platform.php login.php "login.php?theme=platform&mode=signup" forgot-password.php verify-email.php resources.php \
+          for page in index.php platform.php login.php "login.php?theme=platform&mode=signup" forgot-password.php verify-email.php "resources.php?business=b0000000-0000-4000-8000-000000000002" \
                       "site.php?business=b0000000-0000-4000-8000-000000000002" legal/terms.php; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080/$page")
             echo "$code $page"; [ "$code" = "200" ] || fail=1
