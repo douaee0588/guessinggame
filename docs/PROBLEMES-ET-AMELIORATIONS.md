@@ -18,11 +18,11 @@ Chaque point indique **où** se trouve le problème, **pourquoi** il est gênant
 
 ---
 
-## État des corrections (16 décembre 2026)
+## État des corrections (17 décembre 2026)
 
 | Point | État |
 |---|---|
-| 3.1 Dépôt incomplet (`backend/`, `templates/`, `assets/`, `admin/`, `install.sql`) | ⏳ à envoyer depuis ton ordinateur |
+| 3.1 Dépôt incomplet (`backend/`, `templates/`, `assets/`, `admin/`, `install.sql`) | ✅ reconstruits : nouveau backend, `install.sql`, données de démo, modèles, CSS, JS, images et console d'administration ; le parcours complet est testé |
 | 3.2 `makefile` et `guessinggame.sh` | ✅ supprimés |
 | 3.3 Connexion qui révèle les e-mails | ✅ corrigé dans `login.php` (mot de passe toujours vérifié) |
 | 3.4 Pages légales | ✅ `legal/terms.php`, `privacy.php`, `cookies.php`, `notice.php` — informations de la société à compléter |
@@ -33,7 +33,7 @@ Chaque point indique **où** se trouve le problème, **pourquoi** il est gênant
 | 3.9 Lignes trop longues | ⏳ à faire avec `templates/` |
 | 3.10 JavaScript dans le HTML | ⏳ à faire (pages légales et modules : déjà sans script en ligne) |
 | 3.11 Site en anglais | ⏳ à faire |
-| 3.12 « Coming soon » | ✅ Food et Services disponibles sur `platform.php` ; reste `business-onboarding.php` (modèles de site) |
+| 3.12 « Coming soon » | ✅ Food et Services disponibles sur `platform.php` ; les modèles de site Commerce et Food restent annoncés « bientôt » dans `business-onboarding.php` |
 
 ## 1. Résumé
 

@@ -49,3 +49,51 @@ jobs:
         run: |
           mysql -h127.0.0.1 -uroot -ptest --default-character-set=utf8mb4 synkra_test < database/services_extension.sql
           mysql -h127.0.0.1 -uroot -ptest --default-character-set=utf8mb4 synkra_test < database/services_extension.sql
+
+  install:
+    name: Installation complète et pages principales
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: test
+          MARIADB_DATABASE: synkra
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring, curl, fileinfo
+          coverage: none
+      - name: Cœur, services et données de démonstration (deux fois chacun)
+        run: |
+          for f in database/install.sql database/install.sql database/services_extension.sql database/services_extension.sql database/demo_data.sql; do
+            mysql -h127.0.0.1 -uroot -ptest --default-character-set=utf8mb4 synkra < "$f"
+          done
+      - name: Les pages principales répondent
+        run: |
+          cat > .env <<'ENV'
+          APP_ENV=development
+          APP_URL=http://127.0.0.1:8080
+          DB_HOST=127.0.0.1
+          DB_PORT=3306
+          DB_NAME=synkra
+          DB_USER=root
+          DB_PASSWORD=test
+          MAIL_TRANSPORT=log
+          TURNSTILE_SITE_KEY=1x00000000000000000000AA
+          TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+          ENV
+          php -S 127.0.0.1:8080 > server.log 2>&1 &
+          sleep 2
+          fail=0
+          for page in index.php platform.php login.php "login.php?theme=platform&mode=signup" forgot-password.php verify-email.php resources.php \
+                      "site.php?business=b0000000-0000-4000-8000-000000000002" legal/terms.php; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080/$page")
+            echo "$code $page"; [ "$code" = "200" ] || fail=1
+          done
+          if grep -q "PHP Fatal\|PHP Warning" server.log; then cat server.log; fail=1; fi
+          exit $fail

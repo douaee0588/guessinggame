@@ -16,6 +16,11 @@ Ce guide complète `docs/PROBLEMES-ET-AMELIORATIONS.md`. Suivez les étapes dans
    ```
 2. Créez l'utilisateur limité de l'application : modifiez puis exécutez `database/create_app_user.sql`.
 3. Dans `.env` : `DB_USER=synkra_app` et son mot de passe. **Jamais `root` en production.**
+4. N'importez **pas** `database/demo_data.sql` en ligne : il contient des comptes de démonstration au mot de passe connu.
+5. Créez votre compte sur le site, validez l'e-mail, puis donnez-lui le rôle administrateur :
+   ```bash
+   php tools/grant-admin.php votre@adresse.ma
+   ```
 
 ## 3. Secrets (`.env`)
 
@@ -34,7 +39,7 @@ avec ou sans `mod_rewrite`. Activez aussi `mod_headers`.
 ```nginx
 location ~ /\.(?!well-known) { deny all; }
 location ~* \.(sql|sql\.gz|dump|bak|log|pem|key|md|sh|yml)$ { deny all; }
-location ~ ^/(database|docs|tests|backend/config|backend/cli|private|business-documents|modules/tools)(/|$) { deny all; }
+location ~ ^/(database|docs|tests|backend|tools|private|business-documents|modules/tools)(/|$) { deny all; }
 add_header X-Content-Type-Options nosniff always;
 add_header Referrer-Policy strict-origin-when-cross-origin always;
 add_header X-Frame-Options SAMEORIGIN always;
@@ -61,14 +66,7 @@ Windows (XAMPP) : Planificateur de tâches → programme `C:\xampp\php\php.exe`,
 ## 6. E-mails des services
 
 Les notifications des services (location confirmée, nouvelle commande…) sont mises en file par le module 20.
-Pour qu'elles partent par e-mail, définissez une fois dans `backend/config/mailer.php` :
-
-```php
-function synkra_mail_send(string $to, string $subject, string $textBody): bool
-{
-    // Réutilisez ici la configuration SMTP qui envoie déjà les e-mails de vérification.
-}
-```
+Elles partent avec la même configuration SMTP que les e-mails de vérification (`synkra_mail_send()` dans `backend/config/mailer.php`) : il suffit que `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` et `MAIL_FROM` soient remplis dans `.env`.
 
 ## 7. Après la mise en ligne
 

@@ -54,7 +54,7 @@ function business_onboarding_fetch_draft(PDO $db, int $userId, string $publicId)
 try {
     $db = auth_db();
     if (!auth_user_can_access_professional($db, $userId)) auth_redirect('professional-enrollment.php');
-    $categoryRows = $db->query('SELECT id,type_key,name FROM business_types WHERE is_active=1 ORDER BY name,id')->fetchAll(PDO::FETCH_ASSOC);
+    $categoryRows = $db->query("SELECT id,type_key,name FROM business_types WHERE is_active=1 AND type_key='coworking' ORDER BY name,id")->fetchAll(PDO::FETCH_ASSOC);
     if (!$categoryRows) throw new RuntimeException('No active business categories are configured.');
 } catch (Throwable $e) {
     error_log('SYNKRA onboarding initialization failed: ' . $e->getMessage());
@@ -146,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     $category = $categories[$defaultCategoryId] ?? null;
                     if (!$category || (int)$category['id'] < 1) throw new DomainException('Choose an active business category.');
-                    $activeCategory = $db->prepare('SELECT id FROM business_types WHERE id=? AND is_active=1 LIMIT 1 FOR UPDATE');
+                    $activeCategory = $db->prepare("SELECT id FROM business_types WHERE id=? AND is_active=1 AND type_key='coworking' LIMIT 1 FOR UPDATE");
                     $activeCategory->execute([$defaultCategoryId]);
                     if (!$activeCategory->fetchColumn()) throw new DomainException('That business category is no longer available.');
                     $publicId = business_onboarding_uuid_v4();
@@ -217,7 +217,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $lock->execute([$draftPublicId, $userId]);
                 $businessId = $lock->fetchColumn();
                 if (!$businessId) throw new DomainException('This business draft is no longer editable.');
-                $activeCategory = $db->prepare('SELECT id FROM business_types WHERE id=? AND is_active=1 LIMIT 1 FOR UPDATE');
+                $activeCategory = $db->prepare("SELECT id FROM business_types WHERE id=? AND is_active=1 AND type_key='coworking' LIMIT 1 FOR UPDATE");
                 $activeCategory->execute([(int)$categoryId]);
                 if (!$activeCategory->fetchColumn()) throw new DomainException('That business category is no longer available.');
                 $update = $db->prepare("UPDATE businesses SET business_type_id=?,display_name=?,legal_name=?,description=?,country_code=?,city=?,

@@ -257,7 +257,7 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
     </main>
     <?php if ($platformTheme): ?>
     <footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="platform.php"><img src="assets/platform/brand/ribbon.svg" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a></footer>
-    <script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/platform-auth.js?v=52116"></script>
+    <script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/script.js?v=2"></script><script src="js/platform-auth.js?v=52116"></script>
     <?php else: ?>
     <footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="index.php">Find a space <span>↗</span></a></footer>
     <script src="js/script.js"></script>
