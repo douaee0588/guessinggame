@@ -1,0 +1,63 @@
+/* SYNKRA — visionneuses 3D : voitures de location et salles en 360° (js/synkra-3d.js). */
+.synkra-3d{position:relative;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#ffffff 0%,#d7dae0 100%);touch-action:none}
+.synkra-3d canvas{display:block;width:100%;height:100%;cursor:grab}
+.synkra-3d canvas:active{cursor:grabbing}
+.synkra-3d.is-loading::after{content:"Chargement du modèle 3D…";position:absolute;inset:auto 0 12px;text-align:center;font-size:14px;color:#4a5060}
+.synkra-3d[data-panorama]{aspect-ratio:16/9;background:#1b2230}
+.synkra-3d-message{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center;color:#4a5060;font-size:15px}
+.synkra-3d[data-panorama] .synkra-3d-message{color:#e8ebf2}
+.synkra-3d-dialog{width:min(960px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:14px;border:0;border-radius:18px;background:#fff;color:#11131a}
+.synkra-3d-dialog::backdrop{background:rgba(10,14,22,.72)}
+.synkra-3d-dialog .synkra-3d{aspect-ratio:auto;height:min(62vh,560px)}
+.synkra-3d-dialog-head{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:17px}
+.car-color{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.car-color i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25) inset,0 0 0 1px rgba(255,255,255,.6)}
+.car-swatches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;padding:0;border:0}
+.car-swatches label{display:inline-flex;gap:6px;align-items:center;min-height:40px;padding:4px 10px 4px 6px;border:1px solid rgba(0,0,0,.14);border-radius:999px;cursor:pointer;font-size:14px}
+.car-swatches input{position:absolute;opacity:0;pointer-events:none}
+.car-swatches label i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25) inset}
+.car-swatches input:checked+i{outline:3px solid #1e4fa0;outline-offset:2px}
+.car-swatches input:focus-visible+i{outline:3px solid #e08a5c;outline-offset:2px}
+@media (prefers-color-scheme:dark){
+  .synkra-3d{background:radial-gradient(120% 90% at 50% 30%,#3a404c 0%,#0f1218 100%)}
+  .synkra-3d-dialog{background:#151a23;color:#eef0f6}
+  .synkra-3d-message,.synkra-3d.is-loading::after{color:#c4c9d4}
+  .car-swatches label{border-color:rgba(255,255,255,.18)}
+}
+.site-card-media{position:relative}
+.site-tour-button{position:absolute;right:12px;bottom:12px;z-index:2}
+.synkra-3d-hint{margin:8px 0 0;font-size:14px;opacity:.8}
+
+/* Vraie photo de la voiture, dans sa teinte */
+.car-photo-art { background: #f3f3f1; padding: 0; overflow: hidden; }
+.car-photo-art .car-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
+.car-photo-wide { width: 100%; height: auto; max-height: 220px; object-fit: contain; display: block; margin-bottom: .75rem; border-radius: 12px; background: #f3f3f1; }
+
+/* Tour à 360° en vraies photos (js/car-360.js) */
+.car-view{display:grid;gap:10px;overflow:hidden;border-radius:16px}
+.car-view-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.car-pane{transition:transform .55s cubic-bezier(.6,0,.4,1),opacity .55s ease;transform-origin:50% 55%}
+.car-pane.is-leaving{transform:scale(1.9);opacity:0}
+.car-pane.is-leaving-out{transform:scale(.85);opacity:0}
+.car-pane.is-arriving{animation:car-arrive .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes car-arrive{from{transform:scale(1.15);opacity:0}to{transform:none;opacity:1}}
+.car-spin{position:relative;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#f2f6fa;cursor:grab;touch-action:none;user-select:none;outline-offset:3px}
+.car-spin:active{cursor:grabbing}
+.car-spin img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .2s ease;pointer-events:none}
+.car-spin.is-zoomed img{transition:none}
+.car-spin.is-loading::after{content:"Chargement des photos… " var(--loaded,"");position:absolute;inset:auto 0 12px;text-align:center;font-size:14px;color:#3a4a5c}
+.synkra-3d-dialog .car-spin,.synkra-3d-dialog .car-interior{aspect-ratio:auto;height:min(58vh,540px)}
+.synkra-zoom{position:absolute;right:12px;top:12px;z-index:2;display:grid;gap:6px}
+.synkra-zoom button{width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#1a4268;font:600 22px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+.synkra-zoom button:focus-visible{outline:3px solid #e08a5c;outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){.car-pane,.car-pane.is-arriving{transition:none;animation:none}}
+@media (prefers-color-scheme:dark){.car-spin{background:#1e4b75}.car-spin.is-loading::after{color:#dde9f5}}
+.car-media-status ul{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+.car-media-status li{padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600}
+.car-media-status li.is-ok{background:#e3f5ea;color:#17703f}
+.car-media-status li.is-missing{background:#f2f6fa;color:#5d6570}
+.car-media-status details{margin-top:6px;font-size:13px}
+.car-media-status details ul{display:block}
+.car-media-status details li{padding:2px 0;font-weight:400;background:none}
+.car-media-status code{word-break:break-all;font-size:12px}

@@ -15,12 +15,13 @@ $errors = [];
 $values = ['category' => 'tajine', 'serves' => '1', 'spice_level' => '0', 'min_notice_hours' => '0'];
 
 if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    $action = module_choice($_POST, 'action', ['add_dish', 'import', 'toggle', 'price', 'settings'], '');
+    $action = module_choice($_POST, 'action', ['add_dish', 'import', 'toggle', 'price', 'composition', 'settings'], '');
     $back = 'menu.php?business=' . rawurlencode($business['public_id']);
     try {
         module_require_post_csrf();
         if ($action === 'add_dish') {
             $values = array_merge($values, array_filter($_POST, 'is_string'));
+            foreach (['allergens', 'health_flags'] as $set) $values[$set] = implode(',', array_filter((array)($_POST[$set] ?? []), 'is_string'));
             $id = module_transaction($db, static fn(PDO $db) => food_add_dish($db, $business['id'], $_POST));
             module_audit($db, (int)$user['id'], $business['id'], 'food.dish_added', 'food_dish', $id);
             module_flash('notice', 'Plat ajouté à votre carte.');
@@ -35,6 +36,12 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $message = food_update_dish($db, $business['id'], $id, $action === 'price' ? ['price' => module_input($_POST, 'price') ?? ''] : []);
             module_audit($db, (int)$user['id'], $business['id'], 'food.dish_' . $action, 'food_dish', $id);
             module_flash('notice', $message);
+            $back .= '#carte';
+        } elseif ($action === 'composition') {
+            $id = module_post_id('dish_id') ?? throw new ModuleException('Plat introuvable.', 404);
+            food_update_composition($db, $business['id'], $id, $_POST);
+            module_audit($db, (int)$user['id'], $business['id'], 'food.dish_composition', 'food_dish', $id);
+            module_flash('notice', 'Composition enregistrée : les clients voient les allergènes et les conseils santé de ce plat.');
             $back .= '#carte';
         } elseif ($action === 'settings') {
             food_save_settings($db, $business['id'], $_POST);
@@ -51,7 +58,7 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
-module_page_start('Ma carte', ['business' => $business, 'businesses' => $businesses, 'icon' => 'tajine',
+module_page_start('Ma carte', ['business' => $business, 'businesses' => $businesses, 'icon' => 'tajine', 'styles' => ['css/food-health.css?v=chaouen4'],
     'subtitle' => 'Vos plats traditionnels, vos prix et la façon dont vos clients commandent.',
     'actions' => $business ? '<a class="module-button" href="#ajouter">' . module_icon('plus') . 'Nouveau plat</a>' : '']);
 
@@ -82,6 +89,13 @@ if (!$business): ?>
                 <h4><?= module_h($dish['name']) ?> <?= $on ? '' : module_status('Épuisé', 'off') ?></h4>
                 <?php if ($dish['description']): ?><p class="module-meta"><?= module_h($dish['description']) ?></p><?php endif; ?>
                 <?= food_badges($dish) ?>
+                <details class="food-edit"<?= trim((string)$dish['ingredients']) === '' ? ' open' : '' ?>>
+                  <summary><?= trim((string)$dish['ingredients']) === '' ? 'Composition à renseigner' : 'Composition, allergènes et repères santé' ?></summary>
+                  <form method="post" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="composition"><input type="hidden" name="dish_id" value="<?= (int)$dish['id'] ?>">
+                    <?= food_composition_fields_html($dish, 'd' . (int)$dish['id'] . '-') ?>
+                    <div class="module-actions"><button class="module-button module-button-small" type="submit"><?= module_icon('check') ?>Enregistrer</button></div>
+                  </form>
+                </details>
               </div>
               <div class="module-stack">
                 <form method="post" class="module-inline"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="price"><input type="hidden" name="dish_id" value="<?= (int)$dish['id'] ?>">
@@ -139,6 +153,7 @@ if (!$business): ?>
           <div><label for="min_notice_hours">À commander à l’avance (heures)</label><input id="min_notice_hours" name="min_notice_hours" type="number" min="0" max="168" value="<?= module_h($value('min_notice_hours')) ?>"></div>
         </div>
         <label class="module-check"><input type="checkbox" name="is_vegetarian" value="1" <?= $value('is_vegetarian') === '1' ? 'checked' : '' ?>> Végétarien</label>
+        <?= food_composition_fields_html($values, 'new-') ?>
         <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter</button></div>
       </form>
     </section>

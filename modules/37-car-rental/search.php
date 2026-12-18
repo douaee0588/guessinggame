@@ -29,7 +29,7 @@ $errors = [];
 if ($pickupUtc !== null && $pickupUtc < gmdate('Y-m-d H:i:s')) $errors[] = 'La date de prise est déjà passée.';
 $results = $errors === [] ? car_search($db, $query['city'], $query['category'], $pickupUtc, $returnUtc) : [];
 
-module_page_start('Louer une voiture', ['area' => 'client', 'icon' => 'car',
+module_page_start('Louer une voiture', ['area' => 'client', 'icon' => 'car', 'styles' => CAR_3D_STYLES, 'scripts' => CAR_3D_SCRIPTS,
     'subtitle' => 'Des agences de confiance, une voiture libre sur toutes vos dates, le prix exact avant de réserver.']);
 ?>
 <section class="module-card">
@@ -59,10 +59,12 @@ module_page_start('Louer une voiture', ['area' => 'client', 'icon' => 'car',
         $total = module_from_cents($days * module_cents($car['daily_price']));
         $link = 'book.php?' . http_build_query(['vehicle' => $car['public_id'], 'pickup_at' => $query['pickup_at'], 'return_at' => $query['return_at']]); ?>
       <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
-        <div class="module-favorite-art" aria-hidden="true"><?= module_icon('car') ?><span class="module-art-label"><?= module_h(CAR_CATEGORIES[$car['category']] ?? '') ?></span><i></i><i></i></div>
+        <?php if (($photo = car_photo_html($car)) !== ''): ?><div class="module-favorite-art car-photo-art"><?= $photo ?></div>
+<?php else: ?><div class="module-favorite-art" aria-hidden="true"><?= module_icon('car') ?><span class="module-art-label"><?= module_h(CAR_CATEGORIES[$car['category']] ?? '') ?></span><i></i><i></i></div><?php endif; ?>
         <div class="module-favorite-body">
           <h2><?= module_h(car_label($car)) ?><?= $car['model_year'] ? ' <span class="module-meta">' . (int)$car['model_year'] . '</span>' : '' ?></h2>
           <p class="module-meta"><?= module_h($car['display_name']) ?> · <?= module_h($car['city'] ?? $car['business_city'] ?? '') ?></p>
+          <div class="module-spread"><?= car_color_html($car) ?><?= car_viewer_html($car, true) ?></div>
           <ul class="module-specs">
             <li><?= module_icon('users') ?><?= (int)$car['seats'] ?> places</li>
             <li><?= module_icon('gauge') ?><?= module_h(CAR_TRANSMISSIONS[$car['transmission']]) ?></li>

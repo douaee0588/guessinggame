@@ -1,0 +1,16 @@
+Médias réels des voitures de location (rien n'est dessiné).
+
+Chaque voiture se nomme <clé du modèle>--<teinte> : par exemple dacia-duster--gris-schiste.
+La teinte s’écrit en minuscules, sans accents, mots séparés par des tirets.
+(Liste des clés : modules/37-car-rental/car_catalog.php, constante CAR_CATALOG.)
+La page Flotte de l’agence affiche, pour chaque voiture, les noms exacts à utiliser.
+
+  photos/<clé>--<teinte>.webp           photo de la voiture (aussi .jpg, .jpeg, .png)
+  360/<clé>--<teinte>/01.jpg … 36.jpg   tour à 360° : 24 à 36 photos prises en tournant autour
+                                        de la voiture, à la même distance et à la même hauteur
+  interieur/<clé>--<teinte>.jpg         intérieur à 360° : photo équirectangulaire (2:1) prise depuis
+                                        le siège conducteur (mode « Panorama 360° » ou caméra 360°)
+  <clé>.glb                             facultatif : vrai modèle 3D, sous licence d’usage commercial
+
+Une photo n’est montrée qu’aux voitures de la même teinte. Utilisez vos propres photos,
+ou des photos dont vous avez le droit d’usage (photos du constructeur : vérifiez ses conditions).

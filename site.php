@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/backend/business_publication.php';
+require_once __DIR__ . '/backend/panoramas.php';
 require_once __DIR__ . '/backend/status_page.php';
 require_once __DIR__ . '/backend/customer_membership.php';
 auth_start_session();
@@ -43,7 +44,7 @@ synkra_render_status_page(503, 'Website temporarily unavailable', 'This website 
             'accent' => (string)$settings['palette']['accent'],
         ]);
     }
-    $resourceQuery = $db->prepare("SELECT public_id,slug,resource_type,name,description,cover_image_path,city,capacity,pricing_unit,price,currency
+    $resourceQuery = $db->prepare("SELECT public_id,slug,resource_type,name,description,cover_image_path,panorama_image_path,city,capacity,pricing_unit,price,currency
         FROM resources WHERE business_id=? AND status='active' ORDER BY name,id");
     $resourceQuery->execute([(int)$business['id']]);
     $approvedImages = array_column(business_site_hero_assets(), 'path');
@@ -51,6 +52,7 @@ synkra_render_status_page(503, 'Website temporarily unavailable', 'This website 
     foreach ($resourceQuery->fetchAll(PDO::FETCH_ASSOC) as $resource) {
         $path = is_string($resource['cover_image_path']) ? $resource['cover_image_path'] : '';
         $resource['preview_image'] = in_array($path, $approvedImages, true) ? $path : null;
+        $resource['preview_panorama'] = synkra_panorama_path(is_string($resource['panorama_image_path']) ? $resource['panorama_image_path'] : null);
         $resources[] = $resource;
     }
     $hoursQuery = $db->prepare('SELECT weekday,is_closed,opens_at,closes_at FROM business_hours WHERE business_id=? ORDER BY weekday');
