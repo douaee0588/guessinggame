@@ -885,3 +885,12 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-occasions img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .module-occasions figcaption { display: grid; gap: .15rem; padding: .7rem .85rem .85rem; font-size: .85rem; color: var(--module-muted); }
 .module-occasions strong { color: var(--module-ink); font-size: .95rem; }
+
+/* Caftans et tenues : une photo par tenue, rangées par type */
+.module-outfit-kind { margin: 0 0 1.6rem; }
+.module-outfit-kind-head { margin: 0 0 .8rem; max-width: 62ch; }
+.module-outfit-kind-head h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .25rem; font-size: 1.15rem; }
+.module-favorite-art.module-outfit-art { height: 300px; }
+.module-favorite-art.module-outfit-art.is-contain img { padding: .4rem; }
+.module-outfit-photo { display: block; width: 100%; max-width: 340px; aspect-ratio: 3 / 4; margin: .8rem 0; border-radius: 14px; background: #f3f3f1; object-fit: contain; }
+.module-outfit-photo.is-cover { object-fit: cover; }

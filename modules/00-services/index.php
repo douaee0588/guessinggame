@@ -26,6 +26,7 @@ const SERVICES_PHOTOS = [
     'Cuisine marocaine' => ['assets/food/photos/couscous-7.webp', 'cover'],
     'Traiteur de fêtes et mariages' => ['assets/food/photos/pastilla-poulet.webp', 'cover'],
     'Pâtisserie marocaine' => ['assets/food/photos/chebakia.webp', 'cover'],
+    'Caftans et tenues' => ['assets/outfits/photos/takchita-emeraude.webp', 'contain'],
 ];
 
 /** [catégorie, titre, description, icône, chemin depuis la racine, types d'entreprises (pour le compteur)] */

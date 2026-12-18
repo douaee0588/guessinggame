@@ -12,6 +12,7 @@ Deux activités qui louent des articles à la journée :
 | Fichier | Rôle |
 |---|---|
 | `schema.sql` | Tables `rental_items` (articles, stock, prix par jour, caution) et `rental_item_bookings` (locations) |
+| `outfit_photos.php` | Vraies photos des tenues (`assets/outfits/photos/`), choisies d'après le type, le nom et la couleur ; présentation courte de chaque type |
 | `item_rental.php` | Fonctions : articles, disponibilité jour par jour, demande `rental_book()`, suivi boutique, annulation client |
 | `items.php` | **Boutique** — articles avec taille, couleur, stock, prix, caution, durée minimum ; modifier le stock ; retirer / proposer |
 | `rentals.php` | **Boutique** — demandes à confirmer ou refuser avec un message, remise au client, retour |
@@ -27,3 +28,11 @@ Deux activités qui louent des articles à la journée :
 - Scooter : numéro de permis obligatoire.
 - Étapes : demande → confirmée → retiré → rendu (ou refusée / annulée).
 - Annulation par le client : demande en attente, ou location confirmée au moins 2 jours avant le retrait.
+
+## Photos des tenues
+
+- Chaque tenue reçoit la photo de son type dont les mots se retrouvent dans son nom, sa couleur ou sa description (`OUTFIT_PHOTOS`). Exemples : un caftan « Vert d’eau » ou « Bordeaux », une takchita « émeraude » ou « velours », une djellaba « Gris (homme) », une tenue de mariée « fassia » ou « amazighe », une parure « or ».
+- Une tenue sans photo qui lui correspond garde son icône : on ne montre jamais une autre couleur à la place de la vraie.
+- Les tenues sont détourées sur un fond clair. Les tenues de mariée gardent leur fond.
+- Aucun visage : les photos sont coupées sous le menton. Pas de filigrane ni de nom de boutique.
+- Côté client, les articles sont rangés par type (caftans, takchitas, djellabas, parures), chacun avec une courte présentation.

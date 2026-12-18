@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../_core/bootstrap.php';
 require_once __DIR__ . '/item_rental.php';
+require_once __DIR__ . '/outfit_photos.php';
 
 $user = module_require_user('modules/40-item-rental/browse.php');
 $db = auth_db();
@@ -35,7 +36,7 @@ if ($shopId === '') {
       <div class="module-favorites">
         <?php foreach ($shops as $i => $s): $outfit = rental_is_outfit_shop((string)$s['type_key']); ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
-            <div class="module-favorite-art" aria-hidden="true"><?= module_icon($outfit ? 'dress' : 'bike') ?><span class="module-art-label"><?= (int)$s['items'] ?> article(s)</span><i></i><i></i></div>
+            <div class="module-favorite-art<?= $outfit ? ' has-photo is-cover' : '' ?>" aria-hidden="true"><?php if ($outfit): ?><img src="<?= module_h(module_url(OUTFIT_SHOP_PHOTO)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon('bike') ?><?php endif; ?><span class="module-art-label"><?= (int)$s['items'] ?> article(s)</span></div>
             <div class="module-favorite-body">
               <h2><?= module_h($s['display_name']) ?></h2>
               <p class="module-meta"><?= module_h($s['type_name']) ?> · <?= module_icon('location') ?> <?= module_h((string)$s['city']) ?></p>
@@ -102,10 +103,14 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
   <?php if ($items === []): ?>
     <section class="module-card"><?= module_empty_state($outfit ? 'dress' : 'bike', 'Rien à louer pour l’instant', 'Cette boutique prépare sa collection.') ?></section>
   <?php else: ?>
+    <?php foreach (rental_items_by_kind($items) as $kind => $group): [$groupLabel, $groupIcon] = RENTAL_KINDS[$kind]; ?>
+    <section class="module-outfit-kind" id="kind-<?= module_h($kind) ?>">
+      <header class="module-outfit-kind-head"><h2><?= module_icon($groupIcon) ?><?= module_h($groupLabel) ?> <span class="module-meta">(<?= count($group) ?>)</span></h2>
+        <?php if ($outfit && isset(OUTFIT_KIND_INFO[$kind])): ?><p class="module-meta"><?= module_h(OUTFIT_KIND_INFO[$kind]) ?></p><?php endif; ?></header>
     <div class="module-favorites">
-      <?php foreach ($items as $i => $item): [$kindLabel, $kindIcon] = RENTAL_KINDS[$item['kind']]; $free = (int)$item['free']; ?>
+      <?php foreach ($group as $i => $item): [$kindLabel, $kindIcon] = RENTAL_KINDS[$item['kind']]; $free = (int)$item['free']; $photo = $outfit ? outfit_item_photo($item) : null; ?>
         <article class="module-favorite module-tone-<?= $i % 4 ?><?= $free > 0 ? '' : ' is-off' ?>" data-reveal>
-          <div class="module-favorite-art" aria-hidden="true"><?= module_icon($kindIcon) ?><span class="module-art-label"><?= module_h($kindLabel) ?></span><i></i><i></i></div>
+          <div class="module-favorite-art<?= $photo ? ' has-photo module-outfit-art is-' . $photo[1] : '' ?>" aria-hidden="true"><?php if ($photo): ?><img src="<?= module_h(module_url($photo[0])) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($kindIcon) ?><?php endif; ?><span class="module-art-label"><?= module_h($kindLabel) ?></span></div>
           <div class="module-favorite-body">
             <div class="module-spread"><h2><?= module_h($item['name']) ?></h2><?= $start !== null ? ($free > 0 ? module_status($free . ' libre(s)', 'ok') : module_status('Déjà loué', 'off')) : '' ?></div>
             <?php if ($item['description']): ?><p class="module-meta"><?= module_h($item['description']) ?></p><?php endif; ?>
@@ -116,15 +121,19 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
         </article>
       <?php endforeach; ?>
     </div>
+    </section>
+    <?php endforeach; ?>
   <?php endif; ?>
 
-<?php else: [$kindLabel] = RENTAL_KINDS[$chosen['kind']]; ?>
+<?php else: [$kindLabel] = RENTAL_KINDS[$chosen['kind']]; $chosenPhoto = $outfit ? outfit_item_photo($chosen) : null; ?>
   <form method="post" id="rental-booking" class="module-checkout">
     <section class="module-card">
       <?= module_form_tokens() ?><input type="hidden" name="shop" value="<?= module_h($business['public_id']) ?>"><input type="hidden" name="item" value="<?= module_h($chosen['public_id']) ?>">
       <h2><?= module_icon(RENTAL_KINDS[$chosen['kind']][1]) ?><?= module_h($chosen['name']) ?></h2>
       <p class="module-meta"><?= module_h($kindLabel) ?><?= $chosen['size'] ? ' · taille ' . module_h($chosen['size']) : '' ?><?= $chosen['color'] ? ' · ' . module_h($chosen['color']) : '' ?></p>
+      <?php if ($chosenPhoto): ?><img class="module-outfit-photo is-<?= module_h($chosenPhoto[1]) ?>" src="<?= module_h(module_url($chosenPhoto[0])) ?>" alt="<?= module_h($chosen['name']) ?>"><?php endif; ?>
       <?php if ($chosen['description']): ?><p><?= module_h($chosen['description']) ?></p><?php endif; ?>
+      <?php if (isset(OUTFIT_KIND_INFO[$chosen['kind']]) && $outfit): ?><p class="module-meta"><?= module_h(OUTFIT_KIND_INFO[$chosen['kind']]) ?></p><?php endif; ?>
       <div class="module-row module-form-spaced">
         <div><label for="start_date">Retrait</label><input id="start_date" name="start_date" type="date" required value="<?= module_h($value('start_date')) ?>"></div>
         <div><label for="end_date">Retour</label><input id="end_date" name="end_date" type="date" required value="<?= module_h($value('end_date')) ?>"></div>
