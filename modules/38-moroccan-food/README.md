@@ -41,3 +41,15 @@ La liste des cuisines côté client affiche le type de chaque entreprise.
 - Plats verrouillés pendant la commande ; un plat épuisé entre-temps est refusé avec un message clair.
 - Nom et prix des plats recopiés dans la commande : changer la carte ne modifie jamais une commande passée.
 - La base vérifie que `total = sous-total + livraison`.
+
+## Composition des plats et conseils de santé
+
+- Chaque plat a ses **ingrédients**, ses **allergènes** (les 14 allergènes réglementaires) et des repères nutritionnels
+  (sucre, féculents, sel, gras, épices, fèves, viande rouge, fruits de mer, caféine). Les 36 plats du catalogue sont déjà remplis ;
+  le cuisinier les ajuste dans la page Menu.
+- La fiche du plat (page de commande) affiche ce qu'il **contient**, ce qu'il **ne contient pas** (« Sans gluten », « Sans lait »…)
+  et des **consignes** par maladie : diabète, hypertension, maladie rénale, cœur, maladie cœliaque, intolérance au lactose,
+  favisme, goutte, estomac sensible — « à éviter » ou « avec modération » (`food_health.php`).
+- Le client peut cocher ses maladies et allergies : les plats concernés sont signalés, ou masqués. Ce profil reste dans
+  son navigateur (`localStorage`), il n'est jamais envoyé au serveur.
+- Ce sont des repères généraux, qui ne remplacent pas l'avis d'un médecin : la page le dit.

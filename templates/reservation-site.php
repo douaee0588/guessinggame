@@ -92,6 +92,12 @@ if (!$isPrivatePreview && !headers_sent()) {
   <link rel="stylesheet" href="css/moroccan-gate.css?v=1">
   <script src="js/moroccan-gate.js?v=1"></script>
   <script defer src="js/business-site.js?v=1"></script>
+  <?php if (array_filter(array_column($resources, 'preview_panorama'))): ?>
+  <link rel="stylesheet" href="css/synkra-3d.css?v=1">
+  <script defer src="assets/platform/vendor/three/three.min.js"></script>
+  <script defer src="assets/platform/vendor/three/OrbitControls.js"></script>
+  <script defer src="js/synkra-3d.js?v=1"></script>
+  <?php endif; ?>
 </head>
 <body class="<?= auth_h($bodyClasses) ?>" style="<?= auth_h($cssVars) ?>">
 <a class="site-skip" href="#spaces">Skip to spaces</a>
@@ -165,6 +171,14 @@ if (!$isPrivatePreview && !headers_sent()) {
         <div class="site-card-media">
           <?php if ($image): ?><img src="<?= auth_h($image) ?>" alt="<?= auth_h((string)$resource['name']) ?>" loading="lazy"><?php else: ?><div class="site-card-placeholder" aria-hidden="true"><?= auth_h(mb_strtoupper(mb_substr((string)$resource['name'], 0, 1))) ?></div><?php endif; ?>
           <span class="site-card-tag"><?= $type === 'meeting' ? 'Meeting room' : 'Coworking' ?></span>
+          <?php if (!empty($resource['preview_panorama'])): $tourId = 'tour-' . (int)$index; ?>
+          <button type="button" class="site-button site-button-small site-tour-button" data-open-3d="<?= $tourId ?>">Visite 360°</button>
+          <dialog class="synkra-3d-dialog" id="<?= $tourId ?>" aria-label="<?= auth_h('Visite 360° : ' . (string)$resource['name']) ?>">
+            <div class="synkra-3d-dialog-head"><strong><?= auth_h((string)$resource['name']) ?> · visite 360°</strong><button type="button" class="site-button site-button-small" data-close-3d>Fermer</button></div>
+            <div class="synkra-3d" data-panorama data-src="<?= auth_h((string)$resource['preview_panorama']) ?>" role="img" aria-label="<?= auth_h('Photo 360° de ' . (string)$resource['name'] . '. Faites glisser pour regarder tout autour.') ?>"></div>
+            <p class="synkra-3d-hint">Faites glisser pour regarder tout autour de la salle ; molette pour zoomer.</p>
+          </dialog>
+          <?php endif; ?>
         </div>
         <div class="site-card-body">
           <h3><?= auth_h((string)$resource['name']) ?></h3>

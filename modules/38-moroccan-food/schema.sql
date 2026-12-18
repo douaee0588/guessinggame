@@ -114,6 +114,64 @@ INSERT IGNORE INTO food_dish_catalog (slug, name, description, category, region,
   ('pastilla-geante',   'Pastilla géante au poulet (12 pers.)', 'La pastilla des grandes occasions, décorée à la cannelle.', 'pastilla', 'Fès', 550, 12, 48, 0, 0),
   ('buffet-the',        'Buffet thé et douceurs (50 pers.)', 'Thé à la menthe servi à la théière, pâtisseries, msemen et baghrir, avec service.', 'platter', NULL, 3500, 50, 72, 1, 0);
 
+-- =====================================================================
+-- Composition des plats et conseils de santé (voir food_health.php)
+-- Le client voit les ingrédients, les allergènes, ce que le plat ne contient pas,
+-- et pour quelles maladies il est déconseillé (diabète, hypertension, cœliaque…).
+-- =====================================================================
+ALTER TABLE food_dish_catalog
+  ADD COLUMN IF NOT EXISTS ingredients VARCHAR(600) NULL COMMENT 'Ingrédients, du plus présent au moins présent',
+  ADD COLUMN IF NOT EXISTS allergens SET('gluten','milk','eggs','nuts','peanuts','sesame','fish','crustaceans','molluscs','celery','mustard','soy','sulphites','lupin') NULL COMMENT 'Allergènes à déclarer',
+  ADD COLUMN IF NOT EXISTS health_flags SET('sugar','starch','salt','fat','spicy','fava','red_meat','seafood','caffeine') NULL COMMENT 'Repères santé (voir food_health.php)';
+
+ALTER TABLE food_dishes
+  ADD COLUMN IF NOT EXISTS ingredients VARCHAR(600) NULL COMMENT 'Ingrédients, du plus présent au moins présent',
+  ADD COLUMN IF NOT EXISTS allergens SET('gluten','milk','eggs','nuts','peanuts','sesame','fish','crustaceans','molluscs','celery','mustard','soy','sulphites','lupin') NULL COMMENT 'Allergènes à déclarer',
+  ADD COLUMN IF NOT EXISTS health_flags SET('sugar','starch','salt','fat','spicy','fava','red_meat','seafood','caffeine') NULL COMMENT 'Repères santé (voir food_health.php)';
+
+UPDATE food_dish_catalog SET ingredients = 'Tomates, lentilles, pois chiches, viande d''agneau ou de bœuf, céleri, coriandre, persil, oignon, vermicelles ou farine de blé (tadouira), smen, gingembre, poivre, curcuma', allergens = 'gluten,milk,celery', health_flags = 'salt,red_meat,starch' WHERE slug = 'harira';
+UPDATE food_dish_catalog SET ingredients = 'Fèves sèches cassées, ail, huile d''olive, cumin, paprika, sel', allergens = NULL, health_flags = 'fava' WHERE slug = 'bissara';
+UPDATE food_dish_catalog SET ingredients = 'Tomates, concombre, oignon, persil, jus de citron, huile d''olive, cumin, sel', allergens = NULL, health_flags = NULL WHERE slug = 'salade-marocaine';
+UPDATE food_dish_catalog SET ingredients = 'Aubergines grillées, tomates, ail, huile d''olive, cumin, paprika, coriandre, persil, sel', allergens = NULL, health_flags = NULL WHERE slug = 'zaalouk';
+UPDATE food_dish_catalog SET ingredients = 'Poivrons grillés, tomates, ail, huile d''olive, paprika, cumin, piment, sel', allergens = NULL, health_flags = 'spicy' WHERE slug = 'taktouka';
+UPDATE food_dish_catalog SET ingredients = 'Feuilles de brick (farine de blé), viande hachée ou poulet ou fromage, œufs, oignon, persil, coriandre, épices, huile de friture', allergens = 'gluten,eggs,milk', health_flags = 'fat,salt,starch' WHERE slug = 'briouates';
+UPDATE food_dish_catalog SET ingredients = 'Poulet, citron confit, olives violettes, oignons, ail, gingembre, safran, curcuma, coriandre, persil, huile d''olive', allergens = NULL, health_flags = 'salt' WHERE slug = 'tajine-poulet';
+UPDATE food_dish_catalog SET ingredients = 'Viande hachée de bœuf, œufs, tomates, oignon, ail, cumin, paprika, piment, persil, coriandre, huile', allergens = 'eggs', health_flags = 'red_meat,spicy' WHERE slug = 'tajine-kefta';
+UPDATE food_dish_catalog SET ingredients = 'Agneau, pruneaux, miel, sucre, cannelle, amandes grillées, graines de sésame, oignon, safran, gingembre, smen', allergens = 'nuts,sesame,milk,sulphites', health_flags = 'sugar,red_meat,fat' WHERE slug = 'tajine-pruneaux';
+UPDATE food_dish_catalog SET ingredients = 'Semoule de blé dur, bœuf ou poulet, carottes, navets, courgettes, citrouille, chou, pois chiches, oignon, tomates, smen, épices', allergens = 'gluten,milk', health_flags = 'starch,red_meat' WHERE slug = 'couscous-7';
+UPDATE food_dish_catalog SET ingredients = 'Semoule de blé dur, poulet, oignons caramélisés, raisins secs, miel ou sucre, cannelle, amandes frites, pois chiches, smen', allergens = 'gluten,nuts,milk,sulphites', health_flags = 'sugar,starch,fat' WHERE slug = 'couscous-tfaya';
+UPDATE food_dish_catalog SET ingredients = 'Msemen effiloché (farine de blé, semoule), poulet beldi, lentilles, oignons, fenugrec, ras el-hanout, smen', allergens = 'gluten,milk', health_flags = 'starch,fat,salt' WHERE slug = 'rfissa';
+UPDATE food_dish_catalog SET ingredients = 'Jarret de bœuf, citron confit, ail, cumin, safran, smen, huile d''olive, sel', allergens = 'milk', health_flags = 'red_meat,fat,salt' WHERE slug = 'tanjia';
+UPDATE food_dish_catalog SET ingredients = 'Épaule d''agneau, beurre, ail, cumin, sel', allergens = 'milk', health_flags = 'red_meat,fat,salt' WHERE slug = 'mechoui';
+UPDATE food_dish_catalog SET ingredients = 'Kefta (bœuf haché), bœuf mariné, poulet, oignon, persil, cumin, paprika, sel', allergens = NULL, health_flags = 'red_meat,salt' WHERE slug = 'brochettes';
+UPDATE food_dish_catalog SET ingredients = 'Feuilles de warqa (farine de blé), poulet, œufs, amandes, sucre glace, cannelle, oignons, safran, beurre, eau de fleur d''oranger', allergens = 'gluten,eggs,nuts,milk', health_flags = 'sugar,fat,starch' WHERE slug = 'pastilla-poulet';
+UPDATE food_dish_catalog SET ingredients = 'Feuilles de brick (farine de blé), crevettes, calamars, poisson blanc, vermicelles de soja, champignons, charmoula (ail, coriandre, cumin, paprika, citron), fromage râpé', allergens = 'gluten,crustaceans,molluscs,fish,soy,milk', health_flags = 'seafood,salt,fat' WHERE slug = 'pastilla-fruits-mer';
+UPDATE food_dish_catalog SET ingredients = 'Farine de blé, semoule fine, beurre, huile, sel', allergens = 'gluten,milk', health_flags = 'starch,fat' WHERE slug = 'msemen';
+UPDATE food_dish_catalog SET ingredients = 'Semoule fine, farine de blé, levure, sel ; servi avec beurre et miel', allergens = 'gluten,milk', health_flags = 'sugar,starch' WHERE slug = 'baghrir';
+UPDATE food_dish_catalog SET ingredients = 'Farine de blé, graines de sésame, amandes, beurre, œuf, vinaigre, eau de fleur d''oranger, anis, cannelle, safran, miel, huile de friture', allergens = 'gluten,sesame,nuts,eggs,milk', health_flags = 'sugar,fat' WHERE slug = 'chebakia';
+UPDATE food_dish_catalog SET ingredients = 'Farine de blé, beurre, œuf, amandes, sucre, eau de fleur d''oranger, cannelle', allergens = 'gluten,nuts,eggs,milk', health_flags = 'sugar' WHERE slug = 'cornes-gazelle';
+UPDATE food_dish_catalog SET ingredients = 'Farine grillée, amandes, graines de sésame, beurre, miel, sucre glace, anis, fenouil, cannelle, gomme arabique', allergens = 'gluten,nuts,sesame,milk', health_flags = 'sugar,fat' WHERE slug = 'sellou';
+UPDATE food_dish_catalog SET ingredients = 'Thé vert gunpowder, menthe fraîche, sucre', allergens = NULL, health_flags = 'sugar,caffeine' WHERE slug = 'the-menthe';
+UPDATE food_dish_catalog SET ingredients = 'Avocat, lait, dattes, sucre, eau de fleur d''oranger', allergens = 'milk', health_flags = 'sugar' WHERE slug = 'jus-avocat';
+UPDATE food_dish_catalog SET ingredients = 'Harira, dattes, œufs durs, msemen, baghrir, chebakia, miel, beurre, jus de fruits frais', allergens = 'gluten,eggs,milk,sesame,nuts,celery', health_flags = 'sugar,starch,fat,salt' WHERE slug = 'plateau-ftour';
+UPDATE food_dish_catalog SET ingredients = 'Pastilla au poulet, briouates, salades marocaines, pâtisseries aux amandes et au miel', allergens = 'gluten,eggs,milk,nuts,sesame', health_flags = 'sugar,fat,salt,starch' WHERE slug = 'plateau-fete';
+UPDATE food_dish_catalog SET ingredients = 'Amandes, sucre, œufs, un peu de farine de blé, zeste de citron, levure, sucre glace, eau de fleur d''oranger', allergens = 'nuts,eggs,gluten', health_flags = 'sugar' WHERE slug = 'ghriba-amandes';
+UPDATE food_dish_catalog SET ingredients = 'Farine de blé, sucre, œufs, beurre, amandes, raisins secs, anis, graines de sésame, levure', allergens = 'gluten,eggs,nuts,sesame,milk,sulphites', health_flags = 'sugar' WHERE slug = 'fekkas';
+UPDATE food_dish_catalog SET ingredients = 'Feuilles de warqa (farine de blé), pâte d''amande, sucre, beurre, cannelle, eau de fleur d''oranger, miel, œuf', allergens = 'gluten,nuts,milk,eggs', health_flags = 'sugar,fat' WHERE slug = 'mhencha';
+UPDATE food_dish_catalog SET ingredients = 'Feuilles de brick (farine de blé), amandes, sucre, beurre, cannelle, eau de fleur d''oranger, miel, graines de sésame, huile de friture', allergens = 'gluten,nuts,milk,sesame', health_flags = 'sugar,fat' WHERE slug = 'briouates-miel';
+UPDATE food_dish_catalog SET ingredients = 'Cornes de gazelle, ghriba, briouates au miel, fekkas, makrout (semoule, dattes, miel)', allergens = 'gluten,nuts,eggs,milk,sesame', health_flags = 'sugar,fat' WHERE slug = 'plateau-patisseries';
+UPDATE food_dish_catalog SET ingredients = 'Agneau entier, beurre, ail, cumin, sel ; servi avec pain maison (farine de blé)', allergens = 'milk,gluten', health_flags = 'red_meat,fat,salt' WHERE slug = 'mechoui-entier';
+UPDATE food_dish_catalog SET ingredients = 'Semoule de blé dur, viande, carottes, navets, courgettes, citrouille, chou, pois chiches, oignon, tomates, smen, épices', allergens = 'gluten,milk', health_flags = 'starch,red_meat' WHERE slug = 'couscous-fete-20';
+UPDATE food_dish_catalog SET ingredients = 'Agneau, pruneaux, miel, sucre, cannelle, amandes, graines de sésame, œufs durs, oignon, safran, smen', allergens = 'nuts,sesame,milk,eggs,sulphites', health_flags = 'sugar,red_meat,fat' WHERE slug = 'tajine-fete-20';
+UPDATE food_dish_catalog SET ingredients = 'Feuilles de warqa (farine de blé), poulet, œufs, amandes, sucre glace, cannelle, oignons, safran, beurre, eau de fleur d''oranger', allergens = 'gluten,eggs,nuts,milk', health_flags = 'sugar,fat,starch' WHERE slug = 'pastilla-geante';
+UPDATE food_dish_catalog SET ingredients = 'Thé à la menthe, sucre, pâtisseries aux amandes et au miel, msemen, baghrir, beurre, miel', allergens = 'gluten,nuts,eggs,milk,sesame', health_flags = 'sugar,caffeine,starch,fat' WHERE slug = 'buffet-the';
+
+-- Plats déjà importés avant cette mise à jour : on recopie la composition du classique du même nom,
+-- sans toucher à ce qu'une cuisine a déjà renseigné elle-même.
+UPDATE food_dishes d INNER JOIN food_dish_catalog c ON c.name = d.name
+SET d.ingredients = c.ingredients, d.allergens = c.allergens, d.health_flags = c.health_flags
+WHERE d.ingredients IS NULL AND c.ingredients IS NOT NULL;
+
 -- Commandes
 CREATE TABLE IF NOT EXISTS food_orders (
   id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

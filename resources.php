@@ -14,6 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 }
 
 require_once __DIR__ . '/backend/config/auth.php';
+require_once __DIR__ . '/backend/panoramas.php';
 
 $businessPublicId = is_string($_GET['business'] ?? null) ? strtolower(trim($_GET['business'])) : '';
 if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $businessPublicId)) {
@@ -24,7 +25,7 @@ if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 
 try {
     $query = auth_db()->prepare("SELECT r.public_id, r.slug, r.resource_type, r.name, r.description,
-            r.city, r.country_code, r.capacity, r.price, r.pricing_unit, r.currency, r.cover_image_path,
+            r.city, r.country_code, r.capacity, r.price, r.pricing_unit, r.currency, r.cover_image_path, r.panorama_image_path,
             b.time_zone, bh.weekday, bh.is_closed, bh.opens_at, bh.closes_at
         FROM resources r
         INNER JOIN businesses b ON b.id = r.business_id
@@ -103,6 +104,7 @@ try {
                 'closes_at' => $row['closes_at'] === null ? null : substr((string)$row['closes_at'], 0, 5),
             ]],
             'image' => $publicImage,
+            'panorama' => synkra_panorama_path($row['panorama_image_path'] === null ? null : (string)$row['panorama_image_path']),
             'alt' => $name . ' in ' . $city,
         ];
     }

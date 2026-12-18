@@ -20,6 +20,8 @@ require $root . '/modules/_core/helpers.php';
 require $root . '/modules/40-item-rental/item_rental.php';
 require $root . '/modules/41-experiences/experiences.php';
 require $root . '/modules/42-appointments/appointments.php';
+require $root . '/modules/37-car-rental/car_rental.php';
+require $root . '/modules/38-moroccan-food/moroccan_food.php';
 
 $passed = 0;
 $failed = [];
@@ -114,6 +116,59 @@ test('créneaux de rendez-vous', static function (): void {
     check('date invalide', [], appt_slots($db, $settings, 'UTC', $service, '2026-02-31'));
     check('trop loin', [], appt_slots($db, ['booking_days_ahead' => 1] + $settings, 'UTC', $service, $date));
     check('jours fermés lus', [0, 5], appt_closed_days(['closed_days' => '0,5']));
+});
+
+/* Voitures : vrai modèle, vraie teinte ------------------------------------ */
+test('voitures et teintes', static function (): void {
+    check('teinte du modèle acceptée', ['Bleu Iron', '#2b4a6a'], car_resolve_color('dacia-duster', 'Bleu Iron'));
+    $refused = false;
+    try { car_resolve_color('dacia-logan', 'Deep Blue Metallic'); } catch (ModuleException) { $refused = true; }
+    check('teinte d’un autre modèle refusée', true, $refused);
+    check('autre modèle : famille de couleur', ['Gris', '#6b6f73'], car_resolve_color(null, 'Gris'));
+    check('silhouette du catalogue', 'fastback', car_catalog_model('tesla-model-3')['body_style']);
+    check('silhouette déduite de la catégorie', 'offroad', car_body_style(['category' => '4x4']));
+    foreach (CAR_CATALOG as $key => $entry) {
+        check("{$key} : silhouette connue", true, isset(CAR_BODY_STYLES[$entry[2]]));
+        check("{$key} : catégorie connue", true, isset(CAR_CATEGORIES[$entry[3]]));
+        foreach ($entry[7] as $color) {
+            [$name, $hex, $family] = $color;
+            check("{$key} / {$name} : couleur valide", 1, preg_match('/\A#[0-9a-f]{6}\z/D', $hex));
+            check("{$key} / {$name} : famille connue", true, isset(CAR_COLOR_FAMILIES[$family]));
+            if (isset($color[3])) check("{$key} / {$name} : toit valide", 1, preg_match('/\A#[0-9a-f]{6}\z/D', $color[3]));
+        }
+    }
+    check('toit bicolore', '#16171a', car_catalog_color('toyota-yaris-cross', 'Bronze, toit Noir')['roof']);
+    check('nom de fichier d’une teinte', 'firenze-red-toit-fuji-white', car_color_slug('Firenze Red, toit Fuji White'));
+    check('photo de la bonne teinte', 'assets/cars/photos/dacia-duster--gris-schiste.webp',
+        car_photo_file(['catalog_key' => 'dacia-duster', 'color_name' => 'Gris Schiste']));
+    check('pas de photo d’une autre teinte', null, car_photo_file(['catalog_key' => 'dacia-duster', 'color_name' => 'Bleu Iron']));
+    // Chaque photo déposée correspond à un modèle et à une teinte du catalogue
+    foreach (glob(dirname(__DIR__) . '/assets/cars/photos/*.*') ?: [] as $photo) {
+        if (!preg_match('/\A(.+)--(.+)\.(webp|jpe?g|png)\z/D', basename($photo), $m)) continue;
+        $slugs = isset(CAR_CATALOG[$m[1]]) ? array_map(static fn(array $c): string => car_color_slug($c[0]), CAR_CATALOG[$m[1]][7]) : [];
+        check('photo ' . basename($photo) . ' : modèle et teinte du catalogue', true, in_array($m[2], $slugs, true));
+    }
+});
+
+/* Plats : allergènes et conseils de santé --------------------------------- */
+test('conseils santé', static function (): void {
+    $bissara = ['ingredients' => 'Fèves sèches, ail, huile d’olive', 'allergens' => null, 'health_flags' => 'fava', 'spice_level' => 1, 'is_vegetarian' => 1];
+    $advice = food_health_advice($bissara);
+    check('bissara : déconseillée en cas de favisme', 'avoid', $advice['favism']['level'] ?? null);
+    check('bissara : rien pour le diabète', false, isset($advice['diabetes']));
+    check('bissara : sans gluten', true, in_array('Sans gluten', food_free_from($bissara), true));
+    $pastilla = ['ingredients' => 'Warqa, poulet, amandes, sucre glace', 'allergens' => 'gluten,eggs,nuts,milk', 'health_flags' => 'sugar,fat,starch', 'spice_level' => 0];
+    $advice = food_health_advice($pastilla);
+    check('pastilla : déconseillée aux diabétiques', 'avoid', $advice['diabetes']['level'] ?? null);
+    check('pastilla : déconseillée aux cœliaques', 'avoid', $advice['celiac']['level'] ?? null);
+    check('pastilla : allergie aux fruits à coque', 'avoid', $advice['allergy:nuts']['level'] ?? null);
+    check('pastilla : estomac fragile, avec modération', 'limit', $advice['stomach']['level'] ?? null);
+    $kefta = ['allergens' => 'eggs', 'health_flags' => 'red_meat', 'spice_level' => 2];
+    check('plat très relevé compté comme pimenté', true, in_array('spicy', food_dish_flags($kefta), true));
+    check('valeur inconnue ignorée', ['gluten'], food_set_values('gluten,poison', FOOD_ALLERGENS));
+    $errors = [];
+    $c = food_read_composition(['ingredients' => 'Poulet', 'allergens' => ['milk', 'x'], 'health_flags' => ['salt']], $errors);
+    check('composition lue', ['ingredients' => 'Poulet', 'allergens' => 'milk', 'health_flags' => 'salt'], $c);
 });
 
 /* Résultat -------------------------------------------------------------- */

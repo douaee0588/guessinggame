@@ -1,0 +1,34 @@
+/* SYNKRA — visionneuses 3D : voitures de location et salles en 360° (js/synkra-3d.js). */
+.synkra-3d{position:relative;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#ffffff 0%,#d7dae0 100%);touch-action:none}
+.synkra-3d canvas{display:block;width:100%;height:100%;cursor:grab}
+.synkra-3d canvas:active{cursor:grabbing}
+.synkra-3d.is-loading::after{content:"Chargement du modèle 3D…";position:absolute;inset:auto 0 12px;text-align:center;font-size:14px;color:#4a5060}
+.synkra-3d[data-panorama]{aspect-ratio:16/9;background:#1b2230}
+.synkra-3d-message{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px;text-align:center;color:#4a5060;font-size:15px}
+.synkra-3d[data-panorama] .synkra-3d-message{color:#e8ebf2}
+.synkra-3d-dialog{width:min(960px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:14px;border:0;border-radius:18px;background:#fff;color:#11131a}
+.synkra-3d-dialog::backdrop{background:rgba(10,14,22,.72)}
+.synkra-3d-dialog .synkra-3d{aspect-ratio:auto;height:min(62vh,560px)}
+.synkra-3d-dialog-head{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:17px}
+.car-color{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.car-color i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25) inset,0 0 0 1px rgba(255,255,255,.6)}
+.car-swatches{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;padding:0;border:0}
+.car-swatches label{display:inline-flex;gap:6px;align-items:center;min-height:40px;padding:4px 10px 4px 6px;border:1px solid rgba(0,0,0,.14);border-radius:999px;cursor:pointer;font-size:14px}
+.car-swatches input{position:absolute;opacity:0;pointer-events:none}
+.car-swatches label i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25) inset}
+.car-swatches input:checked+i{outline:3px solid #1e4fa0;outline-offset:2px}
+.car-swatches input:focus-visible+i{outline:3px solid #e8ac33;outline-offset:2px}
+@media (prefers-color-scheme:dark){
+  .synkra-3d{background:radial-gradient(120% 90% at 50% 30%,#3a404c 0%,#0f1218 100%)}
+  .synkra-3d-dialog{background:#151a23;color:#eef0f6}
+  .synkra-3d-message,.synkra-3d.is-loading::after{color:#c4c9d4}
+  .car-swatches label{border-color:rgba(255,255,255,.18)}
+}
+.site-card-media{position:relative}
+.site-tour-button{position:absolute;right:12px;bottom:12px;z-index:2}
+.synkra-3d-hint{margin:8px 0 0;font-size:14px;opacity:.8}
+
+/* Vraie photo de la voiture, dans sa teinte */
+.car-photo-art { background: #f3f3f1; padding: 0; overflow: hidden; }
+.car-photo-art .car-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
+.car-photo-wide { width: 100%; height: auto; max-height: 220px; object-fit: contain; display: block; margin-bottom: .75rem; border-radius: 12px; background: #f3f3f1; }

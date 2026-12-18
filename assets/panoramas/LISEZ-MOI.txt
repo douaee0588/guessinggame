@@ -1,0 +1,6 @@
+Photos 360° des salles (visite virtuelle).
+
+Déposez ici une photo équirectangulaire (rapport 2:1, par exemple 6000 x 3000 px, en JPEG)
+prise avec une caméra 360° ou le mode « photo sphère / panorama 360° » d’un téléphone.
+Le propriétaire la choisit ensuite pour sa salle dans « Spaces » (business-resources.php) :
+les clients voient le bouton « Visite 360° » sur la carte de la salle.

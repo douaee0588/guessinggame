@@ -85,12 +85,15 @@ $currency = (string)$settings['currency'];
 $open = (int)$settings['is_open'] === 1;
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
-module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'tajine', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
+module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'tajine',
+    'styles' => ['css/food-health.css'], 'scripts' => ['js/food-health.js'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $settings['delivery_area'] ? 'Livraison : ' . $settings['delivery_area'] : 'Commandez vos plats préférés, préparés le jour même.',
     'back' => ['Toutes les cuisines', 'order.php']]);
 ?>
 <?php if (!$open): ?><p class="module-flash module-flash-error" role="status"><?= module_icon('clock') ?>Cette cuisine ne prend pas de commandes pour le moment. Vous pouvez consulter sa carte.</p><?php endif; ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
+
+<?= food_health_profile_html() ?>
 
 <form method="post" id="food-order" class="module-checkout" data-quote="food" data-currency="<?= module_h($currency) ?>"
       data-delivery-fee="<?= module_h((string)$settings['delivery_fee']) ?>" data-free-from="<?= module_h((string)($settings['free_delivery_from'] ?? '0')) ?>">
@@ -103,11 +106,12 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
         <h3><?= module_h(FOOD_CATEGORIES[$category]) ?></h3>
         <ul class="module-dishes">
           <?php foreach ($dishes as $dish): $field = 'qty-' . $dish['public_id']; $qty = (string)($quantities[$dish['public_id']] ?? '0'); ?>
-            <li class="module-dish">
+            <li class="module-dish" data-dish>
               <div>
                 <h4><label for="<?= module_h($field) ?>"><?= module_h($dish['name']) ?></label></h4>
                 <?php if ($dish['description']): ?><p class="module-meta"><?= module_h($dish['description']) ?></p><?php endif; ?>
                 <?= food_badges($dish) ?>
+                <?= food_composition_html($dish) ?>
               </div>
               <div class="module-stack">
                 <span class="module-dish-price"><?= module_h(module_format_money((string)$dish['price'], $currency)) ?></span>

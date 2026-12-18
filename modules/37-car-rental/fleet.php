@@ -12,11 +12,11 @@ $user = module_require_user();
 $db = auth_db();
 [$businesses, $business] = module_select_business($db, (int)$user['id']);
 $errors = [];
-$values = ['category' => 'city', 'transmission' => 'manual', 'fuel' => 'diesel', 'seats' => '5', 'has_air_conditioning' => '1',
+$values = ['catalog_key' => 'dacia-logan', 'category' => 'sedan', 'transmission' => 'manual', 'fuel' => 'diesel', 'seats' => '5', 'has_air_conditioning' => '1',
     'min_driver_age' => '21', 'min_license_years' => '2'];
 
 if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    $action = module_choice($_POST, 'action', ['add_vehicle', 'set_status', 'settings'], '');
+    $action = module_choice($_POST, 'action', ['add_vehicle', 'set_status', 'set_look', 'settings'], '');
     $back = 'fleet.php?business=' . rawurlencode($business['public_id']);
     try {
         module_require_post_csrf();
@@ -31,6 +31,11 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             car_set_vehicle_status($db, $business['id'], $id, $status);
             module_audit($db, (int)$user['id'], $business['id'], 'car.vehicle_' . $status, 'car_rental_vehicle', $id);
             module_flash('notice', $status === 'available' ? 'La voiture est de nouveau proposée aux clients.' : 'Voiture mise de côté : elle n’apparaît plus dans les recherches.');
+        } elseif ($action === 'set_look') {
+            $id = module_post_id('vehicle_id') ?? throw new ModuleException('Voiture introuvable.', 404);
+            car_set_vehicle_look($db, $business['id'], $id, $_POST);
+            module_audit($db, (int)$user['id'], $business['id'], 'car.vehicle_look', 'car_rental_vehicle', $id);
+            module_flash('notice', 'Modèle et teinte enregistrés : les clients voient maintenant la voiture dans cette couleur.');
         } elseif ($action === 'settings') {
             car_save_settings($db, $business['id'], $_POST);
             module_audit($db, (int)$user['id'], $business['id'], 'car.settings_saved', 'business', $business['id']);
@@ -47,6 +52,7 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
 module_page_start('Ma flotte', ['business' => $business, 'businesses' => $businesses, 'icon' => 'car',
+    'styles' => CAR_3D_STYLES, 'scripts' => CAR_3D_SCRIPTS,
     'subtitle' => 'Vos voitures, leurs prix et les options proposées aux clients.',
     'actions' => $business ? '<a class="module-button" href="#add">' . module_icon('plus') . 'Ajouter une voiture</a>' : '']);
 
@@ -74,7 +80,8 @@ if (!$business): ?>
       <div class="module-favorites">
         <?php foreach ($fleet as $i => $car): $available = $car['status'] === 'available'; ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?><?= $available ? '' : ' is-off' ?>" data-reveal>
-            <div class="module-favorite-art" aria-hidden="true"><?= module_icon('car') ?><span class="module-art-label"><?= module_h(CAR_CATEGORIES[$car['category']] ?? '') ?></span><i></i><i></i></div>
+            <?php if (($photo = car_photo_html($car)) !== ''): ?><div class="module-favorite-art car-photo-art"><?= $photo ?></div>
+<?php else: ?><div class="module-favorite-art" aria-hidden="true"><?= module_icon('car') ?><span class="module-art-label"><?= module_h(CAR_CATEGORIES[$car['category']] ?? '') ?></span><i></i><i></i></div><?php endif; ?>
             <div class="module-favorite-body">
               <div class="module-spread">
                 <h2><?= module_h(car_label($car)) ?><?= $car['model_year'] ? ' <span class="module-meta">' . (int)$car['model_year'] . '</span>' : '' ?></h2>
@@ -87,9 +94,17 @@ if (!$business): ?>
                 <li><?= module_icon('gauge') ?><?= module_h(CAR_TRANSMISSIONS[$car['transmission']]) ?></li>
                 <li><?= module_icon('flame') ?><?= module_h(CAR_FUELS[$car['fuel']]) ?></li>
               </ul>
+              <div class="module-spread"><?= car_color_html($car) ?: '<span class="module-meta">Teinte à préciser</span>' ?><?= car_viewer_html($car, true) ?></div>
               <p class="module-favorite-price"><?= module_h(module_format_money((string)$car['daily_price'], (string)$car['currency'])) ?> <span class="module-meta">/ jour · caution <?= module_h(module_format_money((string)$car['deposit_amount'], (string)$car['currency'])) ?></span></p>
               <?php if ($car['out_until']): ?><p class="module-meta">Retour prévu le <?= module_h(module_format_datetime($car['out_until'], $tz)) ?></p>
               <?php elseif ($car['next_pickup']): ?><p class="module-meta">Prochain départ le <?= module_h(module_format_datetime($car['next_pickup'], $tz)) ?></p><?php endif; ?>
+              <details class="module-form-spaced"<?= $car['color_name'] ? '' : ' open' ?>><summary>Modèle exact et teinte</summary>
+                <form method="post"><?= module_form_tokens($business) ?>
+                  <input type="hidden" name="action" value="set_look"><input type="hidden" name="vehicle_id" value="<?= (int)$car['id'] ?>">
+                  <?= car_look_fields_html($car, 'v' . (int)$car['id'] . '-') ?>
+                  <div class="module-actions"><button class="module-button module-button-small" type="submit"><?= module_icon('check') ?>Enregistrer</button></div>
+                </form>
+              </details>
               <form method="post" class="module-inline"><?= module_form_tokens($business) ?>
                 <input type="hidden" name="action" value="set_status"><input type="hidden" name="vehicle_id" value="<?= (int)$car['id'] ?>">
                 <input type="hidden" name="status" value="<?= $available ? 'maintenance' : 'available' ?>">
@@ -107,9 +122,8 @@ if (!$business): ?>
       <h2><?= module_icon('plus') ?>Ajouter une voiture</h2>
       <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
       <form method="post" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_vehicle">
+        <?= car_look_fields_html($values, 'new-') ?>
         <div class="module-row">
-          <div><label for="brand">Marque</label><input id="brand" name="brand" maxlength="60" required value="<?= module_h($value('brand')) ?>" placeholder="Dacia"></div>
-          <div><label for="model">Modèle</label><input id="model" name="model" maxlength="60" required value="<?= module_h($value('model')) ?>" placeholder="Duster"></div>
           <div><label for="model_year">Année</label><input id="model_year" name="model_year" type="number" min="1990" max="<?= (int)gmdate('Y') + 1 ?>" value="<?= module_h($value('model_year')) ?>"></div>
         </div>
         <div class="module-row">

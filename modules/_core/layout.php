@@ -74,6 +74,7 @@ function module_page_start(string $title, array $options = []): void
   <link rel="stylesheet" href="<?= module_h(module_url('css/moroccan-gate.css')) ?>">
   <script src="<?= module_h(module_url('js/moroccan-gate.js')) ?>"></script>
   <script defer src="<?= module_h(module_url('modules/_core/module.js')) ?>"></script>
+  <?php foreach ($options['scripts'] ?? [] as $script): ?><script defer src="<?= module_h(module_url($script)) ?>"></script><?php endforeach; ?>
 </head>
 <body class="module-page module-area-<?= module_h($area) ?>">
 <?= module_icon_sprite() ?>
