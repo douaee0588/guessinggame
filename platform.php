@@ -81,7 +81,7 @@ function platform_icon(string $name): string
 <title>SYNKRA — Imagine it. Build it. Make it yours.</title>
 <meta name="description" content="Explore SYNKRA’s business templates, try your visual identity and discover the coworking reservation experience.">
 <link rel="icon" href="assets/platform/brand/ribbon.svg">
-<link rel="stylesheet" href="css/synkra-platform.css?v=chaouen4">
+<link rel="stylesheet" href="css/synkra-platform.css?v=blanc1">
 <link rel="stylesheet" href="css/assistant.css?v=chaouen4">
 <script>document.documentElement.classList.replace('no-js', 'js');</script>
 <script defer src="js/synkra-platform.js"></script>

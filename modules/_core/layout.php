@@ -68,11 +68,9 @@ function module_page_start(string $title, array $options = []): void
   <meta name="theme-color" content="#1a4268">
   <title><?= module_h($title) ?> · SYNKRA</title>
   <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/ribbon.svg')) ?>">
-  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=chaouen4')) ?>">
+  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=blanc1')) ?>">
   <?php foreach ($options['styles'] ?? [] as $style): ?><link rel="stylesheet" href="<?= module_h(module_url($style)) ?>"><?php endforeach; ?>
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
-  <link rel="stylesheet" href="<?= module_h(module_url('css/moroccan-gate.css?v=chaouen4')) ?>">
-  <script src="<?= module_h(module_url('js/moroccan-gate.js')) ?>"></script>
   <script defer src="<?= module_h(module_url('modules/_core/module.js')) ?>"></script>
   <?php foreach ($options['scripts'] ?? [] as $script): ?><script defer src="<?= module_h(module_url($script)) ?>"></script><?php endforeach; ?>
 </head>

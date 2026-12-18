@@ -792,3 +792,73 @@ a.module-slot:hover, a.module-slot:focus-visible { transform: translateY(-2px); 
 .module-favorite-art.car-photo-art .car-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .car-tabs-gap { height: .6rem; }
 .car-model-info { margin: .1rem 0 .5rem; font-size: .9rem; color: var(--module-muted); }
+
+/* ======================================================================
+   Thème clair : tout en blanc, simple et professionnel.
+   Une seule touche marocaine discrète : la bande de vrai zellige à droite de l'en-tête.
+   ====================================================================== */
+:root {
+  color-scheme: light;
+  --module-bg: #f7f8fa;
+  --module-surface: #ffffff;
+  --module-surface-2: #fafbfc;
+  --module-ink: #1b2633;
+  --module-muted: #5d6570;
+  --module-line: #e6e9ee;
+  --module-accent: #1f5185;
+  --module-accent-strong: #173f68;
+  --module-accent-soft: #edf3f9;
+  --module-on-accent: #ffffff;
+  --module-ok: #17703f; --module-ok-soft: #e3f5ea;
+  --module-warn: #8a5a00; --module-warn-soft: #fff3d6;
+  --module-err: #b3261e; --module-err-soft: #fdecea;
+  --module-star: #c98a00;
+  --module-gradient: #1f5185;
+  --module-shadow: 0 1px 2px rgba(27, 38, 51, .04), 0 6px 18px -12px rgba(27, 38, 51, .16);
+  --module-shadow-hover: 0 2px 4px rgba(27, 38, 51, .05), 0 14px 30px -16px rgba(27, 38, 51, .24);
+  --module-sidebar-bg: #ffffff;
+  --module-sidebar-ink: #1b2633;
+  --module-sidebar-muted: #6b7480;
+  --module-sidebar-line: #e6e9ee;
+}
+body.module-page, .module-page { background: var(--module-bg); color: var(--module-ink); }
+.module-aurora, .module-hero-art i, .module-hero-art svg:not(.module-zellige) { display: none !important; }
+.module-sidebar { background: #fff; border-right: 1px solid var(--module-line); }
+.module-brand { color: var(--module-ink) !important; }
+.module-brand-mark { box-shadow: none; }
+.module-business-card, .module-business-picker select { background: var(--module-surface-2); backdrop-filter: none; }
+.module-nav a:hover { background: #f2f4f7; transform: none; }
+.module-nav a:hover .module-icon { color: var(--module-accent); transform: none; }
+.module-nav a.is-active { background: var(--module-accent-soft); color: var(--module-accent) !important; font-weight: 600; }
+.module-nav a.is-active::before { background: var(--module-accent); box-shadow: none; animation: none; }
+.module-nav a.is-active .module-icon { color: var(--module-accent); }
+.module-badge { background: var(--module-accent); color: #fff; animation: none; }
+.module-shell { background: none !important; }
+
+.module-hero { background: #fff; color: var(--module-ink); border: 1px solid var(--module-line); box-shadow: var(--module-shadow); padding-bottom: 1.6rem; }
+.module-hero h1 { color: var(--module-ink); }
+.module-hero p, .module-hero .module-hero-text p { color: var(--module-muted); }
+.module-hero .module-eyebrow { background: none; color: var(--module-accent); -webkit-text-fill-color: currentColor; }
+.module-hero-icon { background: var(--module-accent-soft); border: 0; color: var(--module-accent); backdrop-filter: none; animation: none; }
+.module-hero a:not(.module-button) { color: var(--module-accent); }
+.module-hero .module-button-light, .module-hero .module-button-light:hover { background: #fff !important; color: var(--module-accent) !important; border: 1px solid var(--module-line); }
+.module-page .module-hero select, .module-hero select { background-color: #fff; color: var(--module-ink); border-color: var(--module-line); }
+.module-hero .module-label { color: var(--module-muted); }
+.module-hero-art svg.module-zellige { -webkit-mask-image: linear-gradient(100deg, transparent 70%, rgba(0,0,0,.6) 80%, #000 92%); mask-image: linear-gradient(100deg, transparent 70%, rgba(0,0,0,.6) 80%, #000 92%); animation: none; }
+.module-greeting span { color: #b4643c; font-size: 1.1rem; }
+.module-greeting small { color: var(--module-muted); }
+@media (max-width: 900px) {
+  .module-topbar { background: #fff; color: var(--module-ink); border-bottom: 1px solid var(--module-line); }
+  .module-hero-art svg.module-zellige { opacity: .35; }
+}
+.module-hero-art .module-zellige-photo { width: 24%; background-color: transparent; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 45%); mask-image: linear-gradient(90deg, transparent 0, #000 45%); animation: none; }
+@media (min-width: 900px) { .module-hero-row { padding-right: 24%; } }
+@media (max-width: 899px) { .module-hero-art .module-zellige-photo { width: 100%; height: 8px; top: auto; opacity: 1; -webkit-mask-image: none; mask-image: none; } }
+/* Cartes des services : vraie photo, ou icône sur fond clair */
+.module-favorite-art { background: #f3f3f1; }
+.module-favorite-art i { display: none; }
+.module-favorite-art .module-icon { color: var(--module-accent); }
+.module-favorite-art.has-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--module-ease); }
+.module-favorite-art.is-contain img { object-fit: contain; padding: .4rem 1rem; }
+.module-favorite:hover .module-favorite-art.has-photo img { transform: scale(1.04); }
+.module-favorite-art .module-art-label { position: absolute; left: .6rem; bottom: .6rem; z-index: 1; padding: .15rem .55rem; border-radius: 999px; background: rgba(255, 255, 255, .92); font-size: .72rem; font-weight: 600; color: var(--module-ink); }

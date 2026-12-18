@@ -197,7 +197,7 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
     <meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>" /><title><?= $mode === 'signup' ? 'Create account' : 'Sign in' ?> | SYNKRA</title>
     <link rel="stylesheet" href="css/style.css?v=slides1" />
     <?php if ($platformTheme): ?>
-      <link rel="stylesheet" href="css/platform-auth.css?v=chaouen4" />
+      <link rel="stylesheet" href="css/platform-auth.css?v=blanc1" />
       <script src="assets/platform/vendor/gsap.min.js?v=52116"></script>
     <?php else: ?>
       <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
