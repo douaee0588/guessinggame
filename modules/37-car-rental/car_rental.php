@@ -317,6 +317,66 @@ function car_public_vehicle(PDO $db, string $publicId, bool $lock = false): ?arr
     return $query->fetch(PDO::FETCH_ASSOC) ?: null;
 }
 
+/* ---------------------------------------------------------------------
+ * Côté client : présentation par agence, puis par marque
+ * ------------------------------------------------------------------- */
+
+/**
+ * Agences publiques qui ont au moins une voiture disponible, avec leurs marques.
+ * @return list<array{public_id:string,display_name:string,city:string,cars:int,brands:array<string,int>,min_price:string,currency:string,cover:?array}>
+ */
+function car_agencies(PDO $db, string $city = ''): array
+{
+    $sql = "SELECT b.public_id AS business_public_id, b.display_name, b.city AS business_city,
+            v.public_id, v.brand, v.model, v.model_year, v.catalog_key, v.body_style, v.color_name, v.color_hex, v.category, v.daily_price, v.currency
+        FROM car_rental_vehicles v INNER JOIN businesses b ON b.id = v.business_id
+        WHERE v.status = 'available' AND b.verification_status = 'approved' AND b.operational_status = 'active'";
+    $params = [];
+    if ($city !== '') { $sql .= ' AND COALESCE(v.city, b.city) LIKE ?'; $params[] = '%' . addcslashes($city, '%_\\') . '%'; }
+    $sql .= ' ORDER BY b.display_name, v.daily_price, v.brand LIMIT 2000';
+    $query = $db->prepare($sql);
+    $query->execute($params);
+    $agencies = [];
+    foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $car) {
+        $id = (string)$car['business_public_id'];
+        if (!isset($agencies[$id])) {
+            $agencies[$id] = ['public_id' => $id, 'display_name' => (string)$car['display_name'], 'city' => (string)($car['business_city'] ?? ''),
+                'cars' => 0, 'brands' => [], 'min_price' => (string)$car['daily_price'], 'currency' => (string)$car['currency'], 'cover' => null];
+        }
+        $agency = &$agencies[$id];
+        $agency['cars']++;
+        $agency['brands'][(string)$car['brand']] = ($agency['brands'][(string)$car['brand']] ?? 0) + 1;
+        if (module_cents($car['daily_price']) < module_cents($agency['min_price'])) $agency['min_price'] = (string)$car['daily_price'];
+        if ($agency['cover'] === null && car_photo_file($car) !== null) $agency['cover'] = $car;
+        unset($agency);
+    }
+    foreach ($agencies as &$agency) ksort($agency['brands'], SORT_NATURAL | SORT_FLAG_CASE);
+    unset($agency);
+    return array_values($agencies);
+}
+
+/** Agence de location publique (approuvée, active) ; null si introuvable. */
+function car_public_agency(PDO $db, string $publicId): ?array
+{
+    if (!module_is_uuid($publicId)) return null;
+    $query = $db->prepare("SELECT id, public_id, display_name, city FROM businesses
+        WHERE public_id = ? AND verification_status = 'approved' AND operational_status = 'active'");
+    $query->execute([strtolower($publicId)]);
+    return $query->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+
+/** Voitures disponibles d'une agence, triées par marque, modèle puis prix. */
+function car_agency_vehicles(PDO $db, int $businessId): array
+{
+    $query = $db->prepare("SELECT v.public_id, v.brand, v.model, v.model_year, v.catalog_key, v.body_style, v.color_name, v.color_hex, v.category,
+            v.transmission, v.fuel, v.seats, v.has_air_conditioning, v.daily_price, v.deposit_amount, v.currency, v.included_km_per_day, v.city,
+            v.min_driver_age, v.min_license_years
+        FROM car_rental_vehicles v WHERE v.business_id = ? AND v.status = 'available'
+        ORDER BY v.brand, v.model, v.daily_price LIMIT 500");
+    $query->execute([$businessId]);
+    return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
 function car_is_free(PDO $db, int $vehicleId, string $pickupUtc, string $returnUtc): bool
 {
     $query = $db->prepare("SELECT 1 FROM car_rental_bookings WHERE vehicle_id = ?

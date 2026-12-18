@@ -13,6 +13,8 @@ Une agence de location (type d'entreprise `car_rental`) gère sa flotte ; le cli
 | `car_rental.php` | Fonctions : flotte, calcul du prix `car_quote()`, recherche `car_search()`, réservation `car_book()`, suivi `car_agency_update()` |
 | `fleet.php` | **Agence** — indicateurs, cartes des voitures, ajout d'une voiture, options (GPS, siège enfant, conducteur supplémentaire, assurance tous risques) et frais de livraison (aéroport, hôtel) |
 | `rentals.php` | **Agence** — demandes à confirmer ou refuser, remise des clés (kilométrage de départ), retour (kilométrage d'arrivée) |
+| `agencies.php` | **Client** — page d'entrée : les agences, chacune avec ses marques et son prix de départ |
+| `agency.php` | **Client** — une agence : ses marques en onglets ; un clic sur « Ford » montre la présentation de Ford et seulement les Ford de l'agence |
 | `search.php` | **Client** — recherche par ville, dates et catégorie (citadine, SUV, 4×4, luxe…) |
 | `book.php` | **Client** — choix du lieu de remise, options, conducteur ; total recalculé en direct |
 | `mine.php` | **Client** — mes locations, avancement, annulation |

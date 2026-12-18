@@ -18,7 +18,7 @@ $db = auth_db();
 /** [catégorie, titre, description, icône, chemin depuis la racine, types d'entreprises (pour le compteur)] */
 const SERVICES_CLIENT = [
     ['book', 'Salles et coworking', 'Réservez un bureau, une salle de réunion ou un poste de coworking à l’heure.', 'building', 'coworking.php', ['coworking']],
-    ['book', 'Location de voitures', 'Citadine, SUV ou utilitaire : options GPS, siège enfant, livraison à l’aéroport.', 'car', 'modules/37-car-rental/search.php', ['car_rental']],
+    ['book', 'Location de voitures', 'Citadine, SUV ou utilitaire : options GPS, siège enfant, livraison à l’aéroport.', 'car', 'modules/37-car-rental/agencies.php', ['car_rental']],
     ['book', 'Chef à domicile', 'Un chef cuisine chez vous pour un dîner, un ftour, un henné ou un anniversaire.', 'chef', 'modules/39-private-chef/book.php', ['private_chef']],
     ['order', 'Cuisine marocaine', 'Tajines, couscous, pastilla, harira : en livraison, à emporter ou pour un événement.', 'tajine', 'modules/38-moroccan-food/order.php', ['moroccan_kitchen']],
     ['order', 'Traiteur de fêtes et mariages', 'Méchoui, couscous de fête, pastilla géante et buffet thé pour vos invités.', 'utensils', 'modules/38-moroccan-food/order.php', ['wedding_caterer']],

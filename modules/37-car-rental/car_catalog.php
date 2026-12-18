@@ -25,6 +25,21 @@ declare(strict_types=1);
  * (elle est enregistrée dans car_rental_vehicles.catalog_key).
  */
 
+/** Présentation courte de chaque marque, montrée au client quand il choisit la marque chez une agence. */
+const CAR_BRAND_INFO = [
+    'Dacia' => 'Marque roumaine du groupe Renault, fabriquée au Maroc à Tanger et à Casablanca. Des voitures simples, robustes et économiques, faciles à entretenir partout dans le pays.',
+    'Renault' => 'Constructeur français, présent au Maroc depuis des décennies avec ses usines de Tanger et de Casablanca. Des citadines pratiques et des utilitaires spacieux.',
+    'Peugeot' => 'Constructeur français du groupe Stellantis, qui produit aussi au Maroc, à Kénitra. Confort de suspension et bonne tenue de route, en ville comme sur autoroute.',
+    'Hyundai' => 'Constructeur sud-coréen. Des voitures bien équipées, de la petite citadine au SUV familial.',
+    'Kia' => 'Constructeur sud-coréen. Des petites voitures maniables, faciles à garer en médina et en centre-ville.',
+    'Volkswagen' => 'Constructeur allemand. Finition soignée et conduite agréable, pour la ville comme pour les longs trajets.',
+    'Ford' => 'Constructeur américain. Des pick-up et des 4×4 taillés pour les pistes, comme le Ranger et le Bronco, et le SUV urbain Puma.',
+    'Toyota' => 'Constructeur japonais réputé pour sa fiabilité. Des 4×4 Land Cruiser et Hilux pour le désert et la montagne, et des hybrides sobres pour la ville.',
+    'Land Rover' => 'Marque britannique de SUV haut de gamme. Le confort d’une berline de luxe et une vraie capacité tout-terrain.',
+    'Tesla' => 'Constructeur américain de voitures 100 % électriques. Silencieuses, rapides, avec un grand écran central.',
+    'Mercedes-Benz' => 'Constructeur allemand de voitures haut de gamme. Confort, sécurité et prestige pour les rendez-vous d’affaires.',
+];
+
 /** Types de carrosserie (voitures hors catalogue). */
 const CAR_BODY_STYLES = [
     'mini' => 'Petite citadine', 'hatch' => 'Citadine 5 portes', 'sedan' => 'Berline', 'fastback' => 'Berline fastback',
