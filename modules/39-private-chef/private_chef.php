@@ -128,7 +128,7 @@ function chef_directory(PDO $db, string $city = ''): array
 {
     $sql = "SELECT b.id, b.public_id, b.display_name, b.city, p.headline, p.specialties, p.cities_served,
             COALESCE(p.is_accepting, 1) AS is_accepting, COALESCE(p.currency, 'MAD') AS currency,
-            COUNT(m.id) AS menus, MIN(m.price_per_guest) AS from_price
+            COUNT(m.id) AS menus, MIN(m.price_per_guest) AS from_price, SUBSTRING_INDEX(GROUP_CONCAT(m.title ORDER BY m.price_per_guest SEPARATOR '|'), '|', 1) AS first_menu
         FROM businesses b
         INNER JOIN chef_menus m ON m.business_id = b.id AND m.is_active = 1
         LEFT JOIN chef_profiles p ON p.business_id = b.id
@@ -143,6 +143,32 @@ function chef_directory(PDO $db, string $city = ''): array
     $query = $db->prepare($sql);
     $query->execute($params);
     return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Vraies photos du chef à domicile (assets/chef/photos), choisies d'après le nom du menu :
+ * ftour, fête (mariage, henné, aqiqa) ou dîner. Sans mot reconnu : la photo du service à table.
+ */
+const CHEF_PHOTOS = [
+    'ftour' => ['assets/chef/photos/ftour-2.webp', '/ftour|ramadan|shour|s[ée]hour/iu'],
+    'fete' => ['assets/chef/photos/fete.webp', '/mariage|henn[ée]|aqiqa|f[êe]te|r[ée]ception|buffet|fian[çc]ailles/iu'],
+    'diner' => ['assets/chef/photos/diner.webp', '/d[îi]ner|d[ée]jeuner|anniversaire|entreprise|amis/iu'],
+];
+const CHEF_PHOTO_DEFAULT = 'assets/chef/photos/service.webp';
+
+/** Les occasions présentées en photos sur la page des chefs. */
+const CHEF_OCCASION_PHOTOS = [
+    ['assets/chef/photos/diner-2.webp', 'Dîner à la maison', 'Une belle table pour vos invités, le chef s’occupe de tout.'],
+    ['assets/chef/photos/ftour.webp', 'Ftour de Ramadan', 'Harira, msemen, dattes et chebakia, servis à l’heure.'],
+    ['assets/chef/photos/fete.webp', 'Mariage, henné, aqiqa', 'Plateaux de pâtisseries et buffet pour vos fêtes.'],
+    ['assets/chef/photos/ftour-3.webp', 'Réception', 'Soupes, briouates et feuilletés pour un grand nombre d’invités.'],
+];
+
+/** Photo d'un menu d'après son nom et sa description. */
+function chef_menu_photo(string $title, string $description = ''): string
+{
+    foreach (CHEF_PHOTOS as [$photo, $pattern]) if (preg_match($pattern, $title . ' ' . $description)) return $photo;
+    return CHEF_PHOTO_DEFAULT;
 }
 
 /** Réserve un chef. Renvoie le public_id de la réservation. */

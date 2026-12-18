@@ -22,3 +22,6 @@ Un chef (type d'entreprise `private_chef`) propose des menus au prix par invité
 - Nombre d'invités entre le minimum du menu, le minimum et le maximum du chef.
 - Total = prix par invité × invités + frais de déplacement, figé dans la réservation.
 - Annulation par le client : demande en attente, ou plus de 48 h avant le repas.
+
+## Photos
+Vraies photos dans `assets/chef/photos`. Chaque menu montre la photo de son occasion d'après son nom (`chef_menu_photo()` : ftour, fête, dîner ; sinon le service à table). La page des chefs présente les occasions en photos (`CHEF_OCCASION_PHOTOS`).

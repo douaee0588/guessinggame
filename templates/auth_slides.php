@@ -8,6 +8,7 @@ $authSlides = [
     ['assets/images/salle-reunion-lumineuse.jpg', 'Salles de réunion', 'Une salle lumineuse pour vos réunions, à l’heure ou à la journée.', 'cover'],
     ['assets/images/salle-conseil-bois.jpg', 'Salles de conseil', 'De grandes tables pour vos comités et vos formations.', 'cover'],
     ['assets/images/salle-direction-vue.jpg', 'Bureaux de direction', 'Un bureau calme avec vue, pour vos rendez-vous importants.', 'cover'],
+    ['assets/chef/photos/ftour-2.webp', 'Chef à domicile', 'Un chef cuisine chez vous pour un dîner, un ftour ou une fête.', 'cover'],
     ['assets/food/photos/couscous-7.webp', 'Cuisine marocaine', 'Couscous, tajines et rfissa, livrés ou à emporter.', 'cover'],
     ['assets/food/photos/chebakia.webp', 'Pâtisserie marocaine', 'Chebakia, cornes de gazelle et briouates au miel.', 'cover'],
     ['assets/cars/photos/ford-bronco--hot-pepper-red.webp', 'Location de voitures', 'Par agence et par marque, dans leur vraie couleur.', 'contain'],

@@ -22,6 +22,7 @@ const SERVICES_PHOTOS = [
     'Location de motos et scooters' => ['assets/cars/photos/chaouen-sport-250--noir.webp', 'contain'],
     'Location de quads' => ['assets/cars/photos/cfmoto-cforce-1000-touring--noir.webp', 'contain'],
     'Quads et motos pour enfants' => ['assets/cars/photos/kerox-mini-quad--noir.webp', 'contain'],
+    'Chef à domicile' => ['assets/chef/photos/service.webp', 'cover'],
     'Cuisine marocaine' => ['assets/food/photos/couscous-7.webp', 'cover'],
     'Traiteur de fêtes et mariages' => ['assets/food/photos/pastilla-poulet.webp', 'cover'],
     'Pâtisserie marocaine' => ['assets/food/photos/chebakia.webp', 'cover'],
