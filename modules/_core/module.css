@@ -772,3 +772,10 @@ a.module-slot:hover, a.module-slot:focus-visible { transform: translateY(-2px); 
 @media (max-width: 899px) { .module-hero-art .module-photo-closed { display: none; } }
 @media (max-width: 640px) { .module-hero-art .module-photo-open { display: none; } }
 @media (prefers-reduced-motion: reduce) { .module-hero-art .module-photo-door { animation: none; } }
+
+/* En-tête : seulement du vrai zellige en photo (plus de porte, fenêtre ni tapis) */
+.module-hero-art .module-zellige-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; background: #12305a url("../../assets/platform/zellige/zellige-reel.jpg") center / cover no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.5) 35%, #000 65%); mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.5) 35%, #000 65%); animation: module-zellige-in 1.6s var(--module-ease) both, module-zellige-breathe 18s ease-in-out 1.6s infinite alternate; }
+@keyframes module-zellige-breathe { to { transform: scale(1.08); } }
+@media (min-width: 900px) { .module-hero-row { padding-right: 34%; } }
+@media (max-width: 899px) { .module-hero-row { padding-right: 0; } .module-hero-art .module-zellige-photo { width: 100%; opacity: .22; } }
+@media (prefers-reduced-motion: reduce) { .module-hero-art .module-zellige-photo { animation: none; } }
