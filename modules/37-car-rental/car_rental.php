@@ -19,10 +19,36 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/car_catalog.php';
 
-const CAR_CATEGORIES = ['city' => 'Citadine', 'sedan' => 'Berline', 'suv' => 'SUV', '4x4' => '4×4', 'van' => 'Monospace', 'luxury' => 'Luxe', 'utility' => 'Utilitaire', 'classic' => 'Voiture ancienne'];
+const CAR_CATEGORIES = ['city' => 'Citadine', 'sedan' => 'Berline', 'suv' => 'SUV', '4x4' => '4×4', 'van' => 'Monospace', 'luxury' => 'Luxe', 'utility' => 'Utilitaire', 'classic' => 'Ancienne de collection', 'scooter' => 'Scooter', 'motorcycle' => 'Moto', 'quad' => 'Quad'];
 
-/** Deux familles présentées au client : voitures récentes et voitures anciennes de collection. */
-const CAR_AGES = ['recent' => 'Voitures récentes', 'classic' => 'Voitures anciennes'];
+/** Deux familles présentées au client : modèles récents et modèles anciens de collection. */
+const CAR_AGES = ['recent' => 'Modèles récents', 'classic' => 'Modèles anciens'];
+
+/** Ce que l'agence loue : voitures, motos et scooters, quads (déduit de la carrosserie ou de la catégorie). */
+const CAR_KINDS = ['car' => 'Voitures', 'moto' => 'Motos et scooters', 'quad' => 'Quads'];
+
+/** car | moto | quad */
+function car_kind(array $vehicle): string
+{
+    $style = (string)($vehicle['body_style'] ?? '');
+    $category = (string)($vehicle['category'] ?? '');
+    if ($style === 'quad' || $category === 'quad') return 'quad';
+    if (in_array($style, ['motorcycle', 'scooter'], true) || in_array($category, ['motorcycle', 'scooter'], true)) return 'moto';
+    return 'car';
+}
+
+/** Condition SQL (alias v) pour un type de véhicule ; chaîne vide pour tous. */
+function car_kind_sql(string $kind): string
+{
+    $quad = "(v.body_style = 'quad' OR v.category = 'quad')";
+    $moto = "(COALESCE(v.body_style, '') IN ('motorcycle','scooter') OR v.category IN ('motorcycle','scooter'))";
+    return match ($kind) {
+        'quad' => " AND $quad",
+        'moto' => " AND $moto AND NOT $quad",
+        'car' => " AND NOT $moto AND NOT $quad",
+        default => '',
+    };
+}
 
 /** recent | classic */
 function car_age(array $vehicle): string
@@ -334,7 +360,7 @@ function car_public_vehicle(PDO $db, string $publicId, bool $lock = false): ?arr
  * Agences publiques qui ont au moins une voiture disponible, avec leurs marques.
  * @return list<array{public_id:string,display_name:string,city:string,cars:int,brands:array<string,int>,min_price:string,currency:string,cover:?array}>
  */
-function car_agencies(PDO $db, string $city = '', string $age = ''): array
+function car_agencies(PDO $db, string $city = '', string $age = '', string $kind = ''): array
 {
     $sql = "SELECT b.public_id AS business_public_id, b.display_name, b.city AS business_city,
             v.public_id, v.brand, v.model, v.model_year, v.catalog_key, v.body_style, v.color_name, v.color_hex, v.category, v.daily_price, v.currency
@@ -344,6 +370,7 @@ function car_agencies(PDO $db, string $city = '', string $age = ''): array
     if ($city !== '') { $sql .= ' AND COALESCE(v.city, b.city) LIKE ?'; $params[] = '%' . addcslashes($city, '%_\\') . '%'; }
     if ($age === 'classic') $sql .= " AND v.category = 'classic'";
     elseif ($age === 'recent') $sql .= " AND v.category <> 'classic'";
+    $sql .= car_kind_sql($kind);
     $sql .= ' ORDER BY b.display_name, v.daily_price, v.brand LIMIT 2000';
     $query = $db->prepare($sql);
     $query->execute($params);

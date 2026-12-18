@@ -39,13 +39,46 @@ const CAR_BRAND_INFO = [
     'Tesla' => 'Constructeur américain de voitures 100 % électriques. Silencieuses, rapides, avec un grand écran central.',
     'Mercedes-Benz' => 'Constructeur allemand de voitures haut de gamme. Confort, sécurité et prestige pour les rendez-vous d’affaires. Parmi ses anciennes, la 300 SL des années 1950 et ses portes « papillon » qui s’ouvrent vers le haut.',
     'Citroën' => 'Constructeur français. Sa 2CV, produite de 1948 à 1990, reste l’une des voitures anciennes les plus aimées : simple, joyeuse et décapotable grâce à son toit en toile.',
+    'Yamaha' => 'Constructeur japonais. Ses scooters NMAX et TMAX sont partout en ville, sa MT-07 est une moto routière vive et facile, et son quad Grizzly est fait pour les pistes.',
+    'Honda' => 'Constructeur japonais, premier fabricant de motos au monde. Le scooter PCX pour la ville, l’Africa Twin pour les longues routes et les pistes, et la CB750 Four de 1969, devenue une moto de collection.',
+    'BMW' => 'Constructeur allemand. Ses motos GS sont des références du voyage au long cours, sur route comme sur piste ; la R 75/5 des années 1970 est une ancienne recherchée.',
+    'Vespa' => 'Marque italienne de scooters du groupe Piaggio, née en 1946. Ses scooters des années 1960 sont devenus des objets de collection.',
+    'Polaris' => 'Constructeur américain de quads et de véhicules tout-terrain. Le Sportsman est un quad robuste et confortable pour les pistes et le désert.',
+    'Can-Am' => 'Marque canadienne de quads et de véhicules tout-terrain. L’Outlander est un quad puissant, à l’aise dans le sable et les cailloux.',
     'Cadillac' => 'Constructeur américain de voitures de luxe. Ses grandes Eldorado des années 1950 à 1970 sont des voitures de mariage et de cérémonie très recherchées.',
+];
+
+/** Caractéristiques d'un modèle, montrées sur sa fiche (clé du catalogue => texte). */
+const CAR_MODEL_INFO = [
+    'yamaha-nmax-125' => 'Scooter urbain de 125 cm³, sobre et maniable, avec un coffre sous la selle.',
+    'honda-pcx-125' => 'Scooter urbain de 125 cm³, économique et confortable pour la ville.',
+    'yamaha-tmax' => 'Maxi-scooter bicylindre de 562 cm³, à l’aise sur la route et l’autoroute.',
+    'yamaha-mt-07' => 'Moto routière (roadster) bicylindre de 689 cm³, légère et vive.',
+    'honda-africa-twin' => 'Trail bicylindre de 1 084 cm³, pour les longs voyages sur route et sur piste.',
+    'bmw-r-1250-gs' => 'Trail à moteur boxer de 1 254 cm³, confortable pour voyager à deux, avec bagages.',
+    'vespa-150-classic' => 'Scooter italien des années 1960, moteur deux-temps de 150 cm³ et boîte de vitesses à la poignée.',
+    'honda-cb750-four' => 'Moto de 1969 à quatre cylindres (736 cm³), l’une des premières grandes motos japonaises.',
+    'bmw-r-75-5' => 'Moto allemande de 1969 à 1973, moteur boxer de 745 cm³, connue pour sa solidité.',
+    'yamaha-grizzly-700' => 'Quad de 686 cm³ à transmission intégrale, pour les pistes, le sable et les cailloux.',
+    'polaris-sportsman-570' => 'Quad de 567 cm³ à transmission intégrale, stable et confortable pour les balades.',
+    'can-am-outlander-570' => 'Quad de 570 cm³ à transmission intégrale, puissant dans le sable.',
+    'mercedes-300sl' => 'Coupé des années 1950 à six cylindres de 3 litres, célèbre pour ses portes « papillon » qui s’ouvrent vers le haut.',
+    'mercedes-280sl' => 'Cabriolet des années 1960 à six cylindres, surnommé « Pagode » pour la forme de son toit.',
+    'mercedes-240d' => 'Berline diesel robuste des années 1970 et 1980, longtemps le grand taxi des routes marocaines.',
+    'citroen-2cv' => 'Petite voiture populaire produite de 1948 à 1990, bicylindre refroidi par air et toit en toile qui s’ouvre.',
+    'peugeot-404' => 'Berline des années 1960, moteur de 1 618 cm³, réputée increvable.',
+    'peugeot-404-coupe' => 'Version coupé de la 404, dessinée par Pininfarina, plus rare et plus élégante.',
+    'renault-4l' => 'Petite voiture familiale des années 1960 à 1990, avec un grand hayon arrière, simple et pratique.',
+    'volkswagen-coccinelle' => 'Voiture populaire allemande, moteur à l’arrière refroidi par air, à la forme ronde reconnaissable.',
+    'cadillac-eldorado' => 'Grande voiture de luxe américaine à moteur V8, très demandée pour les mariages.',
+    'land-rover-series-iii' => 'Tout-terrain britannique des années 1970 et 1980, simple et robuste.',
 ];
 
 /** Types de carrosserie (voitures hors catalogue). */
 const CAR_BODY_STYLES = [
     'mini' => 'Petite citadine', 'hatch' => 'Citadine 5 portes', 'sedan' => 'Berline', 'fastback' => 'Berline fastback',
     'suv' => 'SUV', 'mpv' => 'Monospace 7 places', 'utility' => 'Fourgonnette', 'pickup' => 'Pick-up', 'offroad' => '4×4',
+    'scooter' => 'Scooter', 'motorcycle' => 'Moto', 'quad' => 'Quad',
 ];
 
 /** Familles de couleurs, pour le filtre client et les voitures hors catalogue. */
@@ -159,6 +192,21 @@ const CAR_CATALOG = [
     'mercedes-300sl' => ['Mercedes-Benz', '300 SL « Papillon »', 'fastback', 'classic', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
     'peugeot-404' => ['Peugeot', '404', 'sedan', 'classic', 5, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
     'peugeot-404-coupe' => ['Peugeot', '404 Coupé', 'sedan', 'classic', 4, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    // Motos et scooters
+    'yamaha-nmax-125' => ['Yamaha', 'NMAX 125', 'scooter', 'scooter', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'honda-pcx-125' => ['Honda', 'PCX 125', 'scooter', 'scooter', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'yamaha-tmax' => ['Yamaha', 'TMAX 560', 'scooter', 'scooter', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'yamaha-mt-07' => ['Yamaha', 'MT-07', 'motorcycle', 'motorcycle', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'honda-africa-twin' => ['Honda', 'Africa Twin', 'motorcycle', 'motorcycle', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'bmw-r-1250-gs' => ['BMW', 'R 1250 GS', 'motorcycle', 'motorcycle', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    // Motos et scooters anciens, de collection
+    'vespa-150-classic' => ['Vespa', '150 (années 1960)', 'scooter', 'classic', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'honda-cb750-four' => ['Honda', 'CB750 Four', 'motorcycle', 'classic', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'bmw-r-75-5' => ['BMW', 'R 75/5', 'motorcycle', 'classic', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    // Quads
+    'yamaha-grizzly-700' => ['Yamaha', 'Grizzly 700', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'polaris-sportsman-570' => ['Polaris', 'Sportsman 570', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'can-am-outlander-570' => ['Can-Am', 'Outlander 570', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     'cadillac-eldorado' => ['Cadillac', 'Eldorado', 'sedan', 'classic', 5, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     'land-rover-series-iii' => ['Land Rover', 'Series III', 'offroad', 'classic', 7, 'diesel', 'manual', CAR_PALETTE_CLASSIC],
 ];
@@ -218,6 +266,12 @@ function car_photo_html(array $vehicle, string $class = 'car-photo'): string
     return '<img class="' . module_h($class) . '" src="' . module_h(module_url($file)) . '" alt="' . module_h($alt) . '" loading="lazy">';
 }
 
+/** Caractéristiques du modèle d'un véhicule ('' si le modèle n'est pas décrit). */
+function car_model_info(array $vehicle): string
+{
+    return CAR_MODEL_INFO[(string)($vehicle['catalog_key'] ?? '')] ?? '';
+}
+
 /** Modèle du catalogue sous forme lisible, ou null. */
 function car_catalog_model(?string $key): ?array
 {
@@ -256,7 +310,8 @@ function car_body_style(array $vehicle): string
     $style = (string)($vehicle['body_style'] ?? '');
     if (isset(CAR_BODY_STYLES[$style])) return $style;
     return match ((string)($vehicle['category'] ?? '')) {
-        'suv' => 'suv', '4x4' => 'offroad', 'van' => 'mpv', 'utility' => 'utility', 'sedan', 'luxury' => 'sedan', default => 'hatch',
+        'suv' => 'suv', '4x4' => 'offroad', 'van' => 'mpv', 'utility' => 'utility', 'sedan', 'luxury' => 'sedan',
+        'scooter' => 'scooter', 'motorcycle' => 'motorcycle', 'quad' => 'quad', default => 'hatch',
     };
 }
 
