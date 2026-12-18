@@ -205,7 +205,7 @@ $reservationsUrl = 'reservations.php' . ($businessPublicId !== '' ? '?business='
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="<?= $accountTheme === 'platform' ? '#080710' : '#f8f5ef' ?>"><title>My account | SYNKRA</title>
+  <meta name="theme-color" content="<?= $accountTheme === 'platform' ? '#0a1019' : '#f8f5ef' ?>"><title>My account | SYNKRA</title>
   <link rel="stylesheet" href="css/style.css">
   <?php if ($accountTheme === 'platform'): ?><link rel="stylesheet" href="css/platform-account.css"><?php endif; ?>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

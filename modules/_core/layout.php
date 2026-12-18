@@ -22,6 +22,26 @@ declare(strict_types=1);
  *   styles?: list<string>         feuilles de style en plus, chemins depuis la racine du site
  * } $options
  */
+/**
+ * Touche marocaine de chaque catégorie : un mot d'accueil en arabe (darija) et sa traduction,
+ * choisi selon le dossier du module ouvert.
+ * @return array{0:string,1:string}
+ */
+function module_moroccan_greeting(): array
+{
+    $dir = basename(dirname((string)($_SERVER['SCRIPT_FILENAME'] ?? '')));
+    $greetings = [
+        '00-services'      => ['مرحبا بيك', 'Marhba bik — bienvenue chez vous'],
+        '37-car-rental'    => ['طريق السلامة', 'Triq salama — bonne route'],
+        '38-moroccan-food' => ['بالصحة', 'Bssaha — bon appétit'],
+        '39-private-chef'  => ['مرحبا بالضياف', 'Marhba b’dyaf — nos invités sont rois'],
+        '40-item-rental'   => ['نهار مبروك', 'Nhar mabrouk — que votre jour soit béni'],
+        '41-experiences'   => ['مرحبا بكم فالمغرب', 'Marhba bikoum — bienvenue au Maroc'],
+        '42-appointments'  => ['بالراحة', 'Brraha — prenez votre temps'],
+    ];
+    return $greetings[$dir] ?? ['مرحبا', 'Marhba — bienvenue'];
+}
+
 function module_page_start(string $title, array $options = []): void
 {
     $area = $options['area'] ?? 'pro';
@@ -45,7 +65,7 @@ function module_page_start(string $title, array $options = []): void
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#0d0b1a">
+  <meta name="theme-color" content="#0e1826">
   <title><?= module_h($title) ?> · SYNKRA</title>
   <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/ribbon.svg')) ?>">
   <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css')) ?>">
@@ -118,7 +138,7 @@ function module_page_start(string $title, array $options = []): void
 
     <main id="module-main" class="module-main">
       <header class="module-hero" data-reveal>
-        <div class="module-hero-art" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 80 C 80 20, 160 120, 240 60 S 360 10, 400 50"/><path d="M0 100 C 100 50, 180 130, 260 80 S 360 40, 400 70"/></svg></div>
+        <div class="module-hero-art" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 80 C 80 20, 160 120, 240 60 S 360 10, 400 50"/><path d="M0 100 C 100 50, 180 130, 260 80 S 360 40, 400 70"/></svg><svg class="module-zellige" width="100%" height="100%"><defs><pattern id="module-zellige-tile" width="56" height="56" patternUnits="userSpaceOnUse"><g fill="none" stroke-width="1"><path d="M28 6 L34 22 L50 28 L34 34 L28 50 L22 34 L6 28 L22 22 Z"/><rect x="16" y="16" width="24" height="24" transform="rotate(45 28 28)"/><rect x="16" y="16" width="24" height="24"/><circle cx="28" cy="28" r="4"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#module-zellige-tile)"/></svg><svg class="module-arch" viewBox="0 0 120 160"><path d="M10 160 V70 C10 30 35 8 60 8 C85 8 110 30 110 70 V160"/><path d="M24 160 V74 C24 42 42 24 60 24 C78 24 96 42 96 74 V160"/></svg></div>
         <?php if (!empty($options['back'])): ?>
           <a class="module-back" href="<?= module_h($options['back'][1]) ?>"><?= module_icon('arrow-left') ?><?= module_h($options['back'][0]) ?></a>
         <?php endif; ?>
@@ -128,6 +148,7 @@ function module_page_start(string $title, array $options = []): void
             <?php $eyebrow = $options['eyebrow'] ?? ($business['display_name'] ?? null); if ($eyebrow): ?><p class="module-eyebrow"><?= module_h((string)$eyebrow) ?></p><?php endif; ?>
             <h1><?= module_h($title) ?></h1>
             <?php if (!empty($options['subtitle'])): ?><p class="module-subtitle"><?= module_h($options['subtitle']) ?></p><?php endif; ?>
+            <?php [$greetingAr, $greetingFr] = module_moroccan_greeting(); ?><p class="module-greeting"><span lang="ar" dir="rtl"><?= module_h($greetingAr) ?></span><small><?= module_h($greetingFr) ?></small></p>
           </div>
           <?php if (!empty($options['actions'])): ?><div class="module-hero-actions"><?= $options['actions'] ?></div><?php endif; ?>
         </div>

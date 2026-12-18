@@ -11,7 +11,7 @@
  * Aucun script en ligne : la configuration passe par un bloc JSON lu par js/assistant.js.
  */
 $assistantContext = (isset($assistantContext) && $assistantContext === 'owner') ? 'owner' : 'platform';
-$assistantAccent = (isset($assistantAccent) && is_string($assistantAccent) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $assistantAccent)) ? $assistantAccent : '#ad91f4';
+$assistantAccent = (isset($assistantAccent) && is_string($assistantAccent) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $assistantAccent)) ? $assistantAccent : '#edbf61';
 $assistantOptions = [];
 foreach (($assistantBusinessOptions ?? []) as $assistantOption) {
     if (!is_array($assistantOption) || !isset($assistantOption['public_id'], $assistantOption['display_name'])) continue;
