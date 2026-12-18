@@ -15,13 +15,16 @@ require_once __DIR__ . '/../_core/bootstrap.php';
 $user = module_require_user('modules/00-services/index.php');
 $db = auth_db();
 
-/** Vraie photo de chaque service (photo, 'cover' ou 'contain'). Un service sans photo garde son icône. */
+/** Vraie photo de chaque service, par titre (photo, 'cover' ou 'contain'). Un service sans photo garde son icône. */
 const SERVICES_PHOTOS = [
-    'coworking.php' => ['assets/images/salle-reunion-lumineuse.jpg', 'cover'],
-    'modules/37-car-rental/agencies.php?kind=car' => ['assets/cars/photos/ford-bronco--hot-pepper-red.webp', 'contain'],
-    'modules/37-car-rental/agencies.php?kind=moto' => ['assets/cars/photos/chaouen-sport-250--noir.webp', 'contain'],
-    'modules/37-car-rental/agencies.php?kind=quad' => ['assets/cars/photos/cfmoto-cforce-1000-touring--noir.webp', 'contain'],
-    'modules/37-car-rental/agencies.php?kind=kids' => ['assets/cars/photos/kerox-mini-quad--noir.webp', 'contain'],
+    'Salles et coworking' => ['assets/images/salle-reunion-lumineuse.jpg', 'cover'],
+    'Location de voitures' => ['assets/cars/photos/ford-bronco--hot-pepper-red.webp', 'contain'],
+    'Location de motos et scooters' => ['assets/cars/photos/chaouen-sport-250--noir.webp', 'contain'],
+    'Location de quads' => ['assets/cars/photos/cfmoto-cforce-1000-touring--noir.webp', 'contain'],
+    'Quads et motos pour enfants' => ['assets/cars/photos/kerox-mini-quad--noir.webp', 'contain'],
+    'Cuisine marocaine' => ['assets/food/photos/couscous-7.webp', 'cover'],
+    'Traiteur de fêtes et mariages' => ['assets/food/photos/pastilla-poulet.webp', 'cover'],
+    'Pâtisserie marocaine' => ['assets/food/photos/chebakia.webp', 'cover'],
 ];
 
 /** [catégorie, titre, description, icône, chemin depuis la racine, types d'entreprises (pour le compteur)] */
@@ -117,7 +120,7 @@ module_page_start('Tous les services', ['area' => 'client', 'icon' => 'sparkle',
   <?php foreach ($visible as $i => [$cat, $title, $text, $icon, $path, $types]):
       $open = array_sum(array_map(static fn($t) => $counts[$t] ?? 0, $types)); ?>
     <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal data-filter-item="<?= module_h(mb_strtolower($title . ' ' . $text . ' ' . SERVICES_CATEGORIES[$cat])) ?>">
-      <?php $photo = SERVICES_PHOTOS[$path] ?? null; ?>
+      <?php $photo = SERVICES_PHOTOS[$title] ?? null; ?>
       <div class="module-favorite-art<?= $photo ? ' has-photo is-' . $photo[1] : '' ?>" aria-hidden="true"><?php if ($photo): ?><img src="<?= module_h(module_url($photo[0])) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($icon) ?><?php endif; ?><span class="module-art-label"><?= module_h(SERVICES_CATEGORIES[$cat]) ?></span></div>
       <div class="module-favorite-body">
         <div class="module-spread"><h2><?= module_h($title) ?></h2><?= $types !== [] ? ($open > 0 ? module_status($open . ' ouvert(s)', 'ok') : module_status('Bientôt', 'warn')) : '' ?></div>

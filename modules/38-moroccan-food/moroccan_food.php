@@ -171,6 +171,27 @@ function food_menu(PDO $db, int $businessId, bool $onlyAvailable): array
     return array_filter($menu);
 }
 
+/** La carte est présentée en trois côtés : plats salés, plats sucrés, boissons. */
+const FOOD_TASTES = ['savory' => 'Plats salés', 'sweet' => 'Plats sucrés', 'drink' => 'Boissons'];
+
+/** savory | sweet | drink : les pâtisseries et les plateaux de pâtisseries ou de thé sont sucrés. */
+function food_taste(array $dish): string
+{
+    $category = (string)($dish['category'] ?? '');
+    if ($category === 'drink') return 'drink';
+    if ($category === 'pastry') return 'sweet';
+    if ($category === 'platter' && preg_match('/p[âa]tisser|buffet th[ée]|\bth[ée]\b/iu', (string)($dish['name'] ?? ''))) return 'sweet';
+    return 'savory';
+}
+
+/** La carte rangée par côté, puis par catégorie : [côté => [catégorie => plats]]. */
+function food_menu_by_taste(array $menu): array
+{
+    $sides = array_fill_keys(array_keys(FOOD_TASTES), []);
+    foreach ($menu as $category => $dishes) foreach ($dishes as $dish) $sides[food_taste($dish)][$category][] = $dish;
+    return array_filter($sides);
+}
+
 /** Classiques du catalogue qui ne sont pas encore sur la carte. */
 function food_catalog_missing(PDO $db, int $businessId): array
 {
@@ -201,6 +222,32 @@ function food_kitchens(PDO $db, string $city = ''): array
     $query = $db->prepare($sql);
     $query->execute($params);
     return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Vraies photos des plats : assets/food/photos/<slug>.webp. Un plat sans photo reste en texte. */
+const FOOD_PHOTOS = [
+    'rfissa' => 'Rfissa', 'couscous-7' => 'Couscous aux sept légumes', 'tanjia' => 'Tanjia marrakchia',
+    'tajine-pruneaux' => 'Tajine d’agneau aux pruneaux', 'bakoula' => 'Bakoula', 'harira' => 'Harira',
+    'chebakia' => 'Chebakia', 'pastilla-poulet' => 'Pastilla au poulet et amandes',
+    'briouates-miel' => 'Briouates au miel et amandes', 'cornes-gazelle' => 'Cornes de gazelle',
+];
+
+/** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */
+function food_dish_photo(string $name): ?string
+{
+    $plain = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ', strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT', str_replace(['’', "'"], ' ', $s)))));
+    $name = $plain((string)preg_replace('/\s*\(.*\)\s*$/u', '', $name));
+    foreach (FOOD_PHOTOS as $slug => $label) {
+        if ($name === $plain($label) && is_file(__DIR__ . '/../../assets/food/photos/' . $slug . '.webp')) return 'assets/food/photos/' . $slug . '.webp';
+    }
+    return null;
+}
+
+/** Photo de couverture d'une cuisine : la photo du premier plat de sa carte qui en a une. */
+function food_kitchen_photo(string $highlights): ?string
+{
+    foreach (explode('|', $highlights) as $name) if (($photo = food_dish_photo($name)) !== null) return $photo;
+    return null;
 }
 
 /** Façons de commander proposées par la cuisine. */

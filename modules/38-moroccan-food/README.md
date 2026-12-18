@@ -53,3 +53,7 @@ La liste des cuisines côté client affiche le type de chaque entreprise.
 - Le client peut cocher ses maladies et allergies : les plats concernés sont signalés, ou masqués. Ce profil reste dans
   son navigateur (`localStorage`), il n'est jamais envoyé au serveur.
 - Ce sont des repères généraux, qui ne remplacent pas l'avis d'un médecin : la page le dit.
+
+## Photos et présentation de la carte
+- Les vraies photos des plats sont dans `assets/food/photos/<slug>.webp` (slug du catalogue). `food_dish_photo()` retrouve la photo d'un plat d'après son nom ; un plat sans photo reste en texte.
+- La carte est présentée en trois côtés : **plats salés**, **plats sucrés** (pâtisseries, plateaux de pâtisseries ou de thé) et **boissons** (`food_taste()`).

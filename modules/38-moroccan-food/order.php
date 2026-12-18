@@ -34,7 +34,8 @@ if ($kitchenId === '') {
       <div class="module-favorites">
         <?php foreach ($kitchens as $i => $k): $open = (int)$k['is_open'] === 1; ?>
           <article class="module-favorite module-tone-<?= ($i + 1) % 4 ?><?= $open ? '' : ' is-off' ?>" data-reveal>
-            <div class="module-favorite-art" aria-hidden="true"><?= module_icon('tajine') ?><span class="module-art-label"><?= (int)$k['dishes'] ?> plats</span><i></i><i></i></div>
+            <?php $cover = food_kitchen_photo((string)$k['highlights']); ?>
+            <div class="module-favorite-art<?= $cover ? ' has-photo' : '' ?>" aria-hidden="true"><?php if ($cover): ?><img src="<?= module_h(module_url($cover)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon('tajine') ?><?php endif; ?><span class="module-art-label"><?= (int)$k['dishes'] ?> plats</span></div>
             <div class="module-favorite-body">
               <div class="module-spread"><h2><?= module_h($k['display_name']) ?></h2><?= $open ? module_status('Ouvert', 'ok') : module_status('Fermé', 'off') ?></div>
               <p class="module-meta"><?= module_h((string)$k['type_name']) ?> · <?= module_icon('location') ?> <?= module_h((string)$k['city']) ?></p>
@@ -101,12 +102,21 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
     <?= module_form_tokens() ?><input type="hidden" name="kitchen" value="<?= module_h($business['public_id']) ?>">
     <h2><?= module_icon('utensils') ?>La carte</h2>
     <?php if ($menu === []): ?><?= module_empty_state('tajine', 'La carte arrive bientôt', 'Cette cuisine n’a pas encore de plat disponible.') ?><?php endif; ?>
-    <?php foreach ($menu as $category => $dishes): ?>
+    <?php $sides = food_menu_by_taste($menu); ?>
+    <?php if (count($sides) > 1): ?>
+      <nav class="module-taste-nav" aria-label="Côtés de la carte"><?php foreach ($sides as $taste => $groups): ?><a href="#taste-<?= $taste ?>"><?= module_h(FOOD_TASTES[$taste]) ?> <small>(<?= array_sum(array_map('count', $groups)) ?>)</small></a><?php endforeach; ?></nav>
+    <?php endif; ?>
+    <?php foreach ($sides as $taste => $groups): ?>
+    <div class="module-taste module-taste-<?= $taste ?>" id="taste-<?= $taste ?>">
+    <h3 class="module-taste-title"><?= module_h(FOOD_TASTES[$taste]) ?></h3>
+    <?php foreach ($groups as $category => $dishes): ?>
       <div class="module-menu-section">
         <h3><?= module_h(FOOD_CATEGORIES[$category]) ?></h3>
         <ul class="module-dishes">
           <?php foreach ($dishes as $dish): $field = 'qty-' . $dish['public_id']; $qty = (string)($quantities[$dish['public_id']] ?? '0'); ?>
-            <li class="module-dish" data-dish>
+            <?php $photo = food_dish_photo((string)$dish['name']); ?>
+            <li class="module-dish<?= $photo ? ' has-photo' : '' ?>" data-dish>
+              <?php if ($photo): ?><img class="module-dish-photo" src="<?= module_h(module_url($photo)) ?>" alt="<?= module_h($dish['name']) ?>" loading="lazy" width="96" height="96"><?php endif; ?>
               <div>
                 <h4><label for="<?= module_h($field) ?>"><?= module_h($dish['name']) ?></label></h4>
                 <?php if ($dish['description']): ?><p class="module-meta"><?= module_h($dish['description']) ?></p><?php endif; ?>
@@ -125,6 +135,8 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
           <?php endforeach; ?>
         </ul>
       </div>
+    <?php endforeach; ?>
+    </div>
     <?php endforeach; ?>
   </section>
 
