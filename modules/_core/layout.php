@@ -275,7 +275,7 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('14-reviews', 'mine.php', 'Mes avis', 'star', [], ['write.php']),
             ],
             'Réserver et commander' => [
-                $item('37-car-rental', 'search.php', 'Louer une voiture', 'car', [], ['book.php']),
+                $item('37-car-rental', 'agencies.php', 'Location de véhicules', 'car', [], ['agency.php', 'search.php', 'book.php']),
                 $item('38-moroccan-food', 'order.php', 'Cuisine marocaine', 'tajine'),
                 $item('39-private-chef', 'book.php', 'Chef à domicile', 'chef'),
                 $item('40-item-rental', 'browse.php', 'Caftans, vélos…', 'dress'),

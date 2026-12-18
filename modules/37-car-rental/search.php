@@ -30,7 +30,8 @@ if ($pickupUtc !== null && $pickupUtc < gmdate('Y-m-d H:i:s')) $errors[] = 'La d
 $results = $errors === [] ? car_search($db, $query['city'], $query['category'], $pickupUtc, $returnUtc) : [];
 
 module_page_start('Louer une voiture', ['area' => 'client', 'icon' => 'car', 'styles' => CAR_3D_STYLES, 'scripts' => CAR_3D_SCRIPTS,
-    'subtitle' => 'Des agences de confiance, une voiture libre sur toutes vos dates, le prix exact avant de réserver.']);
+    'subtitle' => 'Des agences de confiance, une voiture libre sur toutes vos dates, le prix exact avant de réserver.',
+    'actions' => '<a class="module-button module-button-light" href="agencies.php">' . module_icon('building') . 'Voir par agence et par marque</a>']);
 ?>
 <section class="module-card">
   <form method="get" class="module-form">

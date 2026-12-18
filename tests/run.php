@@ -152,6 +152,8 @@ test('voitures et teintes', static function (): void {
         $slugs = isset(CAR_CATALOG[$m[1]]) ? array_map(static fn(array $c): string => car_color_slug($c[0]), CAR_CATALOG[$m[1]][7]) : [];
         check('photo ' . basename($photo) . ' : modèle et teinte du catalogue', true, in_array($m[2], $slugs, true));
     }
+    // Chaque marque du catalogue a sa présentation pour le client
+    foreach (array_keys(car_catalog_by_brand()) as $brand) check("présentation de la marque {$brand}", true, isset(CAR_BRAND_INFO[$brand]) && CAR_BRAND_INFO[$brand] !== '');
 });
 
 /* Plats : allergènes et conseils de santé --------------------------------- */

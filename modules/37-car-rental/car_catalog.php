@@ -25,10 +25,68 @@ declare(strict_types=1);
  * (elle est enregistrée dans car_rental_vehicles.catalog_key).
  */
 
+/** Présentation courte de chaque marque, montrée au client quand il choisit la marque chez une agence. */
+const CAR_BRAND_INFO = [
+    'Dacia' => 'Marque roumaine du groupe Renault, fabriquée au Maroc à Tanger et à Casablanca. Des voitures simples, robustes et économiques, faciles à entretenir partout dans le pays.',
+    'Renault' => 'Constructeur français, présent au Maroc depuis des décennies avec ses usines de Tanger et de Casablanca. Des citadines pratiques et des utilitaires spacieux.',
+    'Peugeot' => 'Constructeur français du groupe Stellantis, qui produit aussi au Maroc, à Kénitra. Confort de suspension et bonne tenue de route, en ville comme sur autoroute. Sa 404 des années 1960 a longtemps roulé sur les routes marocaines.',
+    'Hyundai' => 'Constructeur sud-coréen. Des voitures bien équipées, de la petite citadine au SUV familial.',
+    'Kia' => 'Constructeur sud-coréen. Des petites voitures maniables, faciles à garer en médina et en centre-ville.',
+    'Volkswagen' => 'Constructeur allemand. Finition soignée et conduite agréable, pour la ville comme pour les longs trajets.',
+    'Ford' => 'Constructeur américain. Des pick-up et des 4×4 taillés pour les pistes, comme le Ranger et le Bronco, et le SUV urbain Puma.',
+    'Toyota' => 'Constructeur japonais réputé pour sa fiabilité. Des 4×4 Land Cruiser et Hilux pour le désert et la montagne, et des hybrides sobres pour la ville.',
+    'Land Rover' => 'Marque britannique de SUV haut de gamme. Le confort d’une berline de luxe et une vraie capacité tout-terrain.',
+    'Tesla' => 'Constructeur américain de voitures 100 % électriques. Silencieuses, rapides, avec un grand écran central.',
+    'Mercedes-Benz' => 'Constructeur allemand de voitures haut de gamme. Confort, sécurité et prestige pour les rendez-vous d’affaires. Parmi ses anciennes, la 300 SL des années 1950 et ses portes « papillon » qui s’ouvrent vers le haut.',
+    'Citroën' => 'Constructeur français. Sa 2CV, produite de 1948 à 1990, reste l’une des voitures anciennes les plus aimées : simple, joyeuse et décapotable grâce à son toit en toile.',
+    'Yamaha' => 'Constructeur japonais. Ses scooters NMAX et TMAX sont partout en ville, sa MT-07 est une moto routière vive et facile, et son quad Grizzly est fait pour les pistes.',
+    'Honda' => 'Constructeur japonais, premier fabricant de motos au monde. Le scooter PCX pour la ville, l’Africa Twin pour les longues routes et les pistes, et la CB750 Four de 1969, devenue une moto de collection.',
+    'BMW' => 'Constructeur allemand. Ses motos GS sont des références du voyage au long cours, sur route comme sur piste ; la R 75/5 des années 1970 est une ancienne recherchée.',
+    'Vespa' => 'Marque italienne de scooters du groupe Piaggio, née en 1946. Ses scooters des années 1960 sont devenus des objets de collection.',
+    'CFMOTO' => 'Constructeur chinois de motos et de quads, fondé en 1989. Son CFORCE 1000 Touring est un grand quad à deux places, avec dossier passager et direction assistée.',
+    'Chaouen' => 'Marque de démonstration de SYNKRA, utilisée en attendant le vrai nom de la marque. L’agence la remplace par la marque réelle de son véhicule.',
+    'Kerox' => 'Marque de quads et de motos pour enfants : des petits modèles bas, avec bridage de vitesse et coupe-circuit, pour apprendre à rouler en sécurité.',
+    'Polaris' => 'Constructeur américain de quads et de véhicules tout-terrain. Le Sportsman est un quad robuste et confortable pour les pistes et le désert.',
+    'Can-Am' => 'Marque canadienne de quads et de véhicules tout-terrain. L’Outlander est un quad puissant, à l’aise dans le sable et les cailloux.',
+    'Cadillac' => 'Constructeur américain de voitures de luxe. Ses grandes Eldorado des années 1950 à 1970 sont des voitures de mariage et de cérémonie très recherchées.',
+];
+
+/** Caractéristiques d'un modèle, montrées sur sa fiche (clé du catalogue => texte). */
+const CAR_MODEL_INFO = [
+    'yamaha-nmax-125' => 'Scooter urbain de 125 cm³, sobre et maniable, avec un coffre sous la selle.',
+    'honda-pcx-125' => 'Scooter urbain de 125 cm³, économique et confortable pour la ville.',
+    'yamaha-tmax' => 'Maxi-scooter bicylindre de 562 cm³, à l’aise sur la route et l’autoroute.',
+    'yamaha-mt-07' => 'Moto routière (roadster) bicylindre de 689 cm³, légère et vive.',
+    'honda-africa-twin' => 'Trail bicylindre de 1 084 cm³, pour les longs voyages sur route et sur piste.',
+    'bmw-r-1250-gs' => 'Trail à moteur boxer de 1 254 cm³, confortable pour voyager à deux, avec bagages.',
+    'vespa-150-classic' => 'Scooter italien des années 1960, moteur deux-temps de 150 cm³ et boîte de vitesses à la poignée.',
+    'honda-cb750-four' => 'Moto de 1969 à quatre cylindres (736 cm³), l’une des premières grandes motos japonaises.',
+    'bmw-r-75-5' => 'Moto allemande de 1969 à 1973, moteur boxer de 745 cm³, connue pour sa solidité.',
+    'cfmoto-cforce-1000-touring' => 'Quad à deux places de 963 cm³ (bicylindre en V), transmission intégrale et direction assistée, avec dossier passager pour les longues balades.',
+    'chaouen-sport-250' => 'Moto sportive carénée de 250 cm³, pour la route : position sportive, freins à disque avant et arrière. Permis moto demandé.',
+    'chaouen-kids-quad-49' => 'Mini quad sport de 49 cm³ pour enfants, dès 6 ans environ : vitesse bridée, coupe-circuit au guidon. Avec casque et sous la surveillance d’un adulte.',
+    'chaouen-kids-cross-50' => 'Mini moto tout-terrain de 50 cm³ pour enfants, dès 7 ans environ : freins à disque, vitesse bridée. Avec casque, gants et sous la surveillance d’un adulte.',
+    'kerox-mini-quad' => 'Mini quad pour enfants, à partir de 6 ans environ : vitesse bridée, coupe-circuit au guidon, porte-bagages avant et arrière. À utiliser avec casque et sous la surveillance d’un adulte.',
+    'yamaha-grizzly-700' => 'Quad de 686 cm³ à transmission intégrale, pour les pistes, le sable et les cailloux.',
+    'polaris-sportsman-570' => 'Quad de 567 cm³ à transmission intégrale, stable et confortable pour les balades.',
+    'can-am-outlander-570' => 'Quad de 570 cm³ à transmission intégrale, puissant dans le sable.',
+    'mercedes-300sl' => 'Coupé des années 1950 à six cylindres de 3 litres, célèbre pour ses portes « papillon » qui s’ouvrent vers le haut.',
+    'mercedes-280sl' => 'Cabriolet des années 1960 à six cylindres, surnommé « Pagode » pour la forme de son toit.',
+    'mercedes-240d' => 'Berline diesel robuste des années 1970 et 1980, longtemps le grand taxi des routes marocaines.',
+    'citroen-2cv' => 'Petite voiture populaire produite de 1948 à 1990, bicylindre refroidi par air et toit en toile qui s’ouvre.',
+    'peugeot-404' => 'Berline des années 1960, moteur de 1 618 cm³, réputée increvable.',
+    'peugeot-404-coupe' => 'Version coupé de la 404, dessinée par Pininfarina, plus rare et plus élégante.',
+    'renault-4l' => 'Petite voiture familiale des années 1960 à 1990, avec un grand hayon arrière, simple et pratique.',
+    'volkswagen-coccinelle' => 'Voiture populaire allemande, moteur à l’arrière refroidi par air, à la forme ronde reconnaissable.',
+    'cadillac-eldorado' => 'Grande voiture de luxe américaine à moteur V8, très demandée pour les mariages.',
+    'land-rover-series-iii' => 'Tout-terrain britannique des années 1970 et 1980, simple et robuste.',
+];
+
 /** Types de carrosserie (voitures hors catalogue). */
 const CAR_BODY_STYLES = [
     'mini' => 'Petite citadine', 'hatch' => 'Citadine 5 portes', 'sedan' => 'Berline', 'fastback' => 'Berline fastback',
     'suv' => 'SUV', 'mpv' => 'Monospace 7 places', 'utility' => 'Fourgonnette', 'pickup' => 'Pick-up', 'offroad' => '4×4',
+    'scooter' => 'Scooter', 'motorcycle' => 'Moto', 'quad' => 'Quad',
 ];
 
 /** Familles de couleurs, pour le filtre client et les voitures hors catalogue. */
@@ -50,6 +108,14 @@ const CAR_PALETTE_PEUGEOT = [
 const CAR_PALETTE_TESLA = [
     ['Blanc Nacré Multicouche', '#eceeec', 'white'], ['Quicksilver', '#a9acae', 'silver'], ['Gris Stealth', '#3b3e42', 'grey'],
     ['Noir Diamant', '#0e0f11', 'black'], ['Bleu Outremer Métallisé', '#1f3c6e', 'blue'], ['Rouge Ultra Red', '#a3101c', 'red'],
+];
+
+/** Voitures anciennes : souvent repeintes, la couleur est donc décrite simplement. */
+const CAR_PALETTE_CLASSIC = [
+    ['Blanc', '#eeeeec', 'white'], ['Crème', '#e9dfc4', 'beige'], ['Noir', '#16171a', 'black'], ['Rouge', '#a3121c', 'red'],
+    ['Bleu ciel', '#7fb0d6', 'blue'], ['Bleu marine', '#1f2f55', 'blue'], ['Vert d’eau', '#9cc7b1', 'green'],
+    ['Vert anglais', '#28392f', 'green'], ['Jaune', '#e8b51f', 'yellow'], ['Beige sable', '#cdbb98', 'beige'],
+    ['Gris', '#7d8085', 'grey'], ['Gris argent', '#b5b7ba', 'silver'], ['Bordeaux et noir', '#7a1f2b', 'red', '#16171a'],
 ];
 
 /**
@@ -125,7 +191,37 @@ const CAR_CATALOG = [
     'tesla-model-y' => ['Tesla', 'Model Y', 'suv', 'luxury', 5, 'electric', 'automatic', CAR_PALETTE_TESLA],
     'mercedes-classe-c' => ['Mercedes-Benz', 'Classe C', 'sedan', 'luxury', 5, 'diesel', 'automatic',
         [['Blanc Polaire', '#f2f2f1', 'white'], ['Argent Iridium', '#a7a9ab', 'silver'], ['Gris Graphite', '#4d5154', 'grey'],
-         ['Noir Obsidienne', '#141517', 'black'], ['Bleu Spectral', '#1e3a69', 'blue']]],
+         ['Noir Obsidienne', '#141517', 'black'], ['Bleu Spectral', '#1e3a69', 'blue']]],    // Voitures anciennes, de collection : mariages, tournages, séances photo, balades
+    'renault-4l' => ['Renault', '4L', 'hatch', 'classic', 4, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'citroen-2cv' => ['Citroën', '2CV', 'hatch', 'classic', 4, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'volkswagen-coccinelle' => ['Volkswagen', 'Coccinelle', 'mini', 'classic', 4, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'mercedes-240d' => ['Mercedes-Benz', '240 D', 'sedan', 'classic', 5, 'diesel', 'manual', CAR_PALETTE_CLASSIC],
+    'mercedes-280sl' => ['Mercedes-Benz', '280 SL Pagode', 'sedan', 'classic', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'mercedes-300sl' => ['Mercedes-Benz', '300 SL « Papillon »', 'fastback', 'classic', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'peugeot-404' => ['Peugeot', '404', 'sedan', 'classic', 5, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'peugeot-404-coupe' => ['Peugeot', '404 Coupé', 'sedan', 'classic', 4, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    // Motos et scooters
+    'yamaha-nmax-125' => ['Yamaha', 'NMAX 125', 'scooter', 'scooter', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'honda-pcx-125' => ['Honda', 'PCX 125', 'scooter', 'scooter', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'yamaha-tmax' => ['Yamaha', 'TMAX 560', 'scooter', 'scooter', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'yamaha-mt-07' => ['Yamaha', 'MT-07', 'motorcycle', 'motorcycle', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'honda-africa-twin' => ['Honda', 'Africa Twin', 'motorcycle', 'motorcycle', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'bmw-r-1250-gs' => ['BMW', 'R 1250 GS', 'motorcycle', 'motorcycle', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    // Motos et scooters anciens, de collection
+    'vespa-150-classic' => ['Vespa', '150 (années 1960)', 'scooter', 'classic', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'honda-cb750-four' => ['Honda', 'CB750 Four', 'motorcycle', 'classic', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'bmw-r-75-5' => ['BMW', 'R 75/5', 'motorcycle', 'classic', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    // Quads
+    'cfmoto-cforce-1000-touring' => ['CFMOTO', 'CFORCE 1000 Touring', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'chaouen-sport-250' => ['Chaouen', 'Sport 250', 'motorcycle', 'motorcycle', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'chaouen-kids-quad-49' => ['Chaouen', 'Kids Quad 49', 'quad', 'kids', 1, 'petrol', 'automatic', [['Bleu roi', '#1f4fa3', 'blue'], ...CAR_PALETTE_CLASSIC]],
+    'chaouen-kids-cross-50' => ['Chaouen', 'Kids Cross 50', 'motorcycle', 'kids', 1, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'kerox-mini-quad' => ['Kerox', 'Mini quad enfant', 'quad', 'kids', 1, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'yamaha-grizzly-700' => ['Yamaha', 'Grizzly 700', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'polaris-sportsman-570' => ['Polaris', 'Sportsman 570', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'can-am-outlander-570' => ['Can-Am', 'Outlander 570', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'cadillac-eldorado' => ['Cadillac', 'Eldorado', 'sedan', 'classic', 5, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'land-rover-series-iii' => ['Land Rover', 'Series III', 'offroad', 'classic', 7, 'diesel', 'manual', CAR_PALETTE_CLASSIC],
 ];
 
 /** Noms des matériaux de carrosserie d'un fichier .glb, quand ils ne contiennent pas « paint » ou « body ». */
@@ -183,6 +279,12 @@ function car_photo_html(array $vehicle, string $class = 'car-photo'): string
     return '<img class="' . module_h($class) . '" src="' . module_h(module_url($file)) . '" alt="' . module_h($alt) . '" loading="lazy">';
 }
 
+/** Caractéristiques du modèle d'un véhicule ('' si le modèle n'est pas décrit). */
+function car_model_info(array $vehicle): string
+{
+    return CAR_MODEL_INFO[(string)($vehicle['catalog_key'] ?? '')] ?? '';
+}
+
 /** Modèle du catalogue sous forme lisible, ou null. */
 function car_catalog_model(?string $key): ?array
 {
@@ -221,7 +323,8 @@ function car_body_style(array $vehicle): string
     $style = (string)($vehicle['body_style'] ?? '');
     if (isset(CAR_BODY_STYLES[$style])) return $style;
     return match ((string)($vehicle['category'] ?? '')) {
-        'suv' => 'suv', '4x4' => 'offroad', 'van' => 'mpv', 'utility' => 'utility', 'sedan', 'luxury' => 'sedan', default => 'hatch',
+        'suv' => 'suv', '4x4' => 'offroad', 'van' => 'mpv', 'utility' => 'utility', 'sedan', 'luxury' => 'sedan',
+        'scooter' => 'scooter', 'motorcycle' => 'motorcycle', 'quad' => 'quad', default => 'hatch',
     };
 }
 
