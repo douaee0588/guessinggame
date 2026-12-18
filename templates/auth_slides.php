@@ -1,0 +1,25 @@
+<?php
+/**
+ * Diaporama simple des pages de connexion : une vraie photo par service, qui change toute seule.
+ * Seules des photos réelles sont utilisées. Les photos de véhicules (sur fond clair) sont montrées en entier.
+ * Pour ajouter un service : ajoutez une ligne [photo, service, phrase, 'cover' ou 'contain'].
+ */
+$authSlides = [
+    ['assets/images/salle-reunion-lumineuse.jpg', 'Salles de réunion', 'Une salle lumineuse pour vos réunions, à l’heure ou à la journée.', 'cover'],
+    ['assets/images/salle-conseil-bois.jpg', 'Salles de conseil', 'De grandes tables pour vos comités et vos formations.', 'cover'],
+    ['assets/images/salle-direction-vue.jpg', 'Bureaux de direction', 'Un bureau calme avec vue, pour vos rendez-vous importants.', 'cover'],
+    ['assets/cars/photos/ford-bronco--hot-pepper-red.webp', 'Location de voitures', 'Par agence et par marque, dans leur vraie couleur.', 'contain'],
+    ['assets/cars/photos/mercedes-300sl--rouge.webp', 'Voitures anciennes', 'Pour un mariage, une cérémonie ou une séance photo.', 'contain'],
+    ['assets/cars/photos/cfmoto-cforce-1000-touring--noir.webp', 'Location de quads', 'Pour le désert, la palmeraie et la montagne.', 'contain'],
+    ['assets/cars/photos/kerox-mini-quad--noir.webp', 'Pour les enfants', 'Mini quads et mini motos bridés, sous la surveillance d’un adulte.', 'contain'],
+];
+?>
+<div class="auth-slides" data-auth-slides aria-roledescription="diaporama" aria-label="Les services de SYNKRA">
+  <?php foreach ($authSlides as $i => [$src, $name, $line, $fit]): ?>
+    <figure class="auth-slide is-<?= $fit ?><?= $i === 0 ? ' is-active' : '' ?>"<?= $i === 0 ? '' : ' aria-hidden="true"' ?>>
+      <img src="<?= htmlspecialchars($src, ENT_QUOTES) ?>" alt="<?= htmlspecialchars($name, ENT_QUOTES) ?>"<?= $i === 0 ? '' : ' loading="lazy"' ?>>
+      <figcaption><strong><?= htmlspecialchars($name, ENT_QUOTES) ?></strong><span><?= htmlspecialchars($line, ENT_QUOTES) ?></span></figcaption>
+    </figure>
+  <?php endforeach; ?>
+  <div class="auth-slide-dots" aria-hidden="true"><?php foreach ($authSlides as $i => $s): ?><i<?= $i === 0 ? ' class="is-active"' : '' ?>></i><?php endforeach; ?></div>
+</div>
