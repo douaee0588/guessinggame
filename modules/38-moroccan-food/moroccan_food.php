@@ -12,7 +12,11 @@ declare(strict_types=1);
  *
  * Les prix et les noms des plats sont recopiés dans la commande : changer la carte
  * ne modifie jamais une commande déjà passée.
+ *
+ * Composition, allergènes et conseils de santé de chaque plat : food_health.php.
  */
+
+require_once __DIR__ . '/food_health.php';
 
 const FOOD_CATEGORIES = [
     'soup' => 'Soupes', 'salad' => 'Salades marocaines', 'starter' => 'Entrées', 'tajine' => 'Tajines',
@@ -89,6 +93,7 @@ function food_add_dish(PDO $db, int $businessId, array $input): int
     $notice = module_int($input, 'min_notice_hours', 'Délai de commande', 0, 168, false, $errors) ?? 0;
     $spice = module_int($input, 'spice_level', 'Épices', 0, 3, false, $errors) ?? 0;
     $vegetarian = ($input['is_vegetarian'] ?? '') === '1' ? 1 : 0;
+    $composition = food_read_composition($input, $errors);
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
     $exists = $db->prepare('SELECT 1 FROM food_dishes WHERE business_id = ? AND name = ?');
@@ -96,9 +101,10 @@ function food_add_dish(PDO $db, int $businessId, array $input): int
     if ($exists->fetchColumn()) throw new ModuleException("« {$name} » est déjà sur votre carte.");
 
     $db->prepare('INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves,
-            min_notice_hours, is_vegetarian, spice_level) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            min_notice_hours, is_vegetarian, spice_level, ingredients, allergens, health_flags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([module_uuid(), $businessId, $name, $description === '' ? null : $description, $category,
-            $region === '' ? null : $region, $price, $serves, $notice, $vegetarian, $spice]);
+            $region === '' ? null : $region, $price, $serves, $notice, $vegetarian, $spice,
+            $composition['ingredients'], $composition['allergens'], $composition['health_flags']]);
     return (int)$db->lastInsertId();
 }
 
@@ -111,11 +117,13 @@ function food_import_catalog(PDO $db, int $businessId, array $slugs): int
     $catalog = $db->prepare("SELECT * FROM food_dish_catalog WHERE slug IN ({$placeholders})");
     $catalog->execute($slugs);
     $insert = $db->prepare('INSERT IGNORE INTO food_dishes (public_id, business_id, name, description, category, region, price, serves,
-            min_notice_hours, is_vegetarian, spice_level, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            min_notice_hours, is_vegetarian, spice_level, ingredients, allergens, health_flags, sort_order)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     $added = 0;
     foreach ($catalog->fetchAll(PDO::FETCH_ASSOC) as $dish) {
         $insert->execute([module_uuid(), $businessId, $dish['name'], $dish['description'], $dish['category'], $dish['region'],
-            $dish['suggested_price'], $dish['serves'], $dish['min_notice_hours'], $dish['is_vegetarian'], $dish['spice_level'], (int)$dish['id']]);
+            $dish['suggested_price'], $dish['serves'], $dish['min_notice_hours'], $dish['is_vegetarian'], $dish['spice_level'],
+            $dish['ingredients'], $dish['allergens'], $dish['health_flags'], (int)$dish['id']]);
         $added += $insert->rowCount();
     }
     return $added;
@@ -137,6 +145,19 @@ function food_update_dish(PDO $db, int $businessId, int $dishId, array $input): 
     }
     $db->prepare('UPDATE food_dishes SET is_available = 1 - is_available WHERE id = ?')->execute([$dishId]);
     return (int)$current === 1 ? 'Plat marqué « épuisé » : les clients ne peuvent plus le commander.' : 'Plat de nouveau disponible.';
+}
+
+/** La cuisine corrige les ingrédients, les allergènes et les repères santé d'un plat. */
+function food_update_composition(PDO $db, int $businessId, int $dishId, array $input): void
+{
+    $check = $db->prepare('SELECT 1 FROM food_dishes WHERE id = ? AND business_id = ?');
+    $check->execute([$dishId, $businessId]);
+    if (!$check->fetchColumn()) throw new ModuleException('Plat introuvable.', 404);
+    $errors = [];
+    $c = food_read_composition($input, $errors);
+    if ($errors !== []) throw new ModuleException(implode(' ', $errors));
+    $db->prepare('UPDATE food_dishes SET ingredients = ?, allergens = ?, health_flags = ? WHERE id = ? AND business_id = ?')
+        ->execute([$c['ingredients'], $c['allergens'], $c['health_flags'], $dishId, $businessId]);
 }
 
 /** Carte groupée par catégorie, dans l'ordre de FOOD_CATEGORIES. */

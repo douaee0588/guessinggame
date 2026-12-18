@@ -7,6 +7,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/config/auth.php';
+require_once __DIR__ . '/panoramas.php';
 
 class ProfessionalManagementException extends RuntimeException
 {
@@ -156,6 +157,9 @@ function professional_resource_values(array $input): array
     $imageInput = $input['cover_image_path'] ?? '';
     $image = is_string($imageInput) && $imageInput !== '' ? professional_local_image_path($imageInput) : null;
     if (is_string($imageInput) && $imageInput !== '' && $image === null) throw new ProfessionalManagementException('Choose one of the available images.');
+    $panoramaInput = $input['panorama_image_path'] ?? '';
+    $panorama = is_string($panoramaInput) && $panoramaInput !== '' ? synkra_panorama_path($panoramaInput) : null;
+    if (is_string($panoramaInput) && $panoramaInput !== '' && $panorama === null) throw new ProfessionalManagementException('Choose one of the available 360° photos.');
     $city = professional_text($input, 'city', 'city', 100, true);
     $country = strtoupper((string)professional_text($input, 'country_code', 'country code', 2, true));
     if (preg_match('/\A[A-Z]{2}\z/D', $country) !== 1) throw new ProfessionalManagementException('Enter a two-letter country code, for example MA.');
@@ -173,7 +177,7 @@ function professional_resource_values(array $input): array
     }
     $currency = strtoupper((string)professional_text($input, 'currency', 'currency', 3, true));
     if (preg_match('/\A[A-Z]{3}\z/D', $currency) !== 1) throw new ProfessionalManagementException('Enter a three-letter currency code, for example MAD.');
-    return compact('name', 'type', 'description', 'image', 'city', 'country', 'capacity', 'unit', 'currency') + ['price' => number_format((float)$priceInput, 2, '.', '')];
+    return compact('name', 'type', 'description', 'image', 'panorama', 'city', 'country', 'capacity', 'unit', 'currency') + ['price' => number_format((float)$priceInput, 2, '.', '')];
 }
 
 function professional_unique_slug(PDO $db, int $businessId, string $name, ?int $exceptResourceId = null): string
@@ -198,11 +202,11 @@ function professional_create_resource(PDO $db, int $userId, string $businessPubl
     if ((int)$count->fetchColumn() >= 100) throw new ProfessionalManagementException('A business can list up to 100 spaces.');
     $values = professional_resource_values($input);
     $publicId = synkra_uuid_v4();
-    $db->prepare("INSERT INTO resources (public_id, business_id, slug, resource_type, name, description, cover_image_path, city, country_code,
-            address_line_1, capacity, price, pricing_unit, currency, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')")
+    $db->prepare("INSERT INTO resources (public_id, business_id, slug, resource_type, name, description, cover_image_path, panorama_image_path,
+            city, country_code, address_line_1, capacity, price, pricing_unit, currency, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')")
         ->execute([$publicId, (int)$business['id'], professional_unique_slug($db, (int)$business['id'], $values['name']), $values['type'],
-            $values['name'], $values['description'], $values['image'], $values['city'], $values['country'], $business['address_line_1'],
+            $values['name'], $values['description'], $values['image'], $values['panorama'], $values['city'], $values['country'], $business['address_line_1'],
             $values['capacity'], $values['price'], $values['unit'], $values['currency']]);
     return $publicId;
 }
@@ -225,9 +229,9 @@ function professional_update_resource(PDO $db, int $userId, string $businessPubl
     if ($resource['status'] === 'archived') throw new ProfessionalManagementException('Archived spaces cannot be edited.', 409);
     $values = professional_resource_values($input);
     $slug = $values['name'] === $resource['name'] ? (string)$resource['slug'] : professional_unique_slug($db, (int)$business['id'], $values['name'], (int)$resource['id']);
-    $db->prepare('UPDATE resources SET slug=?, resource_type=?, name=?, description=?, cover_image_path=?, city=?, country_code=?, capacity=?,
-            price=?, pricing_unit=?, currency=? WHERE id=?')
-        ->execute([$slug, $values['type'], $values['name'], $values['description'], $values['image'], $values['city'], $values['country'],
+    $db->prepare('UPDATE resources SET slug=?, resource_type=?, name=?, description=?, cover_image_path=?, panorama_image_path=?, city=?,
+            country_code=?, capacity=?, price=?, pricing_unit=?, currency=? WHERE id=?')
+        ->execute([$slug, $values['type'], $values['name'], $values['description'], $values['image'], $values['panorama'], $values['city'], $values['country'],
             $values['capacity'], $values['price'], $values['unit'], $values['currency'], (int)$resource['id']]);
 }
 

@@ -1,0 +1,411 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Module 37 — Catalogue des voitures de location : vraies marques, vrais modèles,
+ * vraies teintes d'usine.
+ *
+ * L'agence choisit le modèle exact de sa voiture et la teinte qu'elle a réellement :
+ * le client voit cette voiture, dans cette couleur, sans pouvoir la changer
+ * (c'est une location, pas un configurateur d'achat).
+ *
+ * Tout est réel, rien n'est dessiné. Par voiture (clé du modèle + teinte, ex. dacia-duster--gris-schiste) :
+ *  - photo :          assets/cars/photos/<clé>--<teinte>.webp
+ *  - tour à 360° :    assets/cars/360/<clé>--<teinte>/01.jpg … 36.jpg (photos prises en tournant autour)
+ *  - intérieur 360° : assets/cars/interieur/<clé>--<teinte>.jpg (photo équirectangulaire 2:1)
+ *
+ * Chaque teinte : [nom commercial du constructeur, couleur à l'écran (#rrggbb), famille, toit (#rrggbb, facultatif)].
+ * Le quatrième élément sert aux finitions bicolores (toit et montants d'une autre couleur).
+ * Le code couleur est une approximation à l'écran de la teinte d'usine ; seul le nom fait foi.
+ *
+ * Sans tour en photos, un vrai modèle 3D peut servir : assets/cars/<clé>.glb (licence d'usage
+ * commercial), dont la carrosserie est repeinte dans la teinte de la voiture louée. Si la carrosserie n'est pas repeinte, indiquez le nom de son
+ * matériau dans CAR_MODEL_PAINT_MATERIALS.
+ * Ajoutez un modèle ou une teinte ici : la clé du modèle ne doit plus changer ensuite
+ * (elle est enregistrée dans car_rental_vehicles.catalog_key).
+ */
+
+/** Types de carrosserie (voitures hors catalogue). */
+const CAR_BODY_STYLES = [
+    'mini' => 'Petite citadine', 'hatch' => 'Citadine 5 portes', 'sedan' => 'Berline', 'fastback' => 'Berline fastback',
+    'suv' => 'SUV', 'mpv' => 'Monospace 7 places', 'utility' => 'Fourgonnette', 'pickup' => 'Pick-up', 'offroad' => '4×4',
+];
+
+/** Familles de couleurs, pour le filtre client et les voitures hors catalogue. */
+const CAR_COLOR_FAMILIES = [
+    'white' => ['Blanc', '#eeeeec'], 'black' => ['Noir', '#16171a'], 'grey' => ['Gris', '#6b6f73'], 'silver' => ['Argent', '#b5b7ba'],
+    'blue' => ['Bleu', '#1f4f8f'], 'red' => ['Rouge', '#a3121c'], 'orange' => ['Orange', '#c75a1c'], 'yellow' => ['Jaune', '#e8b51f'],
+    'green' => ['Vert', '#2f5d44'], 'brown' => ['Marron', '#7a4a33'], 'beige' => ['Beige', '#cdbb98'],
+];
+
+/* Palettes partagées par plusieurs modèles d'une même marque */
+const CAR_PALETTE_DACIA = [
+    ['Blanc Glacier', '#e9eaeb', 'white'], ['Gris Moonstone', '#b8b8b2', 'silver'], ['Gris Comète', '#6f7375', 'grey'],
+    ['Noir Nacré', '#1a1b1e', 'black'], ['Bleu Iron', '#2b4a6a', 'blue'], ['Rouge Fusion', '#8d1a1d', 'red'],
+];
+const CAR_PALETTE_PEUGEOT = [
+    ['Blanc Banquise', '#e8e8e6', 'white'], ['Gris Platinium', '#a9abac', 'silver'], ['Gris Artense', '#6d7174', 'grey'],
+    ['Noir Perla Nera', '#17181a', 'black'], ['Bleu Vertigo', '#1d3f8a', 'blue'],
+];
+const CAR_PALETTE_TESLA = [
+    ['Blanc Nacré Multicouche', '#eceeec', 'white'], ['Quicksilver', '#a9acae', 'silver'], ['Gris Stealth', '#3b3e42', 'grey'],
+    ['Noir Diamant', '#0e0f11', 'black'], ['Bleu Outremer Métallisé', '#1f3c6e', 'blue'], ['Rouge Ultra Red', '#a3101c', 'red'],
+];
+
+/**
+ * Modèles : clé => [marque, modèle, carrosserie, catégorie, places, carburant habituel, boîte habituelle, teintes].
+ * Catégorie, places, carburant et boîte sont des valeurs proposées : l'agence les ajuste à sa voiture.
+ */
+const CAR_CATALOG = [
+    // Marques les plus louées au Maroc
+    'dacia-sandero' => ['Dacia', 'Sandero', 'hatch', 'city', 5, 'diesel', 'manual', CAR_PALETTE_DACIA],
+    'dacia-sandero-stepway' => ['Dacia', 'Sandero Stepway', 'hatch', 'city', 5, 'diesel', 'manual',
+        [['Orange Arizona', '#c2581a', 'orange'], ...CAR_PALETTE_DACIA]],
+    'dacia-logan' => ['Dacia', 'Logan', 'sedan', 'sedan', 5, 'diesel', 'manual', CAR_PALETTE_DACIA],
+    'dacia-duster' => ['Dacia', 'Duster', 'suv', 'suv', 5, 'diesel', 'manual',
+        [['Blanc Glacier', '#e9eaeb', 'white'], ['Gris Platine', '#a8aaab', 'silver'], ['Gris Comète', '#6f7375', 'grey'],
+         ['Gris Highland', '#5a5e5b', 'grey'], ['Noir Nacré', '#1a1b1e', 'black'], ['Bleu Iron', '#2b4a6a', 'blue'],
+         ['Orange Arizona', '#c2581a', 'orange'], ['Gris Schiste', '#b4afa3', 'beige'], ['Vert Kaki', '#5c6450', 'green']]],
+    'dacia-jogger' => ['Dacia', 'Jogger', 'mpv', 'van', 7, 'diesel', 'manual',
+        [['Brun Terracotta', '#8b4b33', 'brown'], ...CAR_PALETTE_DACIA]],
+    'renault-clio' => ['Renault', 'Clio', 'hatch', 'city', 5, 'diesel', 'manual',
+        [['Blanc Glacier', '#e9eaeb', 'white'], ['Gris Platine', '#a8aaab', 'silver'], ['Gris Titanium', '#5f6366', 'grey'],
+         ['Noir Étoilé', '#16171a', 'black'], ['Bleu Iron', '#2b4a6a', 'blue'], ['Rouge Flamme', '#a3121c', 'red'],
+         ['Orange Valencia', '#d0601e', 'orange']]],
+    'renault-kangoo-van' => ['Renault', 'Kangoo Van', 'utility', 'utility', 2, 'diesel', 'manual',
+        [['Blanc Glacier', '#e9eaeb', 'white'], ['Gris Urban', '#8c9093', 'grey'], ['Gris Highland', '#5a5e5b', 'grey'],
+         ['Noir Étoilé', '#16171a', 'black']]],
+    'peugeot-208' => ['Peugeot', '208', 'hatch', 'city', 5, 'petrol', 'manual',
+        [...CAR_PALETTE_PEUGEOT, ['Jaune Faro', '#e9b520', 'yellow'], ['Rouge Elixir', '#8a0d1c', 'red']]],
+    'peugeot-2008' => ['Peugeot', '2008', 'suv', 'suv', 5, 'diesel', 'automatic',
+        [...CAR_PALETTE_PEUGEOT, ['Orange Fusion', '#c2501d', 'orange'], ['Rouge Elixir', '#8a0d1c', 'red']]],
+    'hyundai-i10' => ['Hyundai', 'i10', 'mini', 'city', 4, 'petrol', 'manual',
+        [['Polar White', '#f2f2f0', 'white'], ['Sleek Silver', '#b7b9bb', 'silver'], ['Phantom Black', '#18191b', 'black'],
+         ['Dragon Red', '#a3141c', 'red'], ['Aqua Turquoise', '#2a9fa6', 'blue']]],
+    'hyundai-accent' => ['Hyundai', 'Accent', 'sedan', 'sedan', 5, 'diesel', 'manual',
+        [['Polar White', '#f2f2f0', 'white'], ['Typhoon Silver', '#b8babc', 'silver'], ['Phantom Black', '#18191b', 'black'],
+         ['Fiery Red', '#b0151b', 'red']]],
+    'hyundai-tucson' => ['Hyundai', 'Tucson', 'suv', 'suv', 5, 'diesel', 'automatic',
+        [['Polar White', '#f2f2f0', 'white'], ['Shimmering Silver', '#b3b5b7', 'silver'], ['Amazon Grey', '#5b6064', 'grey'],
+         ['Phantom Black', '#18191b', 'black'], ['Intense Blue', '#1c3561', 'blue'], ['Engine Red', '#8b1a1f', 'red']]],
+    'kia-picanto' => ['Kia', 'Picanto', 'mini', 'city', 4, 'petrol', 'manual',
+        [['Clear White', '#f3f3f1', 'white'], ['Sparkling Silver', '#b5b7b9', 'silver'], ['Aurora Black', '#16171a', 'black'],
+         ['Signal Red', '#b5141b', 'red']]],
+    'volkswagen-polo' => ['Volkswagen', 'Polo', 'hatch', 'city', 5, 'petrol', 'manual',
+        [['Pure White', '#f2f2f0', 'white'], ['Reflex Silver', '#b4b6b8', 'silver'], ['Smoke Grey', '#5c6164', 'grey'],
+         ['Deep Black Pearl', '#16171a', 'black'], ['Reef Blue', '#2a62a0', 'blue'], ['Kings Red', '#a00f1a', 'red']]],
+    // Marques internationales
+    'ford-puma' => ['Ford', 'Puma', 'suv', 'suv', 5, 'petrol', 'automatic',
+        [['Frozen White', '#eef0ef', 'white'], ['Solar Silver', '#b6b8ba', 'silver'], ['Magnetic Grey', '#4e5357', 'grey'],
+         ['Agate Black', '#15171a', 'black'], ['Desert Island Blue', '#2b5d86', 'blue'], ['Lucid Red', '#8e1622', 'red']]],
+    'ford-ranger' => ['Ford', 'Ranger', 'pickup', '4x4', 5, 'diesel', 'automatic',
+        [['Frozen White', '#eef0ef', 'white'], ['Conquer Grey', '#6d6e69', 'grey'], ['Meteor Grey', '#4b4f53', 'grey'],
+         ['Agate Black', '#15171a', 'black'], ['Blue Lightning', '#1e5aa8', 'blue']]],
+    'toyota-hilux' => ['Toyota', 'Hilux', 'pickup', '4x4', 5, 'diesel', 'manual',
+        [['Super White', '#f2f2f0', 'white'], ['Silver Metallic', '#b8b9bb', 'silver'], ['Grey Metallic', '#616568', 'grey'],
+         ['Attitude Black', '#1a1a1b', 'black'], ['Emotional Red', '#8d1218', 'red']]],
+    'toyota-land-cruiser-prado' => ['Toyota', 'Land Cruiser Prado', 'offroad', '4x4', 7, 'diesel', 'automatic',
+        [['White Pearl', '#eeece6', 'white'], ['Silver Metallic', '#b8b9bb', 'silver'], ['Sand', '#9d978b', 'beige'],
+         ['Attitude Black', '#1a1a1b', 'black']]],
+    'toyota-yaris-cross' => ['Toyota', 'Yaris Cross', 'suv', 'suv', 5, 'hybrid', 'automatic',
+        [['Pure White', '#f0f0ee', 'white'], ['Silver Metallic', '#b8b9bb', 'silver'], ['Grey Metallic', '#616568', 'grey'],
+         ['Bronze, toit Noir', '#8a5a3c', 'brown', '#16171a'], ['Juniper Blue, toit Noir', '#2f4a5c', 'blue', '#16171a'],
+         ['Rouge Tokyo, toit Noir', '#9e1520', 'red', '#16171a']]],
+    'ford-bronco' => ['Ford', 'Bronco', 'offroad', '4x4', 5, 'petrol', 'automatic',
+        [['Oxford White', '#efefec', 'white'], ['Cactus Gray', '#7d8279', 'grey'], ['Shadow Black', '#141518', 'black'],
+         ['Velocity Blue', '#1f5aa0', 'blue'], ['Hot Pepper Red', '#8f3b26', 'red'], ['Eruption Green', '#3e5546', 'green']]],
+    'land-rover-range-rover-evoque' => ['Land Rover', 'Range Rover Evoque', 'suv', 'luxury', 5, 'diesel', 'automatic',
+        [['Fuji White', '#eeeeeb', 'white'], ['Fuji White, toit Santorini Black', '#eeeeeb', 'white', '#15161a'],
+         ['Firenze Red, toit Fuji White', '#a5101b', 'red', '#eeeeeb'], ['Indus Silver', '#a9abad', 'silver'],
+         ['Santorini Black', '#15161a', 'black']]],
+    'land-rover-range-rover' => ['Land Rover', 'Range Rover', 'suv', 'luxury', 5, 'diesel', 'automatic',
+        [['Fuji White', '#eeeeeb', 'white'], ['Batumi Gold', '#b39a7a', 'beige'], ['Carpathian Grey', '#4e5256', 'grey'],
+         ['Santorini Black', '#15161a', 'black'], ['Belgravia Green', '#28392f', 'green']]],
+    'tesla-model-3' => ['Tesla', 'Model 3', 'fastback', 'luxury', 5, 'electric', 'automatic', CAR_PALETTE_TESLA],
+    'tesla-model-y' => ['Tesla', 'Model Y', 'suv', 'luxury', 5, 'electric', 'automatic', CAR_PALETTE_TESLA],
+    'mercedes-classe-c' => ['Mercedes-Benz', 'Classe C', 'sedan', 'luxury', 5, 'diesel', 'automatic',
+        [['Blanc Polaire', '#f2f2f1', 'white'], ['Argent Iridium', '#a7a9ab', 'silver'], ['Gris Graphite', '#4d5154', 'grey'],
+         ['Noir Obsidienne', '#141517', 'black'], ['Bleu Spectral', '#1e3a69', 'blue']]],
+];
+
+/** Noms des matériaux de carrosserie d'un fichier .glb, quand ils ne contiennent pas « paint » ou « body ». */
+const CAR_MODEL_PAINT_MATERIALS = [
+    // 'dacia-duster' => ['Material.012'],
+];
+
+/** Chemin du vrai modèle 3D d'un modèle du catalogue, s'il a été déposé ; sinon null. */
+function car_model_file(?string $catalogKey): ?string
+{
+    if ($catalogKey === null || !isset(CAR_CATALOG[$catalogKey])) return null;
+    $path = 'assets/cars/' . $catalogKey . '.glb';
+    return is_file(dirname(__DIR__, 2) . '/' . $path) ? $path : null;
+}
+
+/** Teinte d'un modèle du catalogue, avec son éventuel toit d'une autre couleur ; null si elle n'existe pas. */
+function car_catalog_color(?string $catalogKey, string $colorName): ?array
+{
+    if ($catalogKey === null || !isset(CAR_CATALOG[$catalogKey])) return null;
+    foreach (CAR_CATALOG[$catalogKey][7] as $c) {
+        if ($c[0] === $colorName) return ['name' => $c[0], 'hex' => $c[1], 'family' => $c[2], 'roof' => $c[3] ?? null];
+    }
+    return null;
+}
+
+/** Nom de fichier d'une teinte : « Firenze Red, toit Fuji White » → « firenze-red-toit-fuji-white ». */
+function car_color_slug(string $colorName): string
+{
+    $ascii = iconv('UTF-8', 'ASCII//TRANSLIT', $colorName);
+    return trim((string)preg_replace('/[^a-z0-9]+/', '-', strtolower($ascii !== false ? $ascii : $colorName)), '-');
+}
+
+/**
+ * Vraie photo de la voiture, dans sa teinte : assets/cars/photos/<clé>--<teinte>.(webp|jpg|jpeg|png).
+ * Une photo n'est montrée que si elle est de la même teinte que la voiture louée, pour ne pas tromper le client.
+ */
+function car_photo_file(array $vehicle): ?string
+{
+    $key = (string)($vehicle['catalog_key'] ?? '');
+    $color = (string)($vehicle['color_name'] ?? '');
+    if (!isset(CAR_CATALOG[$key]) || $color === '') return null;
+    $base = 'assets/cars/photos/' . $key . '--' . car_color_slug($color);
+    foreach (['webp', 'jpg', 'jpeg', 'png'] as $ext) {
+        if (is_file(dirname(__DIR__, 2) . '/' . $base . '.' . $ext)) return $base . '.' . $ext;
+    }
+    return null;
+}
+
+/** Photo de la voiture (balise img), ou chaîne vide. */
+function car_photo_html(array $vehicle, string $class = 'car-photo'): string
+{
+    $file = car_photo_file($vehicle);
+    if ($file === null) return '';
+    $alt = car_label($vehicle) . ' ' . (string)$vehicle['color_name'];
+    return '<img class="' . module_h($class) . '" src="' . module_h(module_url($file)) . '" alt="' . module_h($alt) . '" loading="lazy">';
+}
+
+/** Modèle du catalogue sous forme lisible, ou null. */
+function car_catalog_model(?string $key): ?array
+{
+    if ($key === null || !isset(CAR_CATALOG[$key])) return null;
+    [$brand, $model, $style, $category, $seats, $fuel, $transmission, $colors] = CAR_CATALOG[$key];
+    return ['key' => $key, 'brand' => $brand, 'model' => $model, 'body_style' => $style, 'category' => $category,
+        'seats' => $seats, 'fuel' => $fuel, 'transmission' => $transmission, 'colors' => $colors];
+}
+
+/** Modèles groupés par marque, pour les listes déroulantes. */
+function car_catalog_by_brand(): array
+{
+    $brands = [];
+    foreach (CAR_CATALOG as $key => $entry) $brands[$entry[0]][$key] = $entry[1];
+    return $brands;
+}
+
+/**
+ * Teinte demandée, vérifiée : une teinte du modèle (catalogue) ou une famille de couleur (autre modèle).
+ * @return array{0:string,1:string} [nom, #rrggbb]
+ */
+function car_resolve_color(?string $catalogKey, string $colorName): array
+{
+    $model = car_catalog_model($catalogKey);
+    if ($model !== null) {
+        foreach ($model['colors'] as [$name, $hex]) if ($name === $colorName) return [$name, $hex];
+        throw new ModuleException("Choisissez une teinte proposée pour la {$model['brand']} {$model['model']}.");
+    }
+    foreach (CAR_COLOR_FAMILIES as [$name, $hex]) if ($name === $colorName) return [$name, $hex];
+    throw new ModuleException('Choisissez la couleur de la voiture.');
+}
+
+/** Carrosserie d'une voiture enregistrée (les voitures d'avant le catalogue n'en ont pas). */
+function car_body_style(array $vehicle): string
+{
+    $style = (string)($vehicle['body_style'] ?? '');
+    if (isset(CAR_BODY_STYLES[$style])) return $style;
+    return match ((string)($vehicle['category'] ?? '')) {
+        'suv' => 'suv', '4x4' => 'offroad', 'van' => 'mpv', 'utility' => 'utility', 'sedan', 'luxury' => 'sedan', default => 'hatch',
+    };
+}
+
+/** Pastille et nom de la teinte. */
+function car_color_html(array $vehicle): string
+{
+    $name = (string)($vehicle['color_name'] ?? '');
+    $hex = (string)($vehicle['color_hex'] ?? '');
+    if ($name === '' || preg_match('/\A#[0-9a-f]{6}\z/iD', $hex) !== 1) return '';
+    $roof = car_catalog_color(isset($vehicle['catalog_key']) ? (string)$vehicle['catalog_key'] : null, $name)['roof'] ?? null;
+    return '<span class="car-color"><i style="' . car_swatch_style($hex, $roof) . '" aria-hidden="true"></i>' . module_h($name) . '</span>';
+}
+
+/** Pastille unie, ou coupée en deux pour une finition bicolore (toit en haut). */
+function car_swatch_style(string $hex, ?string $roof): string
+{
+    return $roof !== null ? 'background:linear-gradient(180deg,' . $roof . ' 50%,' . $hex . ' 50%)' : 'background:' . $hex;
+}
+
+/** Dossier des médias réels d'une voiture du catalogue, dans sa teinte : <clé>--<teinte>. */
+function car_media_name(array $vehicle): ?string
+{
+    $key = (string)($vehicle['catalog_key'] ?? '');
+    $color = (string)($vehicle['color_name'] ?? '');
+    return isset(CAR_CATALOG[$key]) && $color !== '' ? $key . '--' . car_color_slug($color) : null;
+}
+
+/**
+ * Tour à 360° en vraies photos : assets/cars/360/<clé>--<teinte>/ contient les photos prises en
+ * tournant autour de la voiture (24 à 36, dans l'ordre : 01.jpg, 02.jpg…). Moins de 8 : pas de tour.
+ * @return list<string>
+ */
+function car_spin_frames(array $vehicle): array
+{
+    $name = car_media_name($vehicle);
+    if ($name === null) return [];
+    $dir = dirname(__DIR__, 2) . '/assets/cars/360/' . $name;
+    $files = glob($dir . '/*.{webp,jpg,jpeg,png,WEBP,JPG,JPEG,PNG}', GLOB_BRACE) ?: [];
+    natsort($files);
+    $frames = array_map(static fn(string $f): string => 'assets/cars/360/' . $name . '/' . basename($f), array_values($files));
+    return count($frames) >= 8 ? $frames : [];
+}
+
+/** Photo 360° de l'intérieur : assets/cars/interieur/<clé>--<teinte>.jpg (équirectangulaire, 2:1). */
+function car_interior_file(array $vehicle): ?string
+{
+    $name = car_media_name($vehicle);
+    if ($name === null) return null;
+    foreach (['jpg', 'jpeg', 'webp', 'png'] as $ext) {
+        $path = 'assets/cars/interieur/' . $name . '.' . $ext;
+        if (is_file(dirname(__DIR__, 2) . '/' . $path)) return $path;
+    }
+    return null;
+}
+
+/** La voiture a-t-elle une vue réelle (tour en photos, modèle 3D réel ou intérieur 360°) ? */
+function car_has_real_view(array $vehicle): bool
+{
+    return car_spin_frames($vehicle) !== [] || car_interior_file($vehicle) !== null
+        || car_model_file(isset($vehicle['catalog_key']) ? (string)$vehicle['catalog_key'] : null) !== null;
+}
+
+/** Pour l'agence : ce qui est déjà déposé pour cette voiture, et où déposer le reste. */
+function car_media_status_html(array $vehicle): string
+{
+    $name = car_media_name($vehicle);
+    if ($name === null) return '';
+    $frames = count(car_spin_frames($vehicle));
+    $items = [
+        ['Photo', car_photo_file($vehicle) !== null, 'assets/cars/photos/' . $name . '.webp'],
+        [$frames > 0 ? "Tour 360° ({$frames})" : 'Tour 360°', $frames > 0, 'assets/cars/360/' . $name . '/01.jpg, 02.jpg…'],
+        ['Intérieur 360°', car_interior_file($vehicle) !== null, 'assets/cars/interieur/' . $name . '.jpg'],
+    ];
+    $chips = '';
+    $missing = '';
+    foreach ($items as [$label, $ok, $path]) {
+        $chips .= '<li class="' . ($ok ? 'is-ok' : 'is-missing') . '">' . ($ok ? '✓ ' : '✗ ') . module_h($label) . '</li>';
+        if (!$ok) $missing .= '<li>' . module_h($label) . ' : <code>' . module_h($path) . '</code></li>';
+    }
+    return '<div class="car-media-status"><ul>' . $chips . '</ul>'
+        . ($missing !== '' ? '<details><summary>Où déposer les photos ?</summary><ul>' . $missing . '</ul>'
+            . '<p class="module-hint">Tour 360° : 24 à 36 photos prises en tournant autour de la voiture, toujours à la même distance. '
+            . 'Intérieur : une photo 360° prise depuis le siège conducteur (mode « Panorama 360° » du téléphone ou caméra 360°).</p></details>' : '')
+        . '</div>';
+}
+
+/**
+ * Vue réelle de la voiture : tour à 360° en vraies photos (ou vrai modèle 3D), et intérieur à 360°.
+ * Rien de dessiné : sans média réel, aucune vue n'est proposée (chaîne vide).
+ * $inDialog : bouton « Voir en 360° » qui ouvre une fenêtre (pour les listes).
+ */
+function car_viewer_html(array $vehicle, bool $inDialog, string $id = ''): string
+{
+    $label = car_label($vehicle) . (($vehicle['color_name'] ?? '') !== '' ? ' · ' . $vehicle['color_name'] : '');
+    $key = isset($vehicle['catalog_key']) ? (string)$vehicle['catalog_key'] : null;
+    $frames = car_spin_frames($vehicle);
+    $model = $frames === [] ? car_model_file($key) : null;
+    $interior = car_interior_file($vehicle);
+    if ($frames === [] && $model === null && $interior === null) return '';
+
+    $panes = '';
+    if ($frames !== []) {
+        $urls = array_map(static fn(string $f): string => module_url($f), $frames);
+        $panes .= '<div class="car-pane" data-car-pane="ext"><div class="car-spin" data-car-spin data-frames="' . module_h(json_encode($urls, JSON_UNESCAPED_SLASHES)) . '"'
+            . ' tabindex="0" role="img" aria-label="' . module_h('Tour à 360° de la ' . $label . ', en vraies photos. Faites glisser ou utilisez les flèches.') . '">'
+            . '<img src="' . module_h($urls[0]) . '" alt="" draggable="false"></div></div>';
+    } elseif ($model !== null) {
+        $hex = preg_match('/\A#[0-9a-f]{6}\z/iD', (string)($vehicle['color_hex'] ?? '')) === 1 ? (string)$vehicle['color_hex'] : '#9aa0a6';
+        $paint = implode(',', CAR_MODEL_PAINT_MATERIALS[$key] ?? []);
+        $panes .= '<div class="car-pane" data-car-pane="ext"><div class="synkra-3d car-3d" data-car3d data-model="' . module_h(module_url($model)) . '" data-color="' . module_h($hex) . '"'
+            . ($paint !== '' ? ' data-paint="' . module_h($paint) . '"' : '')
+            . ' role="img" aria-label="' . module_h('Modèle 3D de la ' . $label . '. Faites glisser pour tourner autour.') . '"></div></div>';
+    }
+    if ($interior !== null) {
+        $panes .= '<div class="car-pane" data-car-pane="int"' . ($panes !== '' ? ' hidden' : '') . '><div class="synkra-3d car-interior" data-panorama data-src="' . module_h(module_url($interior)) . '"'
+            . ' role="img" aria-label="' . module_h('Intérieur de la ' . $label . ' à 360°. Faites glisser pour regarder autour.') . '"></div></div>';
+    }
+    $tabs = '';
+    if (($frames !== [] || $model !== null) && $interior !== null) {
+        $tabs = '<div class="car-view-tabs" role="group" aria-label="Vue">'
+            . '<button type="button" class="module-button module-button-small" data-car-view="ext" aria-pressed="true">Extérieur 360°</button>'
+            . '<button type="button" class="module-button module-button-small module-button-light" data-car-view="int" aria-pressed="false">' . module_icon('car') . 'Entrer dans la voiture</button></div>';
+    }
+    $viewer = '<div class="car-view" data-car-view-root>' . $tabs . $panes . '</div>';
+    $note = '<p class="module-hint">Vraies photos de cette voiture. Faites glisser pour tourner autour, molette ou deux doigts pour zoomer.</p>';
+    if (!$inDialog) return $viewer . $note;
+    $id = $id !== '' ? $id : 'car3d-' . preg_replace('/[^a-z0-9]/', '', strtolower((string)($vehicle['public_id'] ?? uniqid())));
+    return '<button type="button" class="module-button module-button-small module-button-light" data-open-3d="' . module_h($id) . '">'
+        . module_icon('car') . 'Voir en 360°</button>'
+        . '<dialog class="synkra-3d-dialog" id="' . module_h($id) . '" aria-label="' . module_h($label) . '">'
+        . '<div class="synkra-3d-dialog-head"><strong>' . module_h($label) . '</strong>'
+        . '<button type="button" class="module-button module-button-small module-button-light" data-close-3d>Fermer</button></div>'
+        . $viewer . $note . '</dialog>';
+}
+
+/** Feuilles de style et scripts des pages qui montrent une voiture en 3D. */
+const CAR_3D_STYLES = ['css/synkra-3d.css?v=chaouen4'];
+const CAR_3D_SCRIPTS = ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js',
+    'assets/platform/vendor/three/GLTFLoader.js', 'js/synkra-3d.js?v=chaouen4', 'js/car-360.js?v=chaouen4', 'js/car-fleet.js?v=chaouen4'];
+
+/**
+ * Champs « modèle exact + teinte d'usine » du formulaire de l'agence.
+ * $values : catalog_key, brand, model, body_style, color_name. $prefix rend les id uniques sur la page.
+ */
+function car_look_fields_html(array $values, string $prefix): string
+{
+    $key = (string)($values['catalog_key'] ?? '');
+    $color = (string)($values['color_name'] ?? '');
+    $h = static fn(string $v): string => module_h($v);
+    $html = '<div class="module-form" data-car-look>';
+    $html .= '<label for="' . $h($prefix) . 'catalog_key">Modèle exact</label><select id="' . $h($prefix) . 'catalog_key" name="catalog_key" data-car-model>';
+    foreach (car_catalog_by_brand() as $brand => $models) {
+        $html .= '<optgroup label="' . $h($brand) . '">';
+        foreach ($models as $modelKey => $modelName) {
+            $m = car_catalog_model($modelKey);
+            $html .= '<option value="' . $h($modelKey) . '"' . ($key === $modelKey ? ' selected' : '')
+                . ' data-category="' . $h($m['category']) . '" data-seats="' . (int)$m['seats'] . '" data-fuel="' . $h($m['fuel']) . '"'
+                . ' data-transmission="' . $h($m['transmission']) . '">' . $h($brand . ' ' . $modelName) . '</option>';
+        }
+        $html .= '</optgroup>';
+    }
+    $html .= '<option value=""' . ($key === '' ? ' selected' : '') . '>Autre modèle…</option></select>';
+    $html .= '<div class="module-row" data-other-model' . ($key === '' ? '' : ' hidden') . '>'
+        . '<div><label for="' . $h($prefix) . 'brand">Marque</label><input id="' . $h($prefix) . 'brand" name="brand" maxlength="60" value="' . $h((string)($values['brand'] ?? '')) . '" placeholder="Fiat"></div>'
+        . '<div><label for="' . $h($prefix) . 'model">Modèle</label><input id="' . $h($prefix) . 'model" name="model" maxlength="60" value="' . $h((string)($values['model'] ?? '')) . '" placeholder="Tipo"></div>'
+        . '<div><label for="' . $h($prefix) . 'body_style">Carrosserie</label><select id="' . $h($prefix) . 'body_style" name="body_style">';
+    foreach (CAR_BODY_STYLES as $style => $label) {
+        $html .= '<option value="' . $h($style) . '"' . (($values['body_style'] ?? 'sedan') === $style ? ' selected' : '') . '>' . $h($label) . '</option>';
+    }
+    $html .= '</select></div></div>';
+    $html .= '<fieldset class="module-fieldset"><legend>Teinte d’usine de cette voiture</legend>'
+        . '<p class="module-hint">La vraie couleur de la voiture : le client la verra en 3D dans cette teinte et ne pourra pas la changer.</p>';
+    $groups = [];
+    foreach (CAR_CATALOG as $modelKey => $entry) $groups[$modelKey] = $entry[7];
+    $groups[''] = array_map(static fn(array $f): array => [$f[0], $f[1], ''], CAR_COLOR_FAMILIES);
+    foreach ($groups as $modelKey => $colors) {
+        $active = $modelKey === $key;
+        $html .= '<div class="car-swatches" data-colors-for="' . $h($modelKey) . '"' . ($active ? '' : ' hidden') . '>';
+        foreach ($colors as $c) {
+            [$name, $hex] = $c;
+            $html .= '<label><input type="radio" name="color_name" value="' . $h($name) . '"' . ($active && $color === $name ? ' checked' : '')
+                . ($active ? '' : ' disabled') . '><i style="' . $h(car_swatch_style($hex, $c[3] ?? null)) . '"></i>' . $h($name) . '</label>';
+        }
+        $html .= '</div>';
+    }
+    return $html . '</fieldset></div>';
+}

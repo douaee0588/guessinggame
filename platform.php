@@ -76,13 +76,13 @@ function platform_icon(string $name): string
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0e1826">
+<meta name="theme-color" content="#1a4268">
 <meta name="color-scheme" content="dark">
 <title>SYNKRA — Imagine it. Build it. Make it yours.</title>
 <meta name="description" content="Explore SYNKRA’s business templates, try your visual identity and discover the coworking reservation experience.">
 <link rel="icon" href="assets/platform/brand/ribbon.svg">
-<link rel="stylesheet" href="css/synkra-platform.css">
-<link rel="stylesheet" href="css/assistant.css">
+<link rel="stylesheet" href="css/synkra-platform.css?v=chaouen4">
+<link rel="stylesheet" href="css/assistant.css?v=chaouen4">
 <script>document.documentElement.classList.replace('no-js', 'js');</script>
 <script defer src="js/synkra-platform.js"></script>
 <script defer src="js/assistant.js"></script>
@@ -138,8 +138,6 @@ function platform_icon(string $name): string
       </div>
 
       <div class="hero-art" data-parallax aria-hidden="true">
-        <svg class="ribbon" viewBox="0 0 600 600"><defs><linearGradient id="ribbon-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1cb7f"/><stop offset=".55" stop-color="#ecb954"/><stop offset="1" stop-color="#83beeb"/></linearGradient></defs>
-          <path d="M60 380 C 120 120, 360 60, 470 190 S 420 520, 230 470 S 80 250, 300 210 S 560 330, 540 420"/></svg>
         <div class="float-card card-main" data-depth="12">
           <div class="mock-head"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><b>Atelier Nord</b></div>
           <p class="mock-label">This week</p>
@@ -152,7 +150,7 @@ function platform_icon(string $name): string
         <div class="float-card chip chip-a" data-depth="28"><?= platform_icon('bell') ?>New request</div>
         <div class="float-card chip chip-b" data-depth="22"><?= platform_icon('star') ?>5.0 · “Perfect for our team”</div>
         <div class="float-card chip chip-c" data-depth="34"><?= platform_icon('tag') ?>WELCOME10 · −10 %</div>
-        <div class="orb orb-1" data-depth="40"></div><div class="orb orb-2" data-depth="18"></div>
+        <div class="orb orb-1" data-depth="40"><img src="assets/platform/gate/porte-ouverte.jpg" alt="" decoding="async"></div><div class="orb orb-2" data-depth="18"><img src="assets/platform/gate/porte-fermee.jpg" alt="" decoding="async"></div>
       </div>
     </div>
     <a class="scroll-hint" href="#templates" aria-label="Scroll to templates"><span></span></a>
@@ -211,8 +209,8 @@ function platform_icon(string $name): string
           <label for="business-name">Business name</label><input id="business-name" maxlength="42" value="Atelier Nord">
           <label for="tagline">Tagline</label><input id="tagline" maxlength="85" value="Room for a different kind of work.">
           <fieldset><legend>Accent</legend><div class="swatches">
-            <?php foreach (['Gold' => '#f1cb7f', 'Ocean' => '#83beeb', 'Mint' => '#93d9ca', 'Sky' => '#accdf7'] as $color => $hex): ?>
-              <label style="--swatch:<?= $hex ?>"><input type="radio" name="accent" aria-label="<?= $color ?>" value="<?= $hex ?>" <?= $color === 'Gold' ? 'checked' : '' ?>><span></span></label>
+            <?php foreach (['Terracotta' => '#f4b48a', 'Chefchaouen' => '#7fb2db', 'Mint' => '#93d9ca', 'Sky' => '#cfe3f3'] as $color => $hex): ?>
+              <label style="--swatch:<?= $hex ?>"><input type="radio" name="accent" aria-label="<?= $color ?>" value="<?= $hex ?>" <?= $color === 'Terracotta' ? 'checked' : '' ?>><span></span></label>
             <?php endforeach; ?></div></fieldset>
           <label for="style">Visual style</label>
           <select id="style"><option value="editorial">Editorial</option><option value="gallery">Gallery</option><option value="bold">Bold</option></select>
@@ -223,7 +221,7 @@ function platform_icon(string $name): string
             <button type="button" data-device="desktop" aria-pressed="true">Desktop</button><button type="button" data-device="mobile" aria-pressed="false">Mobile</button>
             <span class="picker-indicator" aria-hidden="true"></span>
           </div>
-          <div class="mini" data-style="editorial" data-device="desktop" style="--accent:#f1cb7f">
+          <div class="mini" data-style="editorial" data-device="desktop" style="--accent:#f4b48a">
             <div class="mini-head"><b id="mini-name">Atelier Nord</b><span aria-hidden="true"><i></i><i></i><i></i></span></div>
             <div class="mini-layout">
               <div class="mini-copy"><h3 id="mini-tag">Room for a different kind of work.</h3><span class="mini-cta">Explore spaces ↗</span></div>
@@ -310,6 +308,6 @@ function platform_icon(string $name): string
     <div><?php if ($platformUser): ?><a class="btn btn-ghost btn-small" href="account.php?theme=platform">Manage account ↗</a><?php else: ?><a class="btn btn-ghost btn-small" href="login.php?theme=platform&amp;next=platform">Account sign in ↗</a><?php endif; ?></div>
   </div>
 </footer>
-<?php $assistantContext = 'platform'; $assistantBusinessPublicId = ''; $assistantBusinessName = ''; $assistantAccent = '#edbf61'; $assistantCsrf = auth_csrf_token(); require __DIR__ . '/templates/assistant-widget.php'; ?>
+<?php $assistantContext = 'platform'; $assistantBusinessPublicId = ''; $assistantBusinessName = ''; $assistantAccent = '#ee9f72'; $assistantCsrf = auth_csrf_token(); require __DIR__ . '/templates/assistant-widget.php'; ?>
 </body>
 </html>

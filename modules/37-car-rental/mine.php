@@ -28,7 +28,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 $bookings = car_client_bookings($db, (int)$user['id']);
 $limit = gmdate('Y-m-d H:i:s', time() + 86400);
 
-module_page_start('Mes locations', ['area' => 'client', 'icon' => 'key', 'subtitle' => count($bookings) . ' location(s)',
+module_page_start('Mes locations', ['area' => 'client', 'icon' => 'key', 'styles' => CAR_3D_STYLES, 'subtitle' => count($bookings) . ' location(s)',
     'actions' => '<a class="module-button" href="search.php">' . module_icon('car') . 'Louer une voiture</a>']);
 ?>
 <?php if ($bookings === []): ?>
@@ -41,7 +41,7 @@ module_page_start('Mes locations', ['area' => 'client', 'icon' => 'key', 'subtit
         <li class="module-list-item">
           <span class="module-avatar module-avatar-square module-tone-<?= $i % 4 ?>" aria-hidden="true"><?= module_icon('car') ?></span>
           <div>
-            <div class="module-spread"><strong><?= module_h(trim($r['brand'] . ' ' . $r['model'])) ?></strong><?= module_status($statusLabel, $tone) ?></div>
+            <div class="module-spread"><strong><?= module_h(trim($r['brand'] . ' ' . $r['model'])) ?> <?= car_color_html($r) ?></strong><?= module_status($statusLabel, $tone) ?></div>
             <p class="module-meta"><?= module_h($r['display_name']) ?> · <?= module_h(CAR_PLACES[$r['pickup_place']][0]) ?></p>
             <p class="module-meta"><?= module_h(module_format_datetime($r['pickup_at'], (string)$r['time_zone'])) ?> → <?= module_h(module_format_datetime($r['return_at'], (string)$r['time_zone'])) ?> · <?= (int)$r['rental_days'] ?> jour(s)</p>
             <p><strong><?= module_h(module_format_money((string)$r['total_price'], (string)$r['currency'])) ?></strong>

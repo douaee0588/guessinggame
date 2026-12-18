@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/backend/config/auth.php';
 require_once __DIR__ . '/backend/business_site_settings.php';
 require_once __DIR__ . '/backend/business_publication.php';
+require_once __DIR__ . '/backend/panoramas.php';
 auth_start_session();
 $user = auth_user();
 if (!$user) { http_response_code(401); exit('Sign in to view this private business preview.'); }
@@ -36,7 +37,7 @@ try {
         $settings = $settingsRecord['settings'];
         $db->commit();
     }
-    $resourcesQuery = $db->prepare("SELECT slug,resource_type,name,description,cover_image_path,city,capacity,
+    $resourcesQuery = $db->prepare("SELECT slug,resource_type,name,description,cover_image_path,panorama_image_path,city,capacity,
             pricing_unit,price,currency FROM resources WHERE business_id=? AND status<>'archived' ORDER BY name,id");
     $resourcesQuery->execute([(int)$business['id']]);
     $resourceRows = $resourcesQuery->fetchAll(PDO::FETCH_ASSOC);
@@ -45,6 +46,7 @@ try {
     foreach ($resourceRows as $resource) {
         $path = is_string($resource['cover_image_path']) ? $resource['cover_image_path'] : '';
         $resource['preview_image'] = in_array($path, $approvedImages, true) ? $path : null;
+        $resource['preview_panorama'] = synkra_panorama_path(is_string($resource['panorama_image_path']) ? $resource['panorama_image_path'] : null);
         $resources[] = $resource;
     }
     $isPrivatePreview = true;

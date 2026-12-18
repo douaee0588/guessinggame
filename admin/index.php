@@ -67,10 +67,10 @@ $h = static fn($v): string => auth_h((string)$v);
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c1420">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1a4268">
   <title>SYNKRA Control · Applications</title>
   <link rel="icon" href="../assets/platform/brand/ribbon.svg">
-  <link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/platform-account.css"><link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/style.css?v=chaouen4"><link rel="stylesheet" href="../css/platform-account.css?v=chaouen4"><link rel="stylesheet" href="../css/admin.css?v=chaouen4">
 </head>
 <body class="account-body platform-account-body admin-body">
   <header class="navbar auth-navbar"><a href="../platform.php" class="logo">SYNKRA<span>.</span> <small class="admin-badge">Control</small></a><nav class="account-top-links" aria-label="Main navigation"><a class="back-link" href="../account.php?theme=platform">My account</a><form method="post" action="../logout.php"><input type="hidden" name="csrf" value="<?= $h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="platform"><button class="account-logout" type="submit">Log out</button></form></nav></header>

@@ -13,7 +13,11 @@ declare(strict_types=1);
  *    vérification se fait dans une transaction, la voiture verrouillée (FOR UPDATE) ;
  *  - le prix est recalculé côté serveur et figé dans la réservation ;
  *  - un jour de location = 24 h entamées (prise 10 h, retour le lendemain 12 h = 2 jours).
+ *  - chaque voiture a sa marque, son modèle et sa teinte d'usine réels (car_catalog.php) :
+ *    le client la voit en 3D dans cette couleur et ne peut pas la changer.
  */
+
+require_once __DIR__ . '/car_catalog.php';
 
 const CAR_CATEGORIES = ['city' => 'Citadine', 'sedan' => 'Berline', 'suv' => 'SUV', '4x4' => '4×4', 'van' => 'Monospace', 'luxury' => 'Luxe', 'utility' => 'Utilitaire'];
 const CAR_TRANSMISSIONS = ['manual' => 'Manuelle', 'automatic' => 'Automatique'];
@@ -79,11 +83,42 @@ function car_save_settings(PDO $db, int $businessId, array $input): void
  * Flotte
  * ------------------------------------------------------------------- */
 
+/**
+ * Modèle et teinte choisis dans le formulaire.
+ * @return array{catalog_key:?string,brand:string,model:string,body_style:string,color_name:string,color_hex:string}
+ */
+function car_read_look(array $input, array &$errors): array
+{
+    $key = module_input($input, 'catalog_key') ?? '';
+    $catalog = car_catalog_model($key === '' ? null : $key);
+    if ($key !== '' && $catalog === null) $errors[] = 'Modèle inconnu : choisissez-le dans la liste ou « Autre modèle ».';
+    if ($catalog !== null) {
+        $brand = $catalog['brand'];
+        $model = $catalog['model'];
+        $style = $catalog['body_style'];
+    } else {
+        $brand = module_text($input, 'brand', 'Marque', 60, true, $errors);
+        $model = module_text($input, 'model', 'Modèle', 60, true, $errors);
+        $style = module_choice($input, 'body_style', array_keys(CAR_BODY_STYLES), '');
+        if ($style === '') $errors[] = 'Choisissez le type de carrosserie de la voiture.';
+    }
+    $colorName = '';
+    $colorHex = '';
+    try {
+        [$colorName, $colorHex] = car_resolve_color($catalog['key'] ?? null, trim((string)(module_input($input, 'color_name') ?? '')));
+    } catch (ModuleException $e) {
+        $errors[] = $e->getMessage();
+    }
+    return ['catalog_key' => $catalog['key'] ?? null, 'brand' => $brand, 'model' => $model, 'body_style' => $style,
+        'color_name' => $colorName, 'color_hex' => $colorHex];
+}
+
 function car_add_vehicle(PDO $db, int $businessId, array $input): int
 {
     $errors = [];
-    $brand = module_text($input, 'brand', 'Marque', 60, true, $errors);
-    $model = module_text($input, 'model', 'Modèle', 60, true, $errors);
+    $look = car_read_look($input, $errors);
+    $brand = $look['brand'];
+    $model = $look['model'];
     $year = module_int($input, 'model_year', 'Année', 1990, (int)gmdate('Y') + 1, false, $errors);
     $category = module_choice($input, 'category', array_keys(CAR_CATEGORIES), 'city');
     $transmission = module_choice($input, 'transmission', array_keys(CAR_TRANSMISSIONS), 'manual');
@@ -105,13 +140,29 @@ function car_add_vehicle(PDO $db, int $businessId, array $input): int
     $exists->execute([$businessId, $plate]);
     if ($exists->fetchColumn()) throw new ModuleException("Une voiture immatriculée « {$plate} » existe déjà dans votre flotte.");
 
-    $db->prepare('INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, category, transmission, fuel,
+    $db->prepare('INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style,
+            color_name, color_hex, category, transmission, fuel,
             seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day,
             min_driver_age, min_license_years, city)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        ->execute([module_uuid(), $businessId, $brand, $model, $year, $category, $transmission, $fuel, $seats, $ac, $plate,
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([module_uuid(), $businessId, $brand, $model, $year, $look['catalog_key'], $look['body_style'],
+            $look['color_name'], $look['color_hex'], $category, $transmission, $fuel, $seats, $ac, $plate,
             $mileage, $price, $deposit, car_settings($db, $businessId)['currency'], $km, $age, $license, $city === '' ? null : $city]);
     return (int)$db->lastInsertId();
+}
+
+/** Corrige le modèle et la teinte d'une voiture déjà dans la flotte. */
+function car_set_vehicle_look(PDO $db, int $businessId, int $vehicleId, array $input): void
+{
+    $check = $db->prepare('SELECT 1 FROM car_rental_vehicles WHERE id = ? AND business_id = ?');
+    $check->execute([$vehicleId, $businessId]);
+    if (!$check->fetchColumn()) throw new ModuleException('Voiture introuvable.', 404);
+    $errors = [];
+    $look = car_read_look($input, $errors);
+    if ($errors !== []) throw new ModuleException(implode(' ', $errors));
+    $db->prepare('UPDATE car_rental_vehicles SET brand = ?, model = ?, catalog_key = ?, body_style = ?, color_name = ?, color_hex = ?
+        WHERE id = ? AND business_id = ?')
+        ->execute([$look['brand'], $look['model'], $look['catalog_key'], $look['body_style'], $look['color_name'], $look['color_hex'], $vehicleId, $businessId]);
 }
 
 function car_set_vehicle_status(PDO $db, int $businessId, int $vehicleId, string $status): void
@@ -237,7 +288,7 @@ function car_quote(array $vehicle, array $settings, int $days, array $extraKeys,
 /** Voitures disponibles (agence approuvée, voiture libre sur toute la période). */
 function car_search(PDO $db, string $city, string $category, string $pickupUtc, string $returnUtc, int $limit = 60): array
 {
-    $sql = "SELECT v.public_id, v.brand, v.model, v.model_year, v.category, v.transmission, v.fuel, v.seats,
+    $sql = "SELECT v.public_id, v.brand, v.model, v.model_year, v.catalog_key, v.body_style, v.color_name, v.color_hex, v.category, v.transmission, v.fuel, v.seats,
             v.has_air_conditioning, v.daily_price, v.deposit_amount, v.currency, v.included_km_per_day, v.city,
             b.public_id AS business_public_id, b.display_name, b.city AS business_city
         FROM car_rental_vehicles v INNER JOIN businesses b ON b.id = v.business_id
@@ -340,7 +391,7 @@ function car_book(PDO $db, int $userId, string $vehiclePublicId, array $input): 
 
 function car_client_bookings(PDO $db, int $userId): array
 {
-    $query = $db->prepare('SELECT r.*, v.brand, v.model, v.category, b.display_name, b.time_zone, b.city AS business_city
+    $query = $db->prepare('SELECT r.*, v.brand, v.model, v.category, v.color_name, v.color_hex, b.display_name, b.time_zone, b.city AS business_city
         FROM car_rental_bookings r
         INNER JOIN car_rental_vehicles v ON v.id = r.vehicle_id
         INNER JOIN businesses b ON b.id = r.business_id

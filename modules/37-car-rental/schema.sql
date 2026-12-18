@@ -43,6 +43,13 @@ CREATE TABLE IF NOT EXISTS car_rental_vehicles (
   CONSTRAINT chk_car_vehicles_seats CHECK (seats BETWEEN 1 AND 30)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Modèle exact et teinte d'usine (voir car_catalog.php) : le client voit la voiture en 3D dans cette couleur
+ALTER TABLE car_rental_vehicles
+  ADD COLUMN IF NOT EXISTS catalog_key VARCHAR(40) NULL COMMENT 'Clé de CAR_CATALOG ; NULL = modèle hors catalogue' AFTER model_year,
+  ADD COLUMN IF NOT EXISTS body_style VARCHAR(20) NULL COMMENT 'Silhouette 3D : hatch, sedan, suv, pickup…' AFTER catalog_key,
+  ADD COLUMN IF NOT EXISTS color_name VARCHAR(60) NULL COMMENT 'Nom commercial de la teinte d''usine' AFTER body_style,
+  ADD COLUMN IF NOT EXISTS color_hex CHAR(7) NULL COMMENT 'Couleur affichée en 3D (#rrggbb)' AFTER color_name;
+
 -- Options et frais de l'agence (une ligne par entreprise ; NULL = option non proposée)
 CREATE TABLE IF NOT EXISTS car_rental_settings (
   business_id            INT UNSIGNED PRIMARY KEY,

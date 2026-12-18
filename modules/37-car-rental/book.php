@@ -53,6 +53,7 @@ $currency = (string)$vehicle['currency'];
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
 module_page_start(car_label($vehicle), ['area' => 'client', 'icon' => 'car', 'eyebrow' => $vehicle['display_name'],
+    'styles' => CAR_3D_STYLES, 'scripts' => CAR_3D_SCRIPTS,
     'subtitle' => (CAR_CATEGORIES[$vehicle['category']] ?? '') . ' · ' . (int)$vehicle['seats'] . ' places · ' . CAR_TRANSMISSIONS[$vehicle['transmission']] . ' · ' . CAR_FUELS[$vehicle['fuel']],
     'back' => ['Retour à la recherche', 'search.php?' . http_build_query(['pickup_at' => $value('pickup_at'), 'return_at' => $value('return_at')])]]);
 ?>
@@ -109,6 +110,12 @@ module_page_start(car_label($vehicle), ['area' => 'client', 'icon' => 'car', 'ey
   </div>
 
   <aside>
+    <section class="module-card">
+      <h2><?= module_icon('car') ?>Votre voiture</h2>
+      <?= car_photo_html($vehicle, 'car-photo car-photo-wide') ?>
+      <?= car_viewer_html($vehicle, false) ?>
+      <p><?= car_color_html($vehicle) ?></p>
+    </section>
     <section class="module-card">
       <h2><?= module_icon('tag') ?>Votre prix</h2>
       <dl class="module-summary">

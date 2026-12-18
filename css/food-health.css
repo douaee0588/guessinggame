@@ -1,0 +1,26 @@
+/* Module 38 — composition des plats, allergènes et conseils de santé. */
+.food-checks{display:flex;flex-wrap:wrap;gap:4px 16px}
+.food-checks .module-check{min-height:40px}
+.food-profile-sub{margin:10px 0 2px}
+.food-health{margin-top:8px}
+.food-health details{margin-top:6px;font-size:15px}
+.food-health summary,.food-edit summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.food-health p{margin:6px 0}
+.food-advice{margin:6px 0;padding-left:18px}
+.food-advice li{margin:4px 0}
+.food-advice .is-avoid strong{color:#a3121c}
+.food-advice .is-limit strong{color:#8a5a00}
+.food-ok{color:#1f7a4d}
+.food-health-alert{margin:6px 0 0;padding:6px 10px;border-radius:10px;font-size:14px;font-weight:600}
+.food-health-alert.is-avoid{background:#fde8e8;color:#8f1018}
+.food-health-alert.is-limit{background:#fff4d6;color:#6d4700}
+.module-dish.is-avoid{box-shadow:inset 4px 0 0 #c4121c}
+.module-dish.is-limit{box-shadow:inset 4px 0 0 #e0a419}
+.food-edit{margin-top:8px}
+@media (prefers-color-scheme:dark){
+  .food-advice .is-avoid strong{color:#ff8a8f}
+  .food-advice .is-limit strong{color:#f3c55b}
+  .food-ok{color:#7ad3a4}
+  .food-health-alert.is-avoid{background:#3a1416;color:#ffc9cc}
+  .food-health-alert.is-limit{background:#3a2d0c;color:#ffe2a0}
+}

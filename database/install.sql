@@ -275,6 +275,7 @@ CREATE TABLE IF NOT EXISTS resources (
   name VARCHAR(150) NOT NULL,
   description TEXT NULL,
   cover_image_path VARCHAR(255) NULL,
+  panorama_image_path VARCHAR(255) NULL COMMENT 'Photo 360° équirectangulaire (assets/panoramas)',
   city VARCHAR(100) NULL,
   country_code CHAR(2) NOT NULL DEFAULT 'MA',
   address_line_1 VARCHAR(190) NULL,
@@ -292,6 +293,10 @@ CREATE TABLE IF NOT EXISTS resources (
   CONSTRAINT chk_resources_price CHECK (price >= 0),
   CONSTRAINT fk_resources_business FOREIGN KEY (business_id) REFERENCES businesses(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Bases installées avant la visite 360° des salles
+ALTER TABLE resources ADD COLUMN IF NOT EXISTS panorama_image_path VARCHAR(255) NULL
+  COMMENT 'Photo 360° équirectangulaire (assets/panoramas)' AFTER cover_image_path;
 
 -- Une demande « pending » bloque le créneau jusqu'à hold_expires_at (24 h max, et jamais
 -- après le début). Les prix sont copiés au moment de la demande (unit_price_snapshot).
