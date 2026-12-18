@@ -39,6 +39,11 @@ function business_site_hero_assets(): array
         ['key' => 'executive-room', 'label' => 'Executive room', 'path' => 'assets/images/executive-room.jpg'],
         ['key' => 'huddle-room', 'label' => 'Huddle room', 'path' => 'assets/images/huddle-room.jpg'],
         ['key' => 'creative', 'label' => 'Creative studio', 'path' => 'assets/images/creative.jpg'],
+        ['key' => 'salle-ecran-conference', 'label' => 'Meeting room with screen', 'path' => 'assets/images/salle-ecran-conference.jpg'],
+        ['key' => 'salle-direction-vue', 'label' => 'Executive room with a view', 'path' => 'assets/images/salle-direction-vue.jpg'],
+        ['key' => 'salle-reunion-lumineuse', 'label' => 'Bright meeting room', 'path' => 'assets/images/salle-reunion-lumineuse.jpg'],
+        ['key' => 'salle-conseil-bois', 'label' => 'Wooden boardroom', 'path' => 'assets/images/salle-conseil-bois.jpg'],
+        ['key' => 'salle-formation-informatique', 'label' => 'Training room', 'path' => 'assets/images/salle-formation-informatique.jpg'],
     ];
 }
 
