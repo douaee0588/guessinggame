@@ -69,7 +69,7 @@ try {
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163a5e">
-  <title>Professional enrollment | SYNKRA</title><link rel="icon" href="assets/platform/brand/ribbon.svg"><link rel="stylesheet" href="css/professional-workspace.css">
+  <title>Professional enrollment | SYNKRA</title><link rel="icon" href="assets/platform/brand/ribbon.svg"><link rel="stylesheet" href="css/professional-workspace.css?v=chaouen1">
 </head>
 <body class="professional-page">
   <header class="professional-header"><a class="professional-brand" href="platform.php" aria-label="SYNKRA home"><img src="assets/platform/brand/ribbon.svg" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><a href="account.php?theme=platform">Account settings</a></header>

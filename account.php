@@ -206,11 +206,11 @@ $reservationsUrl = 'reservations.php' . ($businessPublicId !== '' ? '?business='
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="<?= $accountTheme === 'platform' ? '#163a5e' : '#f5f8fb' ?>"><title>My account | SYNKRA</title>
-  <link rel="stylesheet" href="css/style.css">
-  <?php if ($accountTheme === 'platform'): ?><link rel="stylesheet" href="css/platform-account.css"><?php endif; ?>
+  <link rel="stylesheet" href="css/style.css?v=chaouen1">
+  <?php if ($accountTheme === 'platform'): ?><link rel="stylesheet" href="css/platform-account.css?v=chaouen1"><?php endif; ?>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/loading.css?v=1">
+  <link rel="stylesheet" href="css/loading.css?v=chaouen1">
 </head>
 <body class="account-body<?= $accountTheme === 'platform' ? ' platform-account-body' : '' ?>">
   <header class="navbar auth-navbar"><a href="<?= auth_h($accountReturnUrl) ?>" class="logo">SYNKRA<span>.</span></a><nav class="account-top-links" aria-label="Main navigation"><a class="back-link" href="<?= auth_h($accountReturnUrl) ?>"><?= $businessPublicId !== '' ? 'Back to business website' : ($accountTheme === 'platform' ? 'Back to SYNKRA' : 'Browse spaces') ?></a><form method="post" data-loading-form action="logout.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="<?= auth_h($logoutReturnTo) ?>"><?php if ($businessPublicId !== ''): ?><input type="hidden" name="business_public_id" value="<?= auth_h($businessPublicId) ?>"><?php endif; ?><button class="account-logout" type="submit">Log out</button></form></nav></header>
