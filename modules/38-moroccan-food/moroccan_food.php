@@ -17,6 +17,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/food_health.php';
+require_once __DIR__ . '/dish_photos.php';
 
 const FOOD_CATEGORIES = [
     'soup' => 'Soupes', 'salad' => 'Salades marocaines', 'starter' => 'Entrées', 'tajine' => 'Tajines',
@@ -222,25 +223,6 @@ function food_kitchens(PDO $db, string $city = ''): array
     $query = $db->prepare($sql);
     $query->execute($params);
     return $query->fetchAll(PDO::FETCH_ASSOC);
-}
-
-/** Vraies photos des plats : assets/food/photos/<slug>.webp. Un plat sans photo reste en texte. */
-const FOOD_PHOTOS = [
-    'rfissa' => 'Rfissa', 'couscous-7' => 'Couscous aux sept légumes', 'tanjia' => 'Tanjia marrakchia',
-    'tajine-pruneaux' => 'Tajine d’agneau aux pruneaux', 'bakoula' => 'Bakoula', 'harira' => 'Harira',
-    'chebakia' => 'Chebakia', 'pastilla-poulet' => 'Pastilla au poulet et amandes',
-    'briouates-miel' => 'Briouates au miel et amandes', 'cornes-gazelle' => 'Cornes de gazelle',
-];
-
-/** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */
-function food_dish_photo(string $name): ?string
-{
-    $plain = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ', strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT', str_replace(['’', "'"], ' ', $s)))));
-    $name = $plain((string)preg_replace('/\s*\(.*\)\s*$/u', '', $name));
-    foreach (FOOD_PHOTOS as $slug => $label) {
-        if ($name === $plain($label) && is_file(__DIR__ . '/../../assets/food/photos/' . $slug . '.webp')) return 'assets/food/photos/' . $slug . '.webp';
-    }
-    return null;
 }
 
 /** Photo de couverture d'une cuisine : la photo du premier plat de sa carte qui en a une. */
