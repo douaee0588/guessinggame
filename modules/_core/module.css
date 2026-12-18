@@ -895,3 +895,10 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-favorite-art.module-outfit-art.is-contain img { padding: 0; }
 .module-outfit-photo { display: block; width: 100%; max-width: 340px; aspect-ratio: 3 / 4; margin: .8rem 0; border-radius: 14px; background: #f3f3f1; object-fit: contain; }
 .module-outfit-photo.is-cover { object-fit: cover; object-position: center top; }
+
+/* Hammam et spa : photo de chaque soin, les lieux et les produits */
+.module-spa-photo { flex: 0 0 auto; width: 96px; height: 96px; border-radius: 12px; object-fit: cover; background: #f3f3f1; }
+.module-spa-cover { display: block; width: 100%; max-height: 260px; margin: 0 0 1rem; border-radius: 14px; object-fit: cover; }
+.module-spa-gallery { margin: 1.4rem 0 0; }
+.module-spa-title { margin: 0 0 .7rem; font-size: 1.15rem; }
+@media (max-width: 560px) { .module-spa-photo { width: 72px; height: 72px; } }

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../_core/bootstrap.php';
 require_once __DIR__ . '/appointments.php';
+require_once __DIR__ . '/spa_photos.php';
 
 $user = module_require_user('modules/42-appointments/browse.php');
 $db = auth_db();
@@ -34,9 +35,9 @@ if ($placeId === '') {
       <section class="module-card"><?= module_empty_state('clock', 'Aucun établissement trouvé', 'Essayez une autre ville.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
-        <?php foreach ($places as $i => $p): $vocab = appt_vocab((string)$p['type_key']); ?>
+        <?php foreach ($places as $i => $p): $vocab = appt_vocab((string)$p['type_key']); $spa = spa_is_place((string)$p['type_key']); ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
-            <div class="module-favorite-art" aria-hidden="true"><?= module_icon($vocab['icon']) ?><span class="module-art-label"><?= (int)$p['services'] ?> prestation(s)</span><i></i><i></i></div>
+            <div class="module-favorite-art<?= $spa ? ' has-photo is-cover' : '' ?>" aria-hidden="true"><?php if ($spa): ?><img src="<?= module_h(module_url(SPA_PLACE_PHOTO)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($vocab['icon']) ?><?php endif; ?><span class="module-art-label"><?= (int)$p['services'] ?> prestation(s)</span></div>
             <div class="module-favorite-body">
               <h2><?= module_h($p['display_name']) ?></h2>
               <p class="module-meta"><?= module_h($p['type_name']) ?> · <?= module_icon('location') ?> <?= module_h((string)$p['city']) ?></p>
@@ -55,7 +56,9 @@ if ($placeId === '') {
 $business = module_public_business($db, $placeId);
 if (!$business) synkra_render_status_page(404, 'Établissement introuvable', 'Cette page n’existe pas ou n’est plus en ligne.', [['label' => 'Prendre rendez-vous', 'href' => 'browse.php']]);
 $tz = (string)$business['time_zone'];
-$vocab = appt_vocab(module_business_type_key($db, $business['id']));
+$typeKey = module_business_type_key($db, $business['id']);
+$vocab = appt_vocab($typeKey);
+$spa = spa_is_place($typeKey);
 $settings = appt_settings($db, $business['id']);
 $services = isset($settings['is_new']) ? [] : appt_services($db, $business['id'], true);
 $serviceKey = strtolower((string)(module_input($_GET, 'service') ?? module_input($_POST, 'service') ?? ''));
@@ -99,9 +102,10 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $voc
   <?php else: ?>
     <section class="module-card">
       <ul class="module-list">
-        <?php foreach ($services as $i => $s): ?>
+        <?php foreach ($services as $i => $s): $photo = $spa ? spa_service_photo($s) : null; ?>
           <li class="module-list-item">
-            <span class="module-avatar module-avatar-square module-tone-<?= $i % 4 ?>" aria-hidden="true"><?= module_icon($vocab['icon']) ?></span>
+            <?php if ($photo): ?><img class="module-spa-photo" src="<?= module_h(module_url($photo)) ?>" alt="" loading="lazy">
+            <?php else: ?><span class="module-avatar module-avatar-square module-tone-<?= $i % 4 ?>" aria-hidden="true"><?= module_icon($vocab['icon']) ?></span><?php endif; ?>
             <div>
               <div class="module-spread"><strong><?= module_h($s['name']) ?></strong><span class="module-favorite-price"><?= module_h(module_format_money((string)$s['price'], (string)$s['currency'])) ?></span></div>
               <?php if ($s['description']): ?><p class="module-meta"><?= module_h($s['description']) ?></p><?php endif; ?>
@@ -112,10 +116,12 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $voc
         <?php endforeach; ?>
       </ul>
     </section>
+    <?php if ($spa): ?><?= spa_gallery('Les lieux', SPA_ROOMS) ?><?= spa_gallery('Les produits du hammam', SPA_PRODUCTS) ?><?php endif; ?>
   <?php endif; ?>
 
 <?php elseif (!$chosen): ?>
   <section class="module-card">
+    <?php $servicePhoto = $spa ? spa_service_photo($service) : null; if ($servicePhoto): ?><img class="module-spa-cover" src="<?= module_h(module_url($servicePhoto)) ?>" alt=""><?php endif; ?>
     <div class="module-card-head"><h2><?= module_icon($vocab['icon']) ?><?= module_h($service['name']) ?></h2><span class="module-meta"><?= (int)$service['duration_minutes'] ?> min · <?= module_h(module_format_money((string)$service['price'], (string)$service['currency'])) ?></span></div>
     <nav class="module-day-tabs" aria-label="Choisir le jour">
       <?php foreach ($days as $d): $dt = new DateTimeImmutable($d); ?>

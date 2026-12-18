@@ -27,6 +27,7 @@ const SERVICES_PHOTOS = [
     'Traiteur de fêtes et mariages' => ['assets/food/photos/pastilla-poulet.webp', 'cover'],
     'Pâtisserie marocaine' => ['assets/food/photos/chebakia.webp', 'cover'],
     'Caftans et tenues' => ['assets/outfits/photos/takchita-emeraude.webp', 'cover'],
+    'Hammam et spa' => ['assets/spa/photos/hammam.webp', 'cover'],
 ];
 
 /** [catégorie, titre, description, icône, chemin depuis la racine, types d'entreprises (pour le compteur)] */

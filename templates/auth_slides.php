@@ -12,6 +12,7 @@ $authSlides = [
     ['assets/food/photos/couscous-7.webp', 'Cuisine marocaine', 'Couscous, tajines et rfissa, livrés ou à emporter.', 'cover'],
     ['assets/food/photos/chebakia.webp', 'Pâtisserie marocaine', 'Chebakia, cornes de gazelle et briouates au miel.', 'cover'],
     ['assets/outfits/photos/takchita-emeraude.webp', 'Caftans et tenues', 'Takchitas, caftans et djellabas à louer pour le mariage ou l’Aïd.', 'cover'],
+    ['assets/spa/photos/hammam.webp', 'Hammam et spa', 'Vapeur, savon noir et gommage au kessa, puis un thé au salon de repos.', 'cover'],
     ['assets/cars/photos/ford-bronco--hot-pepper-red.webp', 'Location de voitures', 'Par agence et par marque, dans leur vraie couleur.', 'contain'],
     ['assets/cars/photos/mercedes-300sl--rouge.webp', 'Voitures anciennes', 'Pour un mariage, une cérémonie ou une séance photo.', 'contain'],
     ['assets/cars/photos/cfmoto-cforce-1000-touring--noir.webp', 'Location de quads', 'Pour le désert, la palmeraie et la montagne.', 'contain'],

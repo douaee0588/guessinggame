@@ -27,3 +27,10 @@ Trois activités qui se réservent à l'heure :
 - Jours fermés, délai minimum (en heures) et réservation jusqu'à N jours à l'avance.
 - Confirmation manuelle par défaut, ou automatique si l'entreprise le choisit.
 - Annulation par le client jusqu'à 6 h avant le rendez-vous.
+
+## Photos du hammam et spa
+
+- `spa_photos.php` : vraies photos dans `assets/spa/photos/`, gardées entières avec leur fond. Seuls les établissements de type `hammam_spa` les reçoivent.
+- Chaque soin reçoit sa photo d'après son nom, puis sa description : gommage ou kessa, ghassoul ou mariée, nila, savon noir, massage ou argan, sinon hammam. Un soin sans photo garde son icône.
+- La page d'un hammam montre aussi « Les lieux » (salle chaude, salon de repos, salon marocain, cabine de massage) et « Les produits du hammam » (savon noir, gant kessa et huile d'argan, ghassoul, nila), chacun avec une phrase.
+- Pas de signature, de logo ni de nom de spa sur les photos.
