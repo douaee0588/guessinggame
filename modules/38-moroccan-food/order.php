@@ -86,7 +86,7 @@ $open = (int)$settings['is_open'] === 1;
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
 module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'tajine',
-    'styles' => ['css/food-health.css?v=chaouen3'], 'scripts' => ['js/food-health.js'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
+    'styles' => ['css/food-health.css?v=chaouen4'], 'scripts' => ['js/food-health.js'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $settings['delivery_area'] ? 'Livraison : ' . $settings['delivery_area'] : 'Commandez vos plats préférés, préparés le jour même.',
     'back' => ['Toutes les cuisines', 'order.php']]);
 ?>

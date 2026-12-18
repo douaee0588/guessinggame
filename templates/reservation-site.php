@@ -89,14 +89,14 @@ if (!$isPrivatePreview && !headers_sent()) {
   <?php if ($isPrivatePreview): ?><meta name="robots" content="noindex,nofollow,noarchive"><?php endif; ?>
   <meta property="og:title" content="<?= auth_h($name) ?>"><meta property="og:description" content="<?= auth_h((string)$settings['tagline']) ?>">
   <link rel="stylesheet" href="css/business-site-template.css?v=1">
-  <link rel="stylesheet" href="css/moroccan-gate.css?v=chaouen3">
+  <link rel="stylesheet" href="css/moroccan-gate.css?v=chaouen4">
   <script src="js/moroccan-gate.js?v=1"></script>
   <script defer src="js/business-site.js?v=1"></script>
   <?php if (array_filter(array_column($resources, 'preview_panorama'))): ?>
-  <link rel="stylesheet" href="css/synkra-3d.css?v=chaouen3">
+  <link rel="stylesheet" href="css/synkra-3d.css?v=chaouen4">
   <script defer src="assets/platform/vendor/three/three.min.js"></script>
   <script defer src="assets/platform/vendor/three/OrbitControls.js"></script>
-  <script defer src="js/synkra-3d.js?v=chaouen3"></script>
+  <script defer src="js/synkra-3d.js?v=chaouen4"></script>
   <?php endif; ?>
 </head>
 <body class="<?= auth_h($bodyClasses) ?>" style="<?= auth_h($cssVars) ?>">

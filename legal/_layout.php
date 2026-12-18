@@ -49,7 +49,7 @@ function legal_start(string $title): void
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= legal_h($title) ?> | SYNKRA</title>
-  <link rel="stylesheet" href="../css/legal.css?v=chaouen3">
+  <link rel="stylesheet" href="../css/legal.css?v=chaouen4">
 </head>
 <body>
   <header class="legal-top">

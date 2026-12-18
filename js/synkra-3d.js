@@ -226,8 +226,12 @@
       v.controls.minAzimuthAngle = -az; v.controls.maxAzimuthAngle = az;
       v.controls.minPolarAngle = Math.PI / 2 - pol; v.controls.maxPolarAngle = Math.PI / 2 + pol;
     }
+    function maxFov() { // une photo ordinaire : jamais plus large ni plus haut qu'elle (pas de bandes noires)
+      if (!partial) return fovMax;
+      return Math.min(fovMax, T.MathUtils.radToDeg(2 * Math.atan(Math.tan(partial.hf / 2) / v.camera.aspect)) * 0.98);
+    }
     function zoomTo(fov) {
-      v.camera.fov = Math.min(fovMax, Math.max(fovMin, fov));
+      v.camera.fov = Math.min(maxFov(), Math.max(fovMin, fov));
       v.camera.updateProjectionMatrix();
       clampView();
     }
@@ -243,7 +247,7 @@
     }, { passive: false });
     canvas.addEventListener('touchend', function () { pinch = null; });
     host.appendChild(zoomButtons(function (dir) { v.controls.autoRotate = false; zoomTo(v.camera.fov - dir * 12); }));
-    if (window.ResizeObserver) new ResizeObserver(clampView).observe(host);
+    if (window.ResizeObserver) new ResizeObserver(function () { zoomTo(v.camera.fov); }).observe(host);
     new T.TextureLoader().load(host.dataset.src, function (tex) {
       tex.encoding = T.sRGBEncoding;
       var ratio = tex.image.width / tex.image.height, geo;
