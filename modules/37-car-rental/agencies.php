@@ -13,7 +13,7 @@ $user = module_require_user('modules/37-car-rental/agencies.php');
 $db = auth_db();
 $city = mb_substr(trim(module_input($_GET, 'city') ?? ''), 0, 100);
 $kind = module_choice($_GET, 'kind', array_keys(CAR_KINDS), 'car');
-$kindTitle = ['car' => 'Location de voitures', 'moto' => 'Location de motos et scooters', 'quad' => 'Location de quads'][$kind];
+$kindTitle = ['car' => 'Location de voitures', 'moto' => 'Location de motos et scooters', 'quad' => 'Location de quads', 'kids' => 'Quads et motos pour enfants'][$kind];
 $age = module_choice($_GET, 'age', array_keys(CAR_AGES), '');
 $agencies = car_agencies($db, $city, $age, $kind);
 $url = static fn(array $q): string => 'agencies.php' . (($query = http_build_query(array_filter($q, 'strlen'))) !== '' ? '?' . $query : '');
@@ -35,11 +35,16 @@ module_page_start($kindTitle, ['area' => 'client', 'icon' => 'car', 'styles' => 
   </form>
 </section>
 
-<?php if ($kind !== 'quad'): ?><?= module_segmented(['' => 'Tous les modèles'] + CAR_AGES, $age, static fn(string $key): string => $url(['city' => $city, 'kind' => $kind, 'age' => $key]), 'Récents ou anciens') ?><?php endif; ?>
+<?php if (!in_array($kind, ['quad', 'kids'], true)): ?><?= module_segmented(['' => 'Tous les modèles'] + CAR_AGES, $age, static fn(string $key): string => $url(['city' => $city, 'kind' => $kind, 'age' => $key]), 'Récents ou anciens') ?><?php endif; ?>
 <?php if ($kind === 'quad'): ?>
   <section class="module-card car-brand-intro" data-reveal>
     <h2>Quads</h2>
     <p>Des quads à transmission intégrale pour les pistes, le sable et les cailloux : balade dans le désert, la palmeraie ou la montagne. Vérifiez auprès de l’agence le permis demandé, l’équipement fourni (casque, lunettes) et si un guide accompagne la sortie.</p>
+  </section>
+<?php elseif ($kind === 'kids'): ?>
+  <section class="module-card car-brand-intro" data-reveal>
+    <h2>Quads et motos pour enfants</h2>
+    <p>Des mini quads et des mini motos à vitesse bridée, avec coupe-circuit, pour que les enfants apprennent à rouler en sécurité. Toujours avec un casque et sous la surveillance d’un adulte ; vérifiez auprès de l’agence l’âge conseillé et l’équipement fourni.</p>
   </section>
 <?php elseif ($kind === 'moto'): ?>
   <section class="module-card car-brand-intro" data-reveal>
@@ -55,7 +60,7 @@ module_page_start($kindTitle, ['area' => 'client', 'icon' => 'car', 'styles' => 
 <?php endif; ?>
 
 <?php if ($agencies === []): ?>
-  <section class="module-card"><?= module_empty_state('car', 'Aucune agence pour le moment', 'Aucune agence ne propose encore de ' . ['car' => 'voiture', 'moto' => 'moto ou de scooter', 'quad' => 'quad'][$kind] . ($age === 'classic' ? ' ancien(ne) de collection' : '') . ($city !== '' ? ' dans cette ville. Essayez une autre ville.' : '. Les agences apparaîtront ici dès qu’elles en auront ajouté.')) ?></section>
+  <section class="module-card"><?= module_empty_state('car', 'Aucune agence pour le moment', 'Aucune agence ne propose encore de ' . ['car' => 'voiture', 'moto' => 'moto ou de scooter', 'quad' => 'quad', 'kids' => 'quad ou de moto pour enfants'][$kind] . ($age === 'classic' ? ' ancien(ne) de collection' : '') . ($city !== '' ? ' dans cette ville. Essayez une autre ville.' : '. Les agences apparaîtront ici dès qu’elles en auront ajouté.')) ?></section>
 <?php else: ?>
   <p class="module-meta"><?= count($agencies) ?> agence(s) de location</p>
   <div class="module-favorites">

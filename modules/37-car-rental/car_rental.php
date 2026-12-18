@@ -19,19 +19,20 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/car_catalog.php';
 
-const CAR_CATEGORIES = ['city' => 'Citadine', 'sedan' => 'Berline', 'suv' => 'SUV', '4x4' => '4×4', 'van' => 'Monospace', 'luxury' => 'Luxe', 'utility' => 'Utilitaire', 'classic' => 'Ancienne de collection', 'scooter' => 'Scooter', 'motorcycle' => 'Moto', 'quad' => 'Quad'];
+const CAR_CATEGORIES = ['city' => 'Citadine', 'sedan' => 'Berline', 'suv' => 'SUV', '4x4' => '4×4', 'van' => 'Monospace', 'luxury' => 'Luxe', 'utility' => 'Utilitaire', 'classic' => 'Ancienne de collection', 'scooter' => 'Scooter', 'motorcycle' => 'Moto', 'quad' => 'Quad', 'kids' => 'Pour enfants'];
 
 /** Deux familles présentées au client : modèles récents et modèles anciens de collection. */
 const CAR_AGES = ['recent' => 'Modèles récents', 'classic' => 'Modèles anciens'];
 
 /** Ce que l'agence loue : voitures, motos et scooters, quads (déduit de la carrosserie ou de la catégorie). */
-const CAR_KINDS = ['car' => 'Voitures', 'moto' => 'Motos et scooters', 'quad' => 'Quads'];
+const CAR_KINDS = ['car' => 'Voitures', 'moto' => 'Motos et scooters', 'quad' => 'Quads', 'kids' => 'Quads et motos pour enfants'];
 
-/** car | moto | quad */
+/** car | moto | quad | kids (les quads et motos pour enfants forment leur propre catégorie) */
 function car_kind(array $vehicle): string
 {
     $style = (string)($vehicle['body_style'] ?? '');
     $category = (string)($vehicle['category'] ?? '');
+    if ($category === 'kids') return 'kids';
     if ($style === 'quad' || $category === 'quad') return 'quad';
     if (in_array($style, ['motorcycle', 'scooter'], true) || in_array($category, ['motorcycle', 'scooter'], true)) return 'moto';
     return 'car';
@@ -42,10 +43,12 @@ function car_kind_sql(string $kind): string
 {
     $quad = "(v.body_style = 'quad' OR v.category = 'quad')";
     $moto = "(COALESCE(v.body_style, '') IN ('motorcycle','scooter') OR v.category IN ('motorcycle','scooter'))";
+    $kids = "v.category = 'kids'";
     return match ($kind) {
-        'quad' => " AND $quad",
-        'moto' => " AND $moto AND NOT $quad",
-        'car' => " AND NOT $moto AND NOT $quad",
+        'kids' => " AND $kids",
+        'quad' => " AND $quad AND NOT $kids",
+        'moto' => " AND $moto AND NOT $quad AND NOT $kids",
+        'car' => " AND NOT $moto AND NOT $quad AND NOT $kids",
         default => '',
     };
 }

@@ -45,7 +45,7 @@ $ageTabs = ['' => 'Tous les modèles (' . count($inKind) . ')'];
 foreach (CAR_AGES as $key => $label) if (isset($ages[$key])) $ageTabs[$key] = $label . ' (' . $ages[$key] . ')';
 $tabs = ['' => 'Toutes les marques (' . count($inAge) . ')'];
 foreach ($brands as $name => $n) $tabs[$name] = $name . ' (' . $n . ')';
-$noun = ['car' => 'voiture(s)', 'moto' => 'moto(s) et scooter(s)', 'quad' => 'quad(s)'][$kind] ?? 'véhicule(s)';
+$noun = ['car' => 'voiture(s)', 'moto' => 'moto(s) et scooter(s)', 'quad' => 'quad(s)', 'kids' => 'véhicule(s) pour enfants'][$kind] ?? 'véhicule(s)';
 
 module_page_start($brand === '' ? (string)$agency['display_name'] : $brand . ' chez ' . $agency['display_name'], [
     'area' => 'client', 'icon' => 'car', 'styles' => CAR_3D_STYLES, 'scripts' => CAR_3D_SCRIPTS,
@@ -80,12 +80,12 @@ module_page_start($brand === '' ? (string)$agency['display_name'] : $brand . ' c
         <?php if (($info = car_model_info($car)) !== ''): ?><p class="car-model-info"><?= module_h($info) ?></p><?php endif; ?>
         <div class="module-spread"><?= car_color_html($car) ?><?= car_viewer_html($car, true) ?></div>
         <ul class="module-specs">
-          <li><?= module_icon('users') ?><?= (int)$car['seats'] ?> places</li>
+          <li><?= module_icon('users') ?><?= (int)$car['seats'] ?> place<?= (int)$car['seats'] > 1 ? 's' : '' ?></li>
           <li><?= module_icon('gauge') ?><?= module_h(CAR_TRANSMISSIONS[$car['transmission']]) ?></li>
           <li><?= module_icon('flame') ?><?= module_h(CAR_FUELS[$car['fuel']]) ?></li>
           <?php if (car_kind($car) === 'car' && (int)$car['has_air_conditioning'] === 1): ?><li>Clim</li><?php endif; ?>
           <li><?= $car['included_km_per_day'] === null ? 'Km illimités' : (int)$car['included_km_per_day'] . ' km/jour' ?></li>
-          <li>Conducteur <?= (int)$car['min_driver_age'] ?> ans min., permis <?= (int)$car['min_license_years'] ?> ans</li>
+          <li><?= car_kind($car) === 'kids' ? 'À partir de ' . (int)$car['min_driver_age'] . ' ans' : 'Conducteur ' . (int)$car['min_driver_age'] . ' ans min.' . ((int)$car['min_license_years'] > 0 ? ', permis ' . (int)$car['min_license_years'] . ' an(s)' : '') ?></li>
         </ul>
         <p class="module-favorite-price"><?= module_h(module_format_money((string)$car['daily_price'], (string)$car['currency'])) ?> <span class="module-meta">/ jour</span></p>
         <div class="module-spread"><span class="module-meta">Caution <?= module_h(module_format_money((string)$car['deposit_amount'], (string)$car['currency'])) ?></span>

@@ -1962,7 +1962,7 @@ CREATE TABLE IF NOT EXISTS car_rental_vehicles (
   brand               VARCHAR(60) NOT NULL COMMENT 'Dacia, Renault, Toyota…',
   model               VARCHAR(60) NOT NULL,
   model_year          SMALLINT UNSIGNED NULL,
-  category            ENUM('city','sedan','suv','4x4','van','luxury','utility','classic','scooter','motorcycle','quad') NOT NULL DEFAULT 'city',
+  category            ENUM('city','sedan','suv','4x4','van','luxury','utility','classic','scooter','motorcycle','quad','kids') NOT NULL DEFAULT 'city',
   transmission        ENUM('manual','automatic') NOT NULL DEFAULT 'manual',
   fuel                ENUM('petrol','diesel','hybrid','electric') NOT NULL DEFAULT 'diesel',
   seats               TINYINT UNSIGNED NOT NULL DEFAULT 5,
@@ -1996,7 +1996,7 @@ ALTER TABLE car_rental_vehicles
 
 -- Voitures anciennes de collection, motos, scooters et quads (installations existantes)
 ALTER TABLE car_rental_vehicles
-  MODIFY category ENUM('city','sedan','suv','4x4','van','luxury','utility','classic','scooter','motorcycle','quad') NOT NULL DEFAULT 'city';
+  MODIFY category ENUM('city','sedan','suv','4x4','van','luxury','utility','classic','scooter','motorcycle','quad','kids') NOT NULL DEFAULT 'city';
 
 -- Options et frais de l'agence (une ligne par entreprise ; NULL = option non proposée)
 CREATE TABLE IF NOT EXISTS car_rental_settings (
