@@ -176,7 +176,7 @@ if (!$isPrivatePreview && !headers_sent()) {
           <dialog class="synkra-3d-dialog" id="<?= $tourId ?>" aria-label="<?= auth_h('Visite 360° : ' . (string)$resource['name']) ?>">
             <div class="synkra-3d-dialog-head"><strong><?= auth_h((string)$resource['name']) ?> · visite 360°</strong><button type="button" class="site-button site-button-small" data-close-3d>Fermer</button></div>
             <div class="synkra-3d" data-panorama data-src="<?= auth_h((string)$resource['preview_panorama']) ?>" role="img" aria-label="<?= auth_h('Photo 360° de ' . (string)$resource['name'] . '. Faites glisser pour regarder tout autour.') ?>"></div>
-            <p class="synkra-3d-hint">Faites glisser pour regarder tout autour de la salle ; molette pour zoomer.</p>
+            <p class="synkra-3d-hint">Faites glisser pour regarder tout autour de la salle ; zoom avec + et −, la molette ou deux doigts.</p>
           </dialog>
           <?php endif; ?>
         </div>

@@ -125,10 +125,10 @@ test('voitures et teintes', static function (): void {
     try { car_resolve_color('dacia-logan', 'Deep Blue Metallic'); } catch (ModuleException) { $refused = true; }
     check('teinte d’un autre modèle refusée', true, $refused);
     check('autre modèle : famille de couleur', ['Gris', '#6b6f73'], car_resolve_color(null, 'Gris'));
-    check('silhouette du catalogue', 'fastback', car_catalog_model('tesla-model-3')['body_style']);
-    check('silhouette déduite de la catégorie', 'offroad', car_body_style(['category' => '4x4']));
+    check('carrosserie du catalogue', 'fastback', car_catalog_model('tesla-model-3')['body_style']);
+    check('carrosserie déduite de la catégorie', 'offroad', car_body_style(['category' => '4x4']));
     foreach (CAR_CATALOG as $key => $entry) {
-        check("{$key} : silhouette connue", true, isset(CAR_BODY_STYLES[$entry[2]]));
+        check("{$key} : carrosserie connue", true, isset(CAR_BODY_STYLES[$entry[2]]));
         check("{$key} : catégorie connue", true, isset(CAR_CATEGORIES[$entry[3]]));
         foreach ($entry[7] as $color) {
             [$name, $hex, $family] = $color;
@@ -142,6 +142,10 @@ test('voitures et teintes', static function (): void {
     check('photo de la bonne teinte', 'assets/cars/photos/dacia-duster--gris-schiste.webp',
         car_photo_file(['catalog_key' => 'dacia-duster', 'color_name' => 'Gris Schiste']));
     check('pas de photo d’une autre teinte', null, car_photo_file(['catalog_key' => 'dacia-duster', 'color_name' => 'Bleu Iron']));
+    $plain = ['catalog_key' => 'dacia-duster', 'color_name' => 'Bleu Iron', 'brand' => 'Dacia', 'model' => 'Duster'];
+    check('rien de dessiné : sans photos réelles, pas de vue 360°', '', car_viewer_html($plain, true));
+    check('dossier des médias d’une voiture', 'dacia-duster--bleu-iron', car_media_name($plain));
+    check('voiture hors catalogue : pas de médias', null, car_media_name(['catalog_key' => null, 'color_name' => 'Gris']));
     // Chaque photo déposée correspond à un modèle et à une teinte du catalogue
     foreach (glob(dirname(__DIR__) . '/assets/cars/photos/*.*') ?: [] as $photo) {
         if (!preg_match('/\A(.+)--(.+)\.(webp|jpe?g|png)\z/D', basename($photo), $m)) continue;

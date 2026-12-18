@@ -100,7 +100,7 @@ function car_read_look(array $input, array &$errors): array
         $brand = module_text($input, 'brand', 'Marque', 60, true, $errors);
         $model = module_text($input, 'model', 'Modèle', 60, true, $errors);
         $style = module_choice($input, 'body_style', array_keys(CAR_BODY_STYLES), '');
-        if ($style === '') $errors[] = 'Choisissez la silhouette de la voiture.';
+        if ($style === '') $errors[] = 'Choisissez le type de carrosserie de la voiture.';
     }
     $colorName = '';
     $colorHex = '';

@@ -6,23 +6,26 @@ declare(strict_types=1);
  * vraies teintes d'usine.
  *
  * L'agence choisit le modèle exact de sa voiture et la teinte qu'elle a réellement :
- * le client voit cette voiture en 3D, dans cette couleur, sans pouvoir la changer
+ * le client voit cette voiture, dans cette couleur, sans pouvoir la changer
  * (c'est une location, pas un configurateur d'achat).
+ *
+ * Tout est réel, rien n'est dessiné. Par voiture (clé du modèle + teinte, ex. dacia-duster--gris-schiste) :
+ *  - photo :          assets/cars/photos/<clé>--<teinte>.webp
+ *  - tour à 360° :    assets/cars/360/<clé>--<teinte>/01.jpg … 36.jpg (photos prises en tournant autour)
+ *  - intérieur 360° : assets/cars/interieur/<clé>--<teinte>.jpg (photo équirectangulaire 2:1)
  *
  * Chaque teinte : [nom commercial du constructeur, couleur à l'écran (#rrggbb), famille, toit (#rrggbb, facultatif)].
  * Le quatrième élément sert aux finitions bicolores (toit et montants d'une autre couleur).
  * Le code couleur est une approximation à l'écran de la teinte d'usine ; seul le nom fait foi.
  *
- * Vrai modèle 3D : déposez le fichier glTF binaire du modèle dans assets/cars/<clé>.glb
- * (par exemple assets/cars/dacia-duster.glb), avec une licence qui autorise son usage commercial.
- * La visionneuse l'affiche alors à la place de la silhouette et repeint sa carrosserie dans la
- * teinte de la voiture louée. Si la carrosserie n'est pas repeinte, indiquez le nom de son
+ * Sans tour en photos, un vrai modèle 3D peut servir : assets/cars/<clé>.glb (licence d'usage
+ * commercial), dont la carrosserie est repeinte dans la teinte de la voiture louée. Si la carrosserie n'est pas repeinte, indiquez le nom de son
  * matériau dans CAR_MODEL_PAINT_MATERIALS.
  * Ajoutez un modèle ou une teinte ici : la clé du modèle ne doit plus changer ensuite
  * (elle est enregistrée dans car_rental_vehicles.catalog_key).
  */
 
-/** Silhouettes dessinées par js/synkra-3d.js. */
+/** Types de carrosserie (voitures hors catalogue). */
 const CAR_BODY_STYLES = [
     'mini' => 'Petite citadine', 'hatch' => 'Citadine 5 portes', 'sedan' => 'Berline', 'fastback' => 'Berline fastback',
     'suv' => 'SUV', 'mpv' => 'Monospace 7 places', 'utility' => 'Fourgonnette', 'pickup' => 'Pick-up', 'offroad' => '4×4',
@@ -50,7 +53,7 @@ const CAR_PALETTE_TESLA = [
 ];
 
 /**
- * Modèles : clé => [marque, modèle, silhouette, catégorie, places, carburant habituel, boîte habituelle, teintes].
+ * Modèles : clé => [marque, modèle, carrosserie, catégorie, places, carburant habituel, boîte habituelle, teintes].
  * Catégorie, places, carburant et boîte sont des valeurs proposées : l'agence les ajuste à sa voiture.
  */
 const CAR_CATALOG = [
@@ -212,7 +215,7 @@ function car_resolve_color(?string $catalogKey, string $colorName): array
     throw new ModuleException('Choisissez la couleur de la voiture.');
 }
 
-/** Silhouette d'une voiture enregistrée (les voitures d'avant le catalogue n'en ont pas). */
+/** Carrosserie d'une voiture enregistrée (les voitures d'avant le catalogue n'en ont pas). */
 function car_body_style(array $vehicle): string
 {
     $style = (string)($vehicle['body_style'] ?? '');
@@ -238,29 +241,116 @@ function car_swatch_style(string $hex, ?string $roof): string
     return $roof !== null ? 'background:linear-gradient(180deg,' . $roof . ' 50%,' . $hex . ' 50%)' : 'background:' . $hex;
 }
 
+/** Dossier des médias réels d'une voiture du catalogue, dans sa teinte : <clé>--<teinte>. */
+function car_media_name(array $vehicle): ?string
+{
+    $key = (string)($vehicle['catalog_key'] ?? '');
+    $color = (string)($vehicle['color_name'] ?? '');
+    return isset(CAR_CATALOG[$key]) && $color !== '' ? $key . '--' . car_color_slug($color) : null;
+}
+
 /**
- * Visionneuse 3D de la voiture. $inDialog : bouton « Voir en 3D » qui ouvre une fenêtre
- * (pour les listes : une seule scène 3D à la fois).
+ * Tour à 360° en vraies photos : assets/cars/360/<clé>--<teinte>/ contient les photos prises en
+ * tournant autour de la voiture (24 à 36, dans l'ordre : 01.jpg, 02.jpg…). Moins de 8 : pas de tour.
+ * @return list<string>
+ */
+function car_spin_frames(array $vehicle): array
+{
+    $name = car_media_name($vehicle);
+    if ($name === null) return [];
+    $dir = dirname(__DIR__, 2) . '/assets/cars/360/' . $name;
+    $files = glob($dir . '/*.{webp,jpg,jpeg,png,WEBP,JPG,JPEG,PNG}', GLOB_BRACE) ?: [];
+    natsort($files);
+    $frames = array_map(static fn(string $f): string => 'assets/cars/360/' . $name . '/' . basename($f), array_values($files));
+    return count($frames) >= 8 ? $frames : [];
+}
+
+/** Photo 360° de l'intérieur : assets/cars/interieur/<clé>--<teinte>.jpg (équirectangulaire, 2:1). */
+function car_interior_file(array $vehicle): ?string
+{
+    $name = car_media_name($vehicle);
+    if ($name === null) return null;
+    foreach (['jpg', 'jpeg', 'webp', 'png'] as $ext) {
+        $path = 'assets/cars/interieur/' . $name . '.' . $ext;
+        if (is_file(dirname(__DIR__, 2) . '/' . $path)) return $path;
+    }
+    return null;
+}
+
+/** La voiture a-t-elle une vue réelle (tour en photos, modèle 3D réel ou intérieur 360°) ? */
+function car_has_real_view(array $vehicle): bool
+{
+    return car_spin_frames($vehicle) !== [] || car_interior_file($vehicle) !== null
+        || car_model_file(isset($vehicle['catalog_key']) ? (string)$vehicle['catalog_key'] : null) !== null;
+}
+
+/** Pour l'agence : ce qui est déjà déposé pour cette voiture, et où déposer le reste. */
+function car_media_status_html(array $vehicle): string
+{
+    $name = car_media_name($vehicle);
+    if ($name === null) return '';
+    $frames = count(car_spin_frames($vehicle));
+    $items = [
+        ['Photo', car_photo_file($vehicle) !== null, 'assets/cars/photos/' . $name . '.webp'],
+        [$frames > 0 ? "Tour 360° ({$frames})" : 'Tour 360°', $frames > 0, 'assets/cars/360/' . $name . '/01.jpg, 02.jpg…'],
+        ['Intérieur 360°', car_interior_file($vehicle) !== null, 'assets/cars/interieur/' . $name . '.jpg'],
+    ];
+    $chips = '';
+    $missing = '';
+    foreach ($items as [$label, $ok, $path]) {
+        $chips .= '<li class="' . ($ok ? 'is-ok' : 'is-missing') . '">' . ($ok ? '✓ ' : '✗ ') . module_h($label) . '</li>';
+        if (!$ok) $missing .= '<li>' . module_h($label) . ' : <code>' . module_h($path) . '</code></li>';
+    }
+    return '<div class="car-media-status"><ul>' . $chips . '</ul>'
+        . ($missing !== '' ? '<details><summary>Où déposer les photos ?</summary><ul>' . $missing . '</ul>'
+            . '<p class="module-hint">Tour 360° : 24 à 36 photos prises en tournant autour de la voiture, toujours à la même distance. '
+            . 'Intérieur : une photo 360° prise depuis le siège conducteur (mode « Panorama 360° » du téléphone ou caméra 360°).</p></details>' : '')
+        . '</div>';
+}
+
+/**
+ * Vue réelle de la voiture : tour à 360° en vraies photos (ou vrai modèle 3D), et intérieur à 360°.
+ * Rien de dessiné : sans média réel, aucune vue n'est proposée (chaîne vide).
+ * $inDialog : bouton « Voir en 360° » qui ouvre une fenêtre (pour les listes).
  */
 function car_viewer_html(array $vehicle, bool $inDialog, string $id = ''): string
 {
     $label = car_label($vehicle) . (($vehicle['color_name'] ?? '') !== '' ? ' · ' . $vehicle['color_name'] : '');
-    $hex = preg_match('/\A#[0-9a-f]{6}\z/iD', (string)($vehicle['color_hex'] ?? '')) === 1 ? (string)$vehicle['color_hex'] : '#9aa0a6';
     $key = isset($vehicle['catalog_key']) ? (string)$vehicle['catalog_key'] : null;
-    $file = car_model_file($key);
-    $paint = $file !== null ? implode(',', CAR_MODEL_PAINT_MATERIALS[$key] ?? []) : '';
-    $roof = car_catalog_color($key, (string)($vehicle['color_name'] ?? ''))['roof'] ?? null;
-    $viewer = '<div class="synkra-3d car-3d" data-car3d data-style="' . module_h(car_body_style($vehicle)) . '" data-color="' . module_h($hex) . '"'
-        . ($roof !== null ? ' data-roof="' . module_h($roof) . '"' : '')
-        . ($file !== null ? ' data-model="' . module_h(module_url($file)) . '"' . ($paint !== '' ? ' data-paint="' . module_h($paint) . '"' : '') : '')
-        . ' role="img" aria-label="' . module_h('Vue 3D : ' . $label . '. Faites glisser pour tourner autour.') . '"></div>';
-    $note = '<p class="module-hint">' . ($file !== null
-        ? 'Modèle 3D réel, dans la couleur de la voiture que vous louez. Faites glisser pour tourner autour.'
-        : 'Silhouette en 3D du type de voiture, dans la couleur réelle de la voiture louée. Faites glisser pour tourner autour.') . '</p>';
+    $frames = car_spin_frames($vehicle);
+    $model = $frames === [] ? car_model_file($key) : null;
+    $interior = car_interior_file($vehicle);
+    if ($frames === [] && $model === null && $interior === null) return '';
+
+    $panes = '';
+    if ($frames !== []) {
+        $urls = array_map(static fn(string $f): string => module_url($f), $frames);
+        $panes .= '<div class="car-pane" data-car-pane="ext"><div class="car-spin" data-car-spin data-frames="' . module_h(json_encode($urls, JSON_UNESCAPED_SLASHES)) . '"'
+            . ' tabindex="0" role="img" aria-label="' . module_h('Tour à 360° de la ' . $label . ', en vraies photos. Faites glisser ou utilisez les flèches.') . '">'
+            . '<img src="' . module_h($urls[0]) . '" alt="" draggable="false"></div></div>';
+    } elseif ($model !== null) {
+        $hex = preg_match('/\A#[0-9a-f]{6}\z/iD', (string)($vehicle['color_hex'] ?? '')) === 1 ? (string)$vehicle['color_hex'] : '#9aa0a6';
+        $paint = implode(',', CAR_MODEL_PAINT_MATERIALS[$key] ?? []);
+        $panes .= '<div class="car-pane" data-car-pane="ext"><div class="synkra-3d car-3d" data-car3d data-model="' . module_h(module_url($model)) . '" data-color="' . module_h($hex) . '"'
+            . ($paint !== '' ? ' data-paint="' . module_h($paint) . '"' : '')
+            . ' role="img" aria-label="' . module_h('Modèle 3D de la ' . $label . '. Faites glisser pour tourner autour.') . '"></div></div>';
+    }
+    if ($interior !== null) {
+        $panes .= '<div class="car-pane" data-car-pane="int"' . ($panes !== '' ? ' hidden' : '') . '><div class="synkra-3d car-interior" data-panorama data-src="' . module_h(module_url($interior)) . '"'
+            . ' role="img" aria-label="' . module_h('Intérieur de la ' . $label . ' à 360°. Faites glisser pour regarder autour.') . '"></div></div>';
+    }
+    $tabs = '';
+    if (($frames !== [] || $model !== null) && $interior !== null) {
+        $tabs = '<div class="car-view-tabs" role="group" aria-label="Vue">'
+            . '<button type="button" class="module-button module-button-small" data-car-view="ext" aria-pressed="true">Extérieur 360°</button>'
+            . '<button type="button" class="module-button module-button-small module-button-light" data-car-view="int" aria-pressed="false">' . module_icon('car') . 'Entrer dans la voiture</button></div>';
+    }
+    $viewer = '<div class="car-view" data-car-view-root>' . $tabs . $panes . '</div>';
+    $note = '<p class="module-hint">Vraies photos de cette voiture. Faites glisser pour tourner autour, molette ou deux doigts pour zoomer.</p>';
     if (!$inDialog) return $viewer . $note;
     $id = $id !== '' ? $id : 'car3d-' . preg_replace('/[^a-z0-9]/', '', strtolower((string)($vehicle['public_id'] ?? uniqid())));
     return '<button type="button" class="module-button module-button-small module-button-light" data-open-3d="' . module_h($id) . '">'
-        . module_icon('car') . 'Voir en 3D</button>'
+        . module_icon('car') . 'Voir en 360°</button>'
         . '<dialog class="synkra-3d-dialog" id="' . module_h($id) . '" aria-label="' . module_h($label) . '">'
         . '<div class="synkra-3d-dialog-head"><strong>' . module_h($label) . '</strong>'
         . '<button type="button" class="module-button module-button-small module-button-light" data-close-3d>Fermer</button></div>'
@@ -270,7 +360,7 @@ function car_viewer_html(array $vehicle, bool $inDialog, string $id = ''): strin
 /** Feuilles de style et scripts des pages qui montrent une voiture en 3D. */
 const CAR_3D_STYLES = ['css/synkra-3d.css'];
 const CAR_3D_SCRIPTS = ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js',
-    'assets/platform/vendor/three/GLTFLoader.js', 'js/synkra-3d.js', 'js/car-fleet.js'];
+    'assets/platform/vendor/three/GLTFLoader.js', 'js/synkra-3d.js', 'js/car-360.js', 'js/car-fleet.js'];
 
 /**
  * Champs « modèle exact + teinte d'usine » du formulaire de l'agence.
@@ -297,7 +387,7 @@ function car_look_fields_html(array $values, string $prefix): string
     $html .= '<div class="module-row" data-other-model' . ($key === '' ? '' : ' hidden') . '>'
         . '<div><label for="' . $h($prefix) . 'brand">Marque</label><input id="' . $h($prefix) . 'brand" name="brand" maxlength="60" value="' . $h((string)($values['brand'] ?? '')) . '" placeholder="Fiat"></div>'
         . '<div><label for="' . $h($prefix) . 'model">Modèle</label><input id="' . $h($prefix) . 'model" name="model" maxlength="60" value="' . $h((string)($values['model'] ?? '')) . '" placeholder="Tipo"></div>'
-        . '<div><label for="' . $h($prefix) . 'body_style">Silhouette 3D</label><select id="' . $h($prefix) . 'body_style" name="body_style">';
+        . '<div><label for="' . $h($prefix) . 'body_style">Carrosserie</label><select id="' . $h($prefix) . 'body_style" name="body_style">';
     foreach (CAR_BODY_STYLES as $style => $label) {
         $html .= '<option value="' . $h($style) . '"' . (($values['body_style'] ?? 'sedan') === $style ? ' selected' : '') . '>' . $h($label) . '</option>';
     }

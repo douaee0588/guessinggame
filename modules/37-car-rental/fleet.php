@@ -95,6 +95,7 @@ if (!$business): ?>
                 <li><?= module_icon('flame') ?><?= module_h(CAR_FUELS[$car['fuel']]) ?></li>
               </ul>
               <div class="module-spread"><?= car_color_html($car) ?: '<span class="module-meta">Teinte à préciser</span>' ?><?= car_viewer_html($car, true) ?></div>
+              <?= car_media_status_html($car) ?>
               <p class="module-favorite-price"><?= module_h(module_format_money((string)$car['daily_price'], (string)$car['currency'])) ?> <span class="module-meta">/ jour · caution <?= module_h(module_format_money((string)$car['deposit_amount'], (string)$car['currency'])) ?></span></p>
               <?php if ($car['out_until']): ?><p class="module-meta">Retour prévu le <?= module_h(module_format_datetime($car['out_until'], $tz)) ?></p>
               <?php elseif ($car['next_pickup']): ?><p class="module-meta">Prochain départ le <?= module_h(module_format_datetime($car['next_pickup'], $tz)) ?></p><?php endif; ?>

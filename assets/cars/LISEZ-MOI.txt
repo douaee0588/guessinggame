@@ -1,15 +1,16 @@
-Vrais modèles 3D des voitures de location.
+Médias réels des voitures de location (rien n'est dessiné).
 
-Déposez ici le fichier glTF binaire (.glb) d’un modèle du catalogue, nommé avec sa clé :
-  dacia-logan.glb, dacia-duster.glb, tesla-model-3.glb, ford-puma.glb…
-(liste des clés : modules/37-car-rental/car_catalog.php, constante CAR_CATALOG).
-Utilisez uniquement un modèle dont la licence autorise un usage commercial.
-La carrosserie est repeinte automatiquement dans la teinte d’usine de chaque voiture louée.
-Tant qu’un modèle n’a pas de fichier, une silhouette 3D du même type est affichée.
-
-Vraies photos : dossier photos/, un fichier par modèle et par teinte :
-  photos/<clé>--<teinte>.webp   (aussi .jpg, .jpeg, .png)
-  ex. photos/dacia-duster--gris-schiste.webp, photos/toyota-yaris-cross--bronze-toit-noir.webp
+Chaque voiture se nomme <clé du modèle>--<teinte> : par exemple dacia-duster--gris-schiste.
 La teinte s’écrit en minuscules, sans accents, mots séparés par des tirets.
+(Liste des clés : modules/37-car-rental/car_catalog.php, constante CAR_CATALOG.)
+La page Flotte de l’agence affiche, pour chaque voiture, les noms exacts à utiliser.
+
+  photos/<clé>--<teinte>.webp           photo de la voiture (aussi .jpg, .jpeg, .png)
+  360/<clé>--<teinte>/01.jpg … 36.jpg   tour à 360° : 24 à 36 photos prises en tournant autour
+                                        de la voiture, à la même distance et à la même hauteur
+  interieur/<clé>--<teinte>.jpg         intérieur à 360° : photo équirectangulaire (2:1) prise depuis
+                                        le siège conducteur (mode « Panorama 360° » ou caméra 360°)
+  <clé>.glb                             facultatif : vrai modèle 3D, sous licence d’usage commercial
+
 Une photo n’est montrée qu’aux voitures de la même teinte. Utilisez vos propres photos,
 ou des photos dont vous avez le droit d’usage (photos du constructeur : vérifiez ses conditions).

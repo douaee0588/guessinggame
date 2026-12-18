@@ -27,16 +27,25 @@ Une agence de location (type d'entreprise `car_rental`) gère sa flotte ; le cli
 - Le client peut annuler une demande en attente, ou une location confirmée plus de 24 h avant la prise.
 - La plaque d'immatriculation et le permis du client ne sont visibles que par l'agence.
 
-## Modèle exact, teinte d'usine et vue 3D
+## Modèle exact, teinte d'usine et vue à 360° en vraies photos
 
 - L'agence choisit le **modèle exact** dans le catalogue (`car_catalog.php`) et la **teinte réelle** de sa voiture,
   parmi les teintes d'usine de ce modèle (« Orange Arizona », « Bleu Outremer Métallisé »…). Les finitions bicolores
   (« Bronze, toit Noir ») ont un quatrième élément : la couleur du toit.
 - Le client voit la voiture **dans cette teinte, sans pouvoir la changer** : c'est une location, pas un configurateur d'achat.
-- **Vue 3D** (`js/synkra-3d.js`, three.js r128 dans `assets/platform/vendor/three/`) : on tourne à 360° autour de la voiture.
-  - Vrai modèle 3D : déposez `assets/cars/<clé>.glb` (ex. `assets/cars/dacia-duster.glb`), avec une licence d'usage commercial.
-    La carrosserie est repeinte dans la teinte de la voiture louée.
-  - Sans fichier : silhouette 3D du type de voiture (citadine, SUV, 4×4, pick-up…), dans la bonne teinte.
-- **Vraie photo** : `assets/cars/photos/<clé>--<teinte>.webp` (ex. `dacia-duster--gris-schiste.webp`). La photo n'est
-  montrée que pour une voiture de **la même teinte** ; un test vérifie que chaque photo correspond au catalogue.
-- Une voiture hors catalogue reste possible (« Autre modèle… ») : marque, modèle, silhouette et famille de couleur.
+- **Tout est réel, rien n'est dessiné.** Médias d'une voiture, nommés `<clé>--<teinte>` (ex. `dacia-duster--gris-schiste`) :
+
+| Média | Fichier | Ce que voit le client |
+|---|---|---|
+| Photo | `assets/cars/photos/<clé>--<teinte>.webp` | La photo sur la fiche et sur la page de réservation |
+| Tour à 360° | `assets/cars/360/<clé>--<teinte>/01.jpg … 36.jpg` | Bouton « Voir en 360° » : la voiture tourne quand on fait glisser (24 à 36 photos prises en tournant autour, au moins 8) |
+| Intérieur 360° | `assets/cars/interieur/<clé>--<teinte>.jpg` | « Entrer dans la voiture » : photo 360° (équirectangulaire 2:1) prise depuis le siège conducteur |
+
+- À l'ouverture, **animation d'entrée** : la voiture fait un tour complet. « Entrer dans la voiture » zoome dans la voiture
+  puis ouvre l'intérieur. Zoom : boutons + et −, molette, ou deux doigts (`js/car-360.js`).
+- Sans tour en photos, un vrai modèle 3D peut servir : `assets/cars/<clé>.glb` (licence d'usage commercial), repeint
+  dans la teinte de la voiture (`js/synkra-3d.js`, three.js r128 dans `assets/platform/vendor/three/`).
+- Sans aucun média réel, le bouton « Voir en 360° » n'apparaît pas. La page Flotte montre à l'agence ce qui est déposé
+  pour chaque voiture et où déposer le reste.
+- Une photo n'est montrée que pour une voiture de **la même teinte** ; un test vérifie que chaque photo correspond au catalogue.
+- Une voiture hors catalogue reste possible (« Autre modèle… ») : marque, modèle, carrosserie et famille de couleur.
