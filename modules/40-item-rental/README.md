@@ -31,8 +31,8 @@ Deux activités qui louent des articles à la journée :
 
 ## Photos des tenues
 
-- Chaque tenue reçoit la photo de son type dont les mots se retrouvent dans son nom, sa couleur ou sa description (`OUTFIT_PHOTOS`). Exemples : un caftan « Vert d’eau » ou « Bordeaux », une takchita « émeraude » ou « velours », une djellaba « Gris (homme) », une tenue de mariée « fassia » ou « amazighe », une parure « or ».
+- Chaque tenue reçoit la photo de son type dont les mots se retrouvent dans son nom, sa couleur ou sa description (`OUTFIT_PHOTOS`). Exemples : un caftan « Vert d’eau » ou « Bordeaux », une takchita « émeraude » ou « velours », une djellaba « Gris (homme) » ou un « duo » homme et femme, une tenue de mariée « fassia » ou « amazighe », une parure « or ».
 - Une tenue sans photo qui lui correspond garde son icône : on ne montre jamais une autre couleur à la place de la vraie.
-- Les tenues sont détourées sur un fond clair. Les tenues de mariée gardent leur fond.
-- Aucun visage : les photos sont coupées sous le menton. Pas de filigrane ni de nom de boutique.
+- Les tenues sont détourées sur un fond clair, photo entière. Deux tenues de mariée (voile doré, velours vert) gardent leur fond : le détourage n'y est pas propre.
+- Pas de filigrane ni de nom de boutique sur les photos.
 - Côté client, les articles sont rangés par type (caftans, takchitas, djellabas, parures), chacun avec une courte présentation.

@@ -12,19 +12,20 @@ declare(strict_types=1);
 
 /**
  * slug => [type d'article, motif (sur le texte sans accents, en minuscules), affichage].
- * Affichage : « contain » pour une tenue détourée, « cover » pour une photo avec son fond.
+ * Affichage : « contain » pour une tenue détourée, « cover » pour une photo gardée avec son fond.
  * L'ordre compte : la première photo qui convient est prise (les tenues de mariée et les djellabas
  * d'homme passent avant les autres).
  */
 const OUTFIT_PHOTOS = [
-    'mariee-fassia' => ['takchita', '/fassia|lebsa/', 'cover'],
-    'mariee-amazighe' => ['takchita', '/amazigh|berbere/', 'cover'],
+    'mariee-fassia' => ['takchita', '/fassia|lebsa/', 'contain'],
+    'mariee-amazighe' => ['takchita', '/amazigh|berbere/', 'contain'],
     'mariee-voile-dore' => ['takchita', '/voile/', 'cover'],
     'mariee-velours-vert' => ['takchita', '/mariee/', 'cover'],
     'takchita-velours-vert' => ['takchita', '/sapin|vert fonce|velours/', 'contain'],
     'takchita-emeraude' => ['takchita', '/emeraude|vert/', 'contain'],
     'caftan-vert-eau' => ['caftan', '/vert d eau|menthe|amande|vert clair/', 'contain'],
     'caftan-bordeaux' => ['caftan', '/bordeaux|grenat/', 'contain'],
+    'djellaba-duo' => ['djellaba', '/\b(duo|couple)\b/', 'contain'],
     'djellaba-homme-gris' => ['djellaba', '/^(?=.*\bhomme\b)(?=.*\bgris\b)/', 'contain'],
     'djellaba-homme-anthracite' => ['djellaba', '/^(?=.*\bhomme\b)(?=.*\b(anthracite|noir|noire)\b)/', 'contain'],
     'djellaba-creme' => ['djellaba', '/^(?!.*\bhomme\b).*\b(creme|beige|ivoire)\b/', 'contain'],
