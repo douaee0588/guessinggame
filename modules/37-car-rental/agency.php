@@ -19,24 +19,35 @@ if (!$agency || $vehicles === []) {
         [['label' => 'Voir les agences', 'href' => 'agencies.php']]);
 }
 
+$ages = [];
+foreach ($vehicles as $car) $ages[car_age($car)] = ($ages[car_age($car)] ?? 0) + 1;
+$age = module_choice($_GET, 'age', array_keys(CAR_AGES), '');
+if (!isset($ages[$age])) $age = '';
+$inAge = $age === '' ? $vehicles : array_values(array_filter($vehicles, static fn(array $car): bool => car_age($car) === $age));
 $brands = [];
-foreach ($vehicles as $car) $brands[(string)$car['brand']] = ($brands[(string)$car['brand']] ?? 0) + 1;
+foreach ($inAge as $car) $brands[(string)$car['brand']] = ($brands[(string)$car['brand']] ?? 0) + 1;
 ksort($brands, SORT_NATURAL | SORT_FLAG_CASE);
 $brand = (string)(module_input($_GET, 'brand') ?? '');
 if (!isset($brands[$brand])) $brand = '';
-$shown = $brand === '' ? $vehicles : array_values(array_filter($vehicles, static fn(array $car): bool => (string)$car['brand'] === $brand));
+$shown = $brand === '' ? $inAge : array_values(array_filter($inAge, static fn(array $car): bool => (string)$car['brand'] === $brand));
 
-$base = ['agency' => $agency['public_id']];
-$tabs = ['' => 'Toutes les marques (' . count($vehicles) . ')'];
+$base = array_filter(['agency' => $agency['public_id'], 'age' => $age], 'strlen');
+$tabs = ['' => 'Toutes les marques (' . count($inAge) . ')'];
+$ageTabs = ['' => 'Toutes (' . count($vehicles) . ')'];
+foreach (CAR_AGES as $key => $label) if (isset($ages[$key])) $ageTabs[$key] = $label . ' (' . $ages[$key] . ')';
 foreach ($brands as $name => $count) $tabs[$name] = $name . ' (' . $count . ')';
 
 module_page_start($brand === '' ? (string)$agency['display_name'] : $brand . ' chez ' . $agency['display_name'], [
     'area' => 'client', 'icon' => 'car', 'styles' => CAR_3D_STYLES, 'scripts' => CAR_3D_SCRIPTS,
     'eyebrow' => 'Agence de location' . ($agency['city'] ? ' · ' . $agency['city'] : ''),
-    'subtitle' => count($vehicles) . ' voiture(s) de ' . count($brands) . ' marque(s). Choisissez une marque pour voir ses modèles.',
+    'subtitle' => count($inAge) . ' ' . ($age === 'classic' ? 'voiture(s) ancienne(s)' : ($age === 'recent' ? 'voiture(s) récente(s)' : 'voiture(s)')) . ' de ' . count($brands) . ' marque(s). Choisissez une marque pour voir ses modèles.',
     'back' => ['Toutes les agences', 'agencies.php'],
 ]);
 ?>
+<?php if (count($ageTabs) > 2): ?>
+  <?= module_segmented($ageTabs, $age, static fn(string $key): string => 'agency.php?' . http_build_query(array_filter(['agency' => $agency['public_id'], 'age' => $key], 'strlen')), 'Type de voiture') ?>
+  <div class="car-tabs-gap"></div>
+<?php endif; ?>
 <?= module_segmented($tabs, $brand, static fn(string $key): string => 'agency.php?' . http_build_query($key === '' ? $base : $base + ['brand' => $key]), 'Marques') ?>
 
 <?php if ($brand !== ''): ?>
@@ -55,7 +66,7 @@ module_page_start($brand === '' ? (string)$agency['display_name'] : $brand . ' c
 <?php else: ?><div class="module-favorite-art" aria-hidden="true"><?= module_icon('car') ?><span class="module-art-label"><?= module_h(CAR_CATEGORIES[$car['category']] ?? '') ?></span><i></i><i></i></div><?php endif; ?>
       <div class="module-favorite-body">
         <h2><?= module_h(car_label($car)) ?><?= $car['model_year'] ? ' <span class="module-meta">' . (int)$car['model_year'] . '</span>' : '' ?></h2>
-        <p class="module-meta"><?= module_h(CAR_CATEGORIES[$car['category']] ?? '') ?> · <?= module_h((string)($car['city'] ?? $agency['city'] ?? '')) ?></p>
+        <p class="module-meta"><?= module_h(CAR_CATEGORIES[$car['category']] ?? '') ?><?= car_age($car) === 'classic' && $car['model_year'] ? ' de ' . (int)$car['model_year'] : '' ?> · <?= module_h((string)($car['city'] ?? $agency['city'] ?? '')) ?></p>
         <div class="module-spread"><?= car_color_html($car) ?><?= car_viewer_html($car, true) ?></div>
         <ul class="module-specs">
           <li><?= module_icon('users') ?><?= (int)$car['seats'] ?> places</li>

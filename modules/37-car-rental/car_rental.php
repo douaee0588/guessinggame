@@ -19,7 +19,16 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/car_catalog.php';
 
-const CAR_CATEGORIES = ['city' => 'Citadine', 'sedan' => 'Berline', 'suv' => 'SUV', '4x4' => '4×4', 'van' => 'Monospace', 'luxury' => 'Luxe', 'utility' => 'Utilitaire'];
+const CAR_CATEGORIES = ['city' => 'Citadine', 'sedan' => 'Berline', 'suv' => 'SUV', '4x4' => '4×4', 'van' => 'Monospace', 'luxury' => 'Luxe', 'utility' => 'Utilitaire', 'classic' => 'Voiture ancienne'];
+
+/** Deux familles présentées au client : voitures récentes et voitures anciennes de collection. */
+const CAR_AGES = ['recent' => 'Voitures récentes', 'classic' => 'Voitures anciennes'];
+
+/** recent | classic */
+function car_age(array $vehicle): string
+{
+    return (string)($vehicle['category'] ?? '') === 'classic' ? 'classic' : 'recent';
+}
 const CAR_TRANSMISSIONS = ['manual' => 'Manuelle', 'automatic' => 'Automatique'];
 const CAR_FUELS = ['petrol' => 'Essence', 'diesel' => 'Diesel', 'hybrid' => 'Hybride', 'electric' => 'Électrique'];
 const CAR_VEHICLE_STATUS = ['available' => 'Disponible', 'maintenance' => 'En entretien', 'retired' => 'Retirée'];
@@ -325,7 +334,7 @@ function car_public_vehicle(PDO $db, string $publicId, bool $lock = false): ?arr
  * Agences publiques qui ont au moins une voiture disponible, avec leurs marques.
  * @return list<array{public_id:string,display_name:string,city:string,cars:int,brands:array<string,int>,min_price:string,currency:string,cover:?array}>
  */
-function car_agencies(PDO $db, string $city = ''): array
+function car_agencies(PDO $db, string $city = '', string $age = ''): array
 {
     $sql = "SELECT b.public_id AS business_public_id, b.display_name, b.city AS business_city,
             v.public_id, v.brand, v.model, v.model_year, v.catalog_key, v.body_style, v.color_name, v.color_hex, v.category, v.daily_price, v.currency
@@ -333,6 +342,8 @@ function car_agencies(PDO $db, string $city = ''): array
         WHERE v.status = 'available' AND b.verification_status = 'approved' AND b.operational_status = 'active'";
     $params = [];
     if ($city !== '') { $sql .= ' AND COALESCE(v.city, b.city) LIKE ?'; $params[] = '%' . addcslashes($city, '%_\\') . '%'; }
+    if ($age === 'classic') $sql .= " AND v.category = 'classic'";
+    elseif ($age === 'recent') $sql .= " AND v.category <> 'classic'";
     $sql .= ' ORDER BY b.display_name, v.daily_price, v.brand LIMIT 2000';
     $query = $db->prepare($sql);
     $query->execute($params);

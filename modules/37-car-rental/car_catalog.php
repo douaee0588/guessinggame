@@ -38,6 +38,8 @@ const CAR_BRAND_INFO = [
     'Land Rover' => 'Marque britannique de SUV haut de gamme. Le confort d’une berline de luxe et une vraie capacité tout-terrain.',
     'Tesla' => 'Constructeur américain de voitures 100 % électriques. Silencieuses, rapides, avec un grand écran central.',
     'Mercedes-Benz' => 'Constructeur allemand de voitures haut de gamme. Confort, sécurité et prestige pour les rendez-vous d’affaires.',
+    'Citroën' => 'Constructeur français. Sa 2CV, produite de 1948 à 1990, reste l’une des voitures anciennes les plus aimées : simple, joyeuse et décapotable grâce à son toit en toile.',
+    'Cadillac' => 'Constructeur américain de voitures de luxe. Ses grandes Eldorado des années 1950 à 1970 sont des voitures de mariage et de cérémonie très recherchées.',
 ];
 
 /** Types de carrosserie (voitures hors catalogue). */
@@ -65,6 +67,13 @@ const CAR_PALETTE_PEUGEOT = [
 const CAR_PALETTE_TESLA = [
     ['Blanc Nacré Multicouche', '#eceeec', 'white'], ['Quicksilver', '#a9acae', 'silver'], ['Gris Stealth', '#3b3e42', 'grey'],
     ['Noir Diamant', '#0e0f11', 'black'], ['Bleu Outremer Métallisé', '#1f3c6e', 'blue'], ['Rouge Ultra Red', '#a3101c', 'red'],
+];
+
+/** Voitures anciennes : souvent repeintes, la couleur est donc décrite simplement. */
+const CAR_PALETTE_CLASSIC = [
+    ['Blanc', '#eeeeec', 'white'], ['Crème', '#e9dfc4', 'beige'], ['Noir', '#16171a', 'black'], ['Rouge', '#a3121c', 'red'],
+    ['Bleu ciel', '#7fb0d6', 'blue'], ['Bleu marine', '#1f2f55', 'blue'], ['Vert d’eau', '#9cc7b1', 'green'],
+    ['Vert anglais', '#28392f', 'green'], ['Jaune', '#e8b51f', 'yellow'], ['Beige sable', '#cdbb98', 'beige'],
 ];
 
 /**
@@ -140,7 +149,14 @@ const CAR_CATALOG = [
     'tesla-model-y' => ['Tesla', 'Model Y', 'suv', 'luxury', 5, 'electric', 'automatic', CAR_PALETTE_TESLA],
     'mercedes-classe-c' => ['Mercedes-Benz', 'Classe C', 'sedan', 'luxury', 5, 'diesel', 'automatic',
         [['Blanc Polaire', '#f2f2f1', 'white'], ['Argent Iridium', '#a7a9ab', 'silver'], ['Gris Graphite', '#4d5154', 'grey'],
-         ['Noir Obsidienne', '#141517', 'black'], ['Bleu Spectral', '#1e3a69', 'blue']]],
+         ['Noir Obsidienne', '#141517', 'black'], ['Bleu Spectral', '#1e3a69', 'blue']]],    // Voitures anciennes, de collection : mariages, tournages, séances photo, balades
+    'renault-4l' => ['Renault', '4L', 'hatch', 'classic', 4, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'citroen-2cv' => ['Citroën', '2CV', 'hatch', 'classic', 4, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'volkswagen-coccinelle' => ['Volkswagen', 'Coccinelle', 'mini', 'classic', 4, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'mercedes-240d' => ['Mercedes-Benz', '240 D', 'sedan', 'classic', 5, 'diesel', 'manual', CAR_PALETTE_CLASSIC],
+    'mercedes-280sl' => ['Mercedes-Benz', '280 SL Pagode', 'sedan', 'classic', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'cadillac-eldorado' => ['Cadillac', 'Eldorado', 'sedan', 'classic', 5, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'land-rover-series-iii' => ['Land Rover', 'Series III', 'offroad', 'classic', 7, 'diesel', 'manual', CAR_PALETTE_CLASSIC],
 ];
 
 /** Noms des matériaux de carrosserie d'un fichier .glb, quand ils ne contiennent pas « paint » ou « body ». */
