@@ -61,19 +61,26 @@ INSERT IGNORE INTO resources (public_id, business_id, slug, resource_type, name,
       'assets/images/library.jpg', 'Marrakech', 'MA', 'Derb Sidi Bouloukat, Medina', 1, 70.00, 'day', 'MAD', 'active'),
   ('c0000000-0000-4000-8000-000000000003', 1, 'atlas-boardroom', 'meeting', 'Atlas Boardroom',
       'Twelve seats, a 4K screen and a whiteboard wall for decisive meetings.',
-      'assets/images/boardroom.jpg', 'Casablanca', 'MA', '12 Boulevard de la Corniche', 12, 250.00, 'hour', 'MAD', 'active'),
+      'assets/images/salle-ecran-conference.jpg', 'Casablanca', 'MA', '12 Boulevard de la Corniche', 12, 250.00, 'hour', 'MAD', 'active'),
   ('c0000000-0000-4000-8000-000000000004', 1, 'zellige-executive-room', 'meeting', 'Zellige Executive Room',
       'An elegant room for six, framed by hand-cut zellige, ideal for client meetings.',
-      'assets/images/executive-room.jpg', 'Casablanca', 'MA', '12 Boulevard de la Corniche', 6, 180.00, 'hour', 'MAD', 'active'),
+      'assets/images/salle-direction-vue.jpg', 'Casablanca', 'MA', '12 Boulevard de la Corniche', 6, 180.00, 'hour', 'MAD', 'active'),
   ('c0000000-0000-4000-8000-000000000005', 1, 'riad-huddle-room', 'meeting', 'Riad Huddle Room',
       'A cosy room for four around a fountain courtyard — perfect for quick syncs.',
-      'assets/images/huddle-room.jpg', 'Marrakech', 'MA', 'Derb Sidi Bouloukat, Medina', 4, 120.00, 'hour', 'MAD', 'active'),
+      'assets/images/salle-reunion-lumineuse.jpg', 'Marrakech', 'MA', 'Derb Sidi Bouloukat, Medina', 4, 120.00, 'hour', 'MAD', 'active'),
   ('c0000000-0000-4000-8000-000000000006', 2, 'agdal-creative-studio', 'coworking', 'Agdal Creative Studio',
       'Large tables, natural light and a moodboard wall for designers and makers.',
-      'assets/images/creative.jpg', 'Rabat', 'MA', '7 Avenue de France, Agdal', 1, 80.00, 'day', 'MAD', 'active'),
+      'assets/images/salle-formation-informatique.jpg', 'Rabat', 'MA', '7 Avenue de France, Agdal', 1, 80.00, 'day', 'MAD', 'active'),
   ('c0000000-0000-4000-8000-000000000007', 2, 'agdal-boardroom', 'meeting', 'Agdal Boardroom',
       'A boardroom for eight with a view over the Agdal avenues.',
-      'assets/images/boardroom.jpg', 'Rabat', 'MA', '7 Avenue de France, Agdal', 8, 200.00, 'hour', 'MAD', 'active');
+      'assets/images/salle-conseil-bois.jpg', 'Rabat', 'MA', '7 Avenue de France, Agdal', 8, 200.00, 'hour', 'MAD', 'active');
+
+-- Photos des salles (pour une base de démonstration déjà installée avec les anciennes images).
+UPDATE resources SET cover_image_path='assets/images/salle-ecran-conference.jpg' WHERE public_id='c0000000-0000-4000-8000-000000000003' AND cover_image_path='assets/images/boardroom.jpg';
+UPDATE resources SET cover_image_path='assets/images/salle-direction-vue.jpg' WHERE public_id='c0000000-0000-4000-8000-000000000004' AND cover_image_path='assets/images/executive-room.jpg';
+UPDATE resources SET cover_image_path='assets/images/salle-reunion-lumineuse.jpg' WHERE public_id='c0000000-0000-4000-8000-000000000005' AND cover_image_path='assets/images/huddle-room.jpg';
+UPDATE resources SET cover_image_path='assets/images/salle-formation-informatique.jpg' WHERE public_id='c0000000-0000-4000-8000-000000000006' AND cover_image_path='assets/images/creative.jpg';
+UPDATE resources SET cover_image_path='assets/images/salle-conseil-bois.jpg' WHERE public_id='c0000000-0000-4000-8000-000000000007' AND cover_image_path='assets/images/boardroom.jpg';
 
 INSERT IGNORE INTO business_site_settings (business_id, settings_json) VALUES
   (1, '{"business_name":"SYNKRA Workspaces","tagline":"Workspaces with Moroccan soul","logo":"ribbon","hero":{"headline":"Work beautifully, anywhere in Morocco.","description":"Coworking desks and meeting rooms in Casablanca and Marrakech — book by the hour or by the day, confirmed by our hosts within 24 hours.","cta":"Explore spaces","image":"hero-morocco"},"palette":{"primary":"#1f3a5f","secondary":"#d9a441","background":"#f8f5ef","text":"#29231f","accent":"#8c72c6"},"theme":"modern","font_pair":"playfair-dm","layout":{"navigation":"split","density":"comfortable","card_style":"image","footer":"dark","show_resources":true,"show_about":true,"show_contact":true}}'),
