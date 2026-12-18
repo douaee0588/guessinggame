@@ -195,9 +195,9 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>" /><title><?= $mode === 'signup' ? 'Create account' : 'Sign in' ?> | SYNKRA</title>
-    <link rel="stylesheet" href="css/style.css?v=chaouen2" />
+    <link rel="stylesheet" href="css/style.css?v=chaouen3" />
     <?php if ($platformTheme): ?>
-      <link rel="stylesheet" href="css/platform-auth.css?v=chaouen2" />
+      <link rel="stylesheet" href="css/platform-auth.css?v=chaouen3" />
       <script src="assets/platform/vendor/gsap.min.js?v=52116"></script>
     <?php else: ?>
       <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -207,7 +207,7 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
     <script>window.synkraTurnstileReady = function () { document.dispatchEvent(new Event('synkra:turnstile-ready')); };</script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=synkraTurnstileReady&amp;render=explicit" async defer></script>
   <?php endif; ?>
-  <link rel="stylesheet" href="css/loading.css?v=chaouen2">
+  <link rel="stylesheet" href="css/loading.css?v=chaouen3">
 </head>
   <body class="auth-page<?= $platformTheme ? ' platform-auth-page' : '' ?>" data-mode="<?= auth_h($mode) ?>">
     <?php if ($platformTheme): ?>

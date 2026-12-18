@@ -89,14 +89,14 @@ if (!$isPrivatePreview && !headers_sent()) {
   <?php if ($isPrivatePreview): ?><meta name="robots" content="noindex,nofollow,noarchive"><?php endif; ?>
   <meta property="og:title" content="<?= auth_h($name) ?>"><meta property="og:description" content="<?= auth_h((string)$settings['tagline']) ?>">
   <link rel="stylesheet" href="css/business-site-template.css?v=1">
-  <link rel="stylesheet" href="css/moroccan-gate.css?v=chaouen2">
+  <link rel="stylesheet" href="css/moroccan-gate.css?v=chaouen3">
   <script src="js/moroccan-gate.js?v=1"></script>
   <script defer src="js/business-site.js?v=1"></script>
   <?php if (array_filter(array_column($resources, 'preview_panorama'))): ?>
-  <link rel="stylesheet" href="css/synkra-3d.css?v=chaouen2">
+  <link rel="stylesheet" href="css/synkra-3d.css?v=chaouen3">
   <script defer src="assets/platform/vendor/three/three.min.js"></script>
   <script defer src="assets/platform/vendor/three/OrbitControls.js"></script>
-  <script defer src="js/synkra-3d.js?v=1"></script>
+  <script defer src="js/synkra-3d.js?v=chaouen3"></script>
   <?php endif; ?>
 </head>
 <body class="<?= auth_h($bodyClasses) ?>" style="<?= auth_h($cssVars) ?>">
@@ -171,12 +171,12 @@ if (!$isPrivatePreview && !headers_sent()) {
         <div class="site-card-media">
           <?php if ($image): ?><img src="<?= auth_h($image) ?>" alt="<?= auth_h((string)$resource['name']) ?>" loading="lazy"><?php else: ?><div class="site-card-placeholder" aria-hidden="true"><?= auth_h(mb_strtoupper(mb_substr((string)$resource['name'], 0, 1))) ?></div><?php endif; ?>
           <span class="site-card-tag"><?= $type === 'meeting' ? 'Meeting room' : 'Coworking' ?></span>
-          <?php if (!empty($resource['preview_panorama'])): $tourId = 'tour-' . (int)$index; ?>
-          <button type="button" class="site-button site-button-small site-tour-button" data-open-3d="<?= $tourId ?>">Visite 360°</button>
-          <dialog class="synkra-3d-dialog" id="<?= $tourId ?>" aria-label="<?= auth_h('Visite 360° : ' . (string)$resource['name']) ?>">
-            <div class="synkra-3d-dialog-head"><strong><?= auth_h((string)$resource['name']) ?> · visite 360°</strong><button type="button" class="site-button site-button-small" data-close-3d>Fermer</button></div>
-            <div class="synkra-3d" data-panorama data-src="<?= auth_h((string)$resource['preview_panorama']) ?>" role="img" aria-label="<?= auth_h('Photo 360° de ' . (string)$resource['name'] . '. Faites glisser pour regarder tout autour.') ?>"></div>
-            <p class="synkra-3d-hint">Faites glisser pour regarder tout autour de la salle ; zoom avec + et −, la molette ou deux doigts.</p>
+          <?php if (!empty($resource['preview_panorama'])): $tourId = 'tour-' . (int)$index; $tourFull = synkra_panorama_is_full((string)$resource['preview_panorama']); $tourName = $tourFull ? 'Visite 360°' : 'Visite immersive'; ?>
+          <button type="button" class="site-button site-button-small site-tour-button" data-open-3d="<?= $tourId ?>"><?= $tourName ?></button>
+          <dialog class="synkra-3d-dialog" id="<?= $tourId ?>" aria-label="<?= auth_h($tourName . ' : ' . (string)$resource['name']) ?>">
+            <div class="synkra-3d-dialog-head"><strong><?= auth_h((string)$resource['name']) ?> · <?= mb_strtolower($tourName) ?></strong><button type="button" class="site-button site-button-small" data-close-3d>Fermer</button></div>
+            <div class="synkra-3d" data-panorama data-src="<?= auth_h((string)$resource['preview_panorama']) ?>" role="img" aria-label="<?= auth_h(($tourFull ? 'Photo 360° de ' : 'Photo de ') . (string)$resource['name'] . '. Faites glisser pour regarder autour.') ?>"></div>
+            <p class="synkra-3d-hint"><?= $tourFull ? 'Faites glisser pour regarder tout autour de la salle' : 'Vraie photo de la salle : faites glisser pour regarder de gauche à droite' ?> ; zoom avec + et −, la molette ou deux doigts.</p>
           </dialog>
           <?php endif; ?>
         </div>

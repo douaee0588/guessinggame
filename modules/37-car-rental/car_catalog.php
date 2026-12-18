@@ -358,9 +358,9 @@ function car_viewer_html(array $vehicle, bool $inDialog, string $id = ''): strin
 }
 
 /** Feuilles de style et scripts des pages qui montrent une voiture en 3D. */
-const CAR_3D_STYLES = ['css/synkra-3d.css?v=chaouen2'];
+const CAR_3D_STYLES = ['css/synkra-3d.css?v=chaouen3'];
 const CAR_3D_SCRIPTS = ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js',
-    'assets/platform/vendor/three/GLTFLoader.js', 'js/synkra-3d.js', 'js/car-360.js', 'js/car-fleet.js'];
+    'assets/platform/vendor/three/GLTFLoader.js', 'js/synkra-3d.js?v=chaouen3', 'js/car-360.js?v=chaouen3', 'js/car-fleet.js?v=chaouen3'];
 
 /**
  * Champs « modèle exact + teinte d'usine » du formulaire de l'agence.

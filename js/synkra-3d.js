@@ -214,9 +214,22 @@
     v.controls.autoRotate = !reduceMotion;
     v.controls.autoRotateSpeed = 0.4;
     v.controls.addEventListener('start', function () { v.controls.autoRotate = false; });
+    // Vraie photo 360° (2:1) : sphère complète. Photo ordinaire : « visite immersive » sur l'arc
+    // de vue réel de la photo, sans jamais sortir de l'image.
+    var partial = null; // { hf, vf } en radians quand la photo n'est pas une 360°
+    var fovMax = 95, fovMin = 30;
+    function clampView() {
+      if (!partial) return;
+      var vfov = T.MathUtils.degToRad(v.camera.fov);
+      var hfov = 2 * Math.atan(Math.tan(vfov / 2) * v.camera.aspect);
+      var az = Math.max(0, (partial.hf - hfov) / 2), pol = Math.max(0, (partial.vf - vfov) / 2);
+      v.controls.minAzimuthAngle = -az; v.controls.maxAzimuthAngle = az;
+      v.controls.minPolarAngle = Math.PI / 2 - pol; v.controls.maxPolarAngle = Math.PI / 2 + pol;
+    }
     function zoomTo(fov) {
-      v.camera.fov = Math.min(95, Math.max(30, fov));
+      v.camera.fov = Math.min(fovMax, Math.max(fovMin, fov));
       v.camera.updateProjectionMatrix();
+      clampView();
     }
     var canvas = v.renderer.domElement;
     canvas.addEventListener('wheel', function (e) { e.preventDefault(); zoomTo(v.camera.fov + e.deltaY * 0.04); }, { passive: false });
@@ -230,13 +243,32 @@
     }, { passive: false });
     canvas.addEventListener('touchend', function () { pinch = null; });
     host.appendChild(zoomButtons(function (dir) { v.controls.autoRotate = false; zoomTo(v.camera.fov - dir * 12); }));
-    var geo = new T.SphereGeometry(50, 64, 40);
-    geo.scale(-1, 1, 1);
+    if (window.ResizeObserver) new ResizeObserver(clampView).observe(host);
     new T.TextureLoader().load(host.dataset.src, function (tex) {
       tex.encoding = T.sRGBEncoding;
+      var ratio = tex.image.width / tex.image.height, geo;
+      if (ratio >= 1.9) {
+        geo = new T.SphereGeometry(50, 64, 40);
+      } else {
+        // Une photo d'appareil couvre environ 100° en largeur ; la hauteur suit les proportions.
+        var hf = T.MathUtils.degToRad(100), vf = Math.min(Math.PI * 0.9, hf / ratio);
+        partial = { hf: hf, vf: vf };
+        geo = new T.SphereGeometry(50, 64, 40, Math.PI * 1.5 - hf / 2, hf, (Math.PI - vf) / 2, vf);
+        fovMax = T.MathUtils.radToDeg(vf) * 0.98; fovMin = 25;
+        host.classList.add('is-partial');
+        // Balayage doux de gauche à droite, au lieu de tourner sur 360°
+        v.controls.autoRotateSpeed = 0.5;
+        v.controls.addEventListener('change', function () {
+          var a = v.controls.getAzimuthalAngle();
+          if (a >= v.controls.maxAzimuthAngle - 0.002) v.controls.autoRotateSpeed = Math.abs(v.controls.autoRotateSpeed);
+          else if (a <= v.controls.minAzimuthAngle + 0.002) v.controls.autoRotateSpeed = -Math.abs(v.controls.autoRotateSpeed);
+        });
+        zoomTo(Math.min(75, fovMax * 0.92));
+      }
+      geo.scale(-1, 1, 1);
       v.scene.add(new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex })));
       host.classList.add('is-loaded');
-    }, undefined, function () { fail(host, 'La photo 360° de cette salle n’a pas pu être chargée.'); });
+    }, undefined, function () { fail(host, 'La photo de cette salle n’a pas pu être chargée.'); });
   }
 
   function init(host) {

@@ -60,11 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>">
-  <title>Forgot password | SYNKRA</title><link rel="stylesheet" href="css/style.css?v=chaouen2">
-  <?php if ($platformTheme): ?><link rel="stylesheet" href="css/platform-auth.css?v=chaouen2"><script src="assets/platform/vendor/gsap.min.js?v=52116"></script><?php else: ?>
+  <title>Forgot password | SYNKRA</title><link rel="stylesheet" href="css/style.css?v=chaouen3">
+  <?php if ($platformTheme): ?><link rel="stylesheet" href="css/platform-auth.css?v=chaouen3"><script src="assets/platform/vendor/gsap.min.js?v=52116"></script><?php else: ?>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet"><?php endif; ?>
-  <link rel="stylesheet" href="css/loading.css?v=chaouen2">
+  <link rel="stylesheet" href="css/loading.css?v=chaouen3">
 </head>
 <body class="auth-page<?= $platformTheme ? ' platform-auth-page' : '' ?>">
   <?php if ($platformTheme): ?>

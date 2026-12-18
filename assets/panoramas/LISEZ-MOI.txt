@@ -1,6 +1,12 @@
-Photos 360° des salles (visite virtuelle).
+Photos pour la visite des salles.
 
-Déposez ici une photo équirectangulaire (rapport 2:1, par exemple 6000 x 3000 px, en JPEG)
-prise avec une caméra 360° ou le mode « photo sphère / panorama 360° » d’un téléphone.
-Le propriétaire la choisit ensuite pour sa salle dans « Spaces » (business-resources.php) :
-les clients voient le bouton « Visite 360° » sur la carte de la salle.
+1. Vraie visite à 360° (recommandé) : déposez ici une photo équirectangulaire (rapport 2:1,
+   par exemple 6000 x 3000 px, en JPEG) prise avec une caméra 360° ou le mode « Panorama 360° »
+   / « photo sphère » d’un téléphone (par exemple l’application Google Street View), depuis le
+   milieu de la salle. Le client regarde tout autour : bouton « Visite 360° ».
+2. Photo ordinaire de la salle : elle est montrée en « Visite immersive ». Le client regarde de
+   gauche à droite dans la photo et zoome, sans jamais sortir de l’image.
+
+Le propriétaire choisit ensuite la photo de sa salle dans « Spaces » (business-resources.php).
+Photos déjà présentes : salle-conseil-ovale.jpg, salle-reunion-ecran.jpg,
+salle-reunion-vue-collines.jpg (photos ordinaires : visite immersive).

@@ -2,7 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Visites 360° des salles : photos équirectangulaires (rapport 2:1) déposées dans assets/panoramas.
+ * Visites des salles : photos déposées dans assets/panoramas.
+ *  - vraie photo 360° (équirectangulaire, rapport 2:1) : visite à 360°, on regarde tout autour ;
+ *  - photo ordinaire : visite immersive, on regarde de gauche à droite dans la photo et on zoome.
  * Comme pour les photos de couverture, aucun envoi direct de fichier : le propriétaire choisit
  * une photo déjà présente dans ce dossier.
  */
@@ -26,4 +28,11 @@ function synkra_panorama_files(): array
         if (synkra_panorama_path($path) !== null) $files[] = $path;
     }
     return $files;
+}
+
+/** Vraie photo 360° (rapport largeur/hauteur proche de 2:1) ? Sinon, c'est une photo ordinaire. */
+function synkra_panorama_is_full(string $path): bool
+{
+    $size = @getimagesize(SYNKRA_PROJECT_ROOT . '/' . $path);
+    return is_array($size) && $size[1] > 0 && $size[0] / $size[1] >= 1.9;
 }
