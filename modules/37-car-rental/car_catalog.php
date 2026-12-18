@@ -29,7 +29,7 @@ declare(strict_types=1);
 const CAR_BRAND_INFO = [
     'Dacia' => 'Marque roumaine du groupe Renault, fabriquée au Maroc à Tanger et à Casablanca. Des voitures simples, robustes et économiques, faciles à entretenir partout dans le pays.',
     'Renault' => 'Constructeur français, présent au Maroc depuis des décennies avec ses usines de Tanger et de Casablanca. Des citadines pratiques et des utilitaires spacieux.',
-    'Peugeot' => 'Constructeur français du groupe Stellantis, qui produit aussi au Maroc, à Kénitra. Confort de suspension et bonne tenue de route, en ville comme sur autoroute.',
+    'Peugeot' => 'Constructeur français du groupe Stellantis, qui produit aussi au Maroc, à Kénitra. Confort de suspension et bonne tenue de route, en ville comme sur autoroute. Sa 404 des années 1960 a longtemps roulé sur les routes marocaines.',
     'Hyundai' => 'Constructeur sud-coréen. Des voitures bien équipées, de la petite citadine au SUV familial.',
     'Kia' => 'Constructeur sud-coréen. Des petites voitures maniables, faciles à garer en médina et en centre-ville.',
     'Volkswagen' => 'Constructeur allemand. Finition soignée et conduite agréable, pour la ville comme pour les longs trajets.',
@@ -37,7 +37,7 @@ const CAR_BRAND_INFO = [
     'Toyota' => 'Constructeur japonais réputé pour sa fiabilité. Des 4×4 Land Cruiser et Hilux pour le désert et la montagne, et des hybrides sobres pour la ville.',
     'Land Rover' => 'Marque britannique de SUV haut de gamme. Le confort d’une berline de luxe et une vraie capacité tout-terrain.',
     'Tesla' => 'Constructeur américain de voitures 100 % électriques. Silencieuses, rapides, avec un grand écran central.',
-    'Mercedes-Benz' => 'Constructeur allemand de voitures haut de gamme. Confort, sécurité et prestige pour les rendez-vous d’affaires.',
+    'Mercedes-Benz' => 'Constructeur allemand de voitures haut de gamme. Confort, sécurité et prestige pour les rendez-vous d’affaires. Parmi ses anciennes, la 300 SL des années 1950 et ses portes « papillon » qui s’ouvrent vers le haut.',
     'Citroën' => 'Constructeur français. Sa 2CV, produite de 1948 à 1990, reste l’une des voitures anciennes les plus aimées : simple, joyeuse et décapotable grâce à son toit en toile.',
     'Cadillac' => 'Constructeur américain de voitures de luxe. Ses grandes Eldorado des années 1950 à 1970 sont des voitures de mariage et de cérémonie très recherchées.',
 ];
@@ -74,6 +74,7 @@ const CAR_PALETTE_CLASSIC = [
     ['Blanc', '#eeeeec', 'white'], ['Crème', '#e9dfc4', 'beige'], ['Noir', '#16171a', 'black'], ['Rouge', '#a3121c', 'red'],
     ['Bleu ciel', '#7fb0d6', 'blue'], ['Bleu marine', '#1f2f55', 'blue'], ['Vert d’eau', '#9cc7b1', 'green'],
     ['Vert anglais', '#28392f', 'green'], ['Jaune', '#e8b51f', 'yellow'], ['Beige sable', '#cdbb98', 'beige'],
+    ['Gris', '#7d8085', 'grey'], ['Gris argent', '#b5b7ba', 'silver'], ['Bordeaux et noir', '#7a1f2b', 'red', '#16171a'],
 ];
 
 /**
@@ -155,6 +156,9 @@ const CAR_CATALOG = [
     'volkswagen-coccinelle' => ['Volkswagen', 'Coccinelle', 'mini', 'classic', 4, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
     'mercedes-240d' => ['Mercedes-Benz', '240 D', 'sedan', 'classic', 5, 'diesel', 'manual', CAR_PALETTE_CLASSIC],
     'mercedes-280sl' => ['Mercedes-Benz', '280 SL Pagode', 'sedan', 'classic', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'mercedes-300sl' => ['Mercedes-Benz', '300 SL « Papillon »', 'fastback', 'classic', 2, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'peugeot-404' => ['Peugeot', '404', 'sedan', 'classic', 5, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
+    'peugeot-404-coupe' => ['Peugeot', '404 Coupé', 'sedan', 'classic', 4, 'petrol', 'manual', CAR_PALETTE_CLASSIC],
     'cadillac-eldorado' => ['Cadillac', 'Eldorado', 'sedan', 'classic', 5, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     'land-rover-series-iii' => ['Land Rover', 'Series III', 'offroad', 'classic', 7, 'diesel', 'manual', CAR_PALETTE_CLASSIC],
 ];

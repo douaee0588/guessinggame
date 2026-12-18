@@ -35,7 +35,7 @@ module_page_start('Louer une voiture', ['area' => 'client', 'icon' => 'car', 'st
 <?php if ($age === 'classic'): ?>
   <section class="module-card car-brand-intro" data-reveal>
     <h2>Voitures anciennes de collection</h2>
-    <p>Des voitures d’époque entretenues par les agences, pour un mariage, une cérémonie, un tournage, une séance photo ou une balade : Renault 4L, Citroën 2CV, Coccinelle, Mercedes, Cadillac… Chaque voiture garde son caractère d’origine : vérifiez la boîte de vitesses et le nombre de places avant de réserver.</p>
+    <p>Des voitures d’époque entretenues par les agences, pour un mariage, une cérémonie, un tournage, une séance photo ou une balade : Renault 4L, Citroën 2CV, Peugeot 404, Coccinelle, Mercedes 300 SL… Chaque voiture garde son caractère d’origine : vérifiez la boîte de vitesses et le nombre de places avant de réserver.</p>
   </section>
 <?php endif; ?>
 
