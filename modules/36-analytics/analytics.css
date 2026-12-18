@@ -3,11 +3,11 @@
    Les paliers sombres sont choisis pour le fond sombre (pas une simple inversion). */
 :root {
   --analytics-series: #257de0;
-  --analytics-grid: #ece9f2;
-  --analytics-baseline: #c9c4d4;
-  --analytics-tick: #6b6678;
-  --analytics-value: #15121f;
-  --analytics-s0: #f1eff6;
+  --analytics-grid: #e9edf2;
+  --analytics-baseline: #c4cad4;
+  --analytics-tick: #666d78;
+  --analytics-value: #131f31;
+  --analytics-s0: #eff2f6;
   --analytics-s1: #cce3fd; --analytics-s2: #9dc8f7; --analytics-s3: #6aabf1; --analytics-s4: #338ced;
   --analytics-s5: #2370cd; --analytics-s6: #1757ac; --analytics-s7: #0e3d7e;
   --analytics-up: #17703f;
@@ -16,11 +16,11 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --analytics-series: #338ced;
-    --analytics-grid: #262233;
-    --analytics-baseline: #4a4459;
-    --analytics-tick: #a6a0b6;
-    --analytics-value: #efecf6;
-    --analytics-s0: #1e1a2a;
+    --analytics-grid: #1f3351;
+    --analytics-baseline: #444c59;
+    --analytics-tick: #a0a9b6;
+    --analytics-value: #f6f3ec;
+    --analytics-s0: #192942;
     /* Sur fond sombre, l'intensité monte vers le clair */
     --analytics-s1: #0e3d7e; --analytics-s2: #1757ac; --analytics-s3: #2370cd; --analytics-s4: #338ced;
     --analytics-s5: #6aabf1; --analytics-s6: #9dc8f7; --analytics-s7: #cce3fd;

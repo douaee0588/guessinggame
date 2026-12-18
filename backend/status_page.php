@@ -41,9 +41,9 @@ function synkra_render_status_page(int $code, string $title, string $message, ar
         if ($code === 503) header('Retry-After: 300');
     }
     $isBusiness = ($theme['kind'] ?? '') === 'business';
-    $background = synkra_status_color($theme['background'] ?? null, $isBusiness ? '#f8f5ef' : '#0b0914');
-    $text = synkra_status_color($theme['text'] ?? null, $isBusiness ? '#29231f' : '#f3efff');
-    $accent = synkra_status_color($theme['accent'] ?? null, '#8f6bff');
+    $background = synkra_status_color($theme['background'] ?? null, $isBusiness ? '#f8f5ef' : '#0c131f');
+    $text = synkra_status_color($theme['text'] ?? null, $isBusiness ? '#29231f' : '#fcf9f2');
+    $accent = synkra_status_color($theme['accent'] ?? null, '#ebb64c');
     $brand = $isBusiness && is_string($theme['name'] ?? null) && $theme['name'] !== '' ? (string)$theme['name'] : 'SYNKRA';
     $prefix = synkra_root_prefix();
     $lang = str_contains(str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? '')), '/modules/') ? 'fr' : 'en';

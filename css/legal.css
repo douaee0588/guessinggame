@@ -1,6 +1,6 @@
 /* SYNKRA — pages légales (legal/*.php). Lisible avant tout, clair et sombre. */
-:root { --bg: #f6f4fb; --card: #fff; --ink: #1d1830; --muted: #625b78; --line: #e4e0ef; --accent: #6d4fd6; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0d0b1a; --card: #161229; --ink: #f1eefa; --muted: #aaa3c2; --line: #2a2444; --accent: #c9adff; } }
+:root { --bg: #fbf9f4; --card: #fff; --ink: #1a2c46; --muted: #5b6778; --line: #e0e6ef; --accent: #cc9830; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0e1826; --card: #16243a; --ink: #faf7ee; --muted: #a3afc2; --line: #253e63; --accent: #f1cb7f; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: var(--accent); }

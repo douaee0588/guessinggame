@@ -88,7 +88,7 @@ $statusLabel = ucfirst(str_replace('_', ' ', (string)$business['verification_sta
 ?>
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080710"><meta name="robots" content="noindex,nofollow,noarchive"><title>Business verification · <?= auth_h((string)$business['display_name']) ?> · SYNKRA</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1019"><meta name="robots" content="noindex,nofollow,noarchive"><title>Business verification · <?= auth_h((string)$business['display_name']) ?> · SYNKRA</title>
 <link rel="icon" href="assets/platform/brand/ribbon.svg"><link rel="stylesheet" href="css/professional-workspace.css?v=524"><link rel="stylesheet" href="css/business-verification.css?v=524"><script defer src="assets/platform/vendor/gsap.min.js"></script><script defer src="js/business-verification.js?v=524"></script>  <link rel="stylesheet" href="css/loading.css?v=1">
 </head>
 <body class="professional-page verification-page">

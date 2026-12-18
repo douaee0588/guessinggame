@@ -53,7 +53,7 @@ foreach ($assistantBusinessOptions as $assistantBusinessOption) {
     }
 }
 if ($assistantBusinessPublicId !== '' && $assistantBusinessName === '') foreach ($assistantBusinessOptions as $assistantBusinessOption) if (hash_equals((string)$assistantBusinessOption['public_id'], $assistantBusinessPublicId)) $assistantBusinessName = (string)$assistantBusinessOption['display_name'];
-$assistantAccent = '#ad91f4';
+$assistantAccent = '#edbf61';
 $assistantCsrf = auth_csrf_token();
 $notice = (string)($_SESSION['professional_enrollment_notice'] ?? '');
 unset($_SESSION['professional_enrollment_notice']);
@@ -83,7 +83,7 @@ $hasUnpublishedDesign = static function (array $business): bool {
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080710">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1019">
   <title>Professional workspace | SYNKRA</title><link rel="icon" href="assets/platform/brand/ribbon.svg"><link rel="stylesheet" href="css/professional-workspace.css?v=523"><link rel="stylesheet" href="css/assistant.css"><script defer src="js/assistant.js"></script>
 </head>
 <body class="professional-page">

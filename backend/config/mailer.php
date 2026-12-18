@@ -149,19 +149,19 @@ function mailer_smtp_send(string $to, string $message): bool
 function mailer_html_layout(string $title, array $paragraphs, ?string $buttonLabel = null, ?string $buttonUrl = null): string
 {
     $body = '';
-    foreach ($paragraphs as $paragraph) $body .= '<p style="margin:0 0 16px;line-height:1.6;color:#3a3450">' . $paragraph . '</p>';
+    foreach ($paragraphs as $paragraph) $body .= '<p style="margin:0 0 16px;line-height:1.6;color:#2f4e7c">' . $paragraph . '</p>';
     if ($buttonLabel !== null && $buttonUrl !== null) {
-        $body .= '<p style="margin:28px 0"><a href="' . auth_h($buttonUrl) . '" style="display:inline-block;background:#6d4aff;color:#fff;'
+        $body .= '<p style="margin:28px 0"><a href="' . auth_h($buttonUrl) . '" style="display:inline-block;background:#e8ac33;color:#0b1424;'
             . 'text-decoration:none;padding:14px 26px;border-radius:999px;font-weight:600">' . auth_h($buttonLabel) . '</a></p>'
-            . '<p style="margin:0 0 16px;font-size:13px;color:#7a7390;word-break:break-all">' . auth_h($buttonUrl) . '</p>';
+            . '<p style="margin:0 0 16px;font-size:13px;color:#737f90;word-break:break-all">' . auth_h($buttonUrl) . '</p>';
     }
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>'
-        . '<body style="margin:0;background:#f4f1fb;font-family:Segoe UI,Helvetica,Arial,sans-serif">'
+        . '<body style="margin:0;background:#fbf8f1;font-family:Segoe UI,Helvetica,Arial,sans-serif">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">'
         . '<table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:20px;padding:36px" cellpadding="0" cellspacing="0"><tr><td>'
-        . '<p style="margin:0 0 24px;font-weight:800;letter-spacing:.2em;color:#6d4aff">SYNKRA</p>'
-        . '<h1 style="margin:0 0 20px;font-size:24px;color:#17132a">' . auth_h($title) . '</h1>' . $body
-        . '</td></tr></table><p style="font-size:12px;color:#9a93ad;margin-top:20px">You receive this email because of activity on your SYNKRA account.</p>'
+        . '<p style="margin:0 0 24px;font-weight:800;letter-spacing:.2em;color:#e8ac33">SYNKRA</p>'
+        . '<h1 style="margin:0 0 20px;font-size:24px;color:#17253c">' . auth_h($title) . '</h1>' . $body
+        . '</td></tr></table><p style="font-size:12px;color:#939dad;margin-top:20px">You receive this email because of activity on your SYNKRA account.</p>'
         . '</td></tr></table></body></html>';
 }
 
