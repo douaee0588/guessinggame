@@ -78,7 +78,7 @@
       (/\/modules\/(00-services|3[7-9]-[^/]+|4[0-2]-[^/]+)\/[^/]+\.php$/.test(url.pathname) || /\/coworking\.php$/.test(url.pathname)) &&
       folder(url.pathname) !== folder(window.location.pathname);
   }
-  function typeFor(url) { return /\/modules\/(38|40|42)-/.test(url.pathname) ? 'window' : 'door'; }
+  function typeFor() { return 'door'; }
 
   document.addEventListener('click', function (event) {
     if (reduce || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

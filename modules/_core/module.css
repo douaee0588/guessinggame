@@ -764,3 +764,11 @@ a.module-slot:hover, a.module-slot:focus-visible { transform: translateY(-2px); 
   .w-leaf, .module-hero:hover .w-leaf-l, .module-hero:hover .w-leaf-r, .d-studs circle, .module-hero-art svg.module-zellige { animation: none; }
   .module-hero-art .d-arch { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Vraies portes marocaines en photo (remplacent les dessins) */
+.module-hero-art .module-photo-door { position: absolute; bottom: 14px; object-fit: cover; border-radius: 56px 56px 6px 6px; border: 3px solid #e8ac33; box-shadow: 0 8px 18px rgba(11, 20, 36, .5); animation: module-door-in 1s .15s var(--module-ease) both; }
+.module-hero-art .module-photo-open { right: 2.5%; width: 112px; height: 160px; }
+.module-hero-art .module-photo-closed { right: calc(2.5% + 128px); width: 110px; height: 150px; animation-delay: .35s; }
+@media (max-width: 899px) { .module-hero-art .module-photo-closed { display: none; } }
+@media (max-width: 640px) { .module-hero-art .module-photo-open { display: none; } }
+@media (prefers-reduced-motion: reduce) { .module-hero-art .module-photo-door { animation: none; } }

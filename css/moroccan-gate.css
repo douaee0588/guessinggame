@@ -41,4 +41,12 @@ html.mg-arriving::after { content: ""; position: fixed; inset: 0; z-index: 21474
 .mg.is-open .mg-medal { opacity: 0; transform: scale(.6); }
 .mg.is-through .mg-frame, .mg.is-through .mg-leaves { transform: scale(1.7); opacity: 0; transition: transform 1s cubic-bezier(.6,0,.3,1), opacity .8s ease .15s; }
 .mg.is-through .mg-leaves { transform: scale(1.4); }
+/* Vraie porte en photo : la porte fermée est coupée en deux battants qui pivotent */
+.mg[data-type="door"] .mg-leaf { background-color: #b8622e; background-repeat: no-repeat; background-size: auto max(100vh, 124.15vw); box-shadow: none; }
+.mg[data-type="door"] .mg-leaf-l { background-image: url("../assets/platform/gate/porte-battant-gauche.jpg"); background-position: right center; }
+.mg[data-type="door"] .mg-leaf-r { background-image: url("../assets/platform/gate/porte-battant-droit.jpg"); background-position: left center; }
+.mg[data-type="door"] .mg-leaf::before, .mg[data-type="door"] .mg-leaf::after, .mg[data-type="door"] .mg-knocker,
+.mg[data-type="door"] .mg-frame, .mg[data-type="door"] .mg-medal { display: none; }
+.mg[data-type="door"] .mg-leaf-l { box-shadow: inset -10px 0 18px rgba(0,0,0,.35); }
+.mg[data-type="door"] .mg-leaf-r { box-shadow: inset 10px 0 18px rgba(0,0,0,.35); }
 @media (prefers-reduced-motion: reduce) { .mg { display: none; } html.mg-arriving::after { display: none; } }
