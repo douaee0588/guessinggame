@@ -892,6 +892,6 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-outfit-kind-head h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .25rem; font-size: 1.15rem; }
 .module-favorite-art.module-outfit-art { height: 300px; }
 .module-favorite-art.module-outfit-art.is-cover img { object-position: center top; }
-.module-favorite-art.module-outfit-art.is-contain img { padding: .4rem; }
+.module-favorite-art.module-outfit-art.is-contain img { padding: 0; }
 .module-outfit-photo { display: block; width: 100%; max-width: 340px; aspect-ratio: 3 / 4; margin: .8rem 0; border-radius: 14px; background: #f3f3f1; object-fit: contain; }
 .module-outfit-photo.is-cover { object-fit: cover; object-position: center top; }

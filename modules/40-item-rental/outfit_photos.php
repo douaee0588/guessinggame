@@ -12,15 +12,16 @@ declare(strict_types=1);
 
 /**
  * slug => [type d'article, motif (sur le texte sans accents, en minuscules), affichage].
- * Affichage : « contain » pour une tenue détourée, « cover » pour une photo gardée avec son fond.
+ * Affichage : « contain », la photo entière telle qu'elle a été envoyée, avec son fond, sans recadrage
+ * (« cover » pour une photo à recadrer).
  * L'ordre compte : la première photo qui convient est prise (les tenues de mariée et les djellabas
  * d'homme passent avant les autres).
  */
 const OUTFIT_PHOTOS = [
     'mariee-fassia' => ['takchita', '/fassia|lebsa/', 'contain'],
     'mariee-amazighe' => ['takchita', '/amazigh|berbere/', 'contain'],
-    'mariee-voile-dore' => ['takchita', '/voile/', 'cover'],
-    'mariee-velours-vert' => ['takchita', '/mariee/', 'cover'],
+    'mariee-voile-dore' => ['takchita', '/voile/', 'contain'],
+    'mariee-velours-vert' => ['takchita', '/mariee/', 'contain'],
     'takchita-velours-vert' => ['takchita', '/sapin|vert fonce|velours/', 'contain'],
     'takchita-emeraude' => ['takchita', '/emeraude|vert/', 'contain'],
     'caftan-vert-eau' => ['caftan', '/vert d eau|menthe|amande|vert clair/', 'contain'],

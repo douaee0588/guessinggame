@@ -11,7 +11,7 @@ $authSlides = [
     ['assets/chef/photos/ftour-2.webp', 'Chef à domicile', 'Un chef cuisine chez vous pour un dîner, un ftour ou une fête.', 'cover'],
     ['assets/food/photos/couscous-7.webp', 'Cuisine marocaine', 'Couscous, tajines et rfissa, livrés ou à emporter.', 'cover'],
     ['assets/food/photos/chebakia.webp', 'Pâtisserie marocaine', 'Chebakia, cornes de gazelle et briouates au miel.', 'cover'],
-    ['assets/outfits/photos/takchita-emeraude.webp', 'Caftans et tenues', 'Takchitas, caftans et djellabas à louer pour le mariage ou l’Aïd.', 'contain'],
+    ['assets/outfits/photos/takchita-emeraude.webp', 'Caftans et tenues', 'Takchitas, caftans et djellabas à louer pour le mariage ou l’Aïd.', 'cover'],
     ['assets/cars/photos/ford-bronco--hot-pepper-red.webp', 'Location de voitures', 'Par agence et par marque, dans leur vraie couleur.', 'contain'],
     ['assets/cars/photos/mercedes-300sl--rouge.webp', 'Voitures anciennes', 'Pour un mariage, une cérémonie ou une séance photo.', 'contain'],
     ['assets/cars/photos/cfmoto-cforce-1000-touring--noir.webp', 'Location de quads', 'Pour le désert, la palmeraie et la montagne.', 'contain'],
