@@ -119,3 +119,15 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-object.is-active, .platform-auth-page .auth-visual::before, .platform-auth-brand img:first-child, .platform-auth-page .button-dark { animation: none; }
 }
+
+/* Porte marocaine qui s'ouvre (vraies photos : assets/platform/gate) */
+.auth-door-stage { width: min(46%, 280px); aspect-ratio: 270 / 560; }
+.auth-door { position: absolute; inset: 0; perspective: 900px; border-radius: 50% 50% 10px 10px / 24% 24% 10px 10px; overflow: hidden;
+  box-shadow: 0 0 0 10px rgba(247, 250, 253, .08), 0 40px 70px -20px rgba(0, 0, 0, .6); }
+.auth-door-light { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 236, 200, .25), transparent 60%), url("../assets/images/salle-reunion-lumineuse.jpg") 50% 50% / cover; }
+.auth-door-leaf { position: absolute; top: 0; bottom: 0; width: 50%; background-size: cover; backface-visibility: hidden;
+  animation: door-cycle 10s cubic-bezier(.6, 0, .3, 1) infinite; box-shadow: inset 0 0 30px rgba(0, 0, 0, .25); }
+.auth-door-leaf.is-left { left: 0; transform-origin: left center; background-image: url("../assets/platform/gate/porte-battant-gauche.jpg"); background-position: right center; --open: -104deg; }
+.auth-door-leaf.is-right { right: 0; transform-origin: right center; background-image: url("../assets/platform/gate/porte-battant-droit.jpg"); background-position: left center; --open: 104deg; }
+@keyframes door-cycle { 0%, 22% { transform: rotateY(0); } 40%, 72% { transform: rotateY(var(--open)); } 90%, 100% { transform: rotateY(0); } }
+@media (prefers-reduced-motion: reduce) { .auth-door-leaf { animation: none; } }

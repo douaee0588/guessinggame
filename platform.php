@@ -81,8 +81,8 @@ function platform_icon(string $name): string
 <title>SYNKRA — Imagine it. Build it. Make it yours.</title>
 <meta name="description" content="Explore SYNKRA’s business templates, try your visual identity and discover the coworking reservation experience.">
 <link rel="icon" href="assets/platform/brand/ribbon.svg">
-<link rel="stylesheet" href="css/synkra-platform.css?v=chaouen1">
-<link rel="stylesheet" href="css/assistant.css?v=chaouen1">
+<link rel="stylesheet" href="css/synkra-platform.css?v=chaouen2">
+<link rel="stylesheet" href="css/assistant.css?v=chaouen2">
 <script>document.documentElement.classList.replace('no-js', 'js');</script>
 <script defer src="js/synkra-platform.js"></script>
 <script defer src="js/assistant.js"></script>
@@ -138,8 +138,6 @@ function platform_icon(string $name): string
       </div>
 
       <div class="hero-art" data-parallax aria-hidden="true">
-        <svg class="ribbon" viewBox="0 0 600 600"><defs><linearGradient id="ribbon-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4b48a"/><stop offset=".55" stop-color="#eb9a6c"/><stop offset="1" stop-color="#7fb2db"/></linearGradient></defs>
-          <path d="M60 380 C 120 120, 360 60, 470 190 S 420 520, 230 470 S 80 250, 300 210 S 560 330, 540 420"/></svg>
         <div class="float-card card-main" data-depth="12">
           <div class="mock-head"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><b>Atelier Nord</b></div>
           <p class="mock-label">This week</p>
@@ -152,7 +150,7 @@ function platform_icon(string $name): string
         <div class="float-card chip chip-a" data-depth="28"><?= platform_icon('bell') ?>New request</div>
         <div class="float-card chip chip-b" data-depth="22"><?= platform_icon('star') ?>5.0 · “Perfect for our team”</div>
         <div class="float-card chip chip-c" data-depth="34"><?= platform_icon('tag') ?>WELCOME10 · −10 %</div>
-        <div class="orb orb-1" data-depth="40"></div><div class="orb orb-2" data-depth="18"></div>
+        <div class="orb orb-1" data-depth="40"><img src="assets/platform/gate/porte-ouverte.jpg" alt="" decoding="async"></div><div class="orb orb-2" data-depth="18"><img src="assets/platform/gate/porte-fermee.jpg" alt="" decoding="async"></div>
       </div>
     </div>
     <a class="scroll-hint" href="#templates" aria-label="Scroll to templates"><span></span></a>

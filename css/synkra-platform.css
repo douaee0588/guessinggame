@@ -124,8 +124,6 @@ p { margin: 0; }
 .hero-points .icon { color: var(--mint); }
 
 .hero-art { position: relative; aspect-ratio: 1; max-width: 560px; width: 100%; justify-self: center; }
-.ribbon { position: absolute; inset: -6%; width: 112%; height: 112%; overflow: visible; }
-.ribbon path { fill: none; stroke: url(#ribbon-gradient); stroke-width: 30; stroke-linecap: round; stroke-dasharray: 2200; stroke-dashoffset: 2200; filter: drop-shadow(0 20px 40px rgba(235, 154, 108, .45)); animation: draw 2.8s .3s var(--ease) forwards, sway 10s 3s ease-in-out infinite alternate; transform-origin: center; }
 .float-card { position: absolute; border: 1px solid rgba(255,255,255,.12); background: rgba(33, 85, 138, .72); backdrop-filter: blur(16px); box-shadow: 0 30px 60px -24px rgba(0,0,0,.8); transform: translate3d(var(--px, 0), var(--py, 0), 0); transition: transform .5s var(--ease); }
 .card-main { left: 12%; top: 18%; width: 72%; padding: 1.1rem 1.2rem 1.2rem; border-radius: 24px; animation: rise .9s .5s var(--spring) both; }
 .mock-head { display: flex; align-items: center; gap: 5px; margin-bottom: .9rem; font-size: .85rem; }
@@ -153,8 +151,8 @@ p { margin: 0; }
 .chip-c { right: 2%; bottom: 6%; animation: rise .8s 1.6s var(--spring) both, bob 8s 2.4s ease-in-out infinite; }
 .chip-c .icon { color: var(--apricot); }
 .orb { position: absolute; border-radius: 50%; transform: translate3d(var(--px, 0), var(--py, 0), 0); transition: transform .6s var(--ease); }
-.orb-1 { width: 74px; height: 74px; left: 2%; top: 6%; background: radial-gradient(circle at 30% 30%, #fff, var(--lilac) 40%, #c8693d); box-shadow: 0 20px 40px -10px rgba(235, 154, 108,.8); animation: bob 7s ease-in-out infinite; }
-.orb-2 { width: 38px; height: 38px; right: 12%; top: 48%; background: radial-gradient(circle at 30% 30%, #fff, var(--mint) 45%, #3c9c88); animation: bob 5s ease-in-out infinite reverse; }
+.orb-1 { width: 150px; height: 240px; left: -4%; top: -2%; z-index: 0; animation: bob 7s ease-in-out infinite; }
+.orb-2 { width: 92px; height: 170px; right: 0; top: 56%; z-index: 0; animation: bob 5s ease-in-out infinite reverse; }
 .scroll-hint { position: absolute; left: 50%; bottom: 1.6rem; width: 26px; height: 42px; margin-left: -13px; border-radius: 20px; border: 2px solid rgba(255,255,255,.25); }
 .scroll-hint span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 4px; background: var(--lilac); animation: scroll-dot 1.8s ease-in-out infinite; }
 
@@ -429,7 +427,6 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .js .reveal { opacity: 1; transform: none; }
-  .ribbon path { stroke-dashoffset: 0; }
   .marquee-track { transform: none; }
   .bento-viz.bars i { transform: none; }
   .cursor-glow, .intro { display: none; }
@@ -451,9 +448,13 @@ p { margin: 0; }
   .chip { padding: .45rem .75rem; font-size: .75rem; }
   .chip-b { bottom: -5%; left: 0; }
   .chip-c { bottom: -15%; right: 0; }
-  .orb-1 { width: 54px; height: 54px; }
+  .orb-1 { width: 96px; height: 154px; }
 }
 @media (max-width: 560px) {
   .head-cta .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .head-cta { width: 40px; height: 40px; padding: 0; }
 }
+
+/* Vraies portes marocaines en photo (accueil), dans un arc */
+.orb { border-radius: 50% 50% 12px 12px / 30% 30% 12px 12px; overflow: hidden; border: 3px solid rgba(247, 250, 253, .85); box-shadow: 0 24px 50px -16px rgba(0, 0, 0, .6); }
+.orb img { width: 100%; height: 100%; object-fit: cover; }

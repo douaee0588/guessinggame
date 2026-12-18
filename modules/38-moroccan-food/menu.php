@@ -58,7 +58,7 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
-module_page_start('Ma carte', ['business' => $business, 'businesses' => $businesses, 'icon' => 'tajine', 'styles' => ['css/food-health.css?v=chaouen1'],
+module_page_start('Ma carte', ['business' => $business, 'businesses' => $businesses, 'icon' => 'tajine', 'styles' => ['css/food-health.css?v=chaouen2'],
     'subtitle' => 'Vos plats traditionnels, vos prix et la façon dont vos clients commandent.',
     'actions' => $business ? '<a class="module-button" href="#ajouter">' . module_icon('plus') . 'Nouveau plat</a>' : '']);
 

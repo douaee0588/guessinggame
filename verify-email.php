@@ -134,14 +134,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $tokenValid) {
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>">
-  <title>Verify your email | SYNKRA</title><link rel="stylesheet" href="css/style.css?v=chaouen1">
-  <?php if ($platformTheme): ?><link rel="stylesheet" href="css/platform-auth.css?v=chaouen1"><script src="assets/platform/vendor/gsap.min.js?v=52116"></script><?php else: ?>
+  <title>Verify your email | SYNKRA</title><link rel="stylesheet" href="css/style.css?v=chaouen2">
+  <?php if ($platformTheme): ?><link rel="stylesheet" href="css/platform-auth.css?v=chaouen2"><script src="assets/platform/vendor/gsap.min.js?v=52116"></script><?php else: ?>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet"><?php endif; ?>
   <?php if ($turnstileSiteKey !== '' && !$showConfirmation): ?>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <?php endif; ?>
-  <link rel="stylesheet" href="css/loading.css?v=chaouen1">
+  <link rel="stylesheet" href="css/loading.css?v=chaouen2">
 </head>
 <body class="auth-page<?= $platformTheme ? ' platform-auth-page' : '' ?>">
   <?php if ($platformTheme): ?>
@@ -151,9 +151,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $tokenValid) {
   <?php endif; ?>
   <main class="auth-layout<?= $platformTheme ? ' platform-auth-layout' : '' ?>">
     <?php if ($platformTheme): ?>
-    <section class="auth-visual"><div class="platform-auth-art" id="platform-auth-art" data-auth-showcase><div class="auth-object-stage" role="img" aria-label="A rotating showcase of SYNKRA sculptural forms"><img class="auth-object is-active" data-auth-object="chain" src="assets/platform/auth/chain.webp" alt="" aria-hidden="true" decoding="async" fetchpriority="high"><img class="auth-object" data-auth-object="elliptical-bangle" src="assets/platform/auth/elliptical-bangle.webp" alt="" aria-hidden="true" decoding="async"><img class="auth-object" data-auth-object="elliptical-twisted-cuboid" src="assets/platform/auth/elliptical-twisted-cuboid.webp" alt="" aria-hidden="true" decoding="async"></div></div><div class="platform-auth-visual-copy"><p class="eyebrow">SYNKRA · ACCOUNT SECURITY</p><h1>One secure<br><em>step forward.</em></h1><p>Verify your address to activate your SYNKRA account.</p></div><span class="platform-auth-caption">IMAGINE · CREATE · GROW</span></section>
+    <section class="auth-visual"><div class="platform-auth-art" id="platform-auth-art" data-auth-showcase><div class="auth-object-stage auth-door-stage" role="img" aria-label="Une porte marocaine qui s’ouvre"><div class="auth-door"><span class="auth-door-light" aria-hidden="true"></span><span class="auth-door-leaf is-left" aria-hidden="true"></span><span class="auth-door-leaf is-right" aria-hidden="true"></span></div></div></div><div class="platform-auth-visual-copy"><p class="eyebrow">SYNKRA · ACCOUNT SECURITY</p><h1>One secure<br><em>step forward.</em></h1><p>Verify your address to activate your SYNKRA account.</p></div><span class="platform-auth-caption">IMAGINE · CREATE · GROW</span></section>
     <?php else: ?>
-    <section class="auth-visual"><img src="assets/images/creative.jpg" alt="A calm, thoughtfully designed workspace"><div class="auth-visual-copy"><p class="eyebrow">A PLACE TO FOCUS</p><h1>Your next<br><em>good idea</em><br>starts here.</h1><p>Thoughtful spaces for work that matters.</p></div><span class="auth-visual-caption">SYNKRA · WORK, WELL PLACED</span></section>
+    <section class="auth-visual"><img src="assets/images/salle-reunion-lumineuse.jpg" alt="A calm, thoughtfully designed workspace"><div class="auth-visual-copy"><p class="eyebrow">A PLACE TO FOCUS</p><h1>Your next<br><em>good idea</em><br>starts here.</h1><p>Thoughtful spaces for work that matters.</p></div><span class="auth-visual-caption">SYNKRA · WORK, WELL PLACED</span></section>
     <?php endif; ?>
     <section class="auth-panel"><div class="auth-card">
       <p class="eyebrow">ACCOUNT VERIFICATION</p><h2><?= $showConfirmation ? 'Confirm your email.' : 'Check your inbox.' ?></h2>
