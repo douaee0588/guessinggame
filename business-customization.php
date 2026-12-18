@@ -47,7 +47,7 @@ $businessLabel = $businessName === 'New business draft' ? 'Untitled business' : 
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a1019"><meta name="robots" content="noindex,nofollow,noarchive">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163a5e"><meta name="robots" content="noindex,nofollow,noarchive">
   <title>Website studio · <?= auth_h($businessLabel) ?> · SYNKRA</title>
   <link rel="icon" href="assets/platform/brand/ribbon.svg"><link rel="stylesheet" href="css/business-customization.css?v=523">
   <script defer src="assets/platform/vendor/gsap.min.js"></script><script defer src="js/business-customization.js?v=523"></script>

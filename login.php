@@ -194,7 +194,7 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
 <html lang="en">
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="<?= $platformTheme ? '#0a1019' : '#f8f5ef' ?>" /><title><?= $mode === 'signup' ? 'Create account' : 'Sign in' ?> | SYNKRA</title>
+    <meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>" /><title><?= $mode === 'signup' ? 'Create account' : 'Sign in' ?> | SYNKRA</title>
     <link rel="stylesheet" href="css/style.css" />
     <?php if ($platformTheme): ?>
       <link rel="stylesheet" href="css/platform-auth.css?v=52121" />

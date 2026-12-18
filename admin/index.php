@@ -67,7 +67,7 @@ $h = static fn($v): string => auth_h((string)$v);
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c1420">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#1a4268">
   <title>SYNKRA Control · Applications</title>
   <link rel="icon" href="../assets/platform/brand/ribbon.svg">
   <link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/platform-account.css"><link rel="stylesheet" href="../css/admin.css">

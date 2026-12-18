@@ -1,5 +1,5 @@
 /* SYNKRA Control — compléments de style pour l'espace administrateur. */
-.admin-badge { display: inline-block; margin-left: .4rem; padding: .2rem .55rem; border-radius: 999px; font: 700 .62rem/1 "DM Sans", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; vertical-align: middle; background: rgba(241, 203, 127, .16); color: #f1cb7f; }
+.admin-badge { display: inline-block; margin-left: .4rem; padding: .2rem .55rem; border-radius: 999px; font: 700 .62rem/1 "DM Sans", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; vertical-align: middle; background: rgba(244, 180, 138, .16); color: #f4b48a; }
 .admin-list { display: grid; gap: 1.2rem; }
 .admin-application .reservation-details { margin-bottom: 1.2rem; }
 .admin-docs h3 { font-size: 1.2rem; margin-bottom: .6rem; }

@@ -6,9 +6,9 @@
    ========================================================================= */
 
 :root {
-  --paper: #f8f5ef;
-  --paper-2: #f1ebe0;
-  --card: #fffdf9;
+  --paper: #f5f8fb;
+  --paper-2: #e8f0f8;
+  --card: #ffffff;
   --ink: #1d1a17;
   --ink-2: #4a443d;
   --muted: #7a7166;
@@ -16,7 +16,7 @@
   --line-strong: rgba(29, 26, 23, .2);
   --accent: #2a71a7;
   --accent-soft: #b6d4eb;
-  --violet: #ce982d;
+  --violet: #c4673f;
   --ok: #1f7a4d;
   --ok-soft: #e2f3e9;
   --warn: #9a6510;
@@ -179,7 +179,7 @@ small { display: block; margin-top: .4rem; color: var(--muted); font-size: .8rem
 .account-identity { display: grid; gap: .2rem; padding: .4rem .4rem 1.1rem; margin-bottom: .5rem; border-bottom: 1px solid var(--line); }
 .account-identity strong { font-size: 1rem; }
 .account-identity > span:last-child { font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
-.account-avatar { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; margin-bottom: .6rem; font: 600 1.1rem/1 var(--serif); color: #fff; background: conic-gradient(from 210deg, var(--accent), #57a3de, var(--violet), var(--accent)); box-shadow: 0 10px 24px -12px rgba(206, 152, 45, .6); }
+.account-avatar { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; margin-bottom: .6rem; font: 600 1.1rem/1 var(--serif); color: #fff; background: conic-gradient(from 210deg, var(--accent), #57a3de, var(--violet), var(--accent)); box-shadow: 0 10px 24px -12px rgba(196, 103, 63, .6); }
 .account-nav-link { display: block; padding: .7rem .8rem; border-radius: 12px; text-decoration: none; font-size: .92rem; color: var(--ink-2); transition: background .2s, color .2s, transform .2s var(--ease); }
 .account-nav-link:hover { background: var(--paper-2); color: var(--ink); transform: translateX(3px); }
 .account-nav-link.active { background: var(--ink); color: var(--paper); }

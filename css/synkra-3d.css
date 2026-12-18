@@ -17,7 +17,7 @@
 .car-swatches input{position:absolute;opacity:0;pointer-events:none}
 .car-swatches label i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25) inset}
 .car-swatches input:checked+i{outline:3px solid #1e4fa0;outline-offset:2px}
-.car-swatches input:focus-visible+i{outline:3px solid #e8ac33;outline-offset:2px}
+.car-swatches input:focus-visible+i{outline:3px solid #e08a5c;outline-offset:2px}
 @media (prefers-color-scheme:dark){
   .synkra-3d{background:radial-gradient(120% 90% at 50% 30%,#3a404c 0%,#0f1218 100%)}
   .synkra-3d-dialog{background:#151a23;color:#eef0f6}

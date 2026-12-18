@@ -166,7 +166,7 @@
       const tagText = f.tagline.value.trim() || defaults.tag;
       if (name.textContent !== nameText) { name.textContent = nameText; bump(name); }
       if (tag.textContent !== tagText) { tag.textContent = tagText; bump(tag); }
-      const accent = (controls.querySelector('input[name="accent"]:checked') || {}).value || '#f1cb7f';
+      const accent = (controls.querySelector('input[name="accent"]:checked') || {}).value || '#f4b48a';
       if (mini.style.getPropertyValue('--accent') !== accent) { mini.style.setProperty('--accent', accent); if (event) bump(cta); }
       mini.dataset.style = f.style.value;
     };
