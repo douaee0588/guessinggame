@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 46 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 47 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -1108,4 +1108,34 @@ INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_a
 SELECT UUID(), e.id, 22, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.starts), e.max_group, 'open', UTC_TIMESTAMP()
 FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
 WHERE e.business_id = 22 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+DROP TEMPORARY TABLE demo_new_tours;
+-- ---------------------------------------------------------------------
+-- Cours de cuisine : Dar Lalla Fassia, Fès (pâtisserie et cuisine fassie).
+-- Compte pro47@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (47, '00000047-0000-4000-8000-000000000047', 'Latifa', 'Bennis', 'pro47@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (47, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (47, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 47, 'eeeeeeee-0047-4eee-8eee-eeeeeeeeeeee', 47, bt.id, 'Dar Lalla Fassia', 'Dar Lalla Fassia', 'sarl', 'RC-DEMO-000047',
+    'Cours de pâtisserie et de cuisine fassie dans la médina de Fès : pastilla, cornes de gazelle, chebakia et gâteaux de fête.', 'MA', 'Fès', '', NULL, 'pro47@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='cooking_class';
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+INSERT INTO demo_new_tours VALUES
+  ('Pastilla fassie au poulet', 'Plier les feuilles de warka, préparer le poulet aux amandes et à la cannelle, puis déjeuner ensemble.', 240, 'Bab Boujloud, Fès', 'Repas\nTablier\nRecettes', 500.00, 8, '10:00:00'),
+  ('Cornes de gazelle', 'La pâte d''amande à la fleur d''oranger, la pâte fine et le façonnage, une par une. Vous repartez avec votre boîte.', 180, 'Maison de l''atelier, médina de Fès', 'Boîte de gâteaux\nRecettes', 380.00, 8, '15:00:00'),
+  ('Chebakia au miel', 'Plier la pâte en fleur, la frire et la tremper dans le miel et le sésame, comme pour le ramadan.', 180, 'Maison de l''atelier, médina de Fès', 'Boîte de gâteaux\nRecettes', 350.00, 8, '15:00:00'),
+  ('Plateau de gâteaux et thé', 'Ghriba, boules de coco et gâteaux aux amandes : on prépare un plateau pour les invités, puis on goûte avec le thé.', 150, 'Maison de l''atelier, médina de Fès', 'Dégustation\nThé à la menthe\nRecettes', 320.00, 10, '16:00:00'),
+  ('Souk de la médina et cuisine du jour', 'Olives, citrons confits et épices au souk, puis un tajine fassi préparé ensemble.', 240, 'Bab Boujloud, Fès', 'Repas\nTablier\nRecettes', 450.00, 8, '09:30:00');
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, created_at)
+SELECT UUID(), 47, t.title, 'cooking_class', t.description, t.duration, t.meeting, t.includes, 'Français, Arabe, Anglais', t.price, 'MAD', t.grp, 1, UTC_TIMESTAMP()
+FROM demo_new_tours t WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 47) AND NOT EXISTS (SELECT 1 FROM experiences x WHERE x.business_id = 47 AND x.title = t.title);
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at)
+SELECT UUID(), e.id, 47, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.starts), e.max_group, 'open', UTC_TIMESTAMP()
+FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
+WHERE e.business_id = 47 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
 DROP TEMPORARY TABLE demo_new_tours;

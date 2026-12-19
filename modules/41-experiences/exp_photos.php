@@ -66,6 +66,29 @@ const EXP_PHOTOS = [
  * Tant qu'un fichier manque, l'activité n'a pas de photo : jamais celle d'une autre entreprise.
  */
 const EXP_BUSINESS_PHOTOS = [
+    'eeeeeeee-0047-4eee-8eee-eeeeeeeeeeee' => [ // Dar Lalla Fassia, Fès : pâtisserie et cuisine fassie
+        'place' => 'fs-gateaux',
+        'activities' => [
+            ['fs-pastilla', '/pastilla/'],
+            ['fs-cornes-gazelle', '/gazelle/'],
+            ['fs-chebakia', '/chebakia|ramadan/'],
+            ['fs-souk', '/souk|medina/'],
+            ['fs-plateau-the', '/plateau|the /'],
+        ],
+        'galleries' => [
+            'La pâtisserie fassie' => [
+                ['fs-gateaux', 'Les gâteaux de fête', 'Ghriba, boules de coco et gâteaux aux amandes, servis avec le thé.'],
+                ['fs-plateau-the', 'Le plateau des invités', 'Un peu de chaque gâteau, et le thé à la menthe à côté.'],
+                ['fs-cornes-gazelle', 'Les cornes de gazelle', 'Pâte fine et pâte d’amande à la fleur d’oranger.'],
+                ['fs-chebakia', 'La chebakia', 'Pliée à la main, frite puis trempée dans le miel et le sésame.'],
+                ['fs-patissier', 'Le geste juste', 'On décore chaque gâteau avec soin, à la main.'],
+            ],
+            'La cuisine de Fès' => [
+                ['fs-pastilla', 'La pastilla', 'Feuilles croustillantes, poulet, amandes et cannelle.'],
+                ['fs-souk', 'Le souk de la médina', 'Olives, citrons confits et épices pour la cuisine du jour.'],
+            ],
+        ],
+    ],
     'eeeeeeee-0022-4eee-8eee-eeeeeeeeeeee' => [ // Dar Tanja — Cuisine du Nord, Tanger
         'place' => 'tn-cuisine',
         'activities' => [
