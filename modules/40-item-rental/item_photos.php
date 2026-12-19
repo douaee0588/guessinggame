@@ -192,6 +192,8 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Panier arrière en filet' => 'bikes/tetouan-panier-filet',
         'Panier avant à plateau en bambou' => 'bikes/tetouan-panier-bambou',
         'Panier avant noir' => 'bikes/tetouan-panier-avant',
+        'Casque VTT noir mat' => 'bikes/tetouan-casque-vtt-noir',
+        'Casque VTT turquoise' => 'bikes/tetouan-casque-vtt-turquoise',
     ],
 ];
 

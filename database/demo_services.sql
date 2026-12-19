@@ -898,3 +898,9 @@ INSERT INTO rental_items (public_id, business_id, name, kind, description, size,
 SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.color, n.stock, n.daily_price, n.deposit, n.currency, n.min_days, n.needs_license, n.is_active, n.created_at
 FROM demo_new_items n WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);
 DROP TEMPORARY TABLE demo_new_items;
+-- Tétouan Bike & Scoot : deux casques de VTT.
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
+SELECT UUID(), 21, n.name, 'accessory', n.description, 'M/L', n.color, 4, 20.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()
+FROM (SELECT 'Casque VTT noir mat' AS name, 'Casque de VTT à visière, bien ventilé, pour les pistes du Rif.' AS description, 'Noir mat' AS color
+      UNION ALL SELECT 'Casque VTT turquoise', 'Casque de VTT à visière, réglage à molette.', 'Turquoise') n
+WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = 21 AND x.name = n.name);
