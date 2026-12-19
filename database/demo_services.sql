@@ -1029,12 +1029,16 @@ DELETE s FROM appointment_services s WHERE s.business_id=23
   AND NOT EXISTS (SELECT 1 FROM appointments a WHERE a.service_id=s.id);
 INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
 SELECT UUID(), 23, a.name, a.description, a.duration, a.price, 'MAD', a.addr, 1, UTC_TIMESTAMP() FROM (
-  SELECT 'Portrait CV et LinkedIn' AS name, 'Sur fond gris ou blanc, en costume ou en tenue de travail. 3 photos retouchées.' AS description, 30 AS duration, 250.00 AS price, 0 AS addr
-  UNION ALL SELECT 'Portrait de dirigeant', 'Pour le site, la presse ou le rapport annuel. Plusieurs fonds et 5 photos retouchées.', 60, 600.00, 0
-  UNION ALL SELECT 'Photo d''équipe en entreprise', 'Nous venons dans vos locaux : photo de groupe et portrait de chaque personne.', 180, 2500.00, 1
-  UNION ALL SELECT 'Photo de diplômé', 'Avec toge et chapeau, au studio ou dans un jardin. 8 photos retouchées.', 45, 300.00, 0
-  UNION ALL SELECT 'Photo d''identité et passeport', 'Aux normes de la carte nationale, du passeport et des visas. Planche de 8 photos.', 10, 60.00, 0
+  SELECT 'Portrait CV et LinkedIn' AS name, 'Sur fond gris ou blanc, en costume ou en tenue de travail. 3 photos retouchées.' AS description, 30 AS duration, 150.00 AS price, 0 AS addr
+  UNION ALL SELECT 'Portrait de dirigeant', 'Pour le site, la presse ou le rapport annuel. Plusieurs fonds et 5 photos retouchées.', 60, 350.00, 0
+  UNION ALL SELECT 'Photo d''équipe en entreprise', 'Nous venons dans vos locaux : photo de groupe et portrait de chaque personne.', 180, 1500.00, 1
+  UNION ALL SELECT 'Photo de diplômé', 'Avec toge et chapeau, au studio ou dans un jardin. 8 photos retouchées.', 45, 200.00, 0
+  UNION ALL SELECT 'Photo d''identité et passeport', 'Aux normes de la carte nationale, du passeport et des visas. Planche de 8 photos.', 10, 40.00, 0
 ) a WHERE NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=23 AND x.name=a.name);
+-- Prix de Rabat baissés.
+UPDATE appointment_services SET price=CASE name WHEN 'Portrait CV et LinkedIn' THEN 150.00 WHEN 'Portrait de dirigeant' THEN 350.00
+  WHEN 'Photo d''équipe en entreprise' THEN 1500.00 WHEN 'Photo de diplômé' THEN 200.00 WHEN 'Photo d''identité et passeport' THEN 40.00 ELSE price END
+WHERE business_id=23;
 -- Studio Majorelle Photo (Marrakech) : couples et mariages, avec ses propres séances.
 -- Les copies des séances de Casablanca d'une ancienne version sont retirées (sauf si un rendez-vous les utilise).
 UPDATE businesses SET description='Studio photo à Marrakech pour les couples : mariages marocains, fiançailles, séances en riad et albums.' WHERE id=27;
