@@ -13,6 +13,7 @@ const FOOD_PHOTOS = [
     'briouates-miel' => 'Briouates au miel et amandes', 'cornes-gazelle' => 'Cornes de gazelle',
     'salade-marocaine' => 'Salade marocaine', 'zaalouk' => 'Zaalouk', 'briouates' => 'Briouates',
     'tajine-poulet-citron' => 'Tajine de poulet au citron confit', 'tajine-kefta' => 'Tajine de kefta aux œufs',
+    'sellou' => 'Sellou', 'ghriba-amandes' => 'Ghriba aux amandes', 'mhencha' => 'M\'hencha',
 ];
 
 /** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */
