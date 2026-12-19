@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../_core/bootstrap.php';
 require_once __DIR__ . '/appointments.php';
+require_once __DIR__ . '/place_photos.php';
 
 $user = module_require_user('modules/42-appointments/browse.php');
 $db = auth_db();
@@ -18,25 +19,27 @@ $placeId = module_input($_GET, 'place') ?? module_input($_POST, 'place') ?? '';
 
 /* Établissements ---------------------------------------------------------- */
 if ($placeId === '') {
+    $type = appt_category(module_input($_GET, 'type'));
+    $category = APPT_CATEGORIES[$type];
     $city = mb_substr(trim(module_input($_GET, 'city') ?? ''), 0, 100);
-    $places = appt_providers($db, $city);
-    module_page_start('Prendre rendez-vous', ['area' => 'client', 'icon' => 'clock',
-        'subtitle' => 'Un hammam et un gommage, une séance photo en famille, un chauffeur qui vous attend à l’aéroport : choisissez l’heure qui vous va.']);
+    $places = appt_providers($db, $city, $type);
+    module_nav_type($type);
+    module_page_start($category['title'], ['area' => 'client', 'icon' => $category['icon'], 'subtitle' => $category['subtitle']]);
     ?>
     <section class="module-card">
-      <form method="get" class="module-filters">
+      <form method="get" class="module-filters"><input type="hidden" name="type" value="<?= module_h($type) ?>">
         <div class="module-input-icon"><?= module_icon('location') ?><label class="module-sr-only" for="city">Ville</label>
           <input id="city" name="city" maxlength="100" value="<?= module_h($city) ?>" placeholder="Votre ville"></div>
         <button class="module-button" type="submit"><?= module_icon('search') ?>Chercher</button>
       </form>
     </section>
     <?php if ($places === []): ?>
-      <section class="module-card"><?= module_empty_state('clock', 'Aucun établissement trouvé', 'Essayez une autre ville.') ?></section>
+      <section class="module-card"><?= module_empty_state($category['icon'], $category['empty'], 'Essayez une autre ville.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
-        <?php foreach ($places as $i => $p): $vocab = appt_vocab((string)$p['type_key']); ?>
+        <?php foreach ($places as $i => $p): $vocab = appt_vocab((string)$p['type_key']); $placePhoto = appt_place_photo((string)$p['type_key']); ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
-            <div class="module-favorite-art" aria-hidden="true"><?= module_icon($vocab['icon']) ?><span class="module-art-label"><?= (int)$p['services'] ?> prestation(s)</span><i></i><i></i></div>
+            <div class="module-favorite-art<?= $placePhoto ? ' has-photo is-cover' : '' ?>" aria-hidden="true"><?php if ($placePhoto): ?><img src="<?= module_h(module_url($placePhoto)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($vocab['icon']) ?><?php endif; ?><span class="module-art-label"><?= (int)$p['services'] ?> prestation(s)</span></div>
             <div class="module-favorite-body">
               <h2><?= module_h($p['display_name']) ?></h2>
               <p class="module-meta"><?= module_h($p['type_name']) ?> · <?= module_icon('location') ?> <?= module_h((string)$p['city']) ?></p>
@@ -53,9 +56,11 @@ if ($placeId === '') {
 
 /* Un établissement -------------------------------------------------------- */
 $business = module_public_business($db, $placeId);
-if (!$business) synkra_render_status_page(404, 'Établissement introuvable', 'Cette page n’existe pas ou n’est plus en ligne.', [['label' => 'Prendre rendez-vous', 'href' => 'browse.php']]);
+if (!$business) synkra_render_status_page(404, 'Établissement introuvable', 'Cette page n’existe pas ou n’est plus en ligne.', [['label' => 'Tous les services', 'href' => '../00-services/index.php']]);
 $tz = (string)$business['time_zone'];
-$vocab = appt_vocab(module_business_type_key($db, $business['id']));
+$typeKey = module_business_type_key($db, $business['id']);
+$vocab = appt_vocab($typeKey);
+module_nav_type($typeKey);
 $settings = appt_settings($db, $business['id']);
 $services = isset($settings['is_new']) ? [] : appt_services($db, $business['id'], true);
 $serviceKey = strtolower((string)(module_input($_GET, 'service') ?? module_input($_POST, 'service') ?? ''));
@@ -88,7 +93,7 @@ $link = static fn(array $extra): string => 'browse.php?' . http_build_query(['pl
 
 module_page_start($business['display_name'], ['area' => 'client', 'icon' => $vocab['icon'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => !$service ? 'Choisissez votre prestation.' : ($chosen ? 'Dernière étape : vos coordonnées.' : 'Choisissez le jour puis l’heure.'),
-    'back' => $service ? ['Toutes les prestations', $link([])] : ['Prendre rendez-vous', 'browse.php']]);
+    'back' => $service ? ['Toutes les prestations', $link([])] : [APPT_CATEGORIES[appt_category($typeKey)]['title'], 'browse.php?type=' . appt_category($typeKey)]]);
 ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
 <?= module_steps(['service' => 'Prestation', 'slot' => 'Jour et heure', 'details' => 'Coordonnées'], !$service ? 'service' : ($chosen ? 'details' : 'slot')) ?>
@@ -99,9 +104,10 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $voc
   <?php else: ?>
     <section class="module-card">
       <ul class="module-list">
-        <?php foreach ($services as $i => $s): ?>
+        <?php foreach ($services as $i => $s): $photo = appt_service_photo($typeKey, $s); ?>
           <li class="module-list-item">
-            <span class="module-avatar module-avatar-square module-tone-<?= $i % 4 ?>" aria-hidden="true"><?= module_icon($vocab['icon']) ?></span>
+            <?php if ($photo): ?><img class="module-spa-photo" src="<?= module_h(module_url($photo)) ?>" alt="" loading="lazy">
+            <?php else: ?><span class="module-avatar module-avatar-square module-tone-<?= $i % 4 ?>" aria-hidden="true"><?= module_icon($vocab['icon']) ?></span><?php endif; ?>
             <div>
               <div class="module-spread"><strong><?= module_h($s['name']) ?></strong><span class="module-favorite-price"><?= module_h(module_format_money((string)$s['price'], (string)$s['currency'])) ?></span></div>
               <?php if ($s['description']): ?><p class="module-meta"><?= module_h($s['description']) ?></p><?php endif; ?>
@@ -112,10 +118,12 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $voc
         <?php endforeach; ?>
       </ul>
     </section>
+    <?= appt_galleries($typeKey) ?>
   <?php endif; ?>
 
 <?php elseif (!$chosen): ?>
   <section class="module-card">
+    <?php $servicePhoto = appt_service_photo($typeKey, $service); if ($servicePhoto): ?><img class="module-spa-cover" src="<?= module_h(module_url($servicePhoto)) ?>" alt=""><?php endif; ?>
     <div class="module-card-head"><h2><?= module_icon($vocab['icon']) ?><?= module_h($service['name']) ?></h2><span class="module-meta"><?= (int)$service['duration_minutes'] ?> min · <?= module_h(module_format_money((string)$service['price'], (string)$service['currency'])) ?></span></div>
     <nav class="module-day-tabs" aria-label="Choisir le jour">
       <?php foreach ($days as $d): $dt = new DateTimeImmutable($d); ?>

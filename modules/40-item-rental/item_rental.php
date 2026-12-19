@@ -26,6 +26,22 @@ const RENTAL_STEPS = ['pending' => 'Demande', 'confirmed' => 'Confirmée', 'pick
 const RENTAL_FILTERS = ['todo' => 'À traiter', 'upcoming' => 'À venir', 'out' => 'Chez les clients', 'done' => 'Terminées', 'all' => 'Toutes'];
 const RENTAL_MAX_DAYS = 60;
 
+/** Les deux services de location, chacun sur sa propre page (browse.php?type=…). */
+const RENTAL_CATEGORIES = [
+    'outfit_rental' => ['title' => 'Caftans et tenues', 'icon' => 'dress', 'unit' => 'tenue(s)',
+        'subtitle' => 'Un caftan pour les fiançailles, une takchita pour le mariage, une djellaba pour l’Aïd : louez pour un jour ou une semaine.',
+        'empty' => 'Aucune boutique de caftans trouvée'],
+    'bike_scooter' => ['title' => 'Vélos et scooters', 'icon' => 'bike', 'unit' => 'article(s)',
+        'subtitle' => 'Vélo de ville, vélo électrique ou scooter, à la journée, pour explorer la ville.',
+        'empty' => 'Aucun loueur de vélos trouvé'],
+];
+
+/** Service demandé dans l'adresse (caftans par défaut). */
+function rental_category(?string $type): string
+{
+    return isset(RENTAL_CATEGORIES[$type]) ? (string)$type : 'outfit_rental';
+}
+
 /** Vocabulaire selon l'activité de la boutique. */
 function rental_is_outfit_shop(string $typeKey): bool
 {
@@ -130,8 +146,8 @@ function rental_max_reserved(PDO $db, int $itemId, string $start, string $end): 
  * Côté client
  * ------------------------------------------------------------------- */
 
-/** Boutiques de location approuvées, avec leur nombre d'articles. */
-function rental_shops(PDO $db, string $city = ''): array
+/** Boutiques de location approuvées, avec leur nombre d'articles (d'une seule activité si $typeKey est donné). */
+function rental_shops(PDO $db, string $city = '', ?string $typeKey = null): array
 {
     $sql = "SELECT b.public_id, b.display_name, b.city, t.name AS type_name, t.type_key, COUNT(i.id) AS items,
             MIN(i.daily_price) AS from_price, MIN(i.currency) AS currency
@@ -141,6 +157,7 @@ function rental_shops(PDO $db, string $city = ''): array
         WHERE b.verification_status = 'approved' AND b.operational_status = 'active'";
     $params = [];
     if ($city !== '') { $sql .= ' AND b.city LIKE ?'; $params[] = '%' . addcslashes($city, '%_\\') . '%'; }
+    if ($typeKey !== null) { $sql .= ' AND t.type_key = ?'; $params[] = $typeKey; }
     $query = $db->prepare($sql . ' GROUP BY b.id ORDER BY b.display_name LIMIT 100');
     $query->execute($params);
     return $query->fetchAll(PDO::FETCH_ASSOC);

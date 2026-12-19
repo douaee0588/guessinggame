@@ -195,9 +195,9 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>" /><title><?= $mode === 'signup' ? 'Create account' : 'Sign in' ?> | SYNKRA</title>
-    <link rel="stylesheet" href="css/style.css?v=chaouen4" />
+    <link rel="stylesheet" href="css/style.css?v=slides1" />
     <?php if ($platformTheme): ?>
-      <link rel="stylesheet" href="css/platform-auth.css?v=chaouen4" />
+      <link rel="stylesheet" href="css/platform-auth.css?v=blanc1" />
       <script src="assets/platform/vendor/gsap.min.js?v=52116"></script>
     <?php else: ?>
       <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -217,9 +217,9 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
     <?php endif; ?>
     <main class="auth-layout<?= $platformTheme ? ' platform-auth-layout' : '' ?>">
       <?php if ($platformTheme): ?>
-      <section class="auth-visual"><div class="platform-auth-art" id="platform-auth-art" data-auth-showcase><div class="auth-object-stage auth-door-stage" role="img" aria-label="Une porte marocaine qui s’ouvre"><div class="auth-door"><span class="auth-door-light" aria-hidden="true"></span><span class="auth-door-leaf is-left" aria-hidden="true"></span><span class="auth-door-leaf is-right" aria-hidden="true"></span></div></div></div><div class="platform-auth-visual-copy"><p class="eyebrow">SYNKRA · BUSINESS PLATFORM</p><h1 id="auth-visual-title"><?= $mode === 'signup' ? 'Bring your next<br><em>business to life.</em>' : 'Build what comes<br><em>next.</em>' ?></h1></div><span class="platform-auth-caption">IMAGINE · CREATE · GROW</span></section>
+      <section class="auth-visual"><?php require __DIR__ . '/templates/auth_slides.php'; ?><div class="platform-auth-art" aria-hidden="true"></div><div class="platform-auth-visual-copy"><p class="eyebrow">SYNKRA · BUSINESS PLATFORM</p><h1 id="auth-visual-title"><?= $mode === 'signup' ? 'Bring your next<br><em>business to life.</em>' : 'Build what comes<br><em>next.</em>' ?></h1></div><span class="platform-auth-caption">IMAGINE · CREATE · GROW</span></section>
       <?php else: ?>
-      <section class="auth-visual"><img src="assets/images/salle-reunion-lumineuse.jpg" alt="An inspiring workspace for thoughtful work" /><div class="auth-visual-copy"><p class="eyebrow">A PLACE TO FOCUS</p><h1>Your next<br /><em>good idea</em><br />starts here.</h1><p>Thoughtful spaces for work that matters.</p></div><span class="auth-visual-caption">SYNKRA · WORK, WELL PLACED</span></section>
+      <section class="auth-visual"><?php require __DIR__ . '/templates/auth_slides.php'; ?><div class="auth-visual-copy"><p class="eyebrow">A PLACE TO FOCUS</p><h1>Your next<br /><em>good idea</em><br />starts here.</h1><p>Thoughtful spaces for work that matters.</p></div><span class="auth-visual-caption">SYNKRA · WORK, WELL PLACED</span></section>
       <?php endif; ?>
       <section class="auth-panel"><div class="auth-card">
         <p class="eyebrow" id="auth-eyebrow"><?= $platformTheme ? ($mode === 'signup' ? 'START YOUR BUSINESS' : 'SYNKRA ACCOUNT') : ($mode === 'signup' ? 'YOUR SPACE, YOUR WAY' : 'WELCOME BACK') ?></p>
@@ -263,5 +263,6 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
     <script src="js/script.js"></script>
     <?php endif; ?>
     <script src="js/loading.js?v=1" defer></script>
+    <script src="js/auth-slides.js?v=1" defer></script>
 </body>
 </html>

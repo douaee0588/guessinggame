@@ -15,6 +15,26 @@ require_once __DIR__ . '/../_core/bootstrap.php';
 $user = module_require_user('modules/00-services/index.php');
 $db = auth_db();
 
+/** Vraie photo de chaque service, par titre (photo, 'cover' ou 'contain'). Un service sans photo garde son icône. */
+const SERVICES_PHOTOS = [
+    'Salles et coworking' => ['assets/images/salle-reunion-lumineuse.jpg', 'cover'],
+    'Location de voitures' => ['assets/cars/photos/ford-bronco--hot-pepper-red.webp', 'contain'],
+    'Location de motos et scooters' => ['assets/cars/photos/chaouen-sport-250--noir.webp', 'contain'],
+    'Location de quads' => ['assets/cars/photos/cfmoto-cforce-1000-touring--noir.webp', 'contain'],
+    'Quads et motos pour enfants' => ['assets/cars/photos/kerox-mini-quad--noir.webp', 'contain'],
+    'Chef à domicile' => ['assets/chef/photos/service.webp', 'cover'],
+    'Cuisine marocaine' => ['assets/food/photos/couscous-7.webp', 'cover'],
+    'Traiteur de fêtes et mariages' => ['assets/food/photos/pastilla-poulet.webp', 'cover'],
+    'Pâtisserie marocaine' => ['assets/food/photos/chebakia.webp', 'cover'],
+    'Caftans et tenues' => ['assets/outfits/photos/takchita-emeraude.webp', 'cover'],
+    'Hammam et spa' => ['assets/spa/photos/hammam.webp', 'cover'],
+    'Studio photo' => ['assets/studio/photos/plateau-blanc.webp', 'cover'],
+    'Chauffeur privé' => ['assets/driver/photos/berline-van.webp', 'cover'],
+    'Vélos et scooters' => ['assets/bikes/photos/velos-plage.webp', 'cover'],
+    'Cours de cuisine marocaine' => ['assets/experiences/photos/cuisine-preparation.webp', 'cover'],
+    'Excursions et guides' => ['assets/experiences/photos/desert-camp-feu.webp', 'cover'],
+];
+
 /** [catégorie, titre, description, icône, chemin depuis la racine, types d'entreprises (pour le compteur)] */
 const SERVICES_CLIENT = [
     ['book', 'Salles et coworking', 'Réservez un bureau, une salle de réunion ou un poste de coworking à l’heure.', 'building', 'coworking.php', ['coworking']],
@@ -26,13 +46,13 @@ const SERVICES_CLIENT = [
     ['order', 'Cuisine marocaine', 'Tajines, couscous, pastilla, harira : en livraison, à emporter ou pour un événement.', 'tajine', 'modules/38-moroccan-food/order.php', ['moroccan_kitchen']],
     ['order', 'Traiteur de fêtes et mariages', 'Méchoui, couscous de fête, pastilla géante et buffet thé pour vos invités.', 'utensils', 'modules/38-moroccan-food/order.php', ['wedding_caterer']],
     ['order', 'Pâtisserie marocaine', 'Cornes de gazelle, ghriba, fekkas, chebakia et plateaux sur commande.', 'sparkle', 'modules/38-moroccan-food/order.php', ['pastry_orders']],
-    ['rent', 'Caftans et tenues', 'Caftan, takchita, djellaba, jabador et parures pour les grands jours.', 'dress', 'modules/40-item-rental/browse.php', ['outfit_rental']],
-    ['rent', 'Vélos et scooters', 'Vélo de ville, vélo électrique ou scooter, à la journée.', 'bike', 'modules/40-item-rental/browse.php', ['bike_scooter']],
-    ['learn', 'Cours de cuisine marocaine', 'Apprenez le tajine, le pain et les pâtisseries avec une cheffe.', 'tajine', 'modules/41-experiences/browse.php', ['cooking_class']],
-    ['learn', 'Excursions et guides', 'Nuit au désert, Atlas, médina : réservez votre place avec un guide.', 'compass', 'modules/41-experiences/browse.php', ['desert_tours']],
-    ['care', 'Hammam et spa', 'Hammam, gommage au savon noir, massage à l’argan : choisissez votre heure.', 'drop', 'modules/42-appointments/browse.php', ['hammam_spa']],
-    ['care', 'Studio photo', 'Séance famille, portrait professionnel, enregistrement.', 'camera', 'modules/42-appointments/browse.php', ['photo_studio']],
-    ['care', 'Chauffeur privé', 'Transfert aéroport ou chauffeur à la journée.', 'car', 'modules/42-appointments/browse.php', ['driver_service']],
+    ['rent', 'Caftans et tenues', 'Caftan, takchita, djellaba, jabador et parures pour les grands jours.', 'dress', 'modules/40-item-rental/browse.php?type=outfit_rental', ['outfit_rental']],
+    ['rent', 'Vélos et scooters', 'Vélo de ville, vélo électrique ou scooter, à la journée.', 'bike', 'modules/40-item-rental/browse.php?type=bike_scooter', ['bike_scooter']],
+    ['learn', 'Cours de cuisine marocaine', 'Apprenez le tajine, le pain et les pâtisseries avec une cheffe.', 'tajine', 'modules/41-experiences/browse.php?type=cooking_class', ['cooking_class']],
+    ['learn', 'Excursions et guides', 'Nuit au désert, Atlas, médina : réservez votre place avec un guide.', 'compass', 'modules/41-experiences/browse.php?type=desert_tours', ['desert_tours']],
+    ['care', 'Hammam et spa', 'Hammam, gommage au savon noir, massage à l’argan : choisissez votre heure.', 'drop', 'modules/42-appointments/browse.php?type=hammam_spa', ['hammam_spa']],
+    ['care', 'Studio photo', 'Séance famille, portrait professionnel, enregistrement.', 'camera', 'modules/42-appointments/browse.php?type=photo_studio', ['photo_studio']],
+    ['care', 'Chauffeur privé', 'Transfert aéroport ou chauffeur à la journée.', 'car', 'modules/42-appointments/browse.php?type=driver_service', ['driver_service']],
     ['mine', 'Mes réservations', 'Vos réservations de salles et d’espaces.', 'calendar', 'reservations.php?theme=platform', []],
     ['mine', 'Mes locations de voitures', 'Suivi, contrat et annulation.', 'key', 'modules/37-car-rental/mine.php', []],
     ['mine', 'Mes repas', 'Avancement de vos commandes de cuisine, traiteur et pâtisserie.', 'cart', 'modules/38-moroccan-food/mine.php', []],
@@ -108,7 +128,8 @@ module_page_start('Tous les services', ['area' => 'client', 'icon' => 'sparkle',
   <?php foreach ($visible as $i => [$cat, $title, $text, $icon, $path, $types]):
       $open = array_sum(array_map(static fn($t) => $counts[$t] ?? 0, $types)); ?>
     <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal data-filter-item="<?= module_h(mb_strtolower($title . ' ' . $text . ' ' . SERVICES_CATEGORIES[$cat])) ?>">
-      <div class="module-favorite-art" aria-hidden="true"><?= module_icon($icon) ?><span class="module-art-label"><?= module_h(SERVICES_CATEGORIES[$cat]) ?></span><i></i><i></i></div>
+      <?php $photo = SERVICES_PHOTOS[$title] ?? null; ?>
+      <div class="module-favorite-art<?= $photo ? ' has-photo is-' . $photo[1] : '' ?>" aria-hidden="true"><?php if ($photo): ?><img src="<?= module_h(module_url($photo[0])) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($icon) ?><?php endif; ?><span class="module-art-label"><?= module_h(SERVICES_CATEGORIES[$cat]) ?></span></div>
       <div class="module-favorite-body">
         <div class="module-spread"><h2><?= module_h($title) ?></h2><?= $types !== [] ? ($open > 0 ? module_status($open . ' ouvert(s)', 'ok') : module_status('Bientôt', 'warn')) : '' ?></div>
         <p class="module-meta"><?= module_h($text) ?></p>

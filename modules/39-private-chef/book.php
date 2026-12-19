@@ -28,13 +28,18 @@ if ($chefId === '') {
         <button class="module-button" type="submit"><?= module_icon('search') ?>Chercher</button>
       </form>
     </section>
+    <section class="module-occasions" aria-label="Pour quelle occasion">
+      <?php foreach (CHEF_OCCASION_PHOTOS as [$src, $name, $line]): ?>
+        <figure><img src="<?= module_h(module_url($src)) ?>" alt="" loading="lazy"><figcaption><strong><?= module_h($name) ?></strong><span><?= module_h($line) ?></span></figcaption></figure>
+      <?php endforeach; ?>
+    </section>
     <?php if ($chefs === []): ?>
       <section class="module-card"><?= module_empty_state('chef', 'Aucun chef trouvé', 'Essayez une autre ville.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
         <?php foreach ($chefs as $i => $c): $open = (int)$c['is_accepting'] === 1; ?>
           <article class="module-favorite module-tone-<?= ($i + 2) % 4 ?><?= $open ? '' : ' is-off' ?>" data-reveal>
-            <div class="module-favorite-art" aria-hidden="true"><?= module_icon('chef') ?><span class="module-art-label"><?= (int)$c['menus'] ?> menu(s)</span><i></i><i></i></div>
+            <div class="module-favorite-art has-photo" aria-hidden="true"><img src="<?= module_h(module_url(chef_menu_photo((string)$c['first_menu'], (string)$c['headline']))) ?>" alt="" loading="lazy"><span class="module-art-label"><?= (int)$c['menus'] ?> menu(s)</span></div>
             <div class="module-favorite-body">
               <div class="module-spread"><h2><?= module_h($c['display_name']) ?></h2><?= $open ? '' : module_status('Complet', 'off') ?></div>
               <?php if ($c['headline']): ?><p><?= module_h($c['headline']) ?></p><?php endif; ?>
@@ -112,6 +117,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
               <?php if ($menu['description']): ?><br><span class="module-meta"><?= module_h($menu['description']) ?></span><?php endif; ?></span></label>
           <span class="module-dish-price"><?= module_h(module_format_money((string)$menu['price_per_guest'], $currency)) ?> <span class="module-meta">/ invité</span></span>
           <div class="module-dish-wide">
+            <img class="module-chef-menu-photo" src="<?= module_h(module_url(chef_menu_photo((string)$menu['title'], (string)$menu['description']))) ?>" alt="" loading="lazy">
             <ol class="module-courses"><?php foreach (explode("\n", (string)$menu['courses']) as $course): ?><li><?= module_h($course) ?></li><?php endforeach; ?></ol>
             <ul class="module-specs">
               <?php if ((int)$menu['includes_groceries'] === 1): ?><li><?= module_icon('cart') ?>Courses comprises</li><?php endif; ?>

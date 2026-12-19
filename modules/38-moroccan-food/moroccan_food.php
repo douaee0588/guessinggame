@@ -17,6 +17,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/food_health.php';
+require_once __DIR__ . '/dish_photos.php';
 
 const FOOD_CATEGORIES = [
     'soup' => 'Soupes', 'salad' => 'Salades marocaines', 'starter' => 'Entrées', 'tajine' => 'Tajines',
@@ -171,6 +172,27 @@ function food_menu(PDO $db, int $businessId, bool $onlyAvailable): array
     return array_filter($menu);
 }
 
+/** La carte est présentée en trois côtés : plats salés, plats sucrés, boissons. */
+const FOOD_TASTES = ['savory' => 'Plats salés', 'sweet' => 'Plats sucrés', 'drink' => 'Boissons'];
+
+/** savory | sweet | drink : les pâtisseries et les plateaux de pâtisseries ou de thé sont sucrés. */
+function food_taste(array $dish): string
+{
+    $category = (string)($dish['category'] ?? '');
+    if ($category === 'drink') return 'drink';
+    if ($category === 'pastry') return 'sweet';
+    if ($category === 'platter' && preg_match('/p[âa]tisser|buffet th[ée]|\bth[ée]\b/iu', (string)($dish['name'] ?? ''))) return 'sweet';
+    return 'savory';
+}
+
+/** La carte rangée par côté, puis par catégorie : [côté => [catégorie => plats]]. */
+function food_menu_by_taste(array $menu): array
+{
+    $sides = array_fill_keys(array_keys(FOOD_TASTES), []);
+    foreach ($menu as $category => $dishes) foreach ($dishes as $dish) $sides[food_taste($dish)][$category][] = $dish;
+    return array_filter($sides);
+}
+
 /** Classiques du catalogue qui ne sont pas encore sur la carte. */
 function food_catalog_missing(PDO $db, int $businessId): array
 {
@@ -201,6 +223,13 @@ function food_kitchens(PDO $db, string $city = ''): array
     $query = $db->prepare($sql);
     $query->execute($params);
     return $query->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** Photo de couverture d'une cuisine : la photo du premier plat de sa carte qui en a une. */
+function food_kitchen_photo(string $highlights): ?string
+{
+    foreach (explode('|', $highlights) as $name) if (($photo = food_dish_photo($name)) !== null) return $photo;
+    return null;
 }
 
 /** Façons de commander proposées par la cuisine. */

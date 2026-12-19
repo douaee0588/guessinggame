@@ -27,3 +27,16 @@ Trois activités qui se réservent à l'heure :
 - Jours fermés, délai minimum (en heures) et réservation jusqu'à N jours à l'avance.
 - Confirmation manuelle par défaut, ou automatique si l'entreprise le choisit.
 - Annulation par le client jusqu'à 6 h avant le rendez-vous.
+
+## Photos du hammam et spa, du studio photo et du chauffeur privé
+
+- `place_photos.php` : vraies photos dans `assets/spa/photos/`, `assets/studio/photos/` et `assets/driver/photos/`, gardées entières avec leur fond.
+- Chaque soin reçoit sa photo d'après son nom, puis sa description : gommage ou kessa, ghassoul ou mariée, nila, savon noir, massage ou argan, sinon hammam. Un soin sans photo garde son icône.
+- La page d'un hammam montre aussi « Les lieux » (salle chaude, salon de repos, salon marocain, cabine de massage) et « Les produits du hammam » (savon noir, gant kessa et huile d'argan, ghassoul, nila), chacun avec une phrase.
+- Pas de signature, de logo ni de nom de spa sur les photos.
+- Studio photo : chaque séance reçoit sa photo (bébé, tenue traditionnelle, frères et sœurs, enfants, portrait professionnel, portrait, podcast ou enregistrement, vidéo, album, famille). La page montre « Le studio » (plateau, lumière, coin maquillage, cabine d'enregistrement) et « Ce que vous emportez » (albums, film).
+- Chauffeur privé : transfert aéroport, van pour un groupe, chauffeur à l'heure ; sinon la berline et le van. La page montre « Nos voitures » et « Le service ». Les plaques sont floutées.
+
+## Pages séparées
+
+- `browse.php?type=hammam_spa` (par défaut), `?type=photo_studio` et `?type=driver_service` sont trois pages distinctes : chacune ne montre que ses établissements. Le menu a une entrée pour chacune.

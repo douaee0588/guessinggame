@@ -1,0 +1,106 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Vraies photos des cours de cuisine et des excursions.
+ * Photos dans assets/experiences/photos/<slug>.webp, gardées entières avec leur fond.
+ *
+ * Pour chaque type d'activité :
+ *   place      → photo de la carte de l'organisateur ;
+ *   activities → [slug, motif], … : la photo d'une activité est choisie d'après son titre, puis
+ *                sa description (texte sans accents, en minuscules). L'ordre compte ; « /./ » sert
+ *                de photo par défaut ;
+ *   galleries  → titre => [[slug, nom, phrase], …], montrées sous les activités.
+ */
+
+const EXP_PHOTOS = [
+    'cooking_class' => [
+        'place' => 'cuisine-atelier',
+        'activities' => [
+            ['cuisine-tajines', '/tajine/'],
+            ['cuisine-preparation', '/couscous|pastilla|legume|marche|souk/'],
+            ['cuisine-atelier', '/./'],
+        ],
+        'galleries' => [
+            'L’atelier' => [
+                ['cuisine-atelier', 'Tous autour de la table', 'Petit groupe, chacun à son poste, la cheffe passe de l’un à l’autre.'],
+                ['cuisine-preparation', 'On coupe, on mélange, on goûte', 'Légumes, épices et herbes fraîches : vous préparez tout vous-même.'],
+                ['cuisine-tajines', 'Chacun son tajine', 'Les tajines cuisent sur la table, puis on déjeune ensemble.'],
+            ],
+        ],
+    ],
+    'desert_tours' => [
+        'place' => 'desert-camp-allee',
+        'activities' => [
+            ['desert-quads-dunes', '/quad/'],
+            ['desert-diner-dunes', '/diner|romantique/'],
+            ['desert-camp-feu', '/nuit|bivouac|camp/'],
+            ['desert-dromadaires', '/dromadaire|chameau/'],
+            ['desert-camp-allee', '/./'],
+        ],
+        'galleries' => [
+            'Le bivouac' => [
+                ['desert-camp-etoiles', 'Sous les étoiles', 'Le feu, les tentes éclairées et la voie lactée au-dessus du camp.'],
+                ['desert-camp-aerien', 'Le camp au milieu des dunes', 'Des tentes blanches posées dans le sable, loin de tout.'],
+                ['desert-camp-feu', 'La soirée autour du feu', 'Tapis, poufs et lanternes : on dîne et on discute dehors.'],
+                ['desert-camp-salon', 'Le salon du camp', 'Un cercle de poufs autour du feu, au coucher du soleil.'],
+            ],
+            'Les tentes' => [
+                ['desert-tente-rose', 'Tente avec lit double', 'Un vrai lit, des tapis berbères et une salle d’eau.'],
+                ['desert-tente-chambre', 'Tente confort', 'Grand lit, coin salon et lavabo, au calme après la soirée.'],
+                ['desert-the-dunes', 'Le thé dans les dunes', 'Un tapis, deux poufs et un plateau de thé au-dessus du camp.'],
+            ],
+            'Dans les dunes' => [
+                ['desert-dromadaires', 'À dos de dromadaire', 'Le guide mène la caravane jusqu’au camp, au coucher du soleil.'],
+                ['desert-quads-coucher', 'Les quads', 'Des quads prêts au départ, casques fournis.'],
+                ['desert-quads-dunes', 'Balade en quad', 'Une heure dans les dunes avec un guide devant.'],
+                ['desert-diner-dunes', 'Dîner sur les dunes', 'Une table pour deux entourée de bougies, face au soleil couchant.'],
+            ],
+        ],
+    ],
+];
+
+/** Chemin depuis la racine d'une photo, si le fichier existe. */
+function exp_photo_path(string $slug): ?string
+{
+    $path = 'assets/experiences/photos/' . $slug . '.webp';
+    return is_file(__DIR__ . '/../../' . $path) ? $path : null;
+}
+
+/** Photo de la carte de l'organisateur, ou null. */
+function exp_place_photo(string $typeKey): ?string
+{
+    return isset(EXP_PHOTOS[$typeKey]) ? exp_photo_path(EXP_PHOTOS[$typeKey]['place']) : null;
+}
+
+/** Photo d'une activité d'après son titre, puis sa description, ou null. */
+function exp_activity_photo(string $typeKey, array $experience): ?string
+{
+    if (!isset(EXP_PHOTOS[$typeKey])) return null;
+    $plain = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ',
+        strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT', str_replace(['’', "'"], ' ', $s)))));
+    foreach ([$plain((string)$experience['title']), $plain((string)($experience['description'] ?? ''))] as $text) {
+        foreach (EXP_PHOTOS[$typeKey]['activities'] as [$slug, $pattern]) {
+            if ($pattern !== '/./' && preg_match($pattern, $text) === 1 && ($path = exp_photo_path($slug))) return $path;
+        }
+    }
+    foreach (EXP_PHOTOS[$typeKey]['activities'] as [$slug, $pattern]) {
+        if ($pattern === '/./' && ($path = exp_photo_path($slug))) return $path;
+    }
+    return null;
+}
+
+/** Les galeries du type, en HTML. */
+function exp_galleries(string $typeKey): string
+{
+    $html = '';
+    foreach (EXP_PHOTOS[$typeKey]['galleries'] ?? [] as $title => $rows) {
+        $html .= '<section class="module-spa-gallery" aria-label="' . module_h($title) . '"><h2 class="module-spa-title">' . module_h($title) . '</h2><div class="module-occasions">';
+        foreach ($rows as [$slug, $name, $line]) {
+            if (!($path = exp_photo_path($slug))) continue;
+            $html .= '<figure><img src="' . module_h(module_url($path)) . '" alt="" loading="lazy"><figcaption><strong>' . module_h($name) . '</strong><span>' . module_h($line) . '</span></figcaption></figure>';
+        }
+        $html .= '</div></section>';
+    }
+    return $html;
+}

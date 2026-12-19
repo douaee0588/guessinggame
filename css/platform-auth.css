@@ -131,3 +131,39 @@
 .auth-door-leaf.is-right { right: 0; transform-origin: right center; background-image: url("../assets/platform/gate/porte-battant-droit.jpg"); background-position: left center; --open: 104deg; }
 @keyframes door-cycle { 0%, 22% { transform: rotateY(0); } 40%, 72% { transform: rotateY(var(--open)); } 90%, 100% { transform: rotateY(0); } }
 @media (prefers-reduced-motion: reduce) { .auth-door-leaf { animation: none; } }
+
+/* ======================================================================
+   Thème clair : comme la page de connexion d'origine, blanc et simple,
+   avec le diaporama d'une photo par service à gauche.
+   ====================================================================== */
+.platform-auth-page {
+  --paper: #f5f8fb; --paper-2: #eef2f6; --card: #ffffff;
+  --ink: #1b2633; --ink-2: #3c4856; --muted: #5d6570;
+  --line: #e2e7ed; --line-strong: #cfd7e0;
+  --accent: #1f5185; --accent-soft: #edf3f9; --violet: #1f5185;
+  --gradient: #1f5185;
+  --ok: #17703f; --ok-soft: #e3f5ea; --danger: #b3261e; --danger-soft: #fdecea;
+  background: #f5f8fb; color: var(--ink); color-scheme: light;
+}
+.platform-auth-page h1 em, .platform-auth-page h2 em { background: none; color: #8ac2ec; -webkit-text-fill-color: currentColor; }
+.platform-auth-page h2, .platform-auth-page .auth-card h2 { color: var(--ink); }
+.platform-auth-header { border-bottom: 1px solid var(--line); background: #f5f8fb; }
+.platform-auth-brand img + img { filter: invert(1) brightness(.35); }
+.platform-auth-brand img:first-child { animation: none; }
+.platform-auth-page .auth-visual { background: #2a241e; border: 0; margin: 1.25rem 0 1.25rem 1.25rem; }
+.platform-auth-page .auth-visual::before { display: none; }
+.platform-auth-page .auth-visual::after { background: linear-gradient(180deg, rgba(20, 16, 12, .05) 30%, rgba(20, 16, 12, .72)); }
+.platform-auth-page .platform-auth-visual-copy .eyebrow { color: #8ac2ec; }
+.platform-auth-page .auth-card { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+.platform-auth-page input[type="text"], .platform-auth-page input[type="email"], .platform-auth-page input[type="password"],
+.platform-auth-page input[type="tel"], .platform-auth-page input:not([type]) { background: #fff; border-color: var(--line-strong); color: var(--ink); }
+.platform-auth-page input::placeholder { color: #8a929c; }
+.platform-auth-page input:focus { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(31, 81, 133, .12); }
+.platform-auth-page input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; }
+.platform-auth-page .auth-tabs { background: #e8eef4; }
+.platform-auth-page .auth-tabs button { color: var(--muted); }
+.platform-auth-page .auth-tabs button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px -4px rgba(27, 38, 51, .25); }
+.platform-auth-page .show-password { background: #eef2f6; color: var(--ink-2); }
+.platform-auth-page .show-password:hover { background: var(--accent); color: #fff; }
+.platform-auth-page .button-dark, .platform-auth-page .button-dark:hover { background: #1b2633; color: #fff; box-shadow: 0 10px 24px -14px rgba(27, 38, 51, .7); animation: none; }
+.platform-auth-page .platform-password-bars span { background: #e2e7ed; }
