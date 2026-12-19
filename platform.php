@@ -11,303 +11,204 @@ if ($platformUser) {
         $platformDb = auth_db();
         $platformCanUseWorkspace = auth_user_can_access_professional($platformDb, (int)$platformUser['id']);
         if (auth_user_has_role('client')) {
-            $platformNavLinks[] = ['My account', 'account.php?theme=platform'];
-            $platformNavLinks[] = ['My reservations', 'reservations.php?theme=platform'];
-            if (!$platformCanUseWorkspace) $platformNavLinks[] = ['Become a professional', 'professional-enrollment.php'];
+            $platformNavLinks[] = ['Mon compte', 'account.php?theme=platform'];
+            $platformNavLinks[] = ['Mes réservations', 'reservations.php?theme=platform'];
+            if (!$platformCanUseWorkspace) $platformNavLinks[] = ['Devenir professionnel', 'professional-enrollment.php'];
         }
         if ($platformCanUseWorkspace) {
-            $platformNavLinks[] = ['Professional Workspace', 'professional-workspace.php'];
-        if (auth_user_has_role('business_owner')) $platformNavLinks[] = ['My businesses', 'professional-workspace.php#businesses-title'];
+            $platformNavLinks[] = ['Espace professionnel', 'professional-workspace.php'];
+        if (auth_user_has_role('business_owner')) $platformNavLinks[] = ['Mes entreprises', 'professional-workspace.php#businesses-title'];
         }
-        if (auth_user_has_role('synkra_admin')) $platformNavLinks[] = ['SYNKRA Control', 'admin/index.php'];
+        if (auth_user_has_role('synkra_admin')) $platformNavLinks[] = ['Administration SYNKRA', 'admin/index.php'];
         $platformBuildUrl = $platformCanUseWorkspace ? 'professional-workspace.php' : 'professional-enrollment.php';
     } catch (Throwable $e) {
         error_log('SYNKRA professional entry lookup failed: ' . $e->getMessage());
         $platformBuildUrl = 'professional-enrollment.php';
     }
 }
-// Public presentation content. All examples on this page are illustrative.
-$templates = [
-    'reservation' => ['Reservation', 'Available', 'Bring your spaces online. Let clients find a room, choose a time and manage their reservations.'],
-    'commerce' => ['Services', 'Available', 'Rent caftans, bikes or cars, book a hammam, a photo studio, a private driver, a cooking class or a desert tour.'],
-    'food' => ['Food', 'Available', 'Publish a Moroccan menu and take delivery, takeaway and event orders: tajines, couscous, pastilla, caterers and pastry shops.'],
+// Contenu de présentation. Les exemples de cette page sont illustratifs.
+$services = [
+    ['Salles et coworking', 'Vos salles se réservent pendant que vous dormez.', 'coworking.php'],
+    ['Location de véhicules', 'Voitures, motos et quads : votre parc en vitrine, vos clés jamais au repos.', 'modules/37-car-rental/agencies.php?kind=car'],
+    ['Cuisine marocaine', 'Votre tajine mérite plus de tables que votre salle n’en a.', 'modules/38-moroccan-food/order.php'],
+    ['Chef à domicile', 'Un agenda plein, sans un seul appel manqué.', 'modules/39-private-chef/book.php'],
+    ['Caftans et tenues', 'Chaque caftan loué, c’est une fête qui parle de vous.', 'modules/40-item-rental/browse.php?type=outfit_rental'],
+    ['Vélos et scooters', 'Des vélos qui roulent, pas qui attendent.', 'modules/40-item-rental/browse.php?type=bike_scooter'],
+    ['Cours de cuisine', 'Vos places se remplissent, votre savoir-faire se partage.', 'modules/41-experiences/browse.php?type=cooking_class'],
+    ['Excursions et guides', 'Le désert se réserve avant même l’atterrissage.', 'modules/41-experiences/browse.php?type=desert_tours'],
+    ['Hammam et spa', 'Des créneaux pleins, des clientes qui reviennent.', 'modules/42-appointments/browse.php?type=hammam_spa'],
+    ['Studio photo', 'Le planning se remplit, vous gardez l’œil dans le viseur.', 'modules/42-appointments/browse.php?type=photo_studio'],
+    ['Chauffeur privé', 'Le client réserve en vol, vous l’attendez à l’arrivée.', 'modules/42-appointments/browse.php?type=driver_service'],
 ];
-$workspace = [
-    'Resources' => ['Catalogue', 'Set prices, capacity and availability for each workspace.', ['Meeting room', 'Hourly pricing', 'Active']],
-    'Reservations' => ['Request review', 'Review pending requests and confirm or refuse them from the professional dashboard.', ['Pending request', 'Review details', 'Confirm or refuse']],
-    'Business settings' => ['Weekly hours', 'Set opening and closing times, or mark a weekday as closed.', ['Monday', 'Opens 08:00', 'Closes 20:00']],
-    'Customer experience' => ['Booking journey', 'Clients explore spaces, choose a date and review their requests in their account.', ['Choose a space', 'Request a time', 'View reservation']],
-    'Analytics' => ['Dashboard', 'Follow confirmed revenue, peak hours and your best spaces, compared with the previous period.', ['Revenue', 'Peak hours', 'Top spaces']],
+$before = [
+    '40 messages WhatsApp pour une seule réservation',
+    'Un cahier pour le planning, et des doubles réservations',
+    'Des clients qui oublient de venir',
+    'Des promos postées sans savoir ce qu’elles rapportent',
+    'Un bon avis perdu dans une conversation',
 ];
-// Features delivered by the modules/ folder (see modules/README.md).
-$features = [
-    ['chart', 'Analytics', 'Revenue, peak hours and top spaces at a glance.', 'wide'],
-    ['users', 'Customer files', 'Notes, tags and full visit history for every client.', ''],
-    ['star', 'Reviews', 'Collect verified reviews and answer them publicly.', ''],
-    ['tag', 'Promo codes', 'Launch offers with limits, dates and live tracking.', ''],
-    ['bell', 'Reminders', 'Automatic email, SMS or WhatsApp reminders before each visit.', ''],
+$after = [
+    'Un lien : le client choisit, réserve, c’est enregistré',
+    'Un agenda qui se remplit tout seul, sans doublon',
+    'Des rappels automatiques avant chaque visite',
+    'Des codes promo suivis en direct',
+    'Des avis vérifiés, visibles par tous',
 ];
-$journey = [
-    ['Create', 'Choose a template and describe your business in a few steps.'],
-    ['Customize', 'Pick your colors, your style and add your spaces with their prices.'],
-    ['Publish', 'Go live and start receiving reservation requests.'],
+$steps = [
+    ['Choisissez votre métier', 'Salles, cuisine, location, hammam… la page est déjà pensée pour vous.'],
+    ['Mettez vos couleurs', 'Votre nom, votre style, vos prix. Ça vous ressemble, pas à un modèle.'],
+    ['Publiez', 'Partagez votre lien. Les demandes arrivent dans votre espace pro.'],
 ];
-$marquee = ['Coworking', 'Meeting rooms', 'Studios', 'Event spaces', 'Restaurants', 'Boutiques', 'Workshops', 'Creative lofts'];
 
 function platform_brand(): void { ?>
-<span class="brand-mark"><img src="assets/platform/brand/ribbon.svg" alt="" onerror="this.remove()"></span><span class="brand-word">SYNKRA</span>
+<span class="brand-mark"><img src="assets/platform/brand/logo-3d-128.png" alt="" width="40" height="40"></span><span class="brand-word">SYNKRA</span>
 <?php }
-function platform_icon(string $name): string
+function platform_arrow(): string
 {
-    $paths = [
-        'chart' => '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/>',
-        'users' => '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M22 21v-2a4 4 0 0 0-3-3.87"/>',
-        'star' => '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
-        'tag' => '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/>',
-        'bell' => '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>',
-        'arrow' => '<path d="M7 17L17 7M8 7h9v9"/>',
-        'check' => '<path d="M20 6L9 17l-5-5"/>',
-        'calendar' => '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-    ];
-    return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . ($paths[$name] ?? '') . '</svg>';
+    return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 } ?>
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1a4268">
-<meta name="color-scheme" content="dark">
-<title>SYNKRA — Imagine it. Build it. Make it yours.</title>
-<meta name="description" content="Explore SYNKRA’s business templates, try your visual identity and discover the coworking reservation experience.">
-<link rel="icon" href="assets/platform/brand/ribbon.svg">
-<link rel="stylesheet" href="css/synkra-platform.css?v=blanc1">
+<meta name="theme-color" content="#ffffff">
+<title>SYNKRA — Votre business mérite mieux qu’un numéro WhatsApp</title>
+<meta name="description" content="Réservations, commandes, rendez-vous et clients réunis sur une seule page, à vos couleurs. 11 métiers marocains prêts à l’emploi.">
+<link rel="icon" href="assets/platform/brand/logo-3d-128.png">
+<link rel="stylesheet" href="css/synkra-platform.css?v=home1">
 <link rel="stylesheet" href="css/assistant.css?v=chaouen4">
-<script>document.documentElement.classList.replace('no-js', 'js');</script>
-<script defer src="js/synkra-platform.js"></script>
+<script defer src="js/synkra-platform.js?v=home1"></script>
 <script defer src="js/assistant.js"></script>
 </head>
 <body>
-<div class="cursor-glow" aria-hidden="true"></div>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">Aller au contenu</a>
 
-<header class="site-head" data-head>
-  <a class="brand" href="platform.php#main" aria-label="Synkra home"><?php platform_brand(); ?></a>
-  <nav class="site-nav" aria-label="Main navigation">
-    <a href="#templates">Templates</a><a href="#studio">Studio</a><a href="#features">Features</a><a href="#journey">Workspace</a>
+<header class="site-head">
+  <a class="brand" href="platform.php" aria-label="SYNKRA, accueil"><?php platform_brand(); ?></a>
+  <nav class="site-nav" aria-label="Navigation principale">
+    <a href="#metiers">Métiers</a><a href="#studio">Votre identité</a><a href="#pourquoi">Pourquoi SYNKRA</a><a href="#etapes">Démarrer</a>
   </nav>
   <div class="head-actions">
     <?php if ($platformUser): ?>
       <details class="account-menu">
-        <summary><span class="avatar" aria-hidden="true"><?= auth_h(mb_strtoupper(mb_substr((string)$platformUser['first_name'], 0, 1))) ?></span><?= auth_h((string)$platformUser['first_name']) ?>’s account</summary>
+        <summary><span class="avatar" aria-hidden="true"><?= auth_h(mb_strtoupper(mb_substr((string)$platformUser['first_name'], 0, 1))) ?></span><?= auth_h((string)$platformUser['first_name']) ?></summary>
         <div class="account-menu__links">
           <?php foreach ($platformNavLinks as [$label, $href]): ?><a href="<?= auth_h($href) ?>"><?= auth_h($label) ?></a><?php endforeach; ?>
-          <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="platform"><button type="submit">Sign out</button></form>
+          <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="platform"><button type="submit">Se déconnecter</button></form>
         </div>
       </details>
     <?php else: ?>
-      <a class="link" href="login.php?theme=platform&amp;next=platform">Sign in</a>
+      <a class="link" href="login.php?theme=platform&amp;next=platform">Se connecter</a>
     <?php endif; ?>
-    <a class="btn btn-primary btn-small head-cta" href="<?= auth_h($platformBuildUrl) ?>"><span class="btn-label"><?= $platformUser && $platformCanUseWorkspace ? 'Professional Workspace' : ($platformUser ? 'Become a professional' : 'Get started') ?></span><?= platform_icon('arrow') ?></a>
+    <a class="btn btn-primary btn-small" href="<?= auth_h($platformBuildUrl) ?>"><?= $platformUser && $platformCanUseWorkspace ? 'Mon espace pro' : 'Créer mon business' ?></a>
   </div>
 </header>
 
 <main id="main">
-  <!-- Hero -->
   <section class="hero" aria-labelledby="headline">
-    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="grid-lines" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow reveal"><span class="pulse-dot" aria-hidden="true"></span>The business platform</p>
-        <h1 id="headline" class="reveal">
-          <span class="line">Imagine it.</span>
-          <span class="line">Build it.</span>
-          <span class="line gradient-text">Make it yours.</span>
-        </h1>
-        <p class="lead reveal">Give your business a home. Bring your brand, your spaces and your bookings together.</p>
-        <div class="actions reveal">
-          <a class="btn btn-primary" href="#templates">Explore templates<?= platform_icon('arrow') ?></a>
-          <a class="btn btn-ghost" href="coworking.php" target="_blank" rel="noopener noreferrer">Visit coworking →</a>
+        <p class="eyebrow">La plateforme des business marocains</p>
+        <h1 id="headline">Votre business mérite mieux qu’un <span class="strike">numéro WhatsApp</span>.</h1>
+        <p class="lead">Réservations, commandes, rendez-vous et clients réunis sur une seule page, à vos couleurs. Vous ouvrez vos portes, SYNKRA s’occupe du reste.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="<?= auth_h($platformBuildUrl) ?>">Créer mon business<?= platform_arrow() ?></a>
+          <a class="btn btn-ghost" href="modules/00-services/index.php">Voir les services</a>
         </div>
-        <ul class="hero-points reveal">
-          <li><?= platform_icon('check') ?>Your own booking site</li>
-          <li><?= platform_icon('check') ?>Requests in one workspace</li>
-          <li><?= platform_icon('check') ?>Your colors, your style</li>
-        </ul>
+        <dl class="proof">
+          <div><dt>11</dt><dd>métiers prêts à l’emploi</dd></div>
+          <div><dt>1</dt><dd>espace pour tout gérer</dd></div>
+          <div><dt>0</dt><dd>ligne de code</dd></div>
+        </dl>
       </div>
-
-      <div class="hero-art" data-parallax aria-hidden="true">
-        <div class="float-card card-main" data-depth="12">
-          <div class="mock-head"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><b>Atelier Nord</b></div>
-          <p class="mock-label">This week</p>
-          <div class="mock-bars"><i style="--h:38%"></i><i style="--h:62%"></i><i style="--h:48%"></i><i style="--h:80%"></i><i style="--h:56%"></i><i style="--h:92%"></i><i style="--h:70%"></i></div>
-          <div class="mock-rows">
-            <div><span class="mock-avatar a1">SB</span><span>Meeting room · 10:00</span><em class="ok">Confirmed</em></div>
-            <div><span class="mock-avatar a2">YA</span><span>Open space · 14:00</span><em class="wait">Pending</em></div>
-          </div>
-        </div>
-        <div class="float-card chip chip-a" data-depth="28"><?= platform_icon('bell') ?>New request</div>
-        <div class="float-card chip chip-b" data-depth="22"><?= platform_icon('star') ?>5.0 · “Perfect for our team”</div>
-        <div class="float-card chip chip-c" data-depth="34"><?= platform_icon('tag') ?>WELCOME10 · −10 %</div>
-        <div class="orb orb-1" data-depth="40"><img src="assets/platform/gate/porte-ouverte.jpg" alt="" decoding="async"></div><div class="orb orb-2" data-depth="18"><img src="assets/platform/gate/porte-fermee.jpg" alt="" decoding="async"></div>
-      </div>
+      <figure class="hero-logo">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="assets/platform/brand/logo-3d.webp">
+          <img src="assets/platform/brand/logo-3d-360.webp" alt="Le logo SYNKRA en 3D : deux fils qui tournent ensemble" width="520" height="520">
+        </picture>
+        <figcaption><strong>Deux fils, un seul lien.</strong> Le terre cuite, c’est votre business. Le bleu, ce sont vos clients. Ils tournent ensemble, sans jamais se lâcher : c’est ça, être synchronisé.</figcaption>
+      </figure>
     </div>
-    <a class="scroll-hint" href="#templates" aria-label="Scroll to templates"><span></span></a>
   </section>
 
-  <!-- Business types -->
-  <div class="marquee" aria-label="Businesses you can build">
-    <div class="marquee-track">
-      <?php for ($copy = 0; $copy < 2; $copy++): ?>
-        <ul <?= $copy ? 'aria-hidden="true"' : '' ?>><?php foreach ($marquee as $item): ?><li><?= auth_h($item) ?></li><?php endforeach; ?></ul>
-      <?php endfor; ?>
-    </div>
-  </div>
-
-  <!-- Templates -->
-  <section id="templates" class="section" aria-labelledby="templates-title">
+  <section id="metiers" class="section" aria-labelledby="metiers-title">
     <div class="wrap">
-      <div class="section-title reveal"><p class="eyebrow">Templates</p><h2 id="templates-title">Choose your starting point.</h2><p>Sample content and prices are illustrative.</p></div>
-      <div class="tabs reveal" role="tablist" aria-label="Business templates">
-        <?php $first = true; foreach ($templates as $key => [$name, $status]): ?>
-          <button type="button" role="tab" id="tab-<?= $key ?>" aria-controls="panel-<?= $key ?>" aria-selected="<?= $first ? 'true' : 'false' ?>" <?= $first ? '' : 'tabindex="-1"' ?>><?= $name ?> Studio<?php if ($status !== 'Available'): ?><small><?= $status ?></small><?php endif; ?></button>
-        <?php $first = false; endforeach; ?>
-        <span class="tab-indicator" aria-hidden="true"></span>
-      </div>
-      <div class="panels">
-        <?php $first = true; foreach ($templates as $key => [$name, $status, $description]): ?>
-          <article class="panel tone-<?= $key ?>" id="panel-<?= $key ?>" role="tabpanel" aria-labelledby="tab-<?= $key ?>" <?= $first ? '' : 'data-hidden' ?>>
-            <div class="panel-copy">
-              <span class="status <?= $status === 'Available' ? 'is-live' : '' ?>"><?= $status ?></span>
-              <h3><?= $name ?> <em>Studio</em></h3>
-              <p><?= $description ?></p>
-              <?php if ($key === 'reservation'): ?><a class="btn btn-primary" href="coworking.php" target="_blank" rel="noopener noreferrer">Open coworking demo<?= platform_icon('arrow') ?></a><?php endif; ?>
-              <?php if ($key === 'food'): ?><a class="btn btn-primary" href="modules/38-moroccan-food/order.php">Order Moroccan food<?= platform_icon('arrow') ?></a><?php endif; ?>
-              <?php if ($key === 'commerce'): ?><a class="btn btn-primary" href="modules/00-services/index.php">See all services<?= platform_icon('arrow') ?></a><?php endif; ?>
-            </div>
-            <div class="devices" aria-hidden="true">
-              <div class="laptop"><div class="screen">
-                <div class="site-bar"><b><?= $key === 'food' ? 'Maison Safran' : ($key === 'commerce' ? 'Argan & Co' : 'Atelier Nord') ?></b><span></span><span></span><span></span></div>
-                <div class="site-hero"><div><i class="t1"></i><i class="t2"></i><i class="btn-mock"></i></div><div class="site-photo"></div></div>
-                <div class="site-cards"><i></i><i></i><i></i></div>
-              </div></div>
-              <div class="phone"><div class="screen"><div class="site-photo"></div><i class="t1"></i><i class="t2"></i><i class="btn-mock"></i></div></div>
-            </div>
-          </article>
-        <?php $first = false; endforeach; ?>
-      </div>
+      <div class="section-title"><p class="eyebrow">Les métiers</p><h2 id="metiers-title">Un métier, une page.<br>Le vôtre est déjà prêt.</h2></div>
+      <ol class="index">
+        <?php foreach ($services as $i => [$name, $line, $href]): ?>
+          <li><a href="<?= auth_h($href) ?>"><span class="index-num"><?= sprintf('%02d', $i + 1) ?></span><span class="index-name"><?= auth_h($name) ?></span><span class="index-line"><?= auth_h($line) ?></span><span class="index-go" aria-hidden="true"><?= platform_arrow() ?></span></a></li>
+        <?php endforeach; ?>
+      </ol>
     </div>
   </section>
 
-  <!-- Studio -->
   <section id="studio" class="section studio" aria-labelledby="studio-title">
     <div class="wrap">
-      <div class="section-title reveal"><p class="eyebrow">SYNKRA Studio</p><h2 id="studio-title">Try your visual identity.</h2><p>Changes stay in this preview.</p></div>
-      <div class="workbench reveal">
+      <div class="section-title"><p class="eyebrow">SYNKRA Studio</p><h2 id="studio-title">Essayez votre identité visuelle.</h2><p>Votre nom, vos couleurs, votre style : voyez le résultat avant même de vous inscrire. Rien n’est enregistré.</p></div>
+      <div class="workbench">
         <form id="controls" class="controls" autocomplete="off">
-          <label for="business-name">Business name</label><input id="business-name" maxlength="42" value="Atelier Nord">
-          <label for="tagline">Tagline</label><input id="tagline" maxlength="85" value="Room for a different kind of work.">
-          <fieldset><legend>Accent</legend><div class="swatches">
-            <?php foreach (['Terracotta' => '#f4b48a', 'Chefchaouen' => '#7fb2db', 'Mint' => '#93d9ca', 'Sky' => '#cfe3f3'] as $color => $hex): ?>
-              <label style="--swatch:<?= $hex ?>"><input type="radio" name="accent" aria-label="<?= $color ?>" value="<?= $hex ?>" <?= $color === 'Terracotta' ? 'checked' : '' ?>><span></span></label>
+          <label for="business-name">Nom de votre business</label><input id="business-name" maxlength="42" value="Dar Atlas">
+          <label for="tagline">Votre phrase</label><input id="tagline" maxlength="85" value="L’hospitalité marocaine, réservée en un clic.">
+          <fieldset><legend>Couleur</legend><div class="swatches">
+            <?php foreach (['Terre cuite' => '#c4673f', 'Chefchaouen' => '#2f6ea5', 'Menthe' => '#2f8f7a', 'Safran' => '#c98a12'] as $color => $hex): ?>
+              <label style="--swatch:<?= $hex ?>"><input type="radio" name="accent" aria-label="<?= $color ?>" value="<?= $hex ?>" <?= $color === 'Terre cuite' ? 'checked' : '' ?>><span></span></label>
             <?php endforeach; ?></div></fieldset>
-          <label for="style">Visual style</label>
-          <select id="style"><option value="editorial">Editorial</option><option value="gallery">Gallery</option><option value="bold">Bold</option></select>
-          <button class="btn btn-ghost btn-small" type="reset">Reset design ↺</button>
+          <label for="style">Style</label>
+          <select id="style"><option value="editorial">Éditorial</option><option value="gallery">Galerie</option><option value="bold">Audacieux</option></select>
+          <button class="btn btn-ghost btn-small" type="reset">Revenir au départ</button>
         </form>
         <div class="canvas-stage">
-          <div class="device-picker" role="group" aria-label="Preview width">
-            <button type="button" data-device="desktop" aria-pressed="true">Desktop</button><button type="button" data-device="mobile" aria-pressed="false">Mobile</button>
-            <span class="picker-indicator" aria-hidden="true"></span>
+          <div class="device-picker" role="group" aria-label="Taille de l’aperçu">
+            <button type="button" data-device="desktop" aria-pressed="true">Ordinateur</button><button type="button" data-device="mobile" aria-pressed="false">Mobile</button>
           </div>
-          <div class="mini" data-style="editorial" data-device="desktop" style="--accent:#f4b48a">
-            <div class="mini-head"><b id="mini-name">Atelier Nord</b><span aria-hidden="true"><i></i><i></i><i></i></span></div>
+          <div class="mini" data-style="editorial" data-device="desktop" style="--accent:#c4673f">
+            <div class="mini-head"><b id="mini-name">Dar Atlas</b><span aria-hidden="true"><i></i><i></i><i></i></span></div>
             <div class="mini-layout">
-              <div class="mini-copy"><h3 id="mini-tag">Room for a different kind of work.</h3><span class="mini-cta">Explore spaces ↗</span></div>
+              <div class="mini-copy"><h3 id="mini-tag">L’hospitalité marocaine, réservée en un clic.</h3><span class="mini-cta">Réserver</span></div>
               <div class="mini-art"><i></i><i></i><i></i></div>
             </div>
-            <div class="mini-cards"><span>Meeting room<b>150 MAD / h</b></span><span>Open space<b>80 MAD / day</b></span><span>Studio<b>220 MAD / h</b></span></div>
+            <div class="mini-cards"><span>Salle de réunion<b>150 MAD / h</b></span><span>Hammam<b>250 MAD</b></span><span>Dîner marocain<b>180 MAD</b></span></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Features -->
-  <section id="features" class="section" aria-labelledby="features-title">
+  <section id="pourquoi" class="section" aria-labelledby="pourquoi-title">
     <div class="wrap">
-      <div class="section-title reveal"><p class="eyebrow">Everything in one place</p><h2 id="features-title">Run your business, not your tools.</h2></div>
-      <div class="bento">
-        <?php foreach ($features as $index => [$icon, $title, $text, $size]): ?>
-          <article class="bento-card tone-<?= $index % 4 ?> <?= $size ?> reveal" data-tilt>
-            <span class="bento-icon"><?= platform_icon($icon) ?></span>
-            <h3><?= auth_h($title) ?></h3><p><?= auth_h($text) ?></p>
-            <?php if ($icon === 'chart'): ?><div class="bento-viz bars" aria-hidden="true"><i style="--h:30%"></i><i style="--h:52%"></i><i style="--h:44%"></i><i style="--h:70%"></i><i style="--h:58%"></i><i style="--h:86%"></i><i style="--h:64%"></i><i style="--h:95%"></i></div>
-            <?php elseif ($icon === 'bell'): ?><div class="bento-viz timeline" aria-hidden="true"><span>24 h before · Email</span><span>2 h before · SMS</span><span>Reservation starts</span></div><?php endif; ?>
-          </article>
-        <?php endforeach; ?>
+      <div class="section-title"><p class="eyebrow">Pourquoi SYNKRA</p><h2 id="pourquoi-title">Moins de messages.<br>Plus de clients.</h2></div>
+      <div class="versus">
+        <div class="versus-col is-before"><h3>Aujourd’hui</h3><ul><?php foreach ($before as $item): ?><li><?= auth_h($item) ?></li><?php endforeach; ?></ul></div>
+        <div class="versus-col is-after"><h3>Avec SYNKRA</h3><ul><?php foreach ($after as $item): ?><li><?= auth_h($item) ?></li><?php endforeach; ?></ul><p class="versus-note">Et chaque mois, vos chiffres en un coup d’œil : revenus, heures de pointe, services qui marchent le mieux.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- Workspace -->
-  <section id="journey" class="section management" aria-labelledby="journey-title">
-    <div class="wrap manage-grid">
-      <div class="manage-intro reveal">
-        <p class="eyebrow">Management</p><h2 id="journey-title">Inside your<br>workspace.</h2>
-        <p>Explore the coworking workflow through illustrative examples.</p>
-        <ol class="steps">
-          <?php foreach ($journey as $i => [$title, $text]): ?><li><span><?= $i + 1 ?></span><div><b><?= $title ?></b><p><?= $text ?></p></div></li><?php endforeach; ?>
-        </ol>
-      </div>
-      <div class="workflows reveal">
-        <?php foreach ($workspace as $label => [$title, $description, $steps]): ?>
-          <details name="workflow" <?= $label === 'Resources' ? 'open' : '' ?>>
-            <summary><span><?= $label ?></span><small><?= $title ?></small></summary>
-            <div class="workflow-view">
-              <p><?= $description ?></p>
-              <ol><?php foreach ($steps as $step): ?><li><?= $step ?></li><?php endforeach; ?></ol>
-              <?php if ($label !== 'Analytics'): ?>
-                <div class="workflow-example" hidden>
-                  <?php if ($label === 'Resources'): ?>
-                    <button type="button" data-outcome="Hidden from new reservations">Deactivate example room</button><button type="button" data-outcome="Available to request">Activate</button>
-                  <?php elseif ($label === 'Reservations'): ?>
-                    <button type="button" data-outcome="Sample request confirmed">Confirm example</button><button type="button" data-outcome="Sample request refused">Refuse example</button>
-                  <?php elseif ($label === 'Business settings'): ?>
-                    <button type="button" data-outcome="Monday closed">Close Monday</button><button type="button" data-outcome="Monday open · 08:00–20:00">Restore hours</button>
-                  <?php else: ?>
-                    <button type="button" data-outcome="Sample request pending owner review">Try a request</button>
-                  <?php endif; ?>
-                  <output aria-live="polite"></output>
-                </div>
-              <?php endif; ?>
-            </div>
-          </details>
-        <?php endforeach; ?>
-      </div>
+  <section id="etapes" class="section" aria-labelledby="etapes-title">
+    <div class="wrap">
+      <div class="section-title"><p class="eyebrow">Démarrer</p><h2 id="etapes-title">Trois étapes. Zéro développeur.</h2></div>
+      <ol class="steps">
+        <?php foreach ($steps as $i => [$title, $text]): ?><li><span class="step-num"><?= $i + 1 ?></span><h3><?= auth_h($title) ?></h3><p><?= auth_h($text) ?></p></li><?php endforeach; ?>
+      </ol>
     </div>
   </section>
 
-  <!-- Closing -->
-  <section class="closing" id="start" aria-labelledby="closing-title">
-    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="wrap reveal">
-      <span class="closing-mark" aria-hidden="true"><img src="assets/platform/brand/ribbon.svg" alt="" width="58" height="61" onerror="this.remove()"></span>
-      <h2 id="closing-title">Your next step <span class="gradient-text">starts here.</span></h2>
-      <p>Continue to your professional workspace or enroll to create and manage your business.</p>
-      <div class="actions"><a class="btn btn-primary btn-large" href="<?= auth_h($platformBuildUrl) ?>">Start building<?= platform_icon('arrow') ?></a><a class="btn btn-ghost btn-large" href="coworking.php" target="_blank" rel="noopener noreferrer">Explore coworking →</a></div>
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap closing-inner">
+      <h2 id="closing-title">Vos clients cherchent déjà en ligne.<br><em>Soyez là quand ils vous cherchent.</em></h2>
+      <div class="actions"><a class="btn btn-light" href="<?= auth_h($platformBuildUrl) ?>">Créer mon business<?= platform_arrow() ?></a><a class="btn btn-outline-light" href="modules/00-services/index.php">Voir les services</a></div>
     </div>
   </section>
 </main>
 
 <footer class="site-foot">
   <div class="wrap foot-grid">
-    <div><a class="brand" href="platform.php#main" aria-label="Synkra home"><?php platform_brand(); ?></a><p>Imagine it. Build it. Make it yours.</p></div>
-    <nav aria-label="Footer"><a href="#templates">Templates</a><a href="#studio">Studio</a><a href="#features">Features</a><a href="#journey">Workspace</a><a href="modules/00-services/index.php">All services</a><a href="legal/terms.php">Terms</a><a href="legal/privacy.php">Privacy</a><a href="legal/notice.php">Legal notice</a></nav>
-    <div><?php if ($platformUser): ?><a class="btn btn-ghost btn-small" href="account.php?theme=platform">Manage account ↗</a><?php else: ?><a class="btn btn-ghost btn-small" href="login.php?theme=platform&amp;next=platform">Account sign in ↗</a><?php endif; ?></div>
+    <div><a class="brand" href="platform.php" aria-label="SYNKRA, accueil"><?php platform_brand(); ?></a><p>Votre business, en ligne et à votre image.</p></div>
+    <nav aria-label="Pied de page"><a href="#metiers">Métiers</a><a href="#studio">Votre identité</a><a href="#pourquoi">Pourquoi SYNKRA</a><a href="modules/00-services/index.php">Tous les services</a><a href="legal/terms.php">Conditions</a><a href="legal/privacy.php">Confidentialité</a><a href="legal/notice.php">Mentions légales</a></nav>
+    <div><?php if ($platformUser): ?><a class="btn btn-ghost btn-small" href="account.php?theme=platform">Mon compte</a><?php else: ?><a class="btn btn-ghost btn-small" href="login.php?theme=platform&amp;next=platform">Se connecter</a><?php endif; ?></div>
   </div>
 </footer>
-<?php $assistantContext = 'platform'; $assistantBusinessPublicId = ''; $assistantBusinessName = ''; $assistantAccent = '#ee9f72'; $assistantCsrf = auth_csrf_token(); require __DIR__ . '/templates/assistant-widget.php'; ?>
+<?php $assistantContext = 'platform'; $assistantBusinessPublicId = ''; $assistantBusinessName = ''; $assistantAccent = '#c4673f'; $assistantCsrf = auth_csrf_token(); require __DIR__ . '/templates/assistant-widget.php'; ?>
 </body>
 </html>

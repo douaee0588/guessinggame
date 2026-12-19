@@ -12,7 +12,10 @@ $authBrandLines = [
 ?>
 <div class="auth-brand" data-auth-brand>
   <div class="auth-brand-logo">
-    <img class="auth-brand-ribbon" src="assets/platform/brand/ribbon.svg" alt="" width="120" height="120">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/platform/brand/logo-3d.webp">
+      <img class="auth-brand-ribbon" src="assets/platform/brand/logo-3d-360.webp" alt="" width="260" height="260">
+    </picture>
     <span class="auth-brand-word">SYNKRA</span>
   </div>
   <p class="auth-brand-phrase" aria-live="off">

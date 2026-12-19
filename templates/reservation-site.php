@@ -105,7 +105,7 @@ if (!$isPrivatePreview && !headers_sent()) {
 
 <header class="site-header" data-site-header>
   <a class="site-brand" href="#top" aria-label="<?= auth_h($name) ?> home">
-    <span class="site-logo-mark" aria-hidden="true"><span class="site-logo-initial" data-bind-initial><?= auth_h($initial) ?></span><img class="site-logo-ribbon" src="assets/platform/brand/ribbon.svg" alt=""></span>
+    <span class="site-logo-mark" aria-hidden="true"><span class="site-logo-initial" data-bind-initial><?= auth_h($initial) ?></span><img class="site-logo-ribbon" src="assets/platform/brand/logo-3d-128.png" alt=""></span>
     <span class="site-brand-text"><strong data-bind="business_name"><?= auth_h($name) ?></strong><small data-bind="tagline"><?= auth_h((string)$settings['tagline']) ?></small></span>
   </a>
   <nav class="site-nav" aria-label="Main">

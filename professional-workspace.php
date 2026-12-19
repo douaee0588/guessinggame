@@ -84,10 +84,10 @@ $hasUnpublishedDesign = static function (array $business): bool {
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163a5e">
-  <title>Professional workspace | SYNKRA</title><link rel="icon" href="assets/platform/brand/ribbon.svg"><link rel="stylesheet" href="css/professional-workspace.css?v=chaouen4"><link rel="stylesheet" href="css/assistant.css?v=chaouen4"><script defer src="js/assistant.js"></script>
+  <title>Professional workspace | SYNKRA</title><link rel="icon" href="assets/platform/brand/logo-3d-128.png"><link rel="stylesheet" href="css/professional-workspace.css?v=chaouen4"><link rel="stylesheet" href="css/assistant.css?v=chaouen4"><script defer src="js/assistant.js"></script>
 </head>
 <body class="professional-page">
-  <header class="professional-header"><a class="professional-brand" href="platform.php" aria-label="SYNKRA home"><img src="assets/platform/brand/ribbon.svg" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><div class="professional-header-actions"><a href="account.php?theme=platform">Account settings</a><form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="platform"><button class="logout-link" type="submit">Sign out</button></form></div></header>
+  <header class="professional-header"><a class="professional-brand" href="platform.php" aria-label="SYNKRA home"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><div class="professional-header-actions"><a href="account.php?theme=platform">Account settings</a><form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="platform"><button class="logout-link" type="submit">Sign out</button></form></div></header>
   <main class="professional-main workspace-main">
     <div class="workspace-heading"><div><p class="eyebrow">PROFESSIONAL WORKSPACE</p><h1>Welcome, <?= auth_h(trim((string)$user['first_name'] . ' ' . (string)$user['last_name'])) ?>.</h1><p class="lead">Create and manage your business drafts from one place.</p></div><a class="primary create-business" href="business-onboarding.php">Create a business <span>+</span></a></div>
     <?php if ($notice !== ''): ?><p class="feedback success" role="status"><?= auth_h($notice) ?></p><?php endif; ?>
@@ -95,7 +95,7 @@ $hasUnpublishedDesign = static function (array $business): bool {
     <?php if ($lifecycleNotice !== ''): ?><p class="feedback success" role="status"><?= auth_h($lifecycleNotice) ?></p><?php endif; ?>
     <?php if ($lifecycleError !== ''): ?><p class="feedback error" role="alert"><?= auth_h($lifecycleError) ?></p><?php endif; ?>
     <?php if (!$drafts && !$businesses): ?>
-      <section class="workspace-empty"><div class="empty-mark" aria-hidden="true"><img src="assets/platform/brand/ribbon.svg" alt=""></div><div><p class="eyebrow">A CLEAR START</p><h2>Your next business starts with an idea.</h2><p>Choose a studio, save a private draft and return whenever you are ready.</p><a class="primary" href="business-onboarding.php">Create your first business <span>→</span></a></div></section>
+      <section class="workspace-empty"><div class="empty-mark" aria-hidden="true"><img src="assets/platform/brand/logo-3d-128.png" alt=""></div><div><p class="eyebrow">A CLEAR START</p><h2>Your next business starts with an idea.</h2><p>Choose a studio, save a private draft and return whenever you are ready.</p><a class="primary" href="business-onboarding.php">Create your first business <span>→</span></a></div></section>
     <?php endif; ?>
 
     <?php if ($drafts): ?>

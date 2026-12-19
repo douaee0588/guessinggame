@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>">
-  <title>Forgot password | SYNKRA</title><link rel="stylesheet" href="css/style.css?v=logo1">
+  <title>Forgot password | SYNKRA</title><link rel="stylesheet" href="css/style.css?v=logo2">
   <?php if ($platformTheme): ?><link rel="stylesheet" href="css/platform-auth.css?v=blanc1"><script src="assets/platform/vendor/gsap.min.js?v=52116"></script><?php else: ?>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet"><?php endif; ?>
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="auth-page<?= $platformTheme ? ' platform-auth-page' : '' ?>">
   <?php if ($platformTheme): ?>
-  <header class="platform-auth-header"><a class="platform-auth-brand" href="platform.php" aria-label="SYNKRA platform home"><img src="assets/platform/brand/ribbon.svg" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><a class="platform-auth-back" href="<?= auth_h(platform_auth_url('login.php', $authTheme, $authNext, ['business' => $authBusiness])) ?>">← Back to sign in</a></header>
+  <header class="platform-auth-header"><a class="platform-auth-brand" href="platform.php" aria-label="SYNKRA platform home"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><a class="platform-auth-back" href="<?= auth_h(platform_auth_url('login.php', $authTheme, $authNext, ['business' => $authBusiness])) ?>">← Back to sign in</a></header>
   <?php else: ?>
   <header class="navbar auth-navbar"><a href="index.php" class="logo">SYNKRA<span>.</span></a><a class="back-link" href="login.php">Back to log in</a></header>
   <?php endif; ?>
@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <p class="recovery-back"><a href="<?= auth_h(platform_auth_url('login.php', $authTheme, $authNext, ['business' => $authBusiness])) ?>">Return to log in</a></p>
     </div></section>
   </main>
-  <?php if ($platformTheme): ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="platform.php"><img src="assets/platform/brand/ribbon.svg" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a></footer><script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/script.js?v=2"></script><script src="js/platform-auth.js?v=52116"></script>
+  <?php if ($platformTheme): ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="platform.php"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a></footer><script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/script.js?v=2"></script><script src="js/platform-auth.js?v=52116"></script>
   <?php else: ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="index.php">Find a space <span>↗</span></a></footer><?php endif; ?>
   <script src="js/auth-brand.js?v=1" defer></script>
   <script src="js/loading.js?v=1" defer></script>

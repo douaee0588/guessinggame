@@ -67,7 +67,7 @@ function module_page_start(string $title, array $options = []): void
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#1a4268">
   <title><?= module_h($title) ?> · SYNKRA</title>
-  <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/ribbon.svg')) ?>">
+  <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/logo-3d-128.png')) ?>">
   <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=blanc7')) ?>">
   <?php foreach ($options['styles'] ?? [] as $style): ?><link rel="stylesheet" href="<?= module_h(module_url($style)) ?>"><?php endforeach; ?>
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
@@ -81,7 +81,7 @@ function module_page_start(string $title, array $options = []): void
   <aside class="module-sidebar" id="module-sidebar" aria-label="Menu">
     <div class="module-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
     <a class="module-brand" href="<?= module_h(module_url('platform.php')) ?>">
-      <span class="module-brand-mark" aria-hidden="true"><img src="<?= module_h(module_url('assets/platform/brand/ribbon.svg')) ?>" alt="" onerror="this.remove()"></span>
+      <span class="module-brand-mark" aria-hidden="true"><img src="<?= module_h(module_url('assets/platform/brand/logo-3d-128.png')) ?>" alt="" onerror="this.remove()"></span>
       <span class="module-brand-word">SYNKRA</span>
     </a>
 
