@@ -909,3 +909,9 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-nav-photo { flex: none; width: 34px; height: 34px; border-radius: 10px; object-fit: cover; background: #f3f3f1; box-shadow: 0 0 0 1px rgba(19, 38, 59, .08); transition: transform .3s; }
 .module-nav a:hover .module-nav-photo { transform: scale(1.06); }
 .module-nav a.is-active .module-nav-photo { box-shadow: 0 0 0 2px var(--module-accent, #c4673f); }
+
+/* Pages client : vraie photo dans l'en-tête et dans l'écran vide */
+.module-hero-icon.has-photo { overflow: hidden; padding: 0; background: #f3f3f1; box-shadow: 0 0 0 1px rgba(19, 38, 59, .08); }
+.module-hero-icon.has-photo img { width: 100%; height: 100%; object-fit: cover; }
+.module-empty-photo { display: block; width: min(100%, 340px); aspect-ratio: 16 / 10; margin-bottom: .9rem; overflow: hidden; border-radius: 20px; background: #f3f3f1; box-shadow: 0 24px 46px -34px rgba(19, 38, 59, .6); }
+.module-empty-photo img { width: 100%; height: 100%; object-fit: cover; }

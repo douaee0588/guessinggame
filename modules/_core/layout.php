@@ -52,6 +52,14 @@ function module_page_start(string $title, array $options = []): void
     $groups = module_nav_groups($area, $business);
     $current = module_current_page();
     $icon = $options['icon'] ?? module_nav_icon_for($groups, $current) ?? 'sparkle';
+    // Pages client : la vraie photo du service remplace le symbole (en-tête et écran vide).
+    $pagePhoto = $options['photo'] ?? null;
+    if ($pagePhoto === null && $area === 'client') {
+        foreach ($groups as $items) foreach ($items as $navItem) {
+            if ($pagePhoto === null && in_array($current, $navItem['match'], true)) $pagePhoto = MODULE_NAV_PHOTOS[$navItem['label']] ?? null;
+        }
+    }
+    $GLOBALS['module_page_photo'] = $pagePhoto;
 
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: private, no-store, max-age=0');
@@ -68,7 +76,7 @@ function module_page_start(string $title, array $options = []): void
   <meta name="theme-color" content="#1a4268">
   <title><?= module_h($title) ?> · SYNKRA</title>
   <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/logo-3d-128.png')) ?>">
-  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=net9')) ?>">
+  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=net10')) ?>">
   <?php foreach ($options['styles'] ?? [] as $style): ?><link rel="stylesheet" href="<?= module_h(module_url($style)) ?>"><?php endforeach; ?>
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
   <script defer src="<?= module_h(module_url('modules/_core/module.js')) ?>"></script>
@@ -145,7 +153,7 @@ function module_page_start(string $title, array $options = []): void
           <a class="module-back" href="<?= module_h($options['back'][1]) ?>"><?= module_icon('arrow-left') ?><?= module_h($options['back'][0]) ?></a>
         <?php endif; ?>
         <div class="module-hero-row">
-          <span class="module-hero-icon" aria-hidden="true"><?= module_icon($icon) ?></span>
+          <?php if ($pagePhoto): ?><span class="module-hero-icon has-photo" aria-hidden="true"><img src="<?= module_h(module_url($pagePhoto)) ?>" alt="" width="56" height="56"></span><?php else: ?><span class="module-hero-icon" aria-hidden="true"><?= module_icon($icon) ?></span><?php endif; ?>
           <div class="module-hero-text">
             <?php $eyebrow = $options['eyebrow'] ?? ($business['display_name'] ?? null); if ($eyebrow): ?><p class="module-eyebrow"><?= module_h((string)$eyebrow) ?></p><?php endif; ?>
             <h1><?= module_h($title) ?></h1>
@@ -431,7 +439,11 @@ function module_avatar(string $name): string
 /** État vide illustré, avec une action facultative [libellé, url]. */
 function module_empty_state(string $icon, string $title, string $text = '', ?array $action = null): string
 {
-    return '<div class="module-empty" data-reveal><span class="module-empty-icon" aria-hidden="true"><i></i>' . module_icon($icon) . '</span>'
+    $photo = $GLOBALS['module_page_photo'] ?? null;
+    $art = is_string($photo) && $photo !== ''
+        ? '<span class="module-empty-photo" aria-hidden="true"><img src="' . module_h(module_url($photo)) . '" alt=""></span>'
+        : '<span class="module-empty-icon" aria-hidden="true"><i></i>' . module_icon($icon) . '</span>';
+    return '<div class="module-empty" data-reveal>' . $art
         . '<p class="module-empty-title">' . module_h($title) . '</p>'
         . ($text !== '' ? '<p class="module-empty-text">' . module_h($text) . '</p>' : '')
         . ($action ? '<a class="module-button module-button-small" href="' . module_h($action[1]) . '">' . module_h($action[0]) . '</a>' : '')
