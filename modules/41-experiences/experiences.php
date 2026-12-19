@@ -18,6 +18,22 @@ const EXP_KINDS = [
 ];
 const EXP_CANCEL_HOURS = 24;
 
+/** Les deux services, chacun sur sa propre page (browse.php?type=…). */
+const EXP_CATEGORIES = [
+    'cooking_class' => ['title' => 'Cours de cuisine marocaine', 'icon' => 'tajine',
+        'subtitle' => 'Apprenez le tajine, le couscous et le pain avec une cheffe, puis déjeunez ensemble.',
+        'empty' => 'Aucun cours à venir'],
+    'desert_tours' => ['title' => 'Excursions et guides', 'icon' => 'compass',
+        'subtitle' => 'Nuit au désert, Atlas, médina : réservez votre place avec un guide.',
+        'empty' => 'Aucune excursion à venir'],
+];
+
+/** Service demandé dans l'adresse (cours de cuisine par défaut). */
+function exp_category(?string $type): string
+{
+    return isset(EXP_CATEGORIES[$type]) ? (string)$type : 'cooking_class';
+}
+
 /** Vocabulaire selon l'activité : guide d'excursions ou atelier de cuisine. */
 function exp_is_tour(string $typeKey): bool
 {
@@ -153,8 +169,8 @@ function exp_pro_sessions(PDO $db, int $businessId, bool $past): array
  * Côté client
  * ------------------------------------------------------------------- */
 
-/** Entreprises approuvées qui ont au moins une séance ouverte à venir. */
-function exp_providers(PDO $db, string $city = ''): array
+/** Entreprises approuvées qui ont au moins une séance ouverte à venir (d'une seule activité si $typeKey est donné). */
+function exp_providers(PDO $db, string $city = '', ?string $typeKey = null): array
 {
     $sql = "SELECT b.public_id, b.display_name, b.city, t.name AS type_name, t.type_key,
             COUNT(DISTINCT e.id) AS experiences, MIN(e.price_per_person) AS from_price, MIN(e.currency) AS currency, MIN(s.starts_at) AS next_at
@@ -165,6 +181,7 @@ function exp_providers(PDO $db, string $city = ''): array
         WHERE b.verification_status = 'approved' AND b.operational_status = 'active'";
     $params = [];
     if ($city !== '') { $sql .= ' AND b.city LIKE ?'; $params[] = '%' . addcslashes($city, '%_\\') . '%'; }
+    if ($typeKey !== null) { $sql .= ' AND t.type_key = ?'; $params[] = $typeKey; }
     $query = $db->prepare($sql . ' GROUP BY b.id ORDER BY next_at LIMIT 100');
     $query->execute($params);
     return $query->fetchAll(PDO::FETCH_ASSOC);

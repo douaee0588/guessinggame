@@ -37,3 +37,7 @@ Deux activités qui louent des articles à la journée :
 - Pas de filigrane ni de nom de boutique sur les photos.
 - Côté client, les articles sont rangés par type (caftans, takchitas, djellabas, parures), chacun avec une courte présentation.
 - Vélos et scooters : vélo de ville, vélos électriques (tout terrain, rétro, grosses roues), scooters électriques (rouge, blanc, compact) et casques. Chaque type a une photo par défaut, sauf les accessoires (casque seulement).
+
+## Pages séparées
+
+- `browse.php?type=outfit_rental` (caftans et tenues, par défaut) et `browse.php?type=bike_scooter` (vélos et scooters) sont deux pages distinctes : chacune ne montre que ses boutiques. Le menu a une entrée pour chacune.

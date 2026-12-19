@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../_core/bootstrap.php';
 require_once __DIR__ . '/experiences.php';
+require_once __DIR__ . '/exp_photos.php';
 
 $user = module_require_user('modules/41-experiences/browse.php');
 $db = auth_db();
@@ -17,25 +18,27 @@ $hostId = module_input($_GET, 'host') ?? module_input($_POST, 'host') ?? '';
 
 /* Organisateurs ----------------------------------------------------------- */
 if ($hostId === '') {
+    $type = exp_category(module_input($_GET, 'type'));
+    $category = EXP_CATEGORIES[$type];
     $city = mb_substr(trim(module_input($_GET, 'city') ?? ''), 0, 100);
-    $hosts = exp_providers($db, $city);
-    module_page_start('Cours et excursions', ['area' => 'client', 'icon' => 'compass',
-        'subtitle' => 'Apprenez le tajine avec une cheffe, dormez sous la tente au désert, partez avec un guide : réservez votre place en un clic.']);
+    $hosts = exp_providers($db, $city, $type);
+    module_nav_type($type);
+    module_page_start($category['title'], ['area' => 'client', 'icon' => $category['icon'], 'subtitle' => $category['subtitle']]);
     ?>
     <section class="module-card">
-      <form method="get" class="module-filters">
+      <form method="get" class="module-filters"><input type="hidden" name="type" value="<?= module_h($type) ?>">
         <div class="module-input-icon"><?= module_icon('location') ?><label class="module-sr-only" for="city">Ville</label>
           <input id="city" name="city" maxlength="100" value="<?= module_h($city) ?>" placeholder="Votre ville"></div>
         <button class="module-button" type="submit"><?= module_icon('search') ?>Chercher</button>
       </form>
     </section>
     <?php if ($hosts === []): ?>
-      <section class="module-card"><?= module_empty_state('compass', 'Aucune séance à venir', 'Essayez une autre ville ou revenez bientôt.') ?></section>
+      <section class="module-card"><?= module_empty_state($category['icon'], $category['empty'], 'Essayez une autre ville ou revenez bientôt.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
-        <?php foreach ($hosts as $i => $h): $tour = exp_is_tour((string)$h['type_key']); ?>
+        <?php foreach ($hosts as $i => $h): $tour = exp_is_tour((string)$h['type_key']); $hostPhoto = exp_place_photo((string)$h['type_key']); ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
-            <div class="module-favorite-art" aria-hidden="true"><?= module_icon($tour ? 'compass' : 'tajine') ?><span class="module-art-label"><?= (int)$h['experiences'] ?> activité(s)</span><i></i><i></i></div>
+            <div class="module-favorite-art<?= $hostPhoto ? ' has-photo is-cover' : '' ?>" aria-hidden="true"><?php if ($hostPhoto): ?><img src="<?= module_h(module_url($hostPhoto)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($tour ? 'compass' : 'tajine') ?><?php endif; ?><span class="module-art-label"><?= (int)$h['experiences'] ?> activité(s)</span></div>
             <div class="module-favorite-body">
               <h2><?= module_h($h['display_name']) ?></h2>
               <p class="module-meta"><?= module_h($h['type_name']) ?> · <?= module_icon('location') ?> <?= module_h((string)$h['city']) ?></p>
@@ -53,9 +56,11 @@ if ($hostId === '') {
 
 /* Un organisateur --------------------------------------------------------- */
 $business = module_public_business($db, $hostId);
-if (!$business) synkra_render_status_page(404, 'Organisateur introuvable', 'Cette page n’existe pas ou n’est plus en ligne.', [['label' => 'Cours et excursions', 'href' => 'browse.php']]);
+if (!$business) synkra_render_status_page(404, 'Organisateur introuvable', 'Cette page n’existe pas ou n’est plus en ligne.', [['label' => 'Tous les services', 'href' => '../00-services/index.php']]);
 $tz = (string)$business['time_zone'];
-$tour = exp_is_tour(module_business_type_key($db, $business['id']));
+$hostType = module_business_type_key($db, $business['id']);
+$tour = exp_is_tour($hostType);
+module_nav_type($hostType);
 $values = ['participants' => '2', 'session' => module_input($_GET, 'session') ?? ''];
 $errors = [];
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -81,7 +86,7 @@ $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
 module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tour ? 'compass' : 'tajine', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $chosen ? 'Dernière étape : combien serez-vous ?' : 'Choisissez une activité et une date : la place est réservée tout de suite.',
-    'back' => $chosen ? ['Toutes les dates', 'browse.php?host=' . $business['public_id']] : ['Cours et excursions', 'browse.php']]);
+    'back' => $chosen ? ['Toutes les dates', 'browse.php?host=' . $business['public_id']] : [EXP_CATEGORIES[exp_category($hostType)]['title'], 'browse.php?type=' . exp_category($hostType)]]);
 ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
 
@@ -90,6 +95,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
     <section class="module-card"><?= module_empty_state('calendar', 'Pas de séance à venir', 'Revenez bientôt : de nouvelles dates arrivent.') ?></section>
   <?php else: foreach ($catalog as $i => $e): [$kindLabel, $kindIcon] = EXP_KINDS[$e['kind']]; ?>
     <section class="module-card" data-reveal>
+      <?php if ($activityPhoto = exp_activity_photo($hostType, $e)): ?><img class="module-exp-photo" src="<?= module_h(module_url($activityPhoto)) ?>" alt="" loading="lazy"><?php endif; ?>
       <div class="module-card-head"><h2><?= module_icon($kindIcon) ?><?= module_h($e['title']) ?></h2>
         <span class="module-favorite-price"><?= module_h(module_format_money((string)$e['price_per_person'], (string)$e['currency'])) ?> <span class="module-meta">/ pers.</span></span></div>
       <?php if ($e['description']): ?><p><?= module_h($e['description']) ?></p><?php endif; ?>
@@ -112,6 +118,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
       </div>
     </section>
   <?php endforeach; endif; ?>
+  <?= exp_galleries($hostType) ?>
 
 <?php else: $price = (string)$chosenExperience['price_per_person']; $cur = (string)$chosenExperience['currency']; ?>
   <form method="post" class="module-checkout" data-quote="experience" data-price="<?= module_h($price) ?>" data-currency="<?= module_h($cur) ?>">

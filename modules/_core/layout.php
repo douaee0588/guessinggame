@@ -68,7 +68,7 @@ function module_page_start(string $title, array $options = []): void
   <meta name="theme-color" content="#1a4268">
   <title><?= module_h($title) ?> · SYNKRA</title>
   <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/ribbon.svg')) ?>">
-  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=blanc6')) ?>">
+  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=blanc7')) ?>">
   <?php foreach ($options['styles'] ?? [] as $style): ?><link rel="stylesheet" href="<?= module_h(module_url($style)) ?>"><?php endforeach; ?>
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
   <script defer src="<?= module_h(module_url('modules/_core/module.js')) ?>"></script>
@@ -184,10 +184,19 @@ function module_page_end(): void
  * ------------------------------------------------------------------- */
 
 /** « 21-crm/customer.php » pour la page en cours. */
+/** Service affiché par la page (caftans, vélos, hammam…), pour allumer la bonne entrée du menu. */
+function module_nav_type(?string $type = null): ?string
+{
+    static $current = null;
+    if ($type !== null) $current = $type;
+    return $current;
+}
+
 function module_current_page(): string
 {
     $script = (string)($_SERVER['SCRIPT_FILENAME'] ?? '');
-    return basename(dirname($script)) . '/' . basename($script);
+    $page = basename(dirname($script)) . '/' . basename($script);
+    return module_nav_type() !== null ? $page . '?type=' . module_nav_type() : $page;
 }
 
 function module_user_is_pro(): bool
@@ -204,7 +213,7 @@ function module_nav_groups(string $area, ?array $business): array
     $query = $business ? ['business' => $business['public_id']] : [];
     $item = static function (string $module, string $page, string $label, string $icon, array $q = [], array $alsoActive = [], int $badge = 0): ?array {
         if (!is_file(SYNKRA_ROOT . '/modules/' . $module . '/' . $page)) return null;
-        $match = array_merge([$module . '/' . $page], array_map(static fn($p) => $module . '/' . $p, $alsoActive));
+        $match = array_merge([$module . '/' . $page . (isset($q['type']) ? '?type=' . $q['type'] : '')], array_map(static fn($p) => $module . '/' . $p, $alsoActive));
         return ['label' => $label, 'href' => module_link($module, $page, $q), 'icon' => $icon, 'badge' => $badge, 'match' => $match];
     };
     $external = static fn(string $path, string $label, string $icon): array => ['label' => $label, 'href' => module_url($path), 'icon' => $icon, 'badge' => 0, 'match' => []];
@@ -276,9 +285,13 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('37-car-rental', 'agencies.php', 'Location de véhicules', 'car', [], ['agency.php', 'search.php', 'book.php']),
                 $item('38-moroccan-food', 'order.php', 'Cuisine marocaine', 'tajine'),
                 $item('39-private-chef', 'book.php', 'Chef à domicile', 'chef'),
-                $item('40-item-rental', 'browse.php', 'Caftans, vélos…', 'dress'),
-                $item('41-experiences', 'browse.php', 'Cours et excursions', 'compass'),
-                $item('42-appointments', 'browse.php', 'Hammam, studio, chauffeur', 'clock'),
+                $item('40-item-rental', 'browse.php', 'Caftans et tenues', 'dress', ['type' => 'outfit_rental']),
+                $item('40-item-rental', 'browse.php', 'Vélos et scooters', 'bike', ['type' => 'bike_scooter']),
+                $item('41-experiences', 'browse.php', 'Cours de cuisine', 'tajine', ['type' => 'cooking_class']),
+                $item('41-experiences', 'browse.php', 'Excursions', 'compass', ['type' => 'desert_tours']),
+                $item('42-appointments', 'browse.php', 'Hammam et spa', 'drop', ['type' => 'hammam_spa']),
+                $item('42-appointments', 'browse.php', 'Studio photo', 'camera', ['type' => 'photo_studio']),
+                $item('42-appointments', 'browse.php', 'Chauffeur privé', 'car', ['type' => 'driver_service']),
             ],
             'Mes commandes' => [
                 $item('37-car-rental', 'mine.php', 'Mes locations', 'key'),

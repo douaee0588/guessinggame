@@ -23,6 +23,22 @@ const APPT_DAYS = ['Dim.', 'Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.'];
 const APPT_CANCEL_HOURS = 6;
 const APPT_ACTIVE = "('pending','confirmed')";
 
+/** Les trois services, chacun sur sa propre page (browse.php?type=…). */
+const APPT_CATEGORIES = [
+    'hammam_spa' => ['title' => 'Hammam et spa', 'icon' => 'drop',
+        'subtitle' => 'Hammam, gommage au savon noir, massage à l’argan : choisissez votre heure.', 'empty' => 'Aucun hammam trouvé'],
+    'photo_studio' => ['title' => 'Studio photo', 'icon' => 'camera',
+        'subtitle' => 'Séance en famille, portrait professionnel, photos de bébé ou enregistrement : choisissez votre heure.', 'empty' => 'Aucun studio trouvé'],
+    'driver_service' => ['title' => 'Chauffeur privé', 'icon' => 'car',
+        'subtitle' => 'Transfert aéroport ou chauffeur à la journée : il vous attend à l’heure dite.', 'empty' => 'Aucun chauffeur trouvé'],
+];
+
+/** Service demandé dans l'adresse (hammam par défaut). */
+function appt_category(?string $type): string
+{
+    return isset(APPT_CATEGORIES[$type]) ? (string)$type : 'hammam_spa';
+}
+
 /** Vocabulaire et icône selon l'activité. */
 function appt_vocab(string $typeKey): array
 {
@@ -175,7 +191,8 @@ function appt_slots(PDO $db, array $settings, string $timeZone, array $service, 
  * Côté client
  * ------------------------------------------------------------------- */
 
-function appt_providers(PDO $db, string $city = ''): array
+/** Établissements approuvés avec leurs prestations (d'une seule activité si $typeKey est donné). */
+function appt_providers(PDO $db, string $city = '', ?string $typeKey = null): array
 {
     $sql = "SELECT b.public_id, b.display_name, b.city, t.name AS type_name, t.type_key, COUNT(s.id) AS services,
             MIN(s.price) AS from_price, MIN(s.currency) AS currency
@@ -185,6 +202,7 @@ function appt_providers(PDO $db, string $city = ''): array
         WHERE b.verification_status = 'approved' AND b.operational_status = 'active'";
     $params = [];
     if ($city !== '') { $sql .= ' AND b.city LIKE ?'; $params[] = '%' . addcslashes($city, '%_\\') . '%'; }
+    if ($typeKey !== null) { $sql .= ' AND t.type_key = ?'; $params[] = $typeKey; }
     $query = $db->prepare($sql . ' GROUP BY b.id ORDER BY b.display_name LIMIT 100');
     $query->execute($params);
     return $query->fetchAll(PDO::FETCH_ASSOC);

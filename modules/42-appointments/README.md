@@ -35,3 +35,7 @@ Trois activités qui se réservent à l'heure :
 - La page d'un hammam montre aussi « Les lieux » (salle chaude, salon de repos, salon marocain, cabine de massage) et « Les produits du hammam » (savon noir, gant kessa et huile d'argan, ghassoul, nila), chacun avec une phrase.
 - Pas de signature, de logo ni de nom de spa sur les photos.
 - Studio photo : chaque séance reçoit sa photo (bébé, tenue traditionnelle, frères et sœurs, enfants, portrait professionnel, portrait, podcast ou enregistrement, vidéo, album, famille). La page montre « Le studio » (plateau, lumière, coin maquillage, cabine d'enregistrement) et « Ce que vous emportez » (albums, film).
+
+## Pages séparées
+
+- `browse.php?type=hammam_spa` (par défaut), `?type=photo_studio` et `?type=driver_service` sont trois pages distinctes : chacune ne montre que ses établissements. Le menu a une entrée pour chacune.

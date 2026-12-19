@@ -30,6 +30,7 @@ const SERVICES_PHOTOS = [
     'Hammam et spa' => ['assets/spa/photos/hammam.webp', 'cover'],
     'Studio photo' => ['assets/studio/photos/plateau-blanc.webp', 'cover'],
     'Vélos et scooters' => ['assets/bikes/photos/velos-plage.webp', 'cover'],
+    'Cours de cuisine marocaine' => ['assets/experiences/photos/cuisine-preparation.webp', 'cover'],
 ];
 
 /** [catégorie, titre, description, icône, chemin depuis la racine, types d'entreprises (pour le compteur)] */
@@ -43,13 +44,13 @@ const SERVICES_CLIENT = [
     ['order', 'Cuisine marocaine', 'Tajines, couscous, pastilla, harira : en livraison, à emporter ou pour un événement.', 'tajine', 'modules/38-moroccan-food/order.php', ['moroccan_kitchen']],
     ['order', 'Traiteur de fêtes et mariages', 'Méchoui, couscous de fête, pastilla géante et buffet thé pour vos invités.', 'utensils', 'modules/38-moroccan-food/order.php', ['wedding_caterer']],
     ['order', 'Pâtisserie marocaine', 'Cornes de gazelle, ghriba, fekkas, chebakia et plateaux sur commande.', 'sparkle', 'modules/38-moroccan-food/order.php', ['pastry_orders']],
-    ['rent', 'Caftans et tenues', 'Caftan, takchita, djellaba, jabador et parures pour les grands jours.', 'dress', 'modules/40-item-rental/browse.php', ['outfit_rental']],
-    ['rent', 'Vélos et scooters', 'Vélo de ville, vélo électrique ou scooter, à la journée.', 'bike', 'modules/40-item-rental/browse.php', ['bike_scooter']],
-    ['learn', 'Cours de cuisine marocaine', 'Apprenez le tajine, le pain et les pâtisseries avec une cheffe.', 'tajine', 'modules/41-experiences/browse.php', ['cooking_class']],
-    ['learn', 'Excursions et guides', 'Nuit au désert, Atlas, médina : réservez votre place avec un guide.', 'compass', 'modules/41-experiences/browse.php', ['desert_tours']],
-    ['care', 'Hammam et spa', 'Hammam, gommage au savon noir, massage à l’argan : choisissez votre heure.', 'drop', 'modules/42-appointments/browse.php', ['hammam_spa']],
-    ['care', 'Studio photo', 'Séance famille, portrait professionnel, enregistrement.', 'camera', 'modules/42-appointments/browse.php', ['photo_studio']],
-    ['care', 'Chauffeur privé', 'Transfert aéroport ou chauffeur à la journée.', 'car', 'modules/42-appointments/browse.php', ['driver_service']],
+    ['rent', 'Caftans et tenues', 'Caftan, takchita, djellaba, jabador et parures pour les grands jours.', 'dress', 'modules/40-item-rental/browse.php?type=outfit_rental', ['outfit_rental']],
+    ['rent', 'Vélos et scooters', 'Vélo de ville, vélo électrique ou scooter, à la journée.', 'bike', 'modules/40-item-rental/browse.php?type=bike_scooter', ['bike_scooter']],
+    ['learn', 'Cours de cuisine marocaine', 'Apprenez le tajine, le pain et les pâtisseries avec une cheffe.', 'tajine', 'modules/41-experiences/browse.php?type=cooking_class', ['cooking_class']],
+    ['learn', 'Excursions et guides', 'Nuit au désert, Atlas, médina : réservez votre place avec un guide.', 'compass', 'modules/41-experiences/browse.php?type=desert_tours', ['desert_tours']],
+    ['care', 'Hammam et spa', 'Hammam, gommage au savon noir, massage à l’argan : choisissez votre heure.', 'drop', 'modules/42-appointments/browse.php?type=hammam_spa', ['hammam_spa']],
+    ['care', 'Studio photo', 'Séance famille, portrait professionnel, enregistrement.', 'camera', 'modules/42-appointments/browse.php?type=photo_studio', ['photo_studio']],
+    ['care', 'Chauffeur privé', 'Transfert aéroport ou chauffeur à la journée.', 'car', 'modules/42-appointments/browse.php?type=driver_service', ['driver_service']],
     ['mine', 'Mes réservations', 'Vos réservations de salles et d’espaces.', 'calendar', 'reservations.php?theme=platform', []],
     ['mine', 'Mes locations de voitures', 'Suivi, contrat et annulation.', 'key', 'modules/37-car-rental/mine.php', []],
     ['mine', 'Mes repas', 'Avancement de vos commandes de cuisine, traiteur et pâtisserie.', 'cart', 'modules/38-moroccan-food/mine.php', []],

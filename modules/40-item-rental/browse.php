@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /**
  * Module 40 — Location d'articles (client).
- *   browse.php                              → boutiques (caftans et tenues, vélos et scooters)
+ *   browse.php?type=outfit_rental           → boutiques de caftans et tenues (par défaut)
+ *   browse.php?type=bike_scooter            → loueurs de vélos et scooters
  *   browse.php?shop=<uuid>&start_date&end_date → articles libres sur ces dates
  *   browse.php?shop=<uuid>&item=<uuid>…      → demande de location
  */
@@ -18,25 +19,27 @@ $shopId = module_input($_GET, 'shop') ?? module_input($_POST, 'shop') ?? '';
 
 /* Boutiques ------------------------------------------------------------- */
 if ($shopId === '') {
+    $type = rental_category(module_input($_GET, 'type'));
+    $category = RENTAL_CATEGORIES[$type];
     $city = mb_substr(trim(module_input($_GET, 'city') ?? ''), 0, 100);
-    $shops = rental_shops($db, $city);
-    module_page_start('Louer pour un jour ou une semaine', ['area' => 'client', 'icon' => 'dress',
-        'subtitle' => 'Un caftan pour le mariage, une takchita pour le henné, un vélo ou un scooter pour explorer la ville.']);
+    $shops = rental_shops($db, $city, $type);
+    module_nav_type($type);
+    module_page_start($category['title'], ['area' => 'client', 'icon' => $category['icon'], 'subtitle' => $category['subtitle']]);
     ?>
     <section class="module-card">
-      <form method="get" class="module-filters">
+      <form method="get" class="module-filters"><input type="hidden" name="type" value="<?= module_h($type) ?>">
         <div class="module-input-icon"><?= module_icon('location') ?><label class="module-sr-only" for="city">Ville</label>
           <input id="city" name="city" maxlength="100" value="<?= module_h($city) ?>" placeholder="Votre ville"></div>
         <button class="module-button" type="submit"><?= module_icon('search') ?>Chercher</button>
       </form>
     </section>
     <?php if ($shops === []): ?>
-      <section class="module-card"><?= module_empty_state('dress', 'Aucune boutique trouvée', 'Essayez une autre ville.') ?></section>
+      <section class="module-card"><?= module_empty_state($category['icon'], $category['empty'], 'Essayez une autre ville.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
         <?php foreach ($shops as $i => $s): $outfit = rental_is_outfit_shop((string)$s['type_key']); $shopPhoto = RENTAL_SHOP_PHOTOS[$s['type_key']] ?? null; ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
-            <div class="module-favorite-art<?= $shopPhoto ? ' has-photo is-cover' : '' ?>" aria-hidden="true"><?php if ($shopPhoto): ?><img src="<?= module_h(module_url($shopPhoto)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($outfit ? 'dress' : 'bike') ?><?php endif; ?><span class="module-art-label"><?= (int)$s['items'] ?> article(s)</span></div>
+            <div class="module-favorite-art<?= $shopPhoto ? ' has-photo is-cover' : '' ?>" aria-hidden="true"><?php if ($shopPhoto): ?><img src="<?= module_h(module_url($shopPhoto)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($outfit ? 'dress' : 'bike') ?><?php endif; ?><span class="module-art-label"><?= (int)$s['items'] ?> <?= module_h($category['unit']) ?></span></div>
             <div class="module-favorite-body">
               <h2><?= module_h($s['display_name']) ?></h2>
               <p class="module-meta"><?= module_h($s['type_name']) ?> · <?= module_icon('location') ?> <?= module_h((string)$s['city']) ?></p>
@@ -53,8 +56,10 @@ if ($shopId === '') {
 
 /* Une boutique ------------------------------------------------------------ */
 $business = module_public_business($db, $shopId);
-if (!$business) synkra_render_status_page(404, 'Boutique introuvable', 'Cette boutique n’existe pas ou n’est plus en ligne.', [['label' => 'Voir les boutiques', 'href' => 'browse.php']]);
-$outfit = rental_is_outfit_shop(module_business_type_key($db, $business['id']));
+if (!$business) synkra_render_status_page(404, 'Boutique introuvable', 'Cette boutique n’existe pas ou n’est plus en ligne.', [['label' => 'Tous les services', 'href' => '../00-services/index.php']]);
+$shopType = module_business_type_key($db, $business['id']);
+$outfit = rental_is_outfit_shop($shopType);
+module_nav_type($shopType);
 $tz = (string)$business['time_zone'];
 $tomorrow = (new DateTimeImmutable('tomorrow', new DateTimeZone($tz)));
 $values = [
@@ -86,7 +91,7 @@ $query = ['shop' => $business['public_id'], 'start_date' => $value('start_date')
 
 module_page_start($business['display_name'], ['area' => 'client', 'icon' => $outfit ? 'dress' : 'bike', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $outfit ? 'Choisissez vos dates : retrait la veille ou le jour même, retour le lendemain de la fête.' : 'Choisissez vos dates : le prix se compte par jour, retrait et retour compris.',
-    'back' => $chosen ? ['Tous les articles', 'browse.php?' . http_build_query($query)] : ['Toutes les boutiques', 'browse.php']]);
+    'back' => $chosen ? ['Tous les articles', 'browse.php?' . http_build_query($query)] : [RENTAL_CATEGORIES[rental_category($shopType)]['title'], 'browse.php?type=' . rental_category($shopType)]]);
 ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
 <?php if ($periodErrors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($periodErrors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>

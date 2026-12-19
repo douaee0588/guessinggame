@@ -19,20 +19,22 @@ $placeId = module_input($_GET, 'place') ?? module_input($_POST, 'place') ?? '';
 
 /* Établissements ---------------------------------------------------------- */
 if ($placeId === '') {
+    $type = appt_category(module_input($_GET, 'type'));
+    $category = APPT_CATEGORIES[$type];
     $city = mb_substr(trim(module_input($_GET, 'city') ?? ''), 0, 100);
-    $places = appt_providers($db, $city);
-    module_page_start('Prendre rendez-vous', ['area' => 'client', 'icon' => 'clock',
-        'subtitle' => 'Un hammam et un gommage, une séance photo en famille, un chauffeur qui vous attend à l’aéroport : choisissez l’heure qui vous va.']);
+    $places = appt_providers($db, $city, $type);
+    module_nav_type($type);
+    module_page_start($category['title'], ['area' => 'client', 'icon' => $category['icon'], 'subtitle' => $category['subtitle']]);
     ?>
     <section class="module-card">
-      <form method="get" class="module-filters">
+      <form method="get" class="module-filters"><input type="hidden" name="type" value="<?= module_h($type) ?>">
         <div class="module-input-icon"><?= module_icon('location') ?><label class="module-sr-only" for="city">Ville</label>
           <input id="city" name="city" maxlength="100" value="<?= module_h($city) ?>" placeholder="Votre ville"></div>
         <button class="module-button" type="submit"><?= module_icon('search') ?>Chercher</button>
       </form>
     </section>
     <?php if ($places === []): ?>
-      <section class="module-card"><?= module_empty_state('clock', 'Aucun établissement trouvé', 'Essayez une autre ville.') ?></section>
+      <section class="module-card"><?= module_empty_state($category['icon'], $category['empty'], 'Essayez une autre ville.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
         <?php foreach ($places as $i => $p): $vocab = appt_vocab((string)$p['type_key']); $placePhoto = appt_place_photo((string)$p['type_key']); ?>
@@ -54,10 +56,11 @@ if ($placeId === '') {
 
 /* Un établissement -------------------------------------------------------- */
 $business = module_public_business($db, $placeId);
-if (!$business) synkra_render_status_page(404, 'Établissement introuvable', 'Cette page n’existe pas ou n’est plus en ligne.', [['label' => 'Prendre rendez-vous', 'href' => 'browse.php']]);
+if (!$business) synkra_render_status_page(404, 'Établissement introuvable', 'Cette page n’existe pas ou n’est plus en ligne.', [['label' => 'Tous les services', 'href' => '../00-services/index.php']]);
 $tz = (string)$business['time_zone'];
 $typeKey = module_business_type_key($db, $business['id']);
 $vocab = appt_vocab($typeKey);
+module_nav_type($typeKey);
 $settings = appt_settings($db, $business['id']);
 $services = isset($settings['is_new']) ? [] : appt_services($db, $business['id'], true);
 $serviceKey = strtolower((string)(module_input($_GET, 'service') ?? module_input($_POST, 'service') ?? ''));
@@ -90,7 +93,7 @@ $link = static fn(array $extra): string => 'browse.php?' . http_build_query(['pl
 
 module_page_start($business['display_name'], ['area' => 'client', 'icon' => $vocab['icon'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => !$service ? 'Choisissez votre prestation.' : ($chosen ? 'Dernière étape : vos coordonnées.' : 'Choisissez le jour puis l’heure.'),
-    'back' => $service ? ['Toutes les prestations', $link([])] : ['Prendre rendez-vous', 'browse.php']]);
+    'back' => $service ? ['Toutes les prestations', $link([])] : [APPT_CATEGORIES[appt_category($typeKey)]['title'], 'browse.php?type=' . appt_category($typeKey)]]);
 ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
 <?= module_steps(['service' => 'Prestation', 'slot' => 'Jour et heure', 'details' => 'Coordonnées'], !$service ? 'service' : ($chosen ? 'details' : 'slot')) ?>
