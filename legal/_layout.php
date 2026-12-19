@@ -14,7 +14,7 @@ const LEGAL_INFO = [
     'company' => '[Raison sociale et forme juridique]',
     'address' => '[Adresse du siège]',
     'register' => '[RC / ICE / numéro d’immatriculation]',
-    'email' => '[adresse e-mail de contact]',
+    'email' => 'synkra7@gmail.com',
     'host' => '[Nom et adresse de l’hébergeur]',
     'cndp' => '[Numéro de déclaration ou d’autorisation CNDP]',
     'updated' => '16 décembre 2026',
@@ -70,7 +70,7 @@ function legal_end(): void
 {
     ?>
   </main>
-  <footer class="legal-foot">© <?= date('Y') ?> <?= legal_info('name') ?> · Une question ? <?= legal_info('email') ?></footer>
+  <footer class="legal-foot">© <?= date('Y') ?> <?= legal_info('name') ?> · Une question ? <a href="mailto:<?= legal_info('email') ?>"><?= legal_info('email') ?></a></footer>
 </body>
 </html>
 <?php

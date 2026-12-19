@@ -204,7 +204,7 @@ function platform_arrow(): string
 
 <footer class="site-foot">
   <div class="wrap foot-grid">
-    <div><a class="brand" href="platform.php" aria-label="SYNKRA, accueil"><?php platform_brand(); ?></a><p>Votre business, en ligne et à votre image.</p></div>
+    <div><a class="brand" href="platform.php" aria-label="SYNKRA, accueil"><?php platform_brand(); ?></a><p>Votre business, en ligne et à votre image.</p><p><a href="mailto:synkra7@gmail.com">synkra7@gmail.com</a></p></div>
     <nav aria-label="Pied de page"><a href="#metiers">Métiers</a><a href="#studio">Votre identité</a><a href="#pourquoi">Pourquoi SYNKRA</a><a href="modules/00-services/index.php">Tous les services</a><a href="legal/terms.php">Conditions</a><a href="legal/privacy.php">Confidentialité</a><a href="legal/notice.php">Mentions légales</a></nav>
     <div><?php if ($platformUser): ?><a class="btn btn-ghost btn-small" href="account.php?theme=platform">Mon compte</a><?php else: ?><a class="btn btn-ghost btn-small" href="login.php?theme=platform&amp;next=platform">Se connecter</a><?php endif; ?></div>
   </div>
