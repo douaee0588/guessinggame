@@ -292,3 +292,9 @@ WHERE business_id IN (10, 11) AND status = 'open' AND starts_at < UTC_TIMESTAMP(
 -- Véhicules complétés avec leur modèle et leur teinte (vraie photo correspondante).
 UPDATE car_rental_vehicles SET catalog_key = 'dacia-logan', body_style = 'sedan', color_name = 'Gris Comète', color_hex = '#6f7375'
 WHERE public_id = 'd5fd5f19-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;
+UPDATE car_rental_vehicles SET catalog_key = 'renault-clio', body_style = 'hatch', color_name = 'Gris Titanium', color_hex = '#5f6366'
+WHERE public_id = 'd5fd62df-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;
+UPDATE car_rental_vehicles SET catalog_key = 'toyota-land-cruiser-prado', body_style = 'offroad', color_name = 'Heritage Blue', color_hex = '#6d8aa0'
+WHERE public_id = 'd5fd6442-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;
+UPDATE car_rental_vehicles SET catalog_key = 'hyundai-tucson', body_style = 'suv', color_name = 'Amazon Grey', color_hex = '#5b6064'
+WHERE public_id = 'd5fd64b9-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;

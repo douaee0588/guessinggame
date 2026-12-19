@@ -172,7 +172,7 @@ const CAR_CATALOG = [
          ['Attitude Black', '#1a1a1b', 'black'], ['Emotional Red', '#8d1218', 'red']]],
     'toyota-land-cruiser-prado' => ['Toyota', 'Land Cruiser Prado', 'offroad', '4x4', 7, 'diesel', 'automatic',
         [['White Pearl', '#eeece6', 'white'], ['Silver Metallic', '#b8b9bb', 'silver'], ['Sand', '#9d978b', 'beige'],
-         ['Attitude Black', '#1a1a1b', 'black']]],
+         ['Attitude Black', '#1a1a1b', 'black'], ['Heritage Blue', '#6d8aa0', 'blue']]],
     'toyota-yaris-cross' => ['Toyota', 'Yaris Cross', 'suv', 'suv', 5, 'hybrid', 'automatic',
         [['Pure White', '#f0f0ee', 'white'], ['Silver Metallic', '#b8b9bb', 'silver'], ['Grey Metallic', '#616568', 'grey'],
          ['Bronze, toit Noir', '#8a5a3c', 'brown', '#16171a'], ['Juniper Blue, toit Noir', '#2f4a5c', 'blue', '#16171a'],
