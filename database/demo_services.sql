@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 48 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 49 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -1168,3 +1168,28 @@ SELECT UUID(), e.id, 48, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.sta
 FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
 WHERE e.business_id = 48 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
 DROP TEMPORARY TABLE demo_new_tours;
+-- ---------------------------------------------------------------------
+-- Chauffeur privé : Atlas Route Privée, Marrakech (berline et 4x4 avec chauffeur).
+-- Compte pro49@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (49, '00000049-0000-4000-8000-000000000049', 'Youssef', 'Ait Ali', 'pro49@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (49, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (49, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 49, 'eeeeeeee-0049-4eee-8eee-eeeeeeeeeeee', 49, bt.id, 'Atlas Route Privée', 'Atlas Route Privée', 'sarl', 'RC-DEMO-000049',
+    'Chauffeur privé à Marrakech : berline depuis votre riad, 4x4 pour l''Atlas, le col du Tichka et Ouarzazate.', 'MA', 'Marrakech', '', NULL, 'pro49@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='driver_service';
+INSERT IGNORE INTO appointment_settings (business_id, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, updated_at)
+SELECT 49, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, UTC_TIMESTAMP() FROM appointment_settings WHERE business_id=14;
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 49, a.name, a.description, a.duration, a.price, 'MAD', 1, 1, UTC_TIMESTAMP() FROM (
+  SELECT 'Riad ou hôtel vers l''aéroport' AS name, 'Le chauffeur vient à la porte de votre riad et porte vos bagages jusqu''à la voiture.' AS description, 60 AS duration, 250.00 AS price
+  UNION ALL SELECT 'Chauffeur à la journée en ville', 'Berline climatisée avec chauffeur pour visiter Marrakech à votre rythme.', 480, 900.00
+  UNION ALL SELECT 'Journée en 4x4 dans l''Atlas', 'Pistes, villages berbères et vallées : 4x4 avec chauffeur qui connaît la montagne.', 540, 1600.00
+  UNION ALL SELECT 'Col du Tichka et Ouarzazate', 'La route du Tichka, Aït Ben Haddou et Ouarzazate, avec arrêts photo. Retour le soir.', 720, 1900.00
+) a WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id=49)
+  AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=49 AND x.name=a.name);

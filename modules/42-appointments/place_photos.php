@@ -251,6 +251,30 @@ const APPT_BUSINESS_PHOTOS = [
             ],
         ],
     ],
+    'eeeeeeee-0049-4eee-8eee-eeeeeeeeeeee' => [ // Atlas Route Privée, Marrakech : 4x4 et excursions avec chauffeur
+        'dir' => 'assets/driver/photos/',
+        'place' => 'mk-riad',
+        'services' => [
+            ['mk-4x4-atlas', '/tichka|ouarzazate|atlas/'],
+            ['mk-4x4-piste', '/4x4|piste|desert/'],
+            ['mk-valise', '/aeroport|gare|bagage/'],
+            ['mk-porte', '/heure|disposition|journee/'],
+            ['mk-riad', '/./'],
+        ],
+        'galleries' => [
+            'Dans la médina' => [
+                ['mk-riad', 'Devant votre riad', 'Le chauffeur vous attend à la porte et vous ouvre la portière.'],
+                ['mk-valise', 'Vos bagages', 'Il charge les valises pendant que vous montez.'],
+                ['mk-porte', 'Bienvenue à bord', 'Un chauffeur en costume, ponctuel et souriant.'],
+                ['mk-portiere', 'Une berline soignée', 'Propre, climatisée, prête pour la route.'],
+                ['mk-sieges', 'À l’intérieur', 'Sièges en cuir et eau fraîche pour le trajet.'],
+            ],
+            'Sur les routes de l’Atlas' => [
+                ['mk-4x4-atlas', 'En 4x4 dans l’Atlas', 'Villages en terre, montagnes rouges et pistes de poussière.'],
+                ['mk-4x4-piste', 'Sur la piste', 'Un chauffeur qui connaît chaque virage de la montagne.'],
+            ],
+        ],
+    ],
 ];
 
 /** Réglages des photos : ceux de l'établissement s'il a les siens, sinon ceux de son type, ou null. */
