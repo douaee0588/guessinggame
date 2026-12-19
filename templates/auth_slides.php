@@ -14,6 +14,7 @@ $authSlides = [
     ['assets/outfits/photos/takchita-emeraude.webp', 'Caftans et tenues', 'Takchitas, caftans et djellabas à louer pour le mariage ou l’Aïd.', 'cover'],
     ['assets/spa/photos/hammam.webp', 'Hammam et spa', 'Vapeur, savon noir et gommage au kessa, puis un thé au salon de repos.', 'cover'],
     ['assets/studio/photos/enfants.webp', 'Studio photo', 'Séance en famille, portrait professionnel, photos de bébé ou podcast.', 'cover'],
+    ['assets/driver/photos/aeroport.webp', 'Chauffeur privé', 'Un chauffeur vous attend à l’aéroport, en berline ou en van.', 'cover'],
     ['assets/bikes/photos/velos-plage.webp', 'Vélos et scooters', 'Vélo de ville, vélo électrique ou scooter, à la journée.', 'cover'],
     ['assets/experiences/photos/cuisine-preparation.webp', 'Cours de cuisine', 'Tajine, couscous et pain avec une cheffe, puis on déjeune ensemble.', 'cover'],
     ['assets/experiences/photos/desert-camp-feu.webp', 'Excursions', 'Une nuit au désert de Merzouga, dans un camp sous les étoiles.', 'cover'],

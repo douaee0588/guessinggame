@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Vraies photos des établissements sur rendez-vous : hammam et spa, studio photo.
+ * Vraies photos des établissements sur rendez-vous : hammam et spa, studio photo, chauffeur privé.
  * Photos gardées entières avec leur fond, dans assets/<dossier>/photos/<slug>.webp.
  *
  * Pour chaque type d'établissement :
@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   services  → [slug, motif], … : la photo d'une prestation est choisie d'après son nom,
  *               puis sa description (texte sans accents, en minuscules). L'ordre compte ;
  *   galleries → titre => [[photo, nom, phrase], …], montrées sous la liste des prestations.
- * Un type absent (chauffeur) garde ses icônes.
+ * Un type absent garde ses icônes.
  */
 
 const APPT_PLACE_PHOTOS = [
@@ -65,6 +65,26 @@ const APPT_PLACE_PHOTOS = [
                 ['album', 'L’album de l’année', 'Vos plus belles photos réunies dans un livre imprimé.'],
                 ['album-famille', 'L’album de famille', 'Couverture en tissu, photo encadrée sur le dessus.'],
                 ['tournage', 'Le film de l’événement', 'Tournage stabilisé et montage pour un mariage ou une fête.'],
+            ],
+        ],
+    ],
+    'driver_service' => [
+        'dir' => 'assets/driver/photos/',
+        'place' => 'berline-van',
+        'services' => [
+            ['aeroport', '/aeroport|aerogare|vol|pancarte/'],
+            ['van-chauffeur', '/van|groupe|famille|bagages/'],
+            ['au-volant', '/heure|disposition|affaires|ville|journee/'],
+            ['berline-van', '/./'],
+        ],
+        'galleries' => [
+            'Nos voitures' => [
+                ['berline-van', 'Berline ou van', 'Berline pour 1 à 3 personnes, van jusqu’à 7 avec les bagages.'],
+                ['van-chauffeur', 'Le van', 'Grand coffre et sièges en cuir pour une famille ou un groupe.'],
+            ],
+            'Le service' => [
+                ['aeroport', 'À l’aéroport', 'Le chauffeur vous attend à la sortie et porte vos bagages.'],
+                ['au-volant', 'Un chauffeur à votre écoute', 'En costume, ponctuel, il connaît la ville et prend la route la plus simple.'],
             ],
         ],
     ],

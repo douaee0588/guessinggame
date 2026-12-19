@@ -29,6 +29,7 @@ const SERVICES_PHOTOS = [
     'Caftans et tenues' => ['assets/outfits/photos/takchita-emeraude.webp', 'cover'],
     'Hammam et spa' => ['assets/spa/photos/hammam.webp', 'cover'],
     'Studio photo' => ['assets/studio/photos/plateau-blanc.webp', 'cover'],
+    'Chauffeur privé' => ['assets/driver/photos/berline-van.webp', 'cover'],
     'Vélos et scooters' => ['assets/bikes/photos/velos-plage.webp', 'cover'],
     'Cours de cuisine marocaine' => ['assets/experiences/photos/cuisine-preparation.webp', 'cover'],
     'Excursions et guides' => ['assets/experiences/photos/desert-camp-feu.webp', 'cover'],
