@@ -135,7 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $tokenValid) {
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>">
   <title>Verify your email | SYNKRA</title><link rel="stylesheet" href="css/style.css?v=logo2">
-  <?php if ($platformTheme): ?><link rel="stylesheet" href="css/platform-auth.css?v=blanc1"><script src="assets/platform/vendor/gsap.min.js?v=52116"></script><?php else: ?>
+  <?php if ($platformTheme): ?><link rel="stylesheet" href="css/platform-auth.css?v=net2"><script src="assets/platform/vendor/gsap.min.js?v=52116"></script><?php else: ?>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet"><?php endif; ?>
   <?php if ($turnstileSiteKey !== '' && !$showConfirmation): ?>
@@ -181,7 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $tokenValid) {
       <p class="recovery-back"><a href="<?= auth_h(platform_auth_url('login.php', $authTheme, $authNext, ['business' => $authBusiness])) ?>">Return to log in</a></p>
     </div></section>
   </main>
-  <?php if ($platformTheme): ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="platform.php"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a></footer><script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/script.js?v=2"></script><script src="js/platform-auth.js?v=52116"></script>
+  <?php if ($platformTheme): ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="platform.php"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a></footer><script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/script.js?v=2"></script><script src="js/platform-auth.js?v=net2"></script>
   <?php else: ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="index.php#spaces">Find a space <span>↗</span></a></footer><?php endif; ?>
   <script src="js/auth-brand.js?v=1" defer></script>
   <script src="js/loading.js?v=1" defer></script>

@@ -167,3 +167,22 @@
 .platform-auth-page .show-password:hover { background: var(--accent); color: #fff; }
 .platform-auth-page .button-dark, .platform-auth-page .button-dark:hover { background: #1b2633; color: #fff; box-shadow: 0 10px 24px -14px rgba(27, 38, 51, .7); animation: none; }
 .platform-auth-page .platform-password-bars span { background: #e2e7ed; }
+
+/* --- Lisibilité : carte blanche nette, texte foncé et gras --------------- */
+.platform-auth-page .auth-card {
+  opacity: 1 !important; transform: none !important; filter: none !important;
+  background: #fff; border: 1px solid var(--line-strong); border-radius: 22px;
+  box-shadow: 0 24px 60px -30px rgba(27, 38, 51, .35);
+}
+.platform-auth-page .auth-card * { opacity: 1; }
+.platform-auth-page .auth-card h2 { color: #0f1822; font-weight: 800; }
+.platform-auth-page .auth-card .eyebrow { color: var(--accent); font-weight: 800; }
+.platform-auth-page .auth-card .auth-description, .platform-auth-page .auth-card p { color: #2b3644; font-weight: 500; }
+.platform-auth-page .auth-card label { color: #0f1822; font-weight: 700; }
+.platform-auth-page .auth-card input { color: #0f1822; font-weight: 600; border-width: 1.5px; border-color: #b9c4d0; }
+.platform-auth-page .auth-card input::placeholder { color: #6b7480; font-weight: 400; }
+.platform-auth-page .auth-tabs button { color: #2b3644; font-weight: 700; }
+.platform-auth-page .auth-tabs button.active { color: #0f1822; }
+.platform-auth-page .auth-card .button-dark { font-weight: 800; }
+.platform-auth-page .auth-switch, .platform-auth-page .auth-switch a { color: #1b2633; font-weight: 600; }
+.platform-auth-page .auth-switch a { color: var(--accent); font-weight: 800; }
