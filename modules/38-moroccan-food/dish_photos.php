@@ -32,6 +32,7 @@ const FOOD_KITCHEN_COVERS = [
     'eeeeeeee-0029-4eee-8eee-eeeeeeeeeeee' => 'agadir-restaurant',
     'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee' => 'fes-patisserie-vitrine',
     'eeeeeeee-0031-4eee-8eee-eeeeeeeeeeee' => 'traiteur-salle-marrakech',
+    'eeeeeeee-0033-4eee-8eee-eeeeeeeeeeee' => 'marrakech-dar-mima',
 ];
 
 /** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */
