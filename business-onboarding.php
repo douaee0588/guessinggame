@@ -263,12 +263,12 @@ $templatePreviews = [
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163a5e">
   <title><?= $step === 'template' ? 'Choose a studio' : ($step === 'details' ? 'Business information' : 'Review business draft') ?> | SYNKRA</title>
-  <link rel="icon" href="assets/platform/brand/ribbon.svg"><link rel="stylesheet" href="css/professional-workspace.css?v=chaouen4">
+  <link rel="icon" href="assets/platform/brand/logo-3d-128.png"><link rel="stylesheet" href="css/professional-workspace.css?v=chaouen4">
   <script src="assets/platform/vendor/gsap.min.js" defer></script><script src="js/business-onboarding.js?v=522" defer></script>
   <link rel="stylesheet" href="css/loading.css?v=chaouen4">
 </head>
 <body class="professional-page onboarding-page" data-step="<?= auth_h($step) ?>">
-<header class="professional-header"><a class="professional-brand" href="platform.php" aria-label="SYNKRA home"><img src="assets/platform/brand/ribbon.svg" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><div class="professional-header-actions"><a href="professional-workspace.php">Workspace</a><form method="post" data-loading-form action="logout.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="platform"><button class="logout-link" type="submit">Sign out</button></form></div></header>
+<header class="professional-header"><a class="professional-brand" href="platform.php" aria-label="SYNKRA home"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><div class="professional-header-actions"><a href="professional-workspace.php">Workspace</a><form method="post" data-loading-form action="logout.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="platform"><button class="logout-link" type="submit">Sign out</button></form></div></header>
   <main class="onboarding-main">
     <div class="onboarding-top"><a class="back-link" href="professional-workspace.php">← Workspace</a><?php if ($draft): ?><span class="saved-indicator"><i></i> Private draft · <?= auth_h($draftLabel) ?></span><?php endif; ?></div>
     <nav class="onboarding-progress" aria-label="Business setup progress"><ol><?php $steps=[['template','Choose a studio'],['details','Business details'],['review','Review & save']];foreach($steps as $i=>[$key,$label]):$number=$i+1;$active=$currentStepNumber===$number;$complete=$currentStepNumber>$number; ?><li class="<?= $active?'is-active':'' ?> <?= $complete?'is-complete':'' ?>" <?= $active?'aria-current="step"':'' ?>><span><?= $complete?'✓':$number ?></span><b><?= auth_h($label) ?></b></li><?php endforeach; ?></ol></nav>

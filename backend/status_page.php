@@ -64,7 +64,7 @@ function synkra_render_status_page(int $code, string $title, string $message, ar
     $codeLabel = $code === 503 ? '503' : (string)$code;
     echo '<!doctype html><html lang="' . $lang . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex"><title>' . auth_h($title) . ' · ' . auth_h($brand) . '</title>'
-        . ($isBusiness ? '' : '<link rel="icon" href="' . auth_h($prefix . 'assets/platform/brand/ribbon.svg') . '">')
+        . ($isBusiness ? '' : '<link rel="icon" href="' . auth_h($prefix . 'assets/platform/brand/logo-3d-128.png') . '">')
         . '<style>'
         . ':root{--bg:' . $background . ';--fg:' . $text . ';--accent:' . $accent . '}'
         . '*{box-sizing:border-box}html,body{margin:0;min-height:100%}'

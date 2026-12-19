@@ -49,13 +49,13 @@ $businessLabel = $businessName === 'New business draft' ? 'Untitled business' : 
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163a5e"><meta name="robots" content="noindex,nofollow,noarchive">
   <title>Website studio · <?= auth_h($businessLabel) ?> · SYNKRA</title>
-  <link rel="icon" href="assets/platform/brand/ribbon.svg"><link rel="stylesheet" href="css/business-customization.css?v=chaouen4">
+  <link rel="icon" href="assets/platform/brand/logo-3d-128.png"><link rel="stylesheet" href="css/business-customization.css?v=chaouen4">
   <script defer src="assets/platform/vendor/gsap.min.js"></script><script defer src="js/business-customization.js?v=523"></script>
 </head>
 <body>
 <div class="studio-shell" data-business-studio data-business="<?= auth_h((string)$business['public_id']) ?>" data-csrf="<?= auth_h($csrf) ?>" data-has-saved-settings="<?= $hasSavedSettings ? 'true' : 'false' ?>">
   <header class="studio-toolbar">
-    <div class="studio-brand"><img src="assets/platform/brand/ribbon.svg" alt=""><div class="studio-identity"><strong><?= auth_h($businessLabel) ?></strong><span>Reservation Studio <span class="studio-status" id="studio-save-status" aria-live="polite">All changes saved</span></span></div></div>
+    <div class="studio-brand"><img src="assets/platform/brand/logo-3d-128.png" alt=""><div class="studio-identity"><strong><?= auth_h($businessLabel) ?></strong><span>Reservation Studio <span class="studio-status" id="studio-save-status" aria-live="polite">All changes saved</span></span></div></div>
     <div class="studio-toolbar-center" role="group" aria-label="Preview size"><button class="studio-device" type="button" data-preview-device="desktop" aria-pressed="true">Desktop</button><button class="studio-device" type="button" data-preview-device="tablet" aria-pressed="false">Tablet</button><button class="studio-device" type="button" data-preview-device="mobile" aria-pressed="false">Mobile</button></div>
   <div class="studio-toolbar-actions"><a class="studio-back" href="professional-workspace.php">← Workspace</a><button class="studio-toolbar-button" id="studio-preview" type="button">Preview</button><?php if ($isOnline): ?><button class="studio-toolbar-button" id="studio-view-live" type="button">View live ↗</button><?php endif; ?><?php if ($isPublishedSite): ?><button class="studio-toolbar-button" id="studio-discard" type="button" disabled>Discard</button><button class="studio-toolbar-button studio-publish" id="studio-publish" type="button">Publish changes</button><?php endif; ?><button class="studio-save" id="studio-save" type="submit" form="studio-controls">Save changes</button></div>
   </header>

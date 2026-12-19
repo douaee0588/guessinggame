@@ -69,10 +69,10 @@ try {
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163a5e">
-  <title>Professional enrollment | SYNKRA</title><link rel="icon" href="assets/platform/brand/ribbon.svg"><link rel="stylesheet" href="css/professional-workspace.css?v=chaouen4">
+  <title>Professional enrollment | SYNKRA</title><link rel="icon" href="assets/platform/brand/logo-3d-128.png"><link rel="stylesheet" href="css/professional-workspace.css?v=chaouen4">
 </head>
 <body class="professional-page">
-  <header class="professional-header"><a class="professional-brand" href="platform.php" aria-label="SYNKRA home"><img src="assets/platform/brand/ribbon.svg" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><a href="account.php?theme=platform">Account settings</a></header>
+  <header class="professional-header"><a class="professional-brand" href="platform.php" aria-label="SYNKRA home"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><a href="account.php?theme=platform">Account settings</a></header>
   <main class="professional-main">
     <p class="eyebrow">PROFESSIONAL ACCESS</p><h1>Take the next step.</h1>
     <p class="lead">Use your existing verified SYNKRA identity to enter the professional workspace.</p>

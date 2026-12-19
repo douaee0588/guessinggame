@@ -195,7 +195,7 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>" /><title><?= $mode === 'signup' ? 'Create account' : 'Sign in' ?> | SYNKRA</title>
-    <link rel="stylesheet" href="css/style.css?v=slides1" />
+    <link rel="stylesheet" href="css/style.css?v=logo2" />
     <?php if ($platformTheme): ?>
       <link rel="stylesheet" href="css/platform-auth.css?v=blanc1" />
       <script src="assets/platform/vendor/gsap.min.js?v=52116"></script>
@@ -211,15 +211,15 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
 </head>
   <body class="auth-page<?= $platformTheme ? ' platform-auth-page' : '' ?>" data-mode="<?= auth_h($mode) ?>">
     <?php if ($platformTheme): ?>
-    <header class="platform-auth-header"><a class="platform-auth-brand" href="platform.php" aria-label="SYNKRA platform home"><img src="assets/platform/brand/ribbon.svg" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><a class="platform-auth-back" href="platform.php">← Back to SYNKRA</a></header>
+    <header class="platform-auth-header"><a class="platform-auth-brand" href="platform.php" aria-label="SYNKRA platform home"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><a class="platform-auth-back" href="platform.php">← Back to SYNKRA</a></header>
     <?php else: ?>
     <header class="navbar auth-navbar"><a href="index.php" class="logo">SYNKRA<span>.</span></a><a class="back-link" href="index.php">← Back to spaces</a></header>
     <?php endif; ?>
     <main class="auth-layout<?= $platformTheme ? ' platform-auth-layout' : '' ?>">
       <?php if ($platformTheme): ?>
-      <section class="auth-visual"><?php require __DIR__ . '/templates/auth_slides.php'; ?><div class="platform-auth-art" aria-hidden="true"></div><div class="platform-auth-visual-copy"><p class="eyebrow">SYNKRA · BUSINESS PLATFORM</p><h1 id="auth-visual-title"><?= $mode === 'signup' ? 'Bring your next<br><em>business to life.</em>' : 'Build what comes<br><em>next.</em>' ?></h1></div><span class="platform-auth-caption">IMAGINE · CREATE · GROW</span></section>
+      <section class="auth-visual auth-brand-visual"><?php require __DIR__ . '/templates/auth_brand.php'; ?></section>
       <?php else: ?>
-      <section class="auth-visual"><?php require __DIR__ . '/templates/auth_slides.php'; ?><div class="auth-visual-copy"><p class="eyebrow">A PLACE TO FOCUS</p><h1>Your next<br /><em>good idea</em><br />starts here.</h1><p>Thoughtful spaces for work that matters.</p></div><span class="auth-visual-caption">SYNKRA · WORK, WELL PLACED</span></section>
+      <section class="auth-visual auth-brand-visual"><?php require __DIR__ . '/templates/auth_brand.php'; ?></section>
       <?php endif; ?>
       <section class="auth-panel"><div class="auth-card">
         <p class="eyebrow" id="auth-eyebrow"><?= $platformTheme ? ($mode === 'signup' ? 'START YOUR BUSINESS' : 'SYNKRA ACCOUNT') : ($mode === 'signup' ? 'YOUR SPACE, YOUR WAY' : 'WELCOME BACK') ?></p>
@@ -256,13 +256,13 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
       </div></section>
     </main>
     <?php if ($platformTheme): ?>
-    <footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="platform.php"><img src="assets/platform/brand/ribbon.svg" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a></footer>
+    <footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="platform.php"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a></footer>
     <script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/script.js?v=2"></script><script src="js/platform-auth.js?v=52116"></script>
     <?php else: ?>
     <footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="index.php">Find a space <span>↗</span></a></footer>
     <script src="js/script.js"></script>
     <?php endif; ?>
     <script src="js/loading.js?v=1" defer></script>
-    <script src="js/auth-slides.js?v=1" defer></script>
+    <script src="js/auth-brand.js?v=1" defer></script>
 </body>
 </html>

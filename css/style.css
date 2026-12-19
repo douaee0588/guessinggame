@@ -393,18 +393,23 @@ form.is-shaking { animation: form-shake .45s cubic-bezier(.36, .07, .19, .97); }
 }
 
 /* --- Diaporama des pages de connexion : une photo par service ------------------------------ */
-.auth-slides { position: absolute; inset: 0; z-index: 0; }
-.auth-slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 1.2s ease; }
-.auth-slide.is-active { opacity: 1; }
-.auth-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); }
-.auth-slide.is-active img { animation: auth-slide-zoom 6.5s ease-out forwards; }
-.auth-slide.is-contain { background: linear-gradient(180deg, #f3f3f1 0 54%, #1a3550 100%); }
-.auth-slide.is-contain img { object-fit: contain; top: 12%; left: 10%; width: 80%; height: 40%; }
-@keyframes auth-slide-zoom { from { transform: scale(1.02); } to { transform: scale(1.1); } }
-.auth-slide figcaption { position: absolute; z-index: 3; top: 1.25rem; left: 1.25rem; display: grid; gap: .15rem; max-width: 70%; padding: .55rem .9rem; border-radius: 14px; background: rgba(11, 30, 52, .72); color: #fff; font-size: .82rem; line-height: 1.35; }
-.auth-slide figcaption strong { font-size: .95rem; letter-spacing: .02em; }
-.auth-slide-dots { position: absolute; z-index: 3; right: 1.25rem; top: 1.4rem; display: flex; gap: 6px; }
-.auth-slide-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .5); box-shadow: 0 0 0 1px rgba(11, 30, 52, .25); transition: background .4s, transform .4s; }
-.auth-slide-dots i.is-active { background: #fff; transform: scale(1.35); }
 .auth-visual-copy, .auth-visual-caption, .platform-auth-visual-copy, .platform-auth-caption { z-index: 2; }
-@media (prefers-reduced-motion: reduce) { .auth-slide { transition: none; } .auth-slide.is-active img { animation: none; } }
+/* Colonne de gauche des pages de connexion : le logo SYNKRA et sa phrase en trois langues. */
+.auth-visual.auth-brand-visual, .platform-auth-page .auth-visual.auth-brand-visual { display: grid; place-items: center; background: #fff; border: 1px solid #e3e8ee; box-shadow: 0 24px 60px -40px rgba(22, 58, 94, .35); }
+.auth-visual.auth-brand-visual::before, .auth-visual.auth-brand-visual::after { display: none; }
+.auth-brand { position: relative; display: grid; justify-items: center; gap: 2.2rem; padding: 2rem; text-align: center; }
+.auth-brand-logo { display: grid; justify-items: center; gap: 1.1rem; animation: auth-brand-in 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+.auth-brand-ribbon { width: clamp(150px, 20vw, 240px); height: auto; margin-bottom: -1.2rem; }
+.auth-brand-word { font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.4rem); letter-spacing: .42em; margin-right: -.42em; color: #163a5e; }
+.auth-brand-phrase { position: relative; display: grid; min-height: 2.6em; width: min(30rem, 80vw); margin: 0; font-size: clamp(1.15rem, 2vw, 1.55rem); font-weight: 500; color: #46505c; }
+.auth-brand-line { grid-area: 1 / 1; align-self: center; visibility: hidden; }
+.auth-brand-line[lang="ar-MA"] { font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; font-size: 1.12em; }
+.auth-brand-chunk { display: inline-block; opacity: 0; transform: translateY(14px); filter: blur(4px); }
+.auth-brand-line .auth-brand-chunk:nth-child(3) { color: #c4673f; }
+.auth-brand-line.is-active, .auth-brand-line.is-leaving { visibility: visible; }
+.auth-brand-line.is-active .auth-brand-chunk { animation: auth-brand-word .7s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * .22s + .15s) both; }
+.auth-brand-line.is-leaving .auth-brand-chunk { opacity: 1; transform: none; filter: none; animation: auth-brand-out .5s ease-in calc(var(--i) * .06s) both; }
+@keyframes auth-brand-in { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes auth-brand-word { to { opacity: 1; transform: none; filter: none; } }
+@keyframes auth-brand-out { to { opacity: 0; transform: translateY(-12px); filter: blur(4px); } }
+@media (prefers-reduced-motion: reduce) { .auth-brand-logo, .auth-brand-line.is-active .auth-brand-chunk { animation: none; } .auth-brand-line.is-active .auth-brand-chunk { opacity: 1; transform: none; filter: none; } }

@@ -30,12 +30,12 @@ $assistantConfig = [
 <div class="synkra-assistant" data-synkra-assistant style="--assistant-accent: <?= htmlspecialchars($assistantAccent, ENT_QUOTES, 'UTF-8') ?>">
   <script type="application/json" id="synkra-assistant-config"><?= json_encode($assistantConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
   <button class="assistant-launcher" type="button" aria-expanded="false" aria-controls="synkra-assistant-panel" data-assistant-toggle>
-    <span class="assistant-launcher-orb" aria-hidden="true"><img src="assets/platform/brand/ribbon.svg" alt=""></span>
+    <span class="assistant-launcher-orb" aria-hidden="true"><img src="assets/platform/brand/logo-3d-128.png" alt=""></span>
     <span class="assistant-launcher-label">Ask SYNKRA</span>
   </button>
   <section class="assistant-panel" id="synkra-assistant-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-title" hidden>
     <header class="assistant-header">
-      <span class="assistant-avatar" aria-hidden="true"><img src="assets/platform/brand/ribbon.svg" alt=""></span>
+      <span class="assistant-avatar" aria-hidden="true"><img src="assets/platform/brand/logo-3d-128.png" alt=""></span>
       <div><h2 id="assistant-title">SYNKRA Guide</h2><p><?= $assistantContext === 'owner' ? 'Your business, at a glance' : 'How the platform works' ?></p></div>
       <button class="assistant-close" type="button" aria-label="Close the assistant" data-assistant-close>×</button>
     </header>
