@@ -121,6 +121,37 @@ const APPT_BUSINESS_PHOTOS = [
             ],
         ],
     ],
+    'eeeeeeee-0026-4eee-8eee-eeeeeeeeeeee' => [ // Spa Bahia Casa, Casablanca : spa moderne
+        'dir' => 'assets/spa/photos/',
+        'place' => 'cs-piscine',
+        'services' => [
+            ['cs-pierres', '/pierres/'],
+            ['cs-pedicure', '/manucure|pedicure|ongles/'],
+            ['cs-crane', '/crane|tete/'],
+            ['cs-visage', '/visage/'],
+            ['cs-piscine', '/piscine|jacuzzi/'],
+            ['cs-hammam-marbre', '/hammam|gommage/'],
+            ['cs-cabine', '/massage/'],
+        ],
+        'galleries' => [
+            'Le spa' => [
+                ['cs-accueil', 'L’accueil', 'On vous reçoit, on vous donne peignoir et chaussons.'],
+                ['cs-piscine', 'La piscine intérieure', 'Eau chauffée, jacuzzi et transats sous un ciel étoilé.'],
+                ['cs-bassin-voute', 'Le bassin sous la voûte', 'Un bassin calme sous les pierres, pour se détendre après le soin.'],
+                ['cs-jacuzzi', 'Le jacuzzi', 'Bulles chaudes et cascade d’eau, au bord de la piscine.'],
+                ['cs-hammam-marbre', 'Le hammam en marbre', 'Banquettes de marbre gris, vasque et seaux en métal.'],
+                ['cs-hammam-etoiles', 'Le hammam aux étoiles', 'Mosaïque noire et petites lumières, dans la vapeur.'],
+            ],
+            'Les soins' => [
+                ['cs-cabine', 'La cabine de massage', 'Lumière douce, bougies et serviettes chaudes.'],
+                ['cs-visage-detente', 'Le soin du visage', 'Nettoyage, masque et massage du visage.'],
+                ['cs-pierres-huile', 'Les pierres chaudes', 'Pierres de basalte chauffées et huile de massage.'],
+                ['cs-pierres-pieds', 'Les pieds aussi', 'Petites pierres chaudes entre les orteils pendant le massage.'],
+                ['cs-manucure', 'La manucure', 'Ongles limés, cuticules et vernis au choix.'],
+                ['cs-huile', 'Les huiles', 'Huiles douces choisies avec vous avant le massage.'],
+            ],
+        ],
+    ],
 ];
 
 /** Réglages des photos : ceux de l'établissement s'il a les siens, sinon ceux de son type, ou null. */

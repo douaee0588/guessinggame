@@ -979,3 +979,19 @@ SELECT UUID(), 25, a.name, a.description, a.duration, a.price, 'MAD', 0, 1, UTC_
   UNION ALL SELECT 'Journée au riad', 'Bassin du patio, hammam, déjeuner léger et repos à l''ombre des orangers.', 300, 750.00
   UNION ALL SELECT 'Hammam et thé au salon', 'Hammam traditionnel, puis thé à la menthe et gâteaux marocains au salon.', 90, 320.00
 ) a WHERE NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=25 AND x.name=a.name);
+-- Spa Bahia Casa (Casablanca) : spa moderne, avec ses propres soins.
+-- Les copies des soins de Fès d'une ancienne version sont retirées (sauf si un rendez-vous les utilise).
+UPDATE businesses SET description='Spa moderne à Casablanca : piscine intérieure, jacuzzi, hammam en marbre, massages, soins du visage et manucure.' WHERE id=26;
+DELETE s FROM appointment_services s WHERE s.business_id=26
+  AND s.name IN ('Hammam et gommage au savon noir','Massage à l''argan','Rituel de la mariée','Enveloppement au ghassoul','Soin éclat au nila')
+  AND NOT EXISTS (SELECT 1 FROM appointments a WHERE a.service_id=s.id);
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 26, a.name, a.description, a.duration, a.price, 'MAD', 0, 1, UTC_TIMESTAMP() FROM (
+  SELECT 'Accès piscine et jacuzzi' AS name, 'Deux heures dans la piscine intérieure chauffée, le jacuzzi et les transats.' AS description, 120 AS duration, 200.00 AS price
+  UNION ALL SELECT 'Massage relaxant', 'Une heure de massage aux huiles douces, en cabine.', 60, 450.00
+  UNION ALL SELECT 'Massage aux pierres chaudes', 'Pierres de basalte chaudes posées sur le dos, puis massage.', 75, 550.00
+  UNION ALL SELECT 'Soin du visage éclat', 'Nettoyage, gommage doux, masque et massage du visage.', 60, 380.00
+  UNION ALL SELECT 'Massage du visage et du crâne', 'Pour elle ou pour lui : tête, front et nuque, pour relâcher le stress.', 30, 220.00
+  UNION ALL SELECT 'Manucure et pédicure', 'Mains et pieds : bain, limage, cuticules et vernis.', 75, 300.00
+  UNION ALL SELECT 'Hammam en marbre et gommage', 'Vapeur dans le hammam en marbre, puis gommage au gant.', 60, 260.00
+) a WHERE NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=26 AND x.name=a.name);
