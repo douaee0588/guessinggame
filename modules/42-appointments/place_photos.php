@@ -152,6 +152,28 @@ const APPT_BUSINESS_PHOTOS = [
             ],
         ],
     ],
+    'eeeeeeee-0045-4eee-8eee-eeeeeeeeeeee' => [ // Spa Argan Océan, Agadir : argan et vue sur la mer
+        'dir' => 'assets/spa/photos/',
+        'place' => 'ag-vue-mer',
+        'services' => [
+            ['ag-vue-mer', '/duo|couple/'],
+            ['ag-argan', '/enveloppement|miel/'],
+            ['ag-sauna-seau', '/apres midi|detente/'],
+            ['ag-sauna', '/sauna|hammam/'],
+            ['ag-massage', '/massage|argan/'],
+        ],
+        'galleries' => [
+            'Face à l’océan' => [
+                ['ag-vue-mer', 'La terrasse de massage', 'Deux tables face à la mer, au coucher du soleil.'],
+                ['ag-sauna', 'Le sauna', 'Bois chaud et vapeur, avant un plongeon dans la fraîcheur.'],
+                ['ag-sauna-seau', 'Le coin sauna', 'Serviettes, seau et louche en bois.'],
+            ],
+            'L’argan du Souss' => [
+                ['ag-argan', 'L’huile d’argan', 'Pressée à partir des noix d’argan de la région, pure et sans parfum ajouté.'],
+                ['ag-massage', 'Le massage à l’argan', 'L’huile chauffée dans les mains, puis un massage lent.'],
+            ],
+        ],
+    ],
 ];
 
 /** Réglages des photos : ceux de l'établissement s'il a les siens, sinon ceux de son type, ou null. */

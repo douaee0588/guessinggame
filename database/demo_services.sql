@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 44 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 45 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -995,3 +995,29 @@ SELECT UUID(), 26, a.name, a.description, a.duration, a.price, 'MAD', 0, 1, UTC_
   UNION ALL SELECT 'Manucure et pédicure', 'Mains et pieds : bain, limage, cuticules et vernis.', 75, 300.00
   UNION ALL SELECT 'Hammam en marbre et gommage', 'Vapeur dans le hammam en marbre, puis gommage au gant.', 60, 260.00
 ) a WHERE NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=26 AND x.name=a.name);
+-- ---------------------------------------------------------------------
+-- Hammam et spa : Spa Argan Océan, Agadir (argan du Souss et vue sur la mer).
+-- Compte pro45@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (45, '00000045-0000-4000-8000-000000000045', 'Naima', 'Oubaha', 'pro45@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (45, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (45, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 45, 'eeeeeeee-0045-4eee-8eee-eeeeeeeeeeee', 45, bt.id, 'Spa Argan Océan', 'Spa Argan Océan', 'sarl', 'RC-DEMO-000045',
+    'Spa face à l''océan à Agadir : massages à l''huile d''argan du Souss, massage en duo, sauna et hammam.', 'MA', 'Agadir', '', NULL, 'pro45@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='hammam_spa';
+INSERT IGNORE INTO appointment_settings (business_id, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, updated_at)
+SELECT 45, capacity, slot_step_minutes, '09:00:00', '20:00:00', closed_days, min_notice_hours, booking_days_ahead, auto_confirm, UTC_TIMESTAMP() FROM appointment_settings WHERE business_id=12;
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 45, a.name, a.description, a.duration, a.price, 'MAD', 0, 1, UTC_TIMESTAMP() FROM (
+  SELECT 'Massage en duo face à la mer' AS name, 'Pour deux personnes, côte à côte sur la terrasse, à l''huile d''argan.' AS description, 60 AS duration, 850.00 AS price
+  UNION ALL SELECT 'Massage à l''huile d''argan', 'Une heure de massage à l''huile d''argan pure du Souss.', 60, 400.00
+  UNION ALL SELECT 'Enveloppement argan et miel', 'Masque au miel et à l''argan sur tout le corps, puis douche chaude.', 45, 300.00
+  UNION ALL SELECT 'Sauna et hammam', 'Une heure entre le sauna en bois et la vapeur du hammam.', 60, 180.00
+  UNION ALL SELECT 'Après-midi détente', 'Sauna, massage de 30 minutes à l''argan et thé sur la terrasse.', 150, 550.00
+) a WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id=45)
+  AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=45 AND x.name=a.name);
