@@ -34,7 +34,7 @@ function business_site_hero_assets(): array
     return [
         ['key' => 'hero-morocco', 'label' => 'Moroccan architecture', 'path' => 'assets/images/hero-morocco.jpg'],
         ['key' => 'open-work', 'label' => 'Open workspace', 'path' => 'assets/images/open-work.jpg'],
-        ['key' => 'library', 'label' => 'Workspace library', 'path' => 'assets/images/library.jpg'],
+        ['key' => 'library', 'label' => 'Quiet room', 'path' => 'assets/images/library.jpg'],
         ['key' => 'boardroom', 'label' => 'Boardroom', 'path' => 'assets/images/boardroom.jpg'],
         ['key' => 'executive-room', 'label' => 'Executive room', 'path' => 'assets/images/executive-room.jpg'],
         ['key' => 'huddle-room', 'label' => 'Huddle room', 'path' => 'assets/images/huddle-room.jpg'],
