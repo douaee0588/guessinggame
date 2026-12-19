@@ -385,8 +385,8 @@ INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (24, 'enrol
 INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
-SELECT 24, 'eeeeeeee-0024-4eee-8eee-eeeeeeeeeeee', 24, bt.id, 'Chaouen Sahara Tours', 'Chaouen Sahara Tours', 'sarl', 'RC-DEMO-000024',
-    'Circuits au départ de Chefchaouen vers les dunes de Merzouga : bivouac, dromadaires et quad.', 'MA', 'Chefchaouen', '', NULL, 'pro24@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+SELECT 24, 'eeeeeeee-0024-4eee-8eee-eeeeeeeeeeee', 24, bt.id, 'Chaouen Rif Aventures', 'Chaouen Rif Aventures', 'sarl', 'RC-DEMO-000024',
+    'Guides de Chefchaouen : la médina bleue, les cascades d''Akchour, le Pont de Dieu et les sentiers du Rif.', 'MA', 'Chefchaouen', '', NULL, 'pro24@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='desert_tours';
 INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
@@ -432,15 +432,19 @@ SELECT 30, 'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee', 30, bt.id, 'Pâtisserie Les G
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='pastry_orders';
 
--- Excursions de Chefchaouen : mêmes activités que Sahara Nomad Tours (11), départ de Chefchaouen.
+-- Excursions de Chefchaouen : quatre activités du Rif (pas de désert).
 INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, created_at)
-SELECT UUID(), 24, e.title, e.kind, e.description, e.duration_minutes, 'Place Outa el Hammam, Chefchaouen (transfert inclus)', e.includes, e.languages, e.price_per_person + 150, e.currency, e.max_group, e.is_active, UTC_TIMESTAMP()
-FROM experiences e WHERE e.business_id=11 AND NOT EXISTS (SELECT 1 FROM experiences x WHERE x.business_id=24);
+SELECT UUID(), 24, a.title, 'tour', a.description, a.duration, a.meeting, a.includes, 'Français, Arabe, Espagnol', a.price, 'MAD', a.grp, 1, UTC_TIMESTAMP()
+FROM (
+  SELECT 'Visite de la médina bleue' AS title, 'Ruelles bleues, place Outa el Hammam, kasbah et coucher de soleil à la mosquée espagnole.' AS description, 180 AS duration, 'Place Outa el Hammam, Chefchaouen' AS meeting, 'Guide\nThé à la menthe' AS includes, 200.00 AS price, 12 AS grp
+  UNION ALL SELECT 'Cascades d''Akchour', 'Marche le long de la rivière jusqu''aux cascades, baignade et déjeuner au bord de l''eau.', 420, 'Place Outa el Hammam, Chefchaouen', 'Transport\nGuide\nDéjeuner', 350.00, 10
+  UNION ALL SELECT 'Le Pont de Dieu', 'Randonnée dans les gorges d''Akchour jusqu''à l''arche naturelle du Pont de Dieu.', 360, 'Place Outa el Hammam, Chefchaouen', 'Transport\nGuide\nPique-nique', 320.00, 10
+  UNION ALL SELECT 'Randonnée dans le Talassemtane', 'Une journée dans la montagne du Rif, entre cèdres, villages et vue sur Chefchaouen.', 480, 'Place Outa el Hammam, Chefchaouen', 'Transport\nGuide\nDéjeuner', 380.00, 8
+) a WHERE NOT EXISTS (SELECT 1 FROM experiences x WHERE x.business_id=24);
 INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at)
-SELECT UUID(), e.id, 24, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), IF(e.duration_minutes >= 600, '08:00:00', '16:00:00')), e.max_group, 'open', UTC_TIMESTAMP()
+SELECT UUID(), e.id, 24, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), IF(e.duration_minutes >= 300, '08:30:00', '16:00:00')), e.max_group, 'open', UTC_TIMESTAMP()
 FROM experiences e JOIN (SELECT 3 AS n UNION SELECT 6 UNION SELECT 9) d
 WHERE e.business_id=24 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.business_id=24);
-
 -- Prestations de l'entreprise 25 : reprises de l'entreprise 12.
 INSERT IGNORE INTO appointment_settings (business_id, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, updated_at)
 SELECT 25, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, UTC_TIMESTAMP() FROM appointment_settings WHERE business_id=12;

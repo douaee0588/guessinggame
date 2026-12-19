@@ -61,6 +61,30 @@ const EXP_PHOTOS = [
 ];
 
 /** Chemin depuis la racine d'une photo, si le fichier existe. */
+/**
+ * Photos propres à une entreprise (clé : public_id), à la place de celles de son type.
+ * Tant qu'un fichier manque, l'activité n'a pas de photo : jamais celle d'une autre entreprise.
+ */
+const EXP_BUSINESS_PHOTOS = [
+    'eeeeeeee-0024-4eee-8eee-eeeeeeeeeeee' => [ // Chaouen Rif Aventures, Chefchaouen
+        'place' => 'chaouen-medina',
+        'activities' => [
+            ['chaouen-akchour', '/akchour|cascade/'],
+            ['chaouen-pont', '/pont/'],
+            ['chaouen-randonnee', '/randonnee|montagne|talassemtane/'],
+            ['chaouen-medina', '/./'],
+        ],
+        'galleries' => [],
+    ],
+];
+
+/** Les photos à utiliser : celles de l'entreprise si elle en a, sinon celles du type. */
+function exp_photo_set(string $typeKey, ?string $businessId = null): ?array
+{
+    if ($businessId !== null && isset(EXP_BUSINESS_PHOTOS[$businessId])) return EXP_BUSINESS_PHOTOS[$businessId];
+    return EXP_PHOTOS[$typeKey] ?? null;
+}
+
 function exp_photo_path(string $slug): ?string
 {
     $path = 'assets/experiences/photos/' . $slug . '.webp';
@@ -68,33 +92,35 @@ function exp_photo_path(string $slug): ?string
 }
 
 /** Photo de la carte de l'organisateur, ou null. */
-function exp_place_photo(string $typeKey): ?string
+function exp_place_photo(string $typeKey, ?string $businessId = null): ?string
 {
-    return isset(EXP_PHOTOS[$typeKey]) ? exp_photo_path(EXP_PHOTOS[$typeKey]['place']) : null;
+    $set = exp_photo_set($typeKey, $businessId);
+    return $set ? exp_photo_path($set['place']) : null;
 }
 
 /** Photo d'une activité d'après son titre, puis sa description, ou null. */
-function exp_activity_photo(string $typeKey, array $experience): ?string
+function exp_activity_photo(string $typeKey, array $experience, ?string $businessId = null): ?string
 {
-    if (!isset(EXP_PHOTOS[$typeKey])) return null;
+    $set = exp_photo_set($typeKey, $businessId);
+    if (!$set) return null;
     $plain = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ',
         strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT', str_replace(['’', "'"], ' ', $s)))));
     foreach ([$plain((string)$experience['title']), $plain((string)($experience['description'] ?? ''))] as $text) {
-        foreach (EXP_PHOTOS[$typeKey]['activities'] as [$slug, $pattern]) {
-            if ($pattern !== '/./' && preg_match($pattern, $text) === 1 && ($path = exp_photo_path($slug))) return $path;
+        foreach ($set['activities'] as [$slug, $pattern]) {
+            if ($pattern !== '/./' && preg_match($pattern, $text) === 1) return exp_photo_path($slug);
         }
     }
-    foreach (EXP_PHOTOS[$typeKey]['activities'] as [$slug, $pattern]) {
-        if ($pattern === '/./' && ($path = exp_photo_path($slug))) return $path;
+    foreach ($set['activities'] as [$slug, $pattern]) {
+        if ($pattern === '/./') return exp_photo_path($slug);
     }
     return null;
 }
 
 /** Les galeries du type, en HTML. */
-function exp_galleries(string $typeKey): string
+function exp_galleries(string $typeKey, ?string $businessId = null): string
 {
     $html = '';
-    foreach (EXP_PHOTOS[$typeKey]['galleries'] ?? [] as $title => $rows) {
+    foreach (exp_photo_set($typeKey, $businessId)['galleries'] ?? [] as $title => $rows) {
         $html .= '<section class="module-spa-gallery" aria-label="' . module_h($title) . '"><h2 class="module-spa-title">' . module_h($title) . '</h2><div class="module-occasions">';
         foreach ($rows as [$slug, $name, $line]) {
             if (!($path = exp_photo_path($slug))) continue;
