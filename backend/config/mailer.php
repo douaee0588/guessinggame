@@ -89,15 +89,46 @@ function synkra_mail_send(string $to, string $subject, string $text, ?string $ht
     return mailer_smtp_send($to, $message);
 }
 
+/** Dernière erreur SMTP (pour le diagnostic local tools/test-mail.php). */
+function mailer_last_error(?string $set = null): string
+{
+    static $last = '';
+    if ($set !== null) {
+        $last = $set;
+        error_log('SYNKRA SMTP: ' . $set);
+    }
+    return $last;
+}
+
+/**
+ * Certificats racine pour vérifier le serveur SMTP. PHP sous XAMPP (Windows) n'en a souvent aucun
+ * de configuré : on prend MAIL_CA_FILE, sinon openssl.cafile, sinon le fichier fourni avec XAMPP.
+ */
+function mailer_ca_file(): ?string
+{
+    $candidates = [synkra_env('MAIL_CA_FILE'), (string)ini_get('openssl.cafile'), (string)ini_get('curl.cainfo')];
+    $phpDir = dirname(PHP_BINARY);
+    foreach ([$phpDir . '/extras/ssl/cacert.pem', dirname($phpDir) . '/apache/bin/curl-ca-bundle.crt',
+        'C:/xampp/apache/bin/curl-ca-bundle.crt', 'C:/xampp/php/extras/ssl/cacert.pem'] as $path) $candidates[] = $path;
+    foreach ($candidates as $path) {
+        if ($path !== '' && is_file($path) && is_readable($path)) return $path;
+    }
+    return null;
+}
+
 function mailer_smtp_send(string $to, string $message): bool
 {
+    mailer_last_error('');
     $host = synkra_env('MAIL_HOST');
     $port = (int)synkra_env('MAIL_PORT', '587');
     $implicitTls = $port === 465 || strtolower(synkra_env('MAIL_ENCRYPTION')) === 'ssl';
-    $context = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $host]]);
+    $ssl = ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $host];
+    $caFile = mailer_ca_file();
+    if ($caFile !== null) $ssl['cafile'] = $caFile;
+    $context = stream_context_create(['ssl' => $ssl]);
     $socket = @stream_socket_client(($implicitTls ? 'ssl://' : 'tcp://') . $host . ':' . $port, $errno, $error, 15, STREAM_CLIENT_CONNECT, $context);
     if (!is_resource($socket)) {
-        error_log('SYNKRA SMTP connection failed: ' . $error);
+        mailer_last_error("connexion à {$host}:{$port} impossible ({$error})");
         return false;
     }
     stream_set_timeout($socket, 20);
@@ -113,19 +144,25 @@ function mailer_smtp_send(string $to, string $message): bool
         fwrite($socket, $command . "\r\n");
         [$code, $reply] = $read();
         if (!in_array($code, $expected, true)) {
-            error_log('SYNKRA SMTP rejected a command (' . $code . '): ' . trim(substr($reply, 0, 200)));
+            $what = strtok($command, ' ');
+            if (!in_array($what, ['EHLO', 'STARTTLS', 'AUTH', 'MAIL', 'RCPT', 'DATA', 'QUIT'], true)) $what = 'AUTH (identifiant ou mot de passe)';
+            mailer_last_error("le serveur a refusé {$what} ({$code}) : " . trim(substr($reply, 0, 200)));
             return false;
         }
         return true;
     };
     try {
         [$code] = $read();
-        if ($code !== 220) return false;
+        if ($code !== 220) { mailer_last_error("réponse inattendue du serveur ({$code})"); return false; }
         $hostname = preg_replace('/[^A-Za-z0-9.\-]/', '', (string)($_SERVER['SERVER_NAME'] ?? 'localhost')) ?: 'localhost';
         if (!$send('EHLO ' . $hostname, [250])) return false;
         if (!$implicitTls) {
             if (!$send('STARTTLS', [220])) return false;
-            if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) return false;
+            if (!@stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) {
+                $detail = function_exists('openssl_error_string') ? (string)openssl_error_string() : '';
+                mailer_last_error('connexion sécurisée (TLS) impossible' . ($caFile === null ? ' : aucun fichier de certificats trouvé (réglez MAIL_CA_FILE)' : " avec {$caFile}") . ($detail !== '' ? " — {$detail}" : ''));
+                return false;
+            }
             if (!$send('EHLO ' . $hostname, [250])) return false;
         }
         if (!$send('AUTH LOGIN', [334])) return false;

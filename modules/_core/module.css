@@ -391,13 +391,7 @@ button.module-tag[aria-pressed="false"]:hover { opacity: 1; }
 .module-page details[open] > :not(summary) { animation: module-fade-up .45s var(--module-ease) both; }
 
 /* 6. Animations ------------------------------------------------------- */
-/* Apparition en cascade : module.js ajoute .is-visible et l'index --i */
-.module-js [data-reveal] { opacity: 0; transform: translateY(18px) scale(.985); }
-.module-js [data-reveal].is-visible { opacity: 1; transform: none; transition: opacity .7s var(--module-ease), transform .8s var(--module-ease); transition-delay: calc(var(--i, 0) * 70ms); }
-.module-js .module-kpi[data-reveal].is-visible { transition: opacity .7s var(--module-ease) calc(var(--i, 0) * 70ms), transform .8s var(--module-spring) calc(var(--i, 0) * 70ms), box-shadow .35s; }
-.module-js .module-kpi[data-reveal].is-visible:hover { transform: translateY(-4px); transition-delay: 0s; }
-.module-js .module-list > li[data-reveal] { transform: translateX(-12px); }
-.module-js .module-list > li[data-reveal].is-visible { transform: none; }
+/* Pas d'apparition animée : le contenu est toujours visible tout de suite. */
 
 @keyframes module-drift-a { from { transform: translate(0, 0) scale(1); } to { transform: translate(60px, 40px) scale(1.25); } }
 @keyframes module-drift-b { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-70px, 30px) scale(.9); } }

@@ -116,6 +116,7 @@ const CAR_PALETTE_CLASSIC = [
     ['Bleu ciel', '#7fb0d6', 'blue'], ['Bleu marine', '#1f2f55', 'blue'], ['Vert d’eau', '#9cc7b1', 'green'],
     ['Vert anglais', '#28392f', 'green'], ['Jaune', '#e8b51f', 'yellow'], ['Beige sable', '#cdbb98', 'beige'],
     ['Gris', '#7d8085', 'grey'], ['Gris argent', '#b5b7ba', 'silver'], ['Bordeaux et noir', '#7a1f2b', 'red', '#16171a'],
+    ['Bleu gris', '#5f8199', 'blue'],
 ];
 
 /**
@@ -172,7 +173,7 @@ const CAR_CATALOG = [
          ['Attitude Black', '#1a1a1b', 'black'], ['Emotional Red', '#8d1218', 'red']]],
     'toyota-land-cruiser-prado' => ['Toyota', 'Land Cruiser Prado', 'offroad', '4x4', 7, 'diesel', 'automatic',
         [['White Pearl', '#eeece6', 'white'], ['Silver Metallic', '#b8b9bb', 'silver'], ['Sand', '#9d978b', 'beige'],
-         ['Attitude Black', '#1a1a1b', 'black']]],
+         ['Attitude Black', '#1a1a1b', 'black'], ['Heritage Blue', '#6d8aa0', 'blue']]],
     'toyota-yaris-cross' => ['Toyota', 'Yaris Cross', 'suv', 'suv', 5, 'hybrid', 'automatic',
         [['Pure White', '#f0f0ee', 'white'], ['Silver Metallic', '#b8b9bb', 'silver'], ['Grey Metallic', '#616568', 'grey'],
          ['Bronze, toit Noir', '#8a5a3c', 'brown', '#16171a'], ['Juniper Blue, toit Noir', '#2f4a5c', 'blue', '#16171a'],

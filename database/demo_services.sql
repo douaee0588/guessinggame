@@ -149,13 +149,11 @@ FROM business_types bt WHERE bt.type_key='car_rental';
 
 
 -- food_kitchen_settings
-/*M!999999\- enable the sandbox mode */ 
 INSERT IGNORE INTO food_kitchen_settings (`business_id`, `is_open`, `accepts_delivery`, `accepts_pickup`, `accepts_events`, `currency`, `delivery_fee`, `free_delivery_from`, `min_order_amount`, `prep_minutes`, `event_min_notice_hours`, `event_min_guests`, `delivery_area`, `updated_at`) VALUES (6,1,1,1,1,'MAD',20.00,250.00,80.00,45,48,10,'Fès médina, Ville nouvelle','2026-12-18 16:26:53');
 INSERT IGNORE INTO food_kitchen_settings (`business_id`, `is_open`, `accepts_delivery`, `accepts_pickup`, `accepts_events`, `currency`, `delivery_fee`, `free_delivery_from`, `min_order_amount`, `prep_minutes`, `event_min_notice_hours`, `event_min_guests`, `delivery_area`, `updated_at`) VALUES (15,1,1,1,1,'MAD',0.00,NULL,500.00,45,48,10,'Casablanca','2026-12-18 16:26:53');
 INSERT IGNORE INTO food_kitchen_settings (`business_id`, `is_open`, `accepts_delivery`, `accepts_pickup`, `accepts_events`, `currency`, `delivery_fee`, `free_delivery_from`, `min_order_amount`, `prep_minutes`, `event_min_notice_hours`, `event_min_guests`, `delivery_area`, `updated_at`) VALUES (16,1,1,1,1,'MAD',25.00,300.00,100.00,45,48,10,'Tétouan','2026-12-18 16:26:53');
 
 -- food_dishes
-/*M!999999\- enable the sandbox mode */ 
 INSERT IGNORE INTO food_dishes (`id`, `public_id`, `business_id`, `name`, `description`, `category`, `region`, `price`, `serves`, `min_notice_hours`, `is_vegetarian`, `spice_level`, `is_available`, `sort_order`, `created_at`, `ingredients`, `allergens`, `health_flags`) VALUES (1,'d5fdaf7c-faff-11f1-aaa3-02fc00000001',6,'Harira','Soupe de tomates, lentilles et pois chiches, coriandre et céleri, servie avec dattes et chebakia.','soup',NULL,25.00,1,0,0,0,1,100,'2026-12-18 16:26:53',NULL,NULL,NULL);
 INSERT IGNORE INTO food_dishes (`id`, `public_id`, `business_id`, `name`, `description`, `category`, `region`, `price`, `serves`, `min_notice_hours`, `is_vegetarian`, `spice_level`, `is_available`, `sort_order`, `created_at`, `ingredients`, `allergens`, `health_flags`) VALUES (2,'d5fdb1a0-faff-11f1-aaa3-02fc00000001',6,'Bissara','Velouté de fèves sèches à l\'huile d\'olive, cumin et paprika.','soup','Nord',20.00,1,0,1,0,1,100,'2026-12-18 16:26:53',NULL,NULL,NULL);
 INSERT IGNORE INTO food_dishes (`id`, `public_id`, `business_id`, `name`, `description`, `category`, `region`, `price`, `serves`, `min_notice_hours`, `is_vegetarian`, `spice_level`, `is_available`, `sort_order`, `created_at`, `ingredients`, `allergens`, `health_flags`) VALUES (3,'d5fdb2ba-faff-11f1-aaa3-02fc00000001',6,'Salade marocaine','Tomates, concombre, oignon et persil, citron et huile d\'olive.','salad',NULL,25.00,1,0,1,0,1,100,'2026-12-18 16:26:53',NULL,NULL,NULL);
@@ -182,16 +180,13 @@ INSERT IGNORE INTO food_dishes (`id`, `public_id`, `business_id`, `name`, `descr
 INSERT IGNORE INTO food_dishes (`id`, `public_id`, `business_id`, `name`, `description`, `category`, `region`, `price`, `serves`, `min_notice_hours`, `is_vegetarian`, `spice_level`, `is_available`, `sort_order`, `created_at`, `ingredients`, `allergens`, `health_flags`) VALUES (25,'feeb8477-fb35-11f1-9f71-02fc00000001',6,'Bakoula','Mauve sautée, olives et citron confit.','salad',NULL,30.00,2,0,1,1,1,5,'2026-12-18 22:54:35',NULL,NULL,NULL);
 
 -- chef_profiles
-/*M!999999\- enable the sandbox mode */ 
 INSERT IGNORE INTO chef_profiles (`business_id`, `headline`, `bio`, `specialties`, `cities_served`, `min_guests`, `max_guests`, `travel_fee`, `currency`, `min_notice_days`, `max_events_per_day`, `is_accepting`, `updated_at`) VALUES (7,'Cuisine fassie revisitée, 15 ans en palace','Chef formé à Fès et à Paris.','Tajines, pastilla, pâtisserie','Casablanca, Rabat',2,40,200.00,'MAD',3,1,1,'2026-12-18 16:26:53');
 
 -- chef_menus
-/*M!999999\- enable the sandbox mode */ 
 INSERT IGNORE INTO chef_menus (`id`, `public_id`, `business_id`, `title`, `cuisine`, `description`, `courses`, `price_per_guest`, `min_guests`, `includes_groceries`, `includes_service`, `is_active`, `created_at`) VALUES (1,'d5fe01e7-faff-11f1-aaa3-02fc00000001',7,'Dîner fassi','moroccan','Le grand classique de Fès.','Salades marocaines\nPastilla au pigeon\nTajine d\'agneau aux pruneaux\nOrange à la cannelle',450.00,4,1,1,1,'2026-12-18 16:26:53');
 INSERT IGNORE INTO chef_menus (`id`, `public_id`, `business_id`, `title`, `cuisine`, `description`, `courses`, `price_per_guest`, `min_guests`, `includes_groceries`, `includes_service`, `is_active`, `created_at`) VALUES (2,'d5fe03a3-faff-11f1-aaa3-02fc00000001',7,'Ftour royal','moroccan','Pour rompre le jeûne en famille.','Harira, dattes, chebakia\nMsemen et baghrir\nTajine de poulet au citron',320.00,6,1,0,1,'2026-12-18 16:26:53');
 
 -- experiences
-/*M!999999\- enable the sandbox mode */ 
 INSERT IGNORE INTO experiences (`id`, `public_id`, `business_id`, `title`, `kind`, `description`, `duration_minutes`, `meeting_point`, `includes`, `languages`, `price_per_person`, `currency`, `max_group`, `is_active`, `created_at`) VALUES (1,'d5fe3777-faff-11f1-aaa3-02fc00000001',10,'Tajine et souk aux épices','cooking_class','Courses au souk puis cuisine d\'un tajine.',240,'Place Jemaa el-Fna','Repas\nTablier\nRecettes','Français, Anglais',550.00,'MAD',8,1,'2026-12-18 16:26:53');
 INSERT IGNORE INTO experiences (`id`, `public_id`, `business_id`, `title`, `kind`, `description`, `duration_minutes`, `meeting_point`, `includes`, `languages`, `price_per_person`, `currency`, `max_group`, `is_active`, `created_at`) VALUES (2,'d5fe3921-faff-11f1-aaa3-02fc00000001',11,'Nuit au désert de Merzouga','tour','Balade à dromadaire et bivouac sous les étoiles.',1440,'Auberge Kasbah, Merzouga','Dîner\nPetit-déjeuner\nBivouac','Français, Arabe, Anglais',900.00,'MAD',12,1,'2026-12-18 16:26:53');
 INSERT IGNORE INTO experiences (`id`, `public_id`, `business_id`, `title`, `kind`, `description`, `duration_minutes`, `meeting_point`, `includes`, `languages`, `price_per_person`, `currency`, `max_group`, `is_active`, `created_at`) VALUES (3,'09d0d74a-fb43-11f1-9f71-02fc00000001',11,'Balade en quad dans les dunes','tour','Une heure de quad dans l’erg Chebbi avec un guide, casque fourni.',60,'Camp Sahara, Merzouga','Quad\nCasque\nGuide','Français, Arabe, Anglais',450.00,'MAD',6,1,'2026-12-19 00:27:57');
@@ -199,7 +194,6 @@ INSERT IGNORE INTO experiences (`id`, `public_id`, `business_id`, `title`, `kind
 INSERT IGNORE INTO experiences (`id`, `public_id`, `business_id`, `title`, `kind`, `description`, `duration_minutes`, `meeting_point`, `includes`, `languages`, `price_per_person`, `currency`, `max_group`, `is_active`, `created_at`) VALUES (5,'09d0dba4-fb43-11f1-9f71-02fc00000001',11,'Caravane à dromadaire au coucher du soleil','tour','Balade à dromadaire de deux heures jusqu’aux grandes dunes.',120,'Auberge Kasbah, Merzouga','Dromadaire\nThé','Français, Arabe, Anglais',300.00,'MAD',10,1,'2026-12-19 00:27:57');
 
 -- experience_sessions
-/*M!999999\- enable the sandbox mode */ 
 INSERT IGNORE INTO experience_sessions (`id`, `public_id`, `experience_id`, `business_id`, `starts_at`, `capacity`, `status`, `created_at`) VALUES (1,'d5fe4e07-faff-11f1-aaa3-02fc00000001',1,10,'2026-12-21 09:00:00',8,'open','2026-12-18 16:26:53');
 INSERT IGNORE INTO experience_sessions (`id`, `public_id`, `experience_id`, `business_id`, `starts_at`, `capacity`, `status`, `created_at`) VALUES (2,'d5fe4f8f-faff-11f1-aaa3-02fc00000001',2,11,'2026-12-21 09:00:00',12,'open','2026-12-18 16:26:53');
 INSERT IGNORE INTO experience_sessions (`id`, `public_id`, `experience_id`, `business_id`, `starts_at`, `capacity`, `status`, `created_at`) VALUES (3,'d5fe5096-faff-11f1-aaa3-02fc00000001',1,10,'2026-12-23 09:00:00',8,'open','2026-12-18 16:26:53');
@@ -213,13 +207,11 @@ INSERT IGNORE INTO experience_sessions (`id`, `public_id`, `experience_id`, `bus
 INSERT IGNORE INTO experience_sessions (`id`, `public_id`, `experience_id`, `business_id`, `starts_at`, `capacity`, `status`, `created_at`) VALUES (11,'1a9d5b43-fb43-11f1-9f71-02fc00000001',5,11,'2026-12-25 17:00:00',10,'open','2026-12-19 00:28:25');
 
 -- appointment_settings
-/*M!999999\- enable the sandbox mode */ 
 INSERT IGNORE INTO appointment_settings (`business_id`, `capacity`, `slot_step_minutes`, `opens_at`, `closes_at`, `closed_days`, `min_notice_hours`, `booking_days_ahead`, `auto_confirm`, `updated_at`) VALUES (12,3,30,'10:00:00','21:00:00','',2,30,0,'2026-12-18 16:26:53');
 INSERT IGNORE INTO appointment_settings (`business_id`, `capacity`, `slot_step_minutes`, `opens_at`, `closes_at`, `closed_days`, `min_notice_hours`, `booking_days_ahead`, `auto_confirm`, `updated_at`) VALUES (13,1,30,'09:00:00','19:00:00','',2,30,0,'2026-12-18 16:26:53');
 INSERT IGNORE INTO appointment_settings (`business_id`, `capacity`, `slot_step_minutes`, `opens_at`, `closes_at`, `closed_days`, `min_notice_hours`, `booking_days_ahead`, `auto_confirm`, `updated_at`) VALUES (14,2,30,'06:00:00','23:00:00','',2,30,0,'2026-12-18 16:26:53');
 
 -- appointment_services
-/*M!999999\- enable the sandbox mode */ 
 INSERT IGNORE INTO appointment_services (`id`, `public_id`, `business_id`, `name`, `description`, `duration_minutes`, `price`, `currency`, `needs_address`, `is_active`, `created_at`) VALUES (1,'d5fe752a-faff-11f1-aaa3-02fc00000001',12,'Hammam et gommage au savon noir','Rituel traditionnel au kessa.',60,250.00,'MAD',0,1,'2026-12-18 16:26:53');
 INSERT IGNORE INTO appointment_services (`id`, `public_id`, `business_id`, `name`, `description`, `duration_minutes`, `price`, `currency`, `needs_address`, `is_active`, `created_at`) VALUES (2,'d5fe76c4-faff-11f1-aaa3-02fc00000001',12,'Massage à l\'argan','Massage relaxant d\'une heure.',60,400.00,'MAD',0,1,'2026-12-18 16:26:53');
 INSERT IGNORE INTO appointment_services (`id`, `public_id`, `business_id`, `name`, `description`, `duration_minutes`, `price`, `currency`, `needs_address`, `is_active`, `created_at`) VALUES (3,'d5fe778c-faff-11f1-aaa3-02fc00000001',12,'Rituel de la mariée','Hammam, henné et soins.',180,1500.00,'MAD',0,1,'2026-12-18 16:26:53');
@@ -238,7 +230,6 @@ INSERT IGNORE INTO appointment_services (`id`, `public_id`, `business_id`, `name
 INSERT IGNORE INTO appointment_services (`id`, `public_id`, `business_id`, `name`, `description`, `duration_minutes`, `price`, `currency`, `needs_address`, `is_active`, `created_at`) VALUES (16,'2b55d2c5-fb44-11f1-9f71-02fc00000001',14,'Van pour groupe ou famille','Jusqu’à 7 personnes avec les bagages.',120,600.00,'MAD',1,1,'2026-12-19 00:36:02');
 
 -- rental_items
-/*M!999999\- enable the sandbox mode */ 
 INSERT IGNORE INTO rental_items (`id`, `public_id`, `business_id`, `name`, `kind`, `description`, `size`, `color`, `stock`, `daily_price`, `deposit`, `currency`, `min_days`, `needs_license`, `is_active`, `created_at`) VALUES (1,'d5fe23a3-faff-11f1-aaa3-02fc00000001',8,'Caftan brodé « Fassi »','caftan','Velours bordeaux brodé de fil d’or, ceinture assortie.','40','Bordeaux',2,600.00,3000.00,'MAD',1,0,1,'2026-12-18 16:26:53');
 INSERT IGNORE INTO rental_items (`id`, `public_id`, `business_id`, `name`, `kind`, `description`, `size`, `color`, `stock`, `daily_price`, `deposit`, `currency`, `min_days`, `needs_license`, `is_active`, `created_at`) VALUES (2,'d5fe25c7-faff-11f1-aaa3-02fc00000001',8,'Takchita émeraude','takchita','Robe ouverte en brocart, traîne, ceinture dorée.','38','Vert émeraude et or',1,1200.00,6000.00,'MAD',1,0,1,'2026-12-18 16:26:53');
 INSERT IGNORE INTO rental_items (`id`, `public_id`, `business_id`, `name`, `kind`, `description`, `size`, `color`, `stock`, `daily_price`, `deposit`, `currency`, `min_days`, `needs_license`, `is_active`, `created_at`) VALUES (3,'d5fe26bf-faff-11f1-aaa3-02fc00000001',8,'Parure dorée','jewelry','Couronne, collier, boucles d’oreilles et ceinture.',NULL,'Or et corail',3,250.00,1600.00,'MAD',1,0,1,'2026-12-18 16:26:53');
@@ -264,7 +255,6 @@ INSERT IGNORE INTO rental_items (`id`, `public_id`, `business_id`, `name`, `kind
 INSERT IGNORE INTO rental_items (`id`, `public_id`, `business_id`, `name`, `kind`, `description`, `size`, `color`, `stock`, `daily_price`, `deposit`, `currency`, `min_days`, `needs_license`, `is_active`, `created_at`) VALUES (23,'83fe52b7-fb41-11f1-9f71-02fc00000001',9,'Casque irisé','accessory','Casque léger avec visière teintée.','M/L','Bleu',6,20.00,200.00,'MAD',1,0,1,'2026-12-19 00:17:03');
 
 -- car_rental_vehicles
-/*M!999999\- enable the sandbox mode */ 
 INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand`, `model`, `model_year`, `catalog_key`, `body_style`, `color_name`, `color_hex`, `category`, `transmission`, `fuel`, `seats`, `has_air_conditioning`, `plate_number`, `mileage_km`, `daily_price`, `deposit_amount`, `currency`, `included_km_per_day`, `min_driver_age`, `min_license_years`, `city`, `status`, `created_at`, `updated_at`) VALUES (1,'d5fd5f19-faff-11f1-aaa3-02fc00000001',5,'Dacia','Logan',2024,NULL,NULL,NULL,NULL,'city','manual','diesel',5,1,'A-1001',0,300.00,3000.00,'MAD',NULL,21,2,'Marrakech','available','2026-12-18 16:26:53','2026-12-18 16:26:53');
 INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand`, `model`, `model_year`, `catalog_key`, `body_style`, `color_name`, `color_hex`, `category`, `transmission`, `fuel`, `seats`, `has_air_conditioning`, `plate_number`, `mileage_km`, `daily_price`, `deposit_amount`, `currency`, `included_km_per_day`, `min_driver_age`, `min_license_years`, `city`, `status`, `created_at`, `updated_at`) VALUES (2,'d5fd62df-faff-11f1-aaa3-02fc00000001',5,'Renault','Clio 5',2025,NULL,NULL,NULL,NULL,'city','automatic','petrol',5,1,'A-1002',0,380.00,4000.00,'MAD',NULL,21,2,'Marrakech','available','2026-12-18 16:26:53','2026-12-18 16:26:53');
 INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand`, `model`, `model_year`, `catalog_key`, `body_style`, `color_name`, `color_hex`, `category`, `transmission`, `fuel`, `seats`, `has_air_conditioning`, `plate_number`, `mileage_km`, `daily_price`, `deposit_amount`, `currency`, `included_km_per_day`, `min_driver_age`, `min_license_years`, `city`, `status`, `created_at`, `updated_at`) VALUES (3,'d5fd6442-faff-11f1-aaa3-02fc00000001',5,'Toyota','Land Cruiser',2023,NULL,NULL,NULL,NULL,'4x4','automatic','diesel',7,1,'A-1003',0,1400.00,15000.00,'MAD',NULL,21,2,'Marrakech','available','2026-12-18 16:26:53','2026-12-18 16:26:53');
@@ -298,3 +288,21 @@ INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand
 -- pour qu'elles restent à venir.
 UPDATE experience_sessions SET starts_at = starts_at + INTERVAL GREATEST(0, DATEDIFF(UTC_DATE(), '2026-12-19')) DAY
 WHERE business_id IN (10, 11) AND status = 'open' AND starts_at < UTC_TIMESTAMP();
+
+-- Véhicules complétés avec leur modèle et leur teinte (vraie photo correspondante).
+UPDATE car_rental_vehicles SET catalog_key = 'dacia-logan', body_style = 'sedan', color_name = 'Gris Comète', color_hex = '#6f7375'
+WHERE public_id = 'd5fd5f19-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;
+UPDATE car_rental_vehicles SET catalog_key = 'renault-clio', body_style = 'hatch', color_name = 'Gris Titanium', color_hex = '#5f6366'
+WHERE public_id = 'd5fd62df-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;
+UPDATE car_rental_vehicles SET catalog_key = 'toyota-land-cruiser-prado', body_style = 'offroad', color_name = 'Heritage Blue', color_hex = '#6d8aa0'
+WHERE public_id = 'd5fd6442-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;
+UPDATE car_rental_vehicles SET catalog_key = 'hyundai-tucson', body_style = 'suv', color_name = 'Amazon Grey', color_hex = '#5b6064'
+WHERE public_id = 'd5fd64b9-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;
+
+-- Véhicules de collection ajoutés (vraies photos, plaques floutées).
+INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand`, `model`, `model_year`, `catalog_key`, `body_style`, `color_name`, `color_hex`, `category`, `transmission`, `fuel`, `seats`, `has_air_conditioning`, `plate_number`, `mileage_km`, `daily_price`, `deposit_amount`, `currency`, `included_km_per_day`, `min_driver_age`, `min_license_years`, `city`, `status`, `created_at`, `updated_at`) VALUES
+  (101,'c1a55100-0101-4000-8000-000000000101',20,'Mercedes-Benz','280 SL Pagode',1968,'mercedes-280sl','sedan','Rouge','#a3121c','classic','automatic','petrol',2,0,'C-2910',0,3500.00,25000.00,'MAD',NULL,25,3,'Casablanca','available',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+  (102,'c1a55100-0102-4000-8000-000000000102',20,'Land Rover','Series III',1978,'land-rover-series-iii','offroad','Bleu gris','#5f8199','classic','manual','diesel',7,0,'C-2911',0,1600.00,12000.00,'MAD',NULL,25,3,'Casablanca','available',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+  (103,'c1a55100-0103-4000-8000-000000000103',5,'Vespa','150 (années 1960)',1962,'vespa-150-classic','scooter','Bleu gris','#5f8199','classic','manual','petrol',2,0,'A-1910',0,350.00,3000.00,'MAD',NULL,21,2,'Marrakech','available',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+  (104,'c1a55100-0104-4000-8000-000000000104',5,'Honda','CB750 Four',1970,'honda-cb750-four','motorcycle','Rouge','#a3121c','classic','manual','petrol',2,0,'A-1911',0,900.00,8000.00,'MAD',NULL,23,3,'Marrakech','available',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+  (105,'c1a55100-0105-4000-8000-000000000105',5,'BMW','R 75/5',1971,'bmw-r-75-5','motorcycle','Noir','#16171a','classic','manual','petrol',2,0,'A-1912',0,850.00,8000.00,'MAD',NULL,23,3,'Marrakech','available',UTC_TIMESTAMP(),UTC_TIMESTAMP());

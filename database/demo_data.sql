@@ -54,10 +54,10 @@ INSERT IGNORE INTO business_hours (business_id, weekday, is_closed, opens_at, cl
 INSERT IGNORE INTO resources (public_id, business_id, slug, resource_type, name, description, cover_image_path, city, country_code,
     address_line_1, capacity, price, pricing_unit, currency, status) VALUES
   ('c0000000-0000-4000-8000-000000000001', 1, 'corniche-open-desk', 'coworking', 'Corniche Open Desk',
-      'A sunlit desk facing the Atlantic, with fibre internet, specialty coffee and a quiet phone booth nearby.',
+      'A bright open workspace with long shared tables, fibre internet, specialty coffee and a quiet phone booth nearby.',
       'assets/images/open-work.jpg', 'Casablanca', 'MA', '12 Boulevard de la Corniche', 1, 90.00, 'day', 'MAD', 'active'),
-  ('c0000000-0000-4000-8000-000000000002', 1, 'medina-library', 'coworking', 'Medina Library',
-      'Deep-focus seats under carved cedar ceilings in a restored riad. Silence is the house rule.',
+  ('c0000000-0000-4000-8000-000000000002', 1, 'medina-library', 'coworking', 'Medina Quiet Room',
+      'A calm, light-filled room for deep focus, with a large screen for the occasional call. Silence is the house rule.',
       'assets/images/library.jpg', 'Marrakech', 'MA', 'Derb Sidi Bouloukat, Medina', 1, 70.00, 'day', 'MAD', 'active'),
   ('c0000000-0000-4000-8000-000000000003', 1, 'atlas-boardroom', 'meeting', 'Atlas Boardroom',
       'Twelve seats, a 4K screen and a whiteboard wall for decisive meetings.',
@@ -76,6 +76,11 @@ INSERT IGNORE INTO resources (public_id, business_id, slug, resource_type, name,
       'assets/images/salle-conseil-bois.jpg', 'Rabat', 'MA', '7 Avenue de France, Agdal', 8, 200.00, 'hour', 'MAD', 'active');
 
 -- Photos des salles (pour une base de démonstration déjà installée avec les anciennes images).
+-- Textes alignés sur les vraies photos (bases déjà importées).
+UPDATE resources SET description='A bright open workspace with long shared tables, fibre internet, specialty coffee and a quiet phone booth nearby.'
+  WHERE public_id='c0000000-0000-4000-8000-000000000001' AND description LIKE 'A sunlit desk facing the Atlantic%';
+UPDATE resources SET name='Medina Quiet Room', description='A calm, light-filled room for deep focus, with a large screen for the occasional call. Silence is the house rule.'
+  WHERE public_id='c0000000-0000-4000-8000-000000000002' AND name='Medina Library';
 UPDATE resources SET cover_image_path='assets/images/salle-ecran-conference.jpg' WHERE public_id='c0000000-0000-4000-8000-000000000003' AND cover_image_path='assets/images/boardroom.jpg';
 UPDATE resources SET cover_image_path='assets/images/salle-direction-vue.jpg' WHERE public_id='c0000000-0000-4000-8000-000000000004' AND cover_image_path='assets/images/executive-room.jpg';
 UPDATE resources SET cover_image_path='assets/images/salle-reunion-lumineuse.jpg' WHERE public_id='c0000000-0000-4000-8000-000000000005' AND cover_image_path='assets/images/huddle-room.jpg';
