@@ -133,6 +133,38 @@ const EXP_BUSINESS_PHOTOS = [
             ],
         ],
     ],
+    'eeeeeeee-0044-4eee-8eee-eeeeeeeeeeee' => [ // Souss Océan Excursions, Agadir
+        'place' => 'ag-paradise-vallee',
+        'activities' => [
+            ['ag-paradise', '/paradise/'],
+            ['ag-surf', '/surf/'],
+            ['ag-dromadaires-plage', '/dromadaire/'],
+            ['ag-souk-poteries', '/souk/'],
+            ['ag-oufella', '/kasbah|oufella/'],
+        ],
+        'galleries' => [
+            'Paradise Valley' => [
+                ['ag-paradise-vallee', 'La vallée', 'Des bassins en cascade au fond des gorges de l’Atlas.'],
+                ['ag-paradise-plongeon', 'Le plongeon', 'On saute des rochers dans l’eau turquoise.'],
+                ['ag-paradise-gorge', 'Les gorges', 'L’eau verte entre les parois de roche rose.'],
+                ['ag-paradise-bassin', 'La baignade', 'Un bassin profond et frais, à l’abri des falaises.'],
+            ],
+            'L’océan' => [
+                ['ag-surf', 'Sur la vague', 'Les vagues de Taghazout, parmi les meilleures du Maroc.'],
+                ['ag-surf-falaise', 'Au pied des falaises', 'Des spots calmes pour apprendre, loin de la foule.'],
+                ['ag-surf-dromadaires', 'Surf et dromadaires', 'Le retour à la plage à dos de dromadaire, la planche sous le bras.'],
+                ['ag-dromadaires-plage', 'La caravane', 'Les dromadaires le long de l’océan au coucher du soleil.'],
+                ['ag-dromadaire-marche', 'Au bord de l’eau', 'Une balade tranquille sur le sable mouillé.'],
+                ['ag-dromadaire-repos', 'La pause', 'Le dromadaire se repose avant le départ.'],
+            ],
+            'Le souk et la kasbah' => [
+                ['ag-souk-poteries', 'Les poteries', 'Tajines, plats peints et lanternes de terre.'],
+                ['ag-souk-allee', 'Les allées du souk', 'Céramiques, épices et artisanat le long des allées couvertes.'],
+                ['ag-oufella', 'La kasbah', 'Les remparts blancs restaurés de la vieille kasbah.'],
+                ['ag-oufella-nuit', 'Au coucher du soleil', 'Les remparts éclairés sous un ciel rose.'],
+            ],
+        ],
+    ],
 ];
 
 /** Les photos à utiliser : celles de l'entreprise si elle en a, sinon celles du type. */

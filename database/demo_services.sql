@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 43 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 44 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -934,4 +934,34 @@ INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_a
 SELECT UUID(), e.id, 43, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.starts), e.max_group, 'open', UTC_TIMESTAMP()
 FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
 WHERE e.business_id = 43 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+DROP TEMPORARY TABLE demo_new_tours;
+-- ---------------------------------------------------------------------
+-- Excursions : Souss Océan Excursions, Agadir (Paradise Valley, surf, dromadaires, souk, kasbah).
+-- Compte pro44@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (44, '00000044-0000-4000-8000-000000000044', 'Said', 'Amzil', 'pro44@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (44, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (44, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 44, 'eeeeeeee-0044-4eee-8eee-eeeeeeeeeeee', 44, bt.id, 'Souss Océan Excursions', 'Souss Océan Excursions', 'sarl', 'RC-DEMO-000044',
+    'Paradise Valley, surf à Taghazout, dromadaires sur la plage, souk El Had et kasbah d''Agadir Oufella.', 'MA', 'Agadir', '', NULL, 'pro44@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='desert_tours';
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+INSERT INTO demo_new_tours VALUES
+  ('Paradise Valley', 'Les piscines naturelles turquoise de l''Atlas, baignade et plongeons entre les palmiers et les falaises.', 360, 'Prise en charge à votre hôtel, Agadir', 'Transport\nGuide\nDéjeuner', 300.00, 14, '09:00:00'),
+  ('Cours de surf à Taghazout', 'Deux heures de cours avec un moniteur sur les plages de Taghazout, pour débutants ou confirmés.', 180, 'Plage de Taghazout', 'Planche et combinaison\nMoniteur\nTransport depuis Agadir', 400.00, 8, '10:00:00'),
+  ('Dromadaires sur la plage', 'Une balade à dos de dromadaire au bord de l''océan, au coucher du soleil.', 90, 'Plage d''Agadir, côté Anza', 'Dromadaire et guide\nThé à la menthe', 200.00, 10, '17:30:00'),
+  ('Souk El Had', 'Le plus grand souk d''Agadir : épices, poteries, argan et artisanat berbère, avec un guide.', 150, 'Bab El Had, Agadir', 'Guide\nDégustation d''argan et d''amlou', 150.00, 12, '10:00:00'),
+  ('Kasbah d''Agadir Oufella', 'La kasbah sur la colline, ses remparts et la vue sur toute la baie d''Agadir.', 120, 'Prise en charge à votre hôtel, Agadir', 'Transport\nGuide\nEntrée de la kasbah', 180.00, 14, '16:30:00');
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, created_at)
+SELECT UUID(), 44, t.title, 'tour', t.description, t.duration, t.meeting, t.includes, 'Français, Arabe, Anglais', t.price, 'MAD', t.grp, 1, UTC_TIMESTAMP()
+FROM demo_new_tours t WHERE NOT EXISTS (SELECT 1 FROM experiences x WHERE x.business_id = 44 AND x.title = t.title);
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at)
+SELECT UUID(), e.id, 44, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.starts), e.max_group, 'open', UTC_TIMESTAMP()
+FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
+WHERE e.business_id = 44 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
 DROP TEMPORARY TABLE demo_new_tours;
