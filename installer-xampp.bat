@@ -24,14 +24,8 @@ if errorlevel 1 (
   goto fin
 )
 
-"%MYSQL%" -uroot -e "USE %DB%" >nul 2>&1
-if not errorlevel 1 (
-  echo La base %DB% existe deja : rien n'est reimporte.
-  goto env
-)
-
-echo Creation de la base %DB% ...
-"%MYSQL%" -uroot -e "CREATE DATABASE %DB% CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" || goto erreur
+echo Base %DB% (creee si absente, completee si elle existe deja) ...
+"%MYSQL%" -uroot -e "CREATE DATABASE IF NOT EXISTS %DB% CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" || goto erreur
 for %%F in (install.sql services_extension.sql demo_data.sql demo_services.sql) do (
   echo Import de %%F ...
   "%MYSQL%" -uroot --default-character-set=utf8mb4 %DB% < "database\%%F" || goto erreur
@@ -48,7 +42,7 @@ goto fin
 :erreur
 echo.
 echo [ERREUR] L'import a echoue (voir le message ci-dessus).
-echo          Supprimez la base %DB% dans phpMyAdmin, puis relancez ce fichier.
+echo          Envoyez une capture de cette fenetre.
 
 :fin
 echo.
