@@ -546,8 +546,8 @@ DROP TEMPORARY TABLE demo_new_menus;
 
 -- ---------------------------------------------------------------------
 -- Dar Mima Cuisine (Marrakech) et Pâtisserie Les Gazelles (Casablanca), en plus des autres.
--- Comptes pro33 et pro34@synkra.test. Dar Mima a sa propre carte (street food) ; Les Gazelles reprend
--- pour l'instant celle de la Pâtisserie Bab Sebta (16).
+-- Comptes pro33 et pro34@synkra.test. Dar Mima a sa propre carte (street food), Les Gazelles
+-- la sienne (pâtisserie moderne).
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
   (33, '00000033-0000-4000-8000-000000000033', 'Mina', 'Chraibi', 'pro33@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
@@ -565,7 +565,7 @@ INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, d
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
 SELECT 34, 'eeeeeeee-0034-4eee-8eee-eeeeeeeeeeee', 34, bt.id, 'Pâtisserie Les Gazelles', 'Pâtisserie Les Gazelles', 'sarl', 'RC-DEMO-000034',
-    'Pâtisseries marocaines sur commande à Casablanca : fêtes, mariages et Ramadan.', 'MA', 'Casablanca', '', NULL, 'pro34@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'Pâtisserie moderne à Casablanca : cornes de gazelle au chocolat, macarons, mignardises et gâteaux personnalisés.', 'MA', 'Casablanca', '', NULL, 'pro34@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='pastry_orders';
 INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at)
@@ -587,6 +587,15 @@ FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.bus
 DROP TEMPORARY TABLE demo_new_dishes;
 INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at)
 SELECT 34, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, 'Casablanca', UTC_TIMESTAMP() FROM food_kitchen_settings WHERE business_id=16;
-INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
-SELECT UUID(), 34, d.name, d.description, d.category, d.region, d.price, d.serves, d.min_notice_hours, d.is_vegetarian, d.spice_level, d.is_available, d.sort_order, UTC_TIMESTAMP(), d.ingredients, d.allergens, d.health_flags
-FROM food_dishes d WHERE d.business_id=16 AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id=34);
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at) VALUES
+  (UUID(), 34, 'Cornes de gazelle au chocolat', 'Cornes de gazelle trempées dans le chocolat noir et le sésame.', 'pastry', 'Casablanca', 110.00, 6, 24, 1, 0, 1, 10, UTC_TIMESTAMP()),
+  (UUID(), 34, 'Tartelettes aux amandes', 'Pâte sablée, crème damande et amandes effilées.', 'pastry', 'Casablanca', 90.00, 4, 24, 1, 0, 1, 20, UTC_TIMESTAMP()),
+  (UUID(), 34, 'Macarons', 'Assortiment de macarons : framboise, citron, pistache, chocolat.', 'pastry', 'Casablanca', 120.00, 6, 24, 1, 0, 1, 30, UTC_TIMESTAMP()),
+  (UUID(), 34, 'Plateau de mignardises', 'Tiramisu, tartelettes au citron, choux, brownies et verrines.', 'pastry', 'Casablanca', 280.00, 10, 48, 1, 0, 1, 40, UTC_TIMESTAMP()),
+  (UUID(), 34, 'Mini-gâteau personnalisé', 'Petit gâteau à la crème avec le message de votre choix, en boîte.', 'pastry', 'Casablanca', 150.00, 2, 48, 1, 0, 1, 50, UTC_TIMESTAMP()),
+  (UUID(), 34, 'Boîte cadeau de macarons', 'Deux macarons en boîte transparente avec ruban, pour vos invités.', 'pastry', 'Casablanca', 25.00, 1, 72, 1, 0, 1, 60, UTC_TIMESTAMP());
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at
+FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;

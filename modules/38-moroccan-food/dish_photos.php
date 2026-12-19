@@ -29,6 +29,10 @@ const FOOD_PHOTOS = [
     'mima-brochettes' => 'Brochettes grillées de Jemaa el-Fna', 'mima-harcha' => 'Harcha', 'mima-sfenj' => 'Sfenj',
     'mima-babbouche' => 'Babbouche', 'mima-tanjia' => 'Tanjia de la place', 'mima-sandwich-kefta' => 'Sandwich kefta',
     'mima-jus-orange' => 'Jus d\'orange de la place',
+    // Pâtisserie moderne (Les Gazelles, Casablanca)
+    'gazelles-cornes-chocolat' => 'Cornes de gazelle au chocolat', 'gazelles-tartelettes-amandes' => 'Tartelettes aux amandes',
+    'gazelles-mini-gateau' => 'Mini-gâteau personnalisé', 'gazelles-mignardises' => 'Plateau de mignardises',
+    'gazelles-macarons' => 'Macarons', 'gazelles-boite-cadeau' => 'Boîte cadeau de macarons',
 ];
 
 /** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */
@@ -37,6 +41,7 @@ const FOOD_KITCHEN_COVERS = [
     'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee' => 'fes-patisserie-vitrine',
     'eeeeeeee-0031-4eee-8eee-eeeeeeeeeeee' => 'traiteur-salle-marrakech',
     'eeeeeeee-0033-4eee-8eee-eeeeeeeeeeee' => 'marrakech-dar-mima',
+    'eeeeeeee-0034-4eee-8eee-eeeeeeeeeeee' => 'gazelles-vitrine',
 ];
 
 /** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */
