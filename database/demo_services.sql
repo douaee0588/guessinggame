@@ -79,7 +79,7 @@ INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, d
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
 SELECT 9, 'eeeeeeee-0009-4eee-8eee-eeeeeeeeeeee', 9, bt.id, 'Médina Bikes', 'Médina Bikes', 'sarl', 'RC-DEMO-000009',
-    NULL, 'MA', 'Marrakech', '', NULL, 'pro9@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'Vélos de ville, vélos électriques et scooters pour la corniche, la plage de Quemado et la baie d’Al Hoceima.', 'MA', 'Al Hoceima', '', NULL, 'pro9@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='bike_scooter';
 
@@ -799,3 +799,7 @@ SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.colo
 FROM demo_new_items n WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);
 DROP TEMPORARY TABLE demo_new_items;
 UPDATE businesses SET description = 'Voitures de ville et familiales, remises à l’aéroport Ibn Battouta ou en ville.' WHERE id = 36 AND description LIKE '%laéroport%';
+-- Médina Bikes s'installe à Al Hoceima (ses photos montrent la plage ; Marrakech n'en a pas).
+UPDATE businesses SET city = 'Al Hoceima',
+    description = 'Vélos de ville, vélos électriques et scooters pour la corniche, la plage de Quemado et la baie d’Al Hoceima.'
+WHERE id = 9 AND city = 'Marrakech';
