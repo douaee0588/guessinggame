@@ -580,7 +580,7 @@ INSERT INTO demo_new_dishes (public_id, business_id, name, description, category
   (UUID(), 33, 'Tanjia de la place', 'Bœuf cuit toute la nuit dans la jarre, au cumin et au citron confit.', 'grill', 'Marrakech', 140.00, 2, 0, 0, 0, 1, 60, UTC_TIMESTAMP()),
   (UUID(), 33, 'Sandwich kefta', 'Pain rond, kefta grillée, tomates et sauce piquante.', 'starter', 'Marrakech', 35.00, 1, 0, 0, 0, 1, 70, UTC_TIMESTAMP()),
   (UUID(), 33, 'Sfenj', 'Beignets marocains tout chauds, au sucre.', 'pastry', 'Marrakech', 15.00, 1, 0, 0, 0, 1, 80, UTC_TIMESTAMP()),
-  (UUID(), 33, 'Jus dorange de la place', 'Oranges pressées minute.', 'drink', 'Marrakech', 15.00, 1, 0, 0, 0, 1, 90, UTC_TIMESTAMP());
+  (UUID(), 33, 'Jus d''orange de la place', 'Oranges pressées minute.', 'drink', 'Marrakech', 15.00, 1, 0, 0, 0, 1, 90, UTC_TIMESTAMP());
 INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at)
 SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at
 FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
