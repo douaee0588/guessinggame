@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 41 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 42 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -829,6 +829,39 @@ INSERT INTO demo_new_items (public_id, business_id, name, kind, description, siz
   (UUID(), 41, 'Scooter électrique rétro bleu ciel', 'scooter', 'Style vintage, selle en cuir marron, porte-bagages chromé.', NULL, 'Bleu ciel', 2, 250.00, 2500.00, 'MAD', 1, 1, 1, UTC_TIMESTAMP()),
   (UUID(), 41, 'Scooter électrique rétro vert et crème', 'scooter', 'Pare-brise, dosseret passager, plancher en damier.', NULL, 'Vert et crème', 2, 250.00, 2500.00, 'MAD', 1, 1, 1, UTC_TIMESTAMP()),
   (UUID(), 41, 'Casque enfant rose', 'accessory', 'Casque léger pour enfant, taille réglable.', 'S', 'Rose', 4, 15.00, 150.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP());
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
+SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.color, n.stock, n.daily_price, n.deposit, n.currency, n.min_days, n.needs_license, n.is_active, n.created_at
+FROM demo_new_items n WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_items;
+-- ---------------------------------------------------------------------
+-- Vélos et scooters : Agadir Surf & Ride (plage, surf, front de mer). Compte pro42@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (42, '00000042-0000-4000-8000-000000000042', 'Rachid', 'Idrissi', 'pro42@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (42, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (42, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 42, 'eeeeeeee-0042-4eee-8eee-eeeeeeeeeeee', 42, bt.id, 'Agadir Surf & Ride', 'Agadir Surf & Ride', 'sarl', 'RC-DEMO-000042',
+    'Vélos porte-planche, trottinettes de plage, scooters vintage et vélos d’enfant, sur le front de mer d’Agadir.', 'MA', 'Agadir', '', NULL, 'pro42@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='bike_scooter';
+CREATE TEMPORARY TABLE demo_new_items LIKE rental_items;
+INSERT INTO demo_new_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at) VALUES
+  (UUID(), 42, 'Trottinette électrique de plage', 'scooter', 'Grosses roues pour le sable, plateau large : la baie d’Agadir et la plage de Taghazout.', 'Unique', 'Jaune', 4, 200.00, 1500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Vélo avec porte-planche de surf', 'bike', 'Vélo de ville avec support latéral pour une planche de surf, jusqu’à 8 pieds.', 'M', 'Vert kaki', 4, 100.00, 600.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Vélo de plage et planche de surf', 'bike', 'Vélo à pneus crème, porte-planche et planche shortboard comprise.', 'M', 'Kaki et crème', 2, 180.00, 1500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Vélo de plage orange', 'bike', 'Cadre cruiser, guidon large, porte-planche latéral.', 'L', 'Orange', 3, 90.00, 500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Vélo électrique cargo porte-planche', 'ebike', 'Pneus larges, cadre bas, rack latéral pour longboard.', 'Unique', 'Gris argent', 2, 220.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Vélo électrique compact noir', 'ebike', 'Petites roues, cadre bas, idéal pour la promenade du front de mer.', 'Unique', 'Noir', 3, 150.00, 1200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Scooter vintage vert d’eau', 'scooter', 'Scooter classique 125 cm³, selle en cuir fauve.', NULL, 'Vert d’eau', 2, 300.00, 3000.00, 'MAD', 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Scooter vintage bleu ciel', 'scooter', 'Scooter classique 125 cm³, porte-bagages arrière.', NULL, 'Bleu ciel', 2, 300.00, 3000.00, 'MAD', 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Scooter 125 crème', 'scooter', 'Selle marron, pare-brise, roue de secours.', NULL, 'Crème', 2, 320.00, 3000.00, 'MAD', 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Vélo enfant rouge', 'bike', 'Roues de 16 pouces, carter de chaîne, pour les 5 à 7 ans.', '16 pouces', 'Rouge', 3, 50.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Vélo enfant violet à roulettes', 'bike', 'Roues de 12 pouces, roulettes, panier et porte-gourde.', '12 pouces', 'Violet', 3, 50.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Vélo enfant rose à panier', 'bike', 'Roues de 12 pouces, roulettes, panier blanc et sonnette.', '12 pouces', 'Rose', 3, 50.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Siège enfant', 'accessory', 'Siège avant à harnais, pour les enfants de 2 à 5 ans.', NULL, 'Noir', 4, 20.00, 150.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP());
 INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
 SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.color, n.stock, n.daily_price, n.deposit, n.currency, n.min_days, n.needs_license, n.is_active, n.created_at
 FROM demo_new_items n WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);

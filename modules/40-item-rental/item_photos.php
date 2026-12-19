@@ -155,10 +155,27 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Scooter électrique rétro vert et crème' => 'bikes/marrakech-scooter-vert',
         'Casque enfant rose' => 'bikes/marrakech-casque-enfant-rose',
     ],
+    // Agadir Surf & Ride.
+    'eeeeeeee-0042-4eee-8eee-eeeeeeeeeeee' => [
+        'Trottinette électrique de plage' => 'bikes/agadir-trottinette',
+        'Vélo avec porte-planche de surf' => 'bikes/agadir-velo-porte-planche',
+        'Vélo de plage et planche de surf' => 'bikes/agadir-velo-planche-cote',
+        'Vélo de plage orange' => 'bikes/agadir-velo-plage-orange',
+        'Vélo électrique cargo porte-planche' => 'bikes/agadir-velo-electrique-surf',
+        'Vélo électrique compact noir' => 'bikes/agadir-velo-electrique-compact',
+        'Scooter vintage vert d’eau' => 'bikes/agadir-scooter-vert-eau',
+        'Scooter vintage bleu ciel' => 'bikes/agadir-scooter-bleu-ciel',
+        'Scooter 125 crème' => 'bikes/agadir-scooter-creme',
+        'Vélo enfant rouge' => 'bikes/agadir-velo-enfant-rouge',
+        'Vélo enfant violet à roulettes' => 'bikes/agadir-velo-enfant-violet',
+        'Vélo enfant rose à panier' => 'bikes/agadir-velo-enfant-rose',
+        'Siège enfant' => 'bikes/agadir-siege-enfant',
+    ],
 ];
 
 /** Photo de la carte des boutiques qui ont la leur (public_id => chemin). */
 const RENTAL_BUSINESS_SHOP_PHOTOS = [
+    'eeeeeeee-0042-4eee-8eee-eeeeeeeeeeee' => 'assets/bikes/photos/agadir-boutique.webp',
     'eeeeeeee-0041-4eee-8eee-eeeeeeeeeeee' => 'assets/bikes/photos/marrakech-boutique.webp',
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/fes-boutique.webp',
     'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/tetouan-boutique.webp',
