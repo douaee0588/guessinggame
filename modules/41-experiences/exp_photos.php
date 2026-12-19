@@ -66,6 +66,30 @@ const EXP_PHOTOS = [
  * Tant qu'un fichier manque, l'activité n'a pas de photo : jamais celle d'une autre entreprise.
  */
 const EXP_BUSINESS_PHOTOS = [
+    'eeeeeeee-0048-4eee-8eee-eeeeeeeeeeee' => [ // Mogador Cuisine de la Mer, Essaouira
+        'place' => 'es-port',
+        'activities' => [
+            ['es-couscous-poisson', '/couscous/'],
+            ['es-amlou', '/amlou|argan/'],
+            ['es-poisson-grille', '/grille|sardine|port/'],
+            ['es-marche', '/marche/'],
+            ['es-terrasse', '/terrasse|tajine/'],
+        ],
+        'galleries' => [
+            'Le port de Mogador' => [
+                ['es-port', 'Les barques bleues', 'Le port, la skala et les remparts de la ville.'],
+                ['es-port-remparts', 'Le retour des pêcheurs', 'Les barques rentrent, les mouettes tournent au-dessus.'],
+                ['es-marche', 'Le marché au poisson', 'Dorades, rougets, sardines et crevettes, pêchés le matin.'],
+            ],
+            'Au menu' => [
+                ['es-poisson-grille', 'Le poisson grillé', 'Sur la braise, avec citron et coriandre.'],
+                ['es-couscous-poisson', 'Le couscous au poisson', 'La spécialité de la ville, avec pois chiches et piment.'],
+                ['es-dorade-couscous', 'La dorade farcie', 'Herbes et citron confit, sur un lit de couscous.'],
+                ['es-amlou', 'L’amlou', 'Amandes grillées, huile d’argan et miel, à tartiner sur le pain.'],
+                ['es-terrasse', 'Sur la terrasse', 'On mange ensemble ce qu’on a préparé, face à la médina.'],
+            ],
+        ],
+    ],
     'eeeeeeee-0047-4eee-8eee-eeeeeeeeeeee' => [ // Dar Lalla Fassia, Fès : pâtisserie et cuisine fassie
         'place' => 'fs-gateaux',
         'activities' => [

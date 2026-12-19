@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 47 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 48 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -1138,4 +1138,33 @@ INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_a
 SELECT UUID(), e.id, 47, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.starts), e.max_group, 'open', UTC_TIMESTAMP()
 FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
 WHERE e.business_id = 47 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+DROP TEMPORARY TABLE demo_new_tours;
+-- ---------------------------------------------------------------------
+-- Cours de cuisine : Mogador Cuisine de la Mer, Essaouira (poisson, couscous et argan).
+-- Compte pro48@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (48, '00000048-0000-4000-8000-000000000048', 'Hassan', 'Bouchra', 'pro48@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (48, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (48, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 48, 'eeeeeeee-0048-4eee-8eee-eeeeeeeeeeee', 48, bt.id, 'Mogador Cuisine de la Mer', 'Mogador Cuisine de la Mer', 'sarl', 'RC-DEMO-000048',
+    'Cours de cuisine à Essaouira : poisson du port, couscous au poisson, amlou à l''argan et repas sur la terrasse.', 'MA', 'Essaouira', '', NULL, 'pro48@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='cooking_class';
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+INSERT INTO demo_new_tours VALUES
+  ('Poisson du port grillé', 'On choisit le poisson au retour des barques, on le marine à la chermoula et on le grille sur la braise.', 180, 'Port d''Essaouira, devant la skala', 'Repas\nTablier\nRecettes', 400.00, 8, '10:00:00'),
+  ('Couscous au poisson de Mogador', 'La spécialité de la ville : semoule roulée, poisson, pois chiches et sauce piquante.', 240, 'Maison de l''atelier, médina d''Essaouira', 'Repas\nTablier\nRecettes', 450.00, 8, '10:00:00'),
+  ('Amlou et huile d''argan', 'Griller les amandes, les moudre avec l''huile d''argan et le miel, puis goûter avec le pain chaud.', 120, 'Maison de l''atelier, médina d''Essaouira', 'Pot d''amlou\nRecettes', 280.00, 10, '15:00:00'),
+  ('Marché au poisson et tajine sur la terrasse', 'Le marché, puis un tajine de poisson préparé et mangé sur la terrasse, face à la médina.', 210, 'Marché au poisson, Essaouira', 'Repas\nTablier\nRecettes', 420.00, 8, '09:30:00');
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, created_at)
+SELECT UUID(), 48, t.title, 'cooking_class', t.description, t.duration, t.meeting, t.includes, 'Français, Arabe, Anglais', t.price, 'MAD', t.grp, 1, UTC_TIMESTAMP()
+FROM demo_new_tours t WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 48) AND NOT EXISTS (SELECT 1 FROM experiences x WHERE x.business_id = 48 AND x.title = t.title);
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at)
+SELECT UUID(), e.id, 48, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.starts), e.max_group, 'open', UTC_TIMESTAMP()
+FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
+WHERE e.business_id = 48 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
 DROP TEMPORARY TABLE demo_new_tours;
