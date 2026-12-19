@@ -16,6 +16,7 @@ $authSlides = [
     ['assets/studio/photos/enfants.webp', 'Studio photo', 'Séance en famille, portrait professionnel, photos de bébé ou podcast.', 'cover'],
     ['assets/bikes/photos/velos-plage.webp', 'Vélos et scooters', 'Vélo de ville, vélo électrique ou scooter, à la journée.', 'cover'],
     ['assets/experiences/photos/cuisine-preparation.webp', 'Cours de cuisine', 'Tajine, couscous et pain avec une cheffe, puis on déjeune ensemble.', 'cover'],
+    ['assets/experiences/photos/desert-camp-feu.webp', 'Excursions', 'Une nuit au désert de Merzouga, dans un camp sous les étoiles.', 'cover'],
     ['assets/cars/photos/ford-bronco--hot-pepper-red.webp', 'Location de voitures', 'Par agence et par marque, dans leur vraie couleur.', 'contain'],
     ['assets/cars/photos/mercedes-300sl--rouge.webp', 'Voitures anciennes', 'Pour un mariage, une cérémonie ou une séance photo.', 'contain'],
     ['assets/cars/photos/cfmoto-cforce-1000-touring--noir.webp', 'Location de quads', 'Pour le désert, la palmeraie et la montagne.', 'contain'],

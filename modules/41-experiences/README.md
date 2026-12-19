@@ -30,4 +30,4 @@ Deux activités qui vendent des places sur des séances datées :
 ## Pages séparées et photos
 
 - `browse.php?type=cooking_class` (cours de cuisine, par défaut) et `browse.php?type=desert_tours` (excursions) sont deux pages distinctes : chacune ne montre que ses organisateurs.
-- `exp_photos.php` : vraies photos dans `assets/experiences/photos/`, gardées entières avec leur fond. Chaque activité reçoit sa photo d'après son titre, puis sa description ; la page d'un atelier de cuisine montre aussi « L’atelier ». Pas de logo ni de nom d'école sur les photos.
+- `exp_photos.php` : vraies photos dans `assets/experiences/photos/`, gardées entières avec leur fond. Chaque activité reçoit sa photo d'après son titre, puis sa description ; la page d'un atelier de cuisine montre aussi « L’atelier », celle d'une agence d'excursions « Le bivouac », « Les tentes » et « Dans les dunes » (dromadaires, quads, dîner). Pas de logo ni de nom d'école sur les photos.

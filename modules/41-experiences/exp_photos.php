@@ -29,6 +29,35 @@ const EXP_PHOTOS = [
             ],
         ],
     ],
+    'desert_tours' => [
+        'place' => 'desert-camp-allee',
+        'activities' => [
+            ['desert-quads-dunes', '/quad/'],
+            ['desert-diner-dunes', '/diner|romantique/'],
+            ['desert-camp-feu', '/nuit|bivouac|camp/'],
+            ['desert-dromadaires', '/dromadaire|chameau/'],
+            ['desert-camp-allee', '/./'],
+        ],
+        'galleries' => [
+            'Le bivouac' => [
+                ['desert-camp-etoiles', 'Sous les étoiles', 'Le feu, les tentes éclairées et la voie lactée au-dessus du camp.'],
+                ['desert-camp-aerien', 'Le camp au milieu des dunes', 'Des tentes blanches posées dans le sable, loin de tout.'],
+                ['desert-camp-feu', 'La soirée autour du feu', 'Tapis, poufs et lanternes : on dîne et on discute dehors.'],
+                ['desert-camp-salon', 'Le salon du camp', 'Un cercle de poufs autour du feu, au coucher du soleil.'],
+            ],
+            'Les tentes' => [
+                ['desert-tente-rose', 'Tente avec lit double', 'Un vrai lit, des tapis berbères et une salle d’eau.'],
+                ['desert-tente-chambre', 'Tente confort', 'Grand lit, coin salon et lavabo, au calme après la soirée.'],
+                ['desert-the-dunes', 'Le thé dans les dunes', 'Un tapis, deux poufs et un plateau de thé au-dessus du camp.'],
+            ],
+            'Dans les dunes' => [
+                ['desert-dromadaires', 'À dos de dromadaire', 'Le guide mène la caravane jusqu’au camp, au coucher du soleil.'],
+                ['desert-quads-coucher', 'Les quads', 'Des quads prêts au départ, casques fournis.'],
+                ['desert-quads-dunes', 'Balade en quad', 'Une heure dans les dunes avec un guide devant.'],
+                ['desert-diner-dunes', 'Dîner sur les dunes', 'Une table pour deux entourée de bougies, face au soleil couchant.'],
+            ],
+        ],
+    ],
 ];
 
 /** Chemin depuis la racine d'une photo, si le fichier existe. */

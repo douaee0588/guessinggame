@@ -31,6 +31,7 @@ const SERVICES_PHOTOS = [
     'Studio photo' => ['assets/studio/photos/plateau-blanc.webp', 'cover'],
     'Vélos et scooters' => ['assets/bikes/photos/velos-plage.webp', 'cover'],
     'Cours de cuisine marocaine' => ['assets/experiences/photos/cuisine-preparation.webp', 'cover'],
+    'Excursions et guides' => ['assets/experiences/photos/desert-camp-feu.webp', 'cover'],
 ];
 
 /** [catégorie, titre, description, icône, chemin depuis la racine, types d'entreprises (pour le compteur)] */
