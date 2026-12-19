@@ -866,3 +866,35 @@ INSERT INTO rental_items (public_id, business_id, name, kind, description, size,
 SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.color, n.stock, n.daily_price, n.deposit, n.currency, n.min_days, n.needs_license, n.is_active, n.created_at
 FROM demo_new_items n WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);
 DROP TEMPORARY TABLE demo_new_items;
+-- ---------------------------------------------------------------------
+-- Tétouan Bike & Scoot (21) : ses propres vélos et photos, à la place des copies de Médina Bikes
+-- (les copies d'une ancienne version sont retirées, sauf si une réservation les utilise).
+-- ---------------------------------------------------------------------
+DELETE ri FROM rental_items ri WHERE ri.business_id=21
+  AND ri.name IN ('Vélo de ville','Vélo électrique tout terrain','Vélo électrique rétro','Vélo électrique à grosses roues','Scooter électrique','Scooter électrique compact','Scooter électrique deux places','Casque avec visière','Casque irisé')
+  AND NOT EXISTS (SELECT 1 FROM rental_item_bookings rb WHERE rb.item_id=ri.id);
+CREATE TEMPORARY TABLE demo_new_items LIKE rental_items;
+INSERT INTO demo_new_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at) VALUES
+  (UUID(), 21, 'Vélo de ville bleu ciel à panier', 'bike', 'Cadre bas, 6 vitesses, panier avant et porte-bagages : la médina blanche et la corniche de Martil.', 'M', 'Bleu ciel', 4, 80.00, 500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Vélo de ville anthracite à panier', 'bike', 'Cadre bas, pneus crème, selle en cuir et panier en métal.', 'M', 'Gris anthracite', 4, 80.00, 500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'VTT junior vert sauge', 'bike', 'Roues de 24 pouces, fourche suspendue, 7 vitesses, pour les 9 à 12 ans.', '24 pouces', 'Vert sauge', 2, 70.00, 400.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'VTT tout-suspendu noir', 'bike', 'Double suspension pour les pistes du Rif et la route de Chefchaouen.', 'L', 'Noir mat', 2, 180.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Vélo électrique de ville bleu', 'ebike', 'Cadre bas, batterie sous le porte-bagages, selle en cuir fauve.', 'M', 'Bleu nuit', 3, 160.00, 1500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Vélo électrique cadre bas crème', 'ebike', 'Moteur central, batterie intégrée, porte-bagages.', 'M', 'Crème', 2, 180.00, 1800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Vélo électrique vert sauge', 'ebike', 'Moteur central, cadre bas, garde-boue et porte-bagages.', 'M', 'Vert sauge', 2, 180.00, 1800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Fat bike électrique à dosseret', 'ebike', 'Gros pneus, selle passager à dosseret, pour la plage de Martil.', 'Unique', 'Noir et vert', 2, 200.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'VTT électrique orange', 'ebike', 'VTT tout-suspendu à assistance, pour monter les côtes du Rif sans effort.', 'L', 'Orange', 2, 250.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Scooter rétro rouge', 'scooter', 'Scooter classique 125 cm³, selle noire, pour la ville et la corniche.', NULL, 'Rouge', 2, 280.00, 3000.00, 'MAD', 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Scooter 125 bleu métallisé', 'scooter', 'Selle beige, jantes alu, coffre sous la selle.', NULL, 'Bleu métallisé', 2, 300.00, 3000.00, 'MAD', 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Trottinette électrique bleue', 'scooter', 'Pliable, 25 km/h, pour se déplacer en ville.', NULL, 'Bleu ciel', 4, 100.00, 800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Casque jet noir mat', 'accessory', 'Casque de scooter à écran rétractable.', 'M/L', 'Noir mat', 4, 25.00, 250.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Casque vélo à visière rose poudré', 'accessory', 'Casque ventilé à visière transparente.', 'M', 'Rose poudré', 4, 20.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Casque bol marron', 'accessory', 'Casque urbain léger, sangle en cuir.', 'S/M', 'Marron', 3, 20.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Casque urbain kaki à visière', 'accessory', 'Casque à visière relevable et protège-oreilles.', 'M', 'Kaki', 3, 25.00, 250.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Panier arrière en filet', 'accessory', 'Grand panier tressé avec fond en bois, se fixe au porte-bagages.', NULL, 'Noir', 3, 15.00, 100.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Panier avant à plateau en bambou', 'accessory', 'Panier en métal avec plateau en bambou, pour les courses au souk.', NULL, 'Noir et bambou', 3, 15.00, 100.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Panier avant noir', 'accessory', 'Panier en plastique ajouré, avec antivol à câble fourni.', NULL, 'Noir', 4, 10.00, 80.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP());
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
+SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.color, n.stock, n.daily_price, n.deposit, n.currency, n.min_days, n.needs_license, n.is_active, n.created_at
+FROM demo_new_items n WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_items;

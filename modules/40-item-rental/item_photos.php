@@ -171,10 +171,33 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Vélo enfant rose à panier' => 'bikes/agadir-velo-enfant-rose',
         'Siège enfant' => 'bikes/agadir-siege-enfant',
     ],
+    // Tétouan Bike & Scoot.
+    'eeeeeeee-0021-4eee-8eee-eeeeeeeeeeee' => [
+        'Vélo de ville bleu ciel à panier' => 'bikes/tetouan-velo-bleu-ciel',
+        'Vélo de ville anthracite à panier' => 'bikes/tetouan-velo-anthracite',
+        'VTT junior vert sauge' => 'bikes/tetouan-vtt-junior',
+        'VTT tout-suspendu noir' => 'bikes/tetouan-vtt-noir',
+        'Vélo électrique de ville bleu' => 'bikes/tetouan-ve-bleu',
+        'Vélo électrique cadre bas crème' => 'bikes/tetouan-ve-creme',
+        'Vélo électrique vert sauge' => 'bikes/tetouan-ve-sauge',
+        'Fat bike électrique à dosseret' => 'bikes/tetouan-ve-fat-dosseret',
+        'VTT électrique orange' => 'bikes/tetouan-vtt-electrique',
+        'Scooter rétro rouge' => 'bikes/tetouan-scooter-rouge',
+        'Scooter 125 bleu métallisé' => 'bikes/tetouan-scooter-bleu',
+        'Trottinette électrique bleue' => 'bikes/tetouan-trottinette',
+        'Casque jet noir mat' => 'bikes/tetouan-casque-jet',
+        'Casque vélo à visière rose poudré' => 'bikes/tetouan-casque-rose',
+        'Casque bol marron' => 'bikes/tetouan-casque-bol',
+        'Casque urbain kaki à visière' => 'bikes/tetouan-casque-kaki',
+        'Panier arrière en filet' => 'bikes/tetouan-panier-filet',
+        'Panier avant à plateau en bambou' => 'bikes/tetouan-panier-bambou',
+        'Panier avant noir' => 'bikes/tetouan-panier-avant',
+    ],
 ];
 
 /** Photo de la carte des boutiques qui ont la leur (public_id => chemin). */
 const RENTAL_BUSINESS_SHOP_PHOTOS = [
+    'eeeeeeee-0021-4eee-8eee-eeeeeeeeeeee' => 'assets/bikes/photos/tetouan-boutique.webp',
     'eeeeeeee-0042-4eee-8eee-eeeeeeeeeeee' => 'assets/bikes/photos/agadir-boutique.webp',
     'eeeeeeee-0041-4eee-8eee-eeeeeeeeeeee' => 'assets/bikes/photos/marrakech-boutique.webp',
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/fes-boutique.webp',
