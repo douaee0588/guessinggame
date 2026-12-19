@@ -24,14 +24,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: #fff; color: var(--ink); font-family: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+body { margin: 0; overflow-x: clip; background: #fff; color: var(--ink); font-family: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 h1, h2, h3 { margin: 0; letter-spacing: -.025em; line-height: 1.08; }
 p { margin: 0; }
 :focus-visible { outline: 3px solid var(--terra); outline-offset: 3px; border-radius: 8px; }
 .wrap { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
-.skip { position: absolute; left: -9999px; z-index: 100; }
+.skip { position: absolute; top: 1rem; left: 1rem; z-index: 100; transform: translateY(-300%); }
+.skip:focus { transform: none; }
 .skip:focus { left: 1rem; top: 1rem; padding: .6rem 1rem; border-radius: 10px; background: var(--navy); color: #fff; }
 .icon { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .eyebrow { margin-bottom: 1rem; color: var(--terra); font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
@@ -332,3 +333,22 @@ p { margin: 0; }
   .mosaic figure:first-child { grid-column: span 2; grid-row: auto; }
   .link-switch { display: none; }
 }
+
+/* 14. Choix de la langue et sens de lecture arabe */
+.finale-photo img { object-position: 68% 30%; }
+.lang-switch { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+.lang-switch a { padding: .3rem .65rem; border-radius: 999px; color: var(--ink-2); font-size: .8rem; font-weight: 700; text-decoration: none; }
+.lang-switch a.is-current { background: var(--navy); color: #fff; }
+.lang-switch a:not(.is-current):hover { color: var(--navy); }
+[dir="rtl"] body { font-family: "Noto Kufi Arabic", "Segoe UI", Tahoma, "DM Sans", system-ui, sans-serif; }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { letter-spacing: 0; line-height: 1.3; }
+[dir="rtl"] .eyebrow, [dir="rtl"] .feature-kicker { letter-spacing: 0; }
+[dir="rtl"] .btn .icon, [dir="rtl"] .card-go .icon { transform: scaleX(-1); }
+[dir="rtl"] .card:hover .card-go .icon { transform: scaleX(-1) translateX(4px); }
+[dir="rtl"] .mosaic-badge { left: auto; right: -1.2rem; }
+[dir="rtl"] .mosaic figcaption, [dir="rtl"] .card-tag { left: auto; right: .8rem; }
+[dir="rtl"] .finale-photo::before { background: linear-gradient(270deg, var(--navy), transparent 45%); }
+[dir="rtl"] .account-menu__links { right: auto; left: 0; }
+[dir="rtl"] .account-menu__links a, [dir="rtl"] .account-menu__links button { text-align: right; }
+@media (max-width: 1180px) { .site-nav { display: none; } }
+@media (max-width: 760px) { .lang-switch a { padding: .3rem .45rem; font-size: .74rem; } .head-actions { gap: .5rem; } }

@@ -91,10 +91,10 @@ $hasUnpublishedDesign = static function (array $business): bool {
   <main class="professional-main workspace-main">
     <div class="workspace-heading"><div><p class="eyebrow">Espace professionnel</p><h1>Bienvenue, <?= auth_h(trim((string)$user['first_name'])) ?>.</h1><p class="lead">Créez votre business, préparez votre page et suivez vos réservations, tout au même endroit.</p></div><a class="primary create-business" href="business-onboarding.php">Créer une entreprise <span>+</span></a></div>
     <ol class="workspace-steps" aria-label="Les étapes pour ouvrir votre business">
-      <li><img src="assets/outfits/photos/boutique.webp" alt=""><div><strong>Informations</strong><span>Nom, ville, contact et métier.</span></div></li>
-      <li><img src="assets/images/salle-conseil-bois.jpg" alt=""><div><strong>Documents</strong><span>Vérification de votre entreprise par SYNKRA.</span></div></li>
-      <li><img src="assets/spa/photos/salon-marocain.webp" alt=""><div><strong>Votre page</strong><span>Couleurs, photos, prix et horaires.</span></div></li>
-      <li><img src="assets/chef/photos/diner.webp" alt=""><div><strong>Publication</strong><span>Votre lien est en ligne, les clients réservent.</span></div></li>
+      <li><span class="workspace-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg></span><div><strong>Informations</strong><span>Nom, ville, contact et métier.</span></div></li>
+      <li><span class="workspace-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><div><strong>Documents</strong><span>Vérification de votre entreprise par SYNKRA.</span></div></li>
+      <li><span class="workspace-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14h4"/></svg></span><div><strong>Votre page</strong><span>Couleurs, photos, prix et horaires.</span></div></li>
+      <li><span class="workspace-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><div><strong>Publication</strong><span>Votre lien est en ligne, les clients réservent.</span></div></li>
     </ol>
     <?php if ($notice !== ''): ?><p class="feedback success" role="status"><?= auth_h($notice) ?></p><?php endif; ?>
     <?php if ($publicationError !== ''): ?><p class="feedback error" role="alert"><?= auth_h($publicationError) ?></p><?php endif; ?>

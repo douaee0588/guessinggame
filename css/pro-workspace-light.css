@@ -66,3 +66,8 @@ body.workspace-light * { animation: none !important; }
 @media (max-width: 900px) { .workspace-steps { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .workspace-steps { grid-template-columns: 1fr; } }
 .workspace-light .workspace-wordmark { font-weight: 800; letter-spacing: .3em; font-size: .95rem; color: #163a5e; }
+.workspace-step-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fbefe8; color: #c4673f; }
+.workspace-steps li:nth-child(2) .workspace-step-icon { background: #e8f0f8; color: #2f6ea5; }
+.workspace-steps li:nth-child(3) .workspace-step-icon { background: #e6f4ef; color: #2f8f7a; }
+.workspace-steps li:nth-child(4) .workspace-step-icon { background: #f1ecf8; color: #6b4fa0; }
+.workspace-step-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

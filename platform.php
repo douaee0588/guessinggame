@@ -51,38 +51,38 @@ platform_page_header($ctx, 'SYNKRA — Le Maroc qui vous fait envie, réservé e
   <section class="hero" aria-labelledby="headline">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">Réservez au Maroc</p>
-        <h1 id="headline">Une envie ce soir ? <em>Elle se réserve ici.</em></h1>
-        <p class="lead">Une salle pour demain, un tajine ce soir, un caftan pour le mariage, une nuit sous les étoiles du désert. Choisissez, réservez, c’est confirmé.</p>
+        <p class="eyebrow"><?= auth_h(t('Réservez au Maroc')) ?></p>
+        <h1 id="headline"><?= auth_h(t('Une envie ce soir ?')) ?> <em><?= auth_h(t('Elle se réserve ici.')) ?></em></h1>
+        <p class="lead"><?= auth_h(t('Une salle pour demain, un tajine ce soir, un caftan pour le mariage, une nuit sous les étoiles du désert. Choisissez, réservez, c’est confirmé.')) ?></p>
         <div class="actions">
-          <a class="btn btn-primary" href="#services">Découvrir les services<?= platform_arrow() ?></a>
-          <a class="btn btn-ghost" href="<?= auth_h($ctx['user'] ? 'reservations.php?theme=platform' : 'login.php?theme=platform&next=platform') ?>"><?= $ctx['user'] ? 'Mes réservations' : 'Se connecter' ?></a>
+          <a class="btn btn-primary" href="#services"><?= auth_h(t('Découvrir les services')) ?><?= platform_arrow() ?></a>
+          <a class="btn btn-ghost" href="<?= auth_h($ctx['user'] ? 'reservations.php?theme=platform' : 'login.php?theme=platform&next=platform') ?>"><?= auth_h(t($ctx['user'] ? 'Mes réservations' : 'Se connecter')) ?></a>
         </div>
         <ul class="hero-points">
-          <li><?= platform_icon('shield') ?>Professionnels vérifiés</li>
-          <li><?= platform_icon('tag') ?>Prix clairs</li>
-          <li><?= platform_icon('bell') ?>Confirmation par e-mail</li>
+          <li><?= platform_icon('shield') ?><?= auth_h(t('Professionnels vérifiés')) ?></li>
+          <li><?= platform_icon('tag') ?><?= auth_h(t('Prix clairs')) ?></li>
+          <li><?= platform_icon('bell') ?><?= auth_h(t('Confirmation par e-mail')) ?></li>
         </ul>
       </div>
-      <div class="mosaic" aria-label="Quelques services">
-        <figure><img src="assets/experiences/photos/desert-camp-etoiles.webp" alt="Camp dans le désert sous les étoiles" width="900" height="1100"><figcaption>Excursions</figcaption></figure>
-        <figure><img src="assets/food/photos/couscous-7.webp" alt="Couscous marocain" width="600" height="420" loading="lazy"><figcaption>Cuisine</figcaption></figure>
-        <figure><img src="assets/outfits/photos/takchita-emeraude.webp" alt="Takchita émeraude" width="600" height="420" loading="lazy"><figcaption>Caftans</figcaption></figure>
-        <p class="mosaic-badge"><?= platform_icon('check') ?>Réservation confirmée</p>
+      <div class="mosaic" aria-label="<?= auth_h(t('Quelques services')) ?>">
+        <figure><img src="assets/experiences/photos/desert-camp-etoiles.webp" alt="<?= auth_h(t('Camp dans le désert sous les étoiles')) ?>" width="900" height="1100"><figcaption><?= auth_h(t('Excursions')) ?></figcaption></figure>
+        <figure><img src="assets/food/photos/couscous-7.webp" alt="<?= auth_h(t('Couscous marocain')) ?>" width="600" height="420" loading="lazy"><figcaption><?= auth_h(t('Cuisine')) ?></figcaption></figure>
+        <figure><img src="assets/outfits/photos/takchita-emeraude.webp" alt="<?= auth_h(t('Takchita émeraude')) ?>" width="600" height="420" loading="lazy"><figcaption><?= auth_h(t('Caftans')) ?></figcaption></figure>
+        <p class="mosaic-badge"><?= platform_icon('check') ?><?= auth_h(t('Réservation confirmée')) ?></p>
       </div>
     </div>
   </section>
 
   <section id="services" class="section" aria-labelledby="services-title">
     <div class="wrap">
-      <div class="section-title"><p class="eyebrow">Tous les services</p><h2 id="services-title">Qu’est-ce qui vous ferait plaisir&nbsp;?</h2><p>Quatre familles et seize services, tenus par des professionnels marocains.</p></div>
+      <div class="section-title"><p class="eyebrow"><?= auth_h(t('Tous les services')) ?></p><h2 id="services-title"><?= auth_h(t('Qu’est-ce qui vous ferait plaisir ?')) ?></h2><p><?= auth_h(t('Quatre familles et seize services, tenus par des professionnels marocains.')) ?></p></div>
       <?php foreach ($families as [$family, $hint, $items]): ?>
-        <h3 class="group-title"><?= auth_h($family) ?> <span><?= auth_h($hint) ?></span></h3>
+        <h3 class="group-title"><?= auth_h(t($family)) ?> <span><?= auth_h(t($hint)) ?></span></h3>
         <div class="cards">
           <?php foreach ($items as [$name, $line, $photo, $fit, $href]): ?>
             <a class="card" href="<?= auth_h($href) ?>">
-              <span class="card-photo<?= $fit === 'contain' ? ' is-contain' : '' ?>"><img src="<?= auth_h($photo) ?>" alt="" loading="lazy" width="600" height="412"><span class="card-tag"><?= auth_h($family) ?></span></span>
-              <span class="card-body"><h3><?= auth_h($name) ?></h3><p><?= auth_h($line) ?></p><span class="card-go">Voir<?= platform_arrow() ?></span></span>
+              <span class="card-photo<?= $fit === 'contain' ? ' is-contain' : '' ?>"><img src="<?= auth_h($photo) ?>" alt="" loading="lazy" width="600" height="412"><span class="card-tag"><?= auth_h(t($family)) ?></span></span>
+              <span class="card-body"><h3><?= auth_h(t($name)) ?></h3><p><?= auth_h(t($line)) ?></p><span class="card-go"><?= auth_h(t('Voir')) ?><?= platform_arrow() ?></span></span>
             </a>
           <?php endforeach; ?>
         </div>
@@ -92,10 +92,10 @@ platform_page_header($ctx, 'SYNKRA — Le Maroc qui vous fait envie, réservé e
 
   <section id="confiance" class="section studio" aria-labelledby="confiance-title">
     <div class="wrap">
-      <div class="section-title"><p class="eyebrow">Pourquoi SYNKRA</p><h2 id="confiance-title">Réserver en confiance.</h2></div>
+      <div class="section-title"><p class="eyebrow"><?= auth_h(t('Pourquoi SYNKRA')) ?></p><h2 id="confiance-title"><?= auth_h(t('Réserver en confiance.')) ?></h2></div>
       <ul class="features is-four">
         <?php foreach ($promises as [$icon, $title, $text]): ?>
-          <li class="feature"><span class="feature-icon"><?= platform_icon($icon) ?></span><h3><?= auth_h($title) ?></h3><p><?= auth_h($text) ?></p></li>
+          <li class="feature"><span class="feature-icon"><?= platform_icon($icon) ?></span><h3><?= auth_h(t($title)) ?></h3><p><?= auth_h(t($text)) ?></p></li>
         <?php endforeach; ?>
       </ul>
     </div>
@@ -105,12 +105,12 @@ platform_page_header($ctx, 'SYNKRA — Le Maroc qui vous fait envie, réservé e
     <div class="wrap">
       <div class="finale-card">
         <div class="finale-copy">
-          <p class="eyebrow">Pour les professionnels</p>
-          <h2 id="finale-title">Vous avez un savoir-faire&nbsp;? <em>Donnez-lui sa page.</em></h2>
-          <p>Hammam, cuisine, location, salles : créez la page de votre business et recevez vos réservations en ligne.</p>
-          <div class="actions"><a class="btn btn-light" href="entreprises.php">Découvrir l’espace entreprise<?= platform_arrow() ?></a></div>
+          <p class="eyebrow"><?= auth_h(t('Pour les professionnels')) ?></p>
+          <h2 id="finale-title"><?= auth_h(t('Vous avez un savoir-faire ?')) ?> <em><?= auth_h(t('Donnez-lui sa page.')) ?></em></h2>
+          <p><?= auth_h(t('Hammam, cuisine, location, salles : créez la page de votre business et recevez vos réservations en ligne.')) ?></p>
+          <div class="actions"><a class="btn btn-light" href="entreprises.php"><?= auth_h(t('Découvrir l’espace entreprise')) ?><?= platform_arrow() ?></a></div>
         </div>
-        <div class="finale-photo"><img src="assets/outfits/photos/boutique.webp" alt="Une boutique de caftans" loading="lazy"></div>
+        <div class="finale-photo"><img src="assets/platform/photos/marchand-epices.webp" alt="<?= auth_h(t('Un marchand d’épices dans sa boutique')) ?>" loading="lazy"></div>
       </div>
     </div>
   </section>

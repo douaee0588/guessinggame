@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/config/auth.php';
+require_once __DIR__ . '/i18n.php';
 
 /** @return array{user:?array, links:list<array{0:string,1:string}>, pro:bool, build:string} */
 function platform_page_context(): array
@@ -77,20 +78,20 @@ function platform_brand(): string
  * @param list<array{0:string,1:string}> $nav liens de la page
  * @param array{0:string,1:string} $switch lien vers l'autre interface
  */
-function platform_page_header(array $ctx, string $title, string $description, array $nav, array $switch, string $cta, string $ctaHref, string $css = 'home2'): void
+function platform_page_header(array $ctx, string $title, string $description, array $nav, array $switch, string $cta, string $ctaHref, string $css = 'home3'): void
 {
     header('Content-Type: text/html; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     ?>
 <!doctype html>
-<html lang="fr">
+<html lang="<?= synkra_lang() ?>" dir="<?= synkra_dir() ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title><?= auth_h($title) ?></title>
-<meta name="description" content="<?= auth_h($description) ?>">
+<title><?= auth_h(t($title)) ?></title>
+<meta name="description" content="<?= auth_h(t($description)) ?>">
 <link rel="icon" href="assets/platform/brand/logo-3d-128.png">
 <link rel="stylesheet" href="css/synkra-platform.css?v=<?= auth_h($css) ?>">
 <link rel="stylesheet" href="css/assistant.css?v=chaouen4">
@@ -98,26 +99,27 @@ function platform_page_header(array $ctx, string $title, string $description, ar
 <script defer src="js/assistant.js"></script>
 </head>
 <body>
-<a class="skip" href="#main">Aller au contenu</a>
+<a class="skip" href="#main"><?= auth_h(t('Aller au contenu')) ?></a>
 <header class="site-head">
-  <a class="brand" href="platform.php" aria-label="SYNKRA, accueil"><?= platform_brand() ?></a>
+  <a class="brand" href="platform.php" aria-label="SYNKRA"><?= platform_brand() ?></a>
   <nav class="site-nav" aria-label="Navigation principale">
-    <?php foreach ($nav as [$label, $href]): ?><a href="<?= auth_h($href) ?>"><?= auth_h($label) ?></a><?php endforeach; ?>
+    <?php foreach ($nav as [$label, $href]): ?><a href="<?= auth_h($href) ?>"><?= auth_h(t($label)) ?></a><?php endforeach; ?>
   </nav>
   <div class="head-actions">
-    <a class="link link-switch" href="<?= auth_h($switch[1]) ?>"><?= auth_h($switch[0]) ?></a>
+    <?= synkra_lang_switch() ?>
+    <a class="link link-switch" href="<?= auth_h($switch[1]) ?>"><?= auth_h(t($switch[0])) ?></a>
     <?php if ($ctx['user']): ?>
       <details class="account-menu">
         <summary><span class="avatar" aria-hidden="true"><?= auth_h(mb_strtoupper(mb_substr((string)$ctx['user']['first_name'], 0, 1))) ?></span><?= auth_h((string)$ctx['user']['first_name']) ?></summary>
         <div class="account-menu__links">
-          <?php foreach ($ctx['links'] as [$label, $href]): ?><a href="<?= auth_h($href) ?>"><?= auth_h($label) ?></a><?php endforeach; ?>
-          <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="platform"><button type="submit">Se déconnecter</button></form>
+          <?php foreach ($ctx['links'] as [$label, $href]): ?><a href="<?= auth_h($href) ?>"><?= auth_h(t($label)) ?></a><?php endforeach; ?>
+          <form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="platform"><button type="submit"><?= auth_h(t('Se déconnecter')) ?></button></form>
         </div>
       </details>
     <?php else: ?>
-      <a class="link" href="login.php?theme=platform&amp;next=platform">Se connecter</a>
+      <a class="link" href="login.php?theme=platform&amp;next=platform"><?= auth_h(t('Se connecter')) ?></a>
     <?php endif; ?>
-    <a class="btn btn-primary btn-small" href="<?= auth_h($ctaHref) ?>"><?= auth_h($cta) ?></a>
+    <a class="btn btn-primary btn-small" href="<?= auth_h($ctaHref) ?>"><?= auth_h(t($cta)) ?></a>
   </div>
 </header>
 <?php
@@ -128,9 +130,9 @@ function platform_page_footer(array $ctx): void
     ?>
 <footer class="site-foot">
   <div class="wrap foot-grid">
-    <div><a class="brand" href="platform.php" aria-label="SYNKRA, accueil"><?= platform_brand() ?></a><p>Réservez, commandez, louez. Ou créez votre business en ligne.</p><p><a href="mailto:synkra7@gmail.com">synkra7@gmail.com</a></p></div>
-    <nav aria-label="Pied de page"><a href="platform.php">Pour les clients</a><a href="entreprises.php">Pour les entreprises</a><a href="modules/00-services/index.php">Tous les services</a><a href="legal/terms.php">Conditions</a><a href="legal/privacy.php">Confidentialité</a><a href="legal/notice.php">Mentions légales</a></nav>
-    <div><?php if ($ctx['user']): ?><a class="btn btn-ghost btn-small" href="account.php?theme=platform">Mon compte</a><?php else: ?><a class="btn btn-ghost btn-small" href="login.php?theme=platform&amp;next=platform">Se connecter</a><?php endif; ?></div>
+    <div><a class="brand" href="platform.php" aria-label="SYNKRA, accueil"><?= platform_brand() ?></a><p><?= auth_h(t('Réservez, commandez, louez. Ou créez votre business en ligne.')) ?></p><p><a href="mailto:synkra7@gmail.com">synkra7@gmail.com</a></p></div>
+    <nav aria-label="<?= auth_h(t('Pied de page')) ?>"><?php foreach ([['platform.php','Pour les clients'],['entreprises.php','Pour les entreprises'],['modules/00-services/index.php','Tous les services'],['legal/terms.php','Conditions'],['legal/privacy.php','Confidentialité'],['legal/notice.php','Mentions légales']] as [$h, $l]): ?><a href="<?= $h ?>"><?= auth_h(t($l)) ?></a><?php endforeach; ?></nav>
+    <div><?php if ($ctx['user']): ?><a class="btn btn-ghost btn-small" href="account.php?theme=platform"><?= auth_h(t('Mon compte')) ?></a><?php else: ?><a class="btn btn-ghost btn-small" href="login.php?theme=platform&amp;next=platform"><?= auth_h(t('Se connecter')) ?></a><?php endif; ?></div>
   </div>
 </footer>
 <?php $assistantContext = 'platform'; $assistantBusinessPublicId = ''; $assistantBusinessName = ''; $assistantAccent = '#c4673f'; $assistantCsrf = auth_csrf_token(); require dirname(__DIR__) . '/templates/assistant-widget.php'; ?>
