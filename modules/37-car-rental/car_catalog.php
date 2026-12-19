@@ -48,6 +48,11 @@ const CAR_BRAND_INFO = [
     'Kerox' => 'Marque de quads et de motos pour enfants : des petits modèles bas, avec bridage de vitesse et coupe-circuit, pour apprendre à rouler en sécurité.',
     'Polaris' => 'Constructeur américain de quads et de véhicules tout-terrain. Le Sportsman est un quad robuste et confortable pour les pistes et le désert.',
     'Can-Am' => 'Marque canadienne de quads et de véhicules tout-terrain. L’Outlander est un quad puissant, à l’aise dans le sable et les cailloux.',
+    'Nissan' => 'Constructeur japonais. Son Patrol est un grand 4×4 à sept places, confortable sur l’autoroute et solide sur les pistes du Sud.',
+    'Isuzu' => 'Constructeur japonais spécialiste des moteurs diesel. Son pick-up D-Max est réputé increvable sur les pistes.',
+    'Mazda' => 'Constructeur japonais. Sa MX-5 est le petit cabriolet deux places le plus vendu au monde, léger et agréable à conduire.',
+    'Skoda' => 'Constructeur tchèque du groupe Volkswagen. Des berlines spacieuses avec un très grand coffre, comme l’Octavia.',
+    'Fiat' => 'Constructeur italien du groupe Stellantis. Des citadines et des utilitaires pratiques, comme le Doblo à sept places et le Ducato, base de nombreux vans aménagés.',
     'Cadillac' => 'Constructeur américain de voitures de luxe. Ses grandes Eldorado des années 1950 à 1970 sont des voitures de mariage et de cérémonie très recherchées.',
 ];
 
@@ -87,6 +92,7 @@ const CAR_BODY_STYLES = [
     'mini' => 'Petite citadine', 'hatch' => 'Citadine 5 portes', 'sedan' => 'Berline', 'fastback' => 'Berline fastback',
     'suv' => 'SUV', 'mpv' => 'Monospace 7 places', 'utility' => 'Fourgonnette', 'pickup' => 'Pick-up', 'offroad' => '4×4',
     'scooter' => 'Scooter', 'motorcycle' => 'Moto', 'quad' => 'Quad',
+    'cabrio' => 'Cabriolet', 'campervan' => 'Van aménagé', 'minibus' => 'Minibus 9 places',
 ];
 
 /** Familles de couleurs, pour le filtre client et les voitures hors catalogue. */
@@ -157,7 +163,7 @@ const CAR_CATALOG = [
          ['Phantom Black', '#18191b', 'black'], ['Intense Blue', '#1c3561', 'blue'], ['Engine Red', '#8b1a1f', 'red']]],
     'kia-picanto' => ['Kia', 'Picanto', 'mini', 'city', 4, 'petrol', 'manual',
         [['Clear White', '#f3f3f1', 'white'], ['Sparkling Silver', '#b5b7b9', 'silver'], ['Aurora Black', '#16171a', 'black'],
-         ['Signal Red', '#b5141b', 'red']]],
+         ['Signal Red', '#b5141b', 'red'], ['Adventurous Green', '#7d9089', 'green']]],
     'volkswagen-polo' => ['Volkswagen', 'Polo', 'hatch', 'city', 5, 'petrol', 'manual',
         [['Pure White', '#f2f2f0', 'white'], ['Reflex Silver', '#b4b6b8', 'silver'], ['Smoke Grey', '#5c6164', 'grey'],
          ['Deep Black Pearl', '#16171a', 'black'], ['Reef Blue', '#2a62a0', 'blue'], ['Kings Red', '#a00f1a', 'red']]],
@@ -221,6 +227,29 @@ const CAR_CATALOG = [
     'yamaha-grizzly-700' => ['Yamaha', 'Grizzly 700', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     'polaris-sportsman-570' => ['Polaris', 'Sportsman 570', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     'can-am-outlander-570' => ['Can-Am', 'Outlander 570', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    // Agadir Sun Drive et Tanger Airport Cars
+    'nissan-patrol' => ['Nissan', 'Patrol', 'offroad', '4x4', 7, 'petrol', 'automatic',
+        [['Blanc', '#eeeeec', 'white'], ['Argent', '#b9bbbd', 'silver'], ['Noir', '#16171a', 'black']]],
+    'isuzu-d-max' => ['Isuzu', 'D-Max', 'pickup', '4x4', 5, 'diesel', 'manual',
+        [['Blanc', '#eeeeec', 'white'], ['Gris Obsidienne', '#4a4d50', 'grey'], ['Noir', '#16171a', 'black']]],
+    'fiat-ducato-amenage' => ['Fiat', 'Ducato aménagé', 'campervan', 'van', 4, 'diesel', 'manual',
+        [['Blanc', '#eeeeec', 'white'], ['Gris anthracite', '#55585b', 'grey']]],
+    'toyota-proace-verso' => ['Toyota', 'Proace Verso', 'minibus', 'van', 9, 'diesel', 'manual',
+        [['Blanc', '#eeeeec', 'white'], ['Gris', '#5e5c66', 'grey'], ['Noir', '#16171a', 'black']]],
+    'mazda-mx-5' => ['Mazda', 'MX-5', 'cabrio', 'luxury', 2, 'petrol', 'manual',
+        [['Rouge Soul', '#9b1420', 'red'], ['Orange Racing', '#d4611f', 'orange'], ['Blanc', '#eeeeec', 'white']]],
+    'cfmoto-zforce-1000' => ['CFMOTO', 'ZFORCE 1000 Sport (buggy)', 'quad', 'quad', 4, 'petrol', 'automatic',
+        [['Noir', '#16171a', 'black'], ['Rouge', '#a3121c', 'red']]],
+    'kia-carnival' => ['Kia', 'Carnival', 'mpv', 'van', 8, 'diesel', 'automatic',
+        [['Clear White', '#f3f3f1', 'white'], ['Astra Blue', '#25344f', 'blue'], ['Aurora Black', '#16171a', 'black']]],
+    'skoda-octavia' => ['Skoda', 'Octavia', 'sedan', 'sedan', 5, 'diesel', 'automatic',
+        [['Blanc Lune', '#eeeeec', 'white'], ['Vert Mamba', '#b7d42a', 'green'], ['Noir Magique', '#16171a', 'black']]],
+    'volkswagen-golf' => ['Volkswagen', 'Golf', 'hatch', 'city', 5, 'diesel', 'manual',
+        [['Pure White', '#f2f2f0', 'white'], ['Reflex Silver', '#b4b6b8', 'silver'], ['Deep Black Pearl', '#16171a', 'black']]],
+    'peugeot-3008' => ['Peugeot', '3008', 'suv', 'suv', 5, 'hybrid', 'automatic',
+        [...CAR_PALETTE_PEUGEOT, ['Bleu turquoise', '#137a85', 'blue']]],
+    'fiat-doblo' => ['Fiat', 'Doblo', 'mpv', 'van', 7, 'diesel', 'manual',
+        [['Blanc', '#eeeeec', 'white'], ['Bleu pétrole', '#2c7a90', 'blue'], ['Gris', '#6b6f73', 'grey']]],
     'cadillac-eldorado' => ['Cadillac', 'Eldorado', 'sedan', 'classic', 5, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     'land-rover-series-iii' => ['Land Rover', 'Series III', 'offroad', 'classic', 7, 'diesel', 'manual', CAR_PALETTE_CLASSIC],
 ];

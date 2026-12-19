@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 34 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 36 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -622,3 +622,47 @@ INSERT INTO food_dishes (public_id, business_id, name, description, category, re
 SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at
 FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
 DROP TEMPORARY TABLE demo_new_dishes;
+
+-- ---------------------------------------------------------------------
+-- Deux nouvelles agences de location : Agadir Sun Drive (4x4, vans, plage) et Tanger Airport Cars (voitures de ville).
+-- Comptes pro35 et pro36@synkra.test. Chaque véhicule a sa vraie photo (plaques floutées).
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (35, '00000035-0000-4000-8000-000000000035', 'Brahim', 'Ait Ouarab', 'pro35@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (36, '00000036-0000-4000-8000-000000000036', 'Sanaa', 'Tahiri', 'pro36@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (35, 'business_owner'), (36, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (35, 'enrolled'), (36, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 35, 'eeeeeeee-0035-4eee-8eee-eeeeeeeeeeee', 35, bt.id, 'Agadir Sun Drive', 'Agadir Sun Drive', 'sarl', 'RC-DEMO-000035',
+    '4x4, pick-up, vans aménagés, minibus, cabriolet et buggy pour la côte, le Souss et le désert.', 'MA', 'Agadir', '', NULL, 'pro35@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 36, 'eeeeeeee-0036-4eee-8eee-eeeeeeeeeeee', 36, bt.id, 'Tanger Airport Cars', 'Tanger Airport Cars', 'sarl', 'RC-DEMO-000036',
+    'Voitures de ville et familiales, remises à laéroport Ibn Battouta ou en ville.', 'MA', 'Tanger', '', NULL, 'pro36@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 35, 'Nissan', 'Patrol', 2024, 'nissan-patrol', 'offroad', 'Argent', '#b9bbbd', '4x4', 'automatic', 'petrol', 7, 1, 'G-3501', 0, 1400.00, 15000.00, 'MAD', NULL, 25, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Toyota', 'Hilux', 2023, 'toyota-hilux', 'pickup', 'Super White', '#f2f2f0', '4x4', 'manual', 'diesel', 5, 1, 'G-3502', 0, 900.00, 10000.00, 'MAD', NULL, 25, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Isuzu', 'D-Max', 2024, 'isuzu-d-max', 'pickup', 'Gris Obsidienne', '#4a4d50', '4x4', 'manual', 'diesel', 5, 1, 'G-3503', 0, 850.00, 10000.00, 'MAD', NULL, 25, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Fiat', 'Ducato aménagé', 2023, 'fiat-ducato-amenage', 'campervan', 'Gris anthracite', '#55585b', 'van', 'manual', 'diesel', 4, 1, 'G-3504', 0, 1200.00, 15000.00, 'MAD', NULL, 21, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Toyota', 'Proace Verso', 2024, 'toyota-proace-verso', 'minibus', 'Gris', '#5e5c66', 'van', 'manual', 'diesel', 9, 1, 'G-3505', 0, 1000.00, 10000.00, 'MAD', NULL, 21, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Mazda', 'MX-5', 2023, 'mazda-mx-5', 'cabrio', 'Orange Racing', '#d4611f', 'luxury', 'manual', 'petrol', 2, 1, 'G-3506', 0, 1100.00, 12000.00, 'MAD', NULL, 25, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'CFMOTO', 'ZFORCE 1000 Sport (buggy)', 2024, 'cfmoto-zforce-1000', 'quad', 'Noir', '#16171a', 'quad', 'automatic', 'petrol', 4, 1, 'G-3507', 0, 1500.00, 10000.00, 'MAD', NULL, 25, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Peugeot', '208', 2024, 'peugeot-208', 'hatch', 'Noir Perla Nera', '#17181a', 'city', 'manual', 'petrol', 5, 1, 'T-3501', 0, 350.00, 4000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Kia', 'Picanto', 2024, 'kia-picanto', 'mini', 'Adventurous Green', '#7d9089', 'city', 'manual', 'petrol', 4, 1, 'T-3502', 0, 280.00, 3000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Skoda', 'Octavia', 2024, 'skoda-octavia', 'sedan', 'Vert Mamba', '#b7d42a', 'sedan', 'automatic', 'diesel', 5, 1, 'T-3503', 0, 550.00, 6000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Volkswagen', 'Golf', 2022, 'volkswagen-golf', 'hatch', 'Pure White', '#f2f2f0', 'city', 'manual', 'diesel', 5, 1, 'T-3504', 0, 450.00, 5000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Peugeot', '3008', 2025, 'peugeot-3008', 'suv', 'Bleu turquoise', '#137a85', 'suv', 'automatic', 'hybrid', 5, 1, 'T-3505', 0, 700.00, 8000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Fiat', 'Doblo', 2024, 'fiat-doblo', 'mpv', 'Bleu pétrole', '#2c7a90', 'van', 'manual', 'diesel', 7, 1, 'T-3506', 0, 500.00, 5000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Kia', 'Carnival', 2024, 'kia-carnival', 'mpv', 'Clear White', '#f3f3f1', 'van', 'automatic', 'diesel', 8, 1, 'T-3507', 0, 900.00, 10000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
