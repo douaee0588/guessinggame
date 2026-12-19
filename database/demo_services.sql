@@ -1096,3 +1096,16 @@ SELECT UUID(), e.id, 10, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.sta
 FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
 WHERE e.business_id = 10 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
 DROP TEMPORARY TABLE demo_new_tours;
+-- Dar Tanja (Tanger) : cuisine du Nord dans une maison de la médina, nouveaux cours.
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+INSERT INTO demo_new_tours VALUES
+  ('Crevettes pil-pil du port', 'Ail, piment et persil : on prépare les crevettes comme dans les petits restaurants du port, avec du pain chaud.', 120, 'Maison de l''atelier, médina de Tanger', 'Dégustation\nRecettes', 300.00, 8, '12:00:00'),
+  ('Marché au poisson et chermoula', 'On choisit le poisson au marché, on prépare la chermoula, puis on cuit le poisson au four avec les légumes.', 210, 'Grand Socco, Tanger', 'Repas\nTablier\nRecettes', 450.00, 8, '09:30:00');
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, created_at)
+SELECT UUID(), 22, t.title, 'cooking_class', t.description, t.duration, t.meeting, t.includes, 'Français, Anglais, Espagnol', t.price, 'MAD', t.grp, 1, UTC_TIMESTAMP()
+FROM demo_new_tours t WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 22) AND NOT EXISTS (SELECT 1 FROM experiences x WHERE x.business_id = 22 AND x.title = t.title);
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at)
+SELECT UUID(), e.id, 22, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.starts), e.max_group, 'open', UTC_TIMESTAMP()
+FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
+WHERE e.business_id = 22 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+DROP TEMPORARY TABLE demo_new_tours;

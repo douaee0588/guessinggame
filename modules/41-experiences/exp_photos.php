@@ -66,6 +66,34 @@ const EXP_PHOTOS = [
  * Tant qu'un fichier manque, l'activité n'a pas de photo : jamais celle d'une autre entreprise.
  */
 const EXP_BUSINESS_PHOTOS = [
+    'eeeeeeee-0022-4eee-8eee-eeeeeeeeeeee' => [ // Dar Tanja — Cuisine du Nord, Tanger
+        'place' => 'tn-cuisine',
+        'activities' => [
+            ['tn-tajine-poisson', '/tajine/'],
+            ['tn-crevettes', '/crevette|pil pil/'],
+            ['tn-chermoula', '/chermoula/'],
+            ['tn-pastilla', '/pastilla/'],
+            ['tn-msemen', '/msemen|pain|khobz/'],
+            ['tn-the', '/the /'],
+        ],
+        'galleries' => [
+            'La maison de la médina' => [
+                ['tn-cuisine', 'La cuisine', 'Zellige bleu et jaune, et le salon juste à côté pour manger.'],
+                ['tn-the', 'Le thé à la menthe', 'Menthe fraîche, thé vert et théière en métal.'],
+            ],
+            'Le marché au poisson' => [
+                ['tn-marche', 'Au marché', 'On choisit le poisson du jour avec la cheffe.'],
+                ['tn-marche-etal', 'Le poisson du jour', 'Pageots, sardines, crevettes : tout vient du port.'],
+            ],
+            'Au menu' => [
+                ['tn-tajine-poisson', 'Le tajine de poisson', 'Poisson blanc, poivrons, tomates et citron.'],
+                ['tn-chermoula', 'La chermoula', 'Le poisson mariné avant la cuisson, avec les légumes.'],
+                ['tn-pastilla', 'La pastilla aux fruits de mer', 'Feuilles croustillantes, crevettes et vermicelles.'],
+                ['tn-crevettes', 'Les crevettes pil-pil', 'Ail, piment et persil : la recette du port.'],
+                ['tn-msemen', 'Le msemen', 'La pâte étirée à la main, pliée puis cuite à la poêle.'],
+            ],
+        ],
+    ],
     'eeeeeeee-0010-4eee-8eee-eeeeeeeeeeee' => [ // Atelier Tajine & Épices, Marrakech : cuisine dans un riad
         'place' => 'mc-terrasse',
         'activities' => [
