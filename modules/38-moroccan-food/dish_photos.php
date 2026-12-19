@@ -33,6 +33,7 @@ const FOOD_PHOTOS = [
     'gazelles-cornes-chocolat' => 'Cornes de gazelle au chocolat', 'gazelles-tartelettes-amandes' => 'Tartelettes aux amandes',
     'gazelles-mini-gateau' => 'Mini-gâteau personnalisé', 'gazelles-mignardises' => 'Plateau de mignardises',
     'gazelles-macarons' => 'Macarons', 'gazelles-boite-cadeau' => 'Boîte cadeau de macarons',
+    'gazelles-plateau-fiancailles' => 'Plateau de fiançailles', 'mima-maakouda' => 'Maakouda', 'mima-msemen-farci' => 'Msemen farci',
 ];
 
 /** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */

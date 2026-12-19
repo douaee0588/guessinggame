@@ -590,11 +590,12 @@ SELECT 34, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, 
 CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
 INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at) VALUES
   (UUID(), 34, 'Cornes de gazelle au chocolat', 'Cornes de gazelle trempées dans le chocolat noir et le sésame.', 'pastry', 'Casablanca', 110.00, 6, 24, 1, 0, 1, 10, UTC_TIMESTAMP()),
-  (UUID(), 34, 'Tartelettes aux amandes', 'Pâte sablée, crème damande et amandes effilées.', 'pastry', 'Casablanca', 90.00, 4, 24, 1, 0, 1, 20, UTC_TIMESTAMP()),
+  (UUID(), 34, 'Tartelettes aux amandes', 'Pâte sablée, crème d''amande et amandes effilées.', 'pastry', 'Casablanca', 90.00, 4, 24, 1, 0, 1, 20, UTC_TIMESTAMP()),
   (UUID(), 34, 'Macarons', 'Assortiment de macarons : framboise, citron, pistache, chocolat.', 'pastry', 'Casablanca', 120.00, 6, 24, 1, 0, 1, 30, UTC_TIMESTAMP()),
   (UUID(), 34, 'Plateau de mignardises', 'Tiramisu, tartelettes au citron, choux, brownies et verrines.', 'pastry', 'Casablanca', 280.00, 10, 48, 1, 0, 1, 40, UTC_TIMESTAMP()),
   (UUID(), 34, 'Mini-gâteau personnalisé', 'Petit gâteau à la crème avec le message de votre choix, en boîte.', 'pastry', 'Casablanca', 150.00, 2, 48, 1, 0, 1, 50, UTC_TIMESTAMP()),
-  (UUID(), 34, 'Boîte cadeau de macarons', 'Deux macarons en boîte transparente avec ruban, pour vos invités.', 'pastry', 'Casablanca', 25.00, 1, 72, 1, 0, 1, 60, UTC_TIMESTAMP());
+  (UUID(), 34, 'Boîte cadeau de macarons', 'Deux macarons en boîte transparente avec ruban, pour vos invités.', 'pastry', 'Casablanca', 25.00, 1, 72, 1, 0, 1, 60, UTC_TIMESTAMP()),
+  (UUID(), 34, 'Plateau de fiançailles', 'Plateau miroir décoré de roses, couteau, pelle et deux verres, livré avec le gâteau des fiançailles.', 'pastry', 'Casablanca', 450.00, 2, 120, 1, 0, 1, 70, UTC_TIMESTAMP());
 INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at)
 SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at
 FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
