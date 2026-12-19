@@ -1,0 +1,123 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Vraies photos des établissements sur rendez-vous : hammam et spa, studio photo.
+ * Photos gardées entières avec leur fond, dans assets/<dossier>/photos/<slug>.webp.
+ *
+ * Pour chaque type d'établissement :
+ *   place     → photo de la carte de l'établissement ;
+ *   services  → [slug, motif], … : la photo d'une prestation est choisie d'après son nom,
+ *               puis sa description (texte sans accents, en minuscules). L'ordre compte ;
+ *   galleries → titre => [[photo, nom, phrase], …], montrées sous la liste des prestations.
+ * Un type absent (chauffeur) garde ses icônes.
+ */
+
+const APPT_PLACE_PHOTOS = [
+    'hammam_spa' => [
+        'dir' => 'assets/spa/photos/',
+        'place' => 'hammam',
+        'services' => [
+            ['gommage', '/gommage|kessa/'],
+            ['ghassoul', '/ghassoul|mariee|enveloppement/'],
+            ['nila', '/nila/'],
+            ['savon-noir', '/savon noir/'],
+            ['massage', '/massage|argan|pierres/'],
+            ['hammam', '/hammam/'],
+        ],
+        'galleries' => [
+            'Les lieux' => [
+                ['hammam', 'La salle chaude', 'Zellige, vapeur et banquettes de marbre : on se détend avant le gommage.'],
+                ['salon-repos', 'Le salon de repos', 'Après le hammam, on se repose au calme avec un thé à la menthe.'],
+                ['salon-marocain', 'Le salon marocain', 'Banquettes, lanternes et tapis pour prendre son temps.'],
+                ['massage', 'La cabine de massage', 'Serviettes chaudes, bougies et huile d’argan.'],
+            ],
+            'Les produits du hammam' => [
+                ['savon-noir', 'Savon noir (beldi)', 'Pâte d’olive qui ramollit la peau pendant la vapeur, avant le gommage.'],
+                ['gommage', 'Gant kessa et huile d’argan', 'Le gant retire les peaux mortes ; l’huile d’argan nourrit la peau après.'],
+                ['ghassoul', 'Ghassoul', 'Argile de l’Atlas mêlée d’eau de rose, en masque pour la peau et les cheveux.'],
+                ['nila', 'Nila', 'Poudre bleue mêlée au savon noir pour un teint plus lumineux, surtout avant un mariage.'],
+            ],
+        ],
+    ],
+    'photo_studio' => [
+        'dir' => 'assets/studio/photos/',
+        'place' => 'plateau-blanc',
+        'services' => [
+            ['bebe', '/bebe|naissance|nouveau ne/'],
+            ['tenue-traditionnelle', '/caftan|tenue traditionnelle|traditionnel|takchita|djellaba/'],
+            ['freres-soeurs', '/freres|soeurs|fratrie|enfant/'],
+            ['portraits-pro', '/professionnel|cv|linkedin|equipe|entreprise/'],
+            ['portrait', '/portrait/'],
+            ['podcast', '/podcast|enregistrement|voix|audio/'],
+            ['tournage', '/video|tournage|film/'],
+            ['album', '/album|tirage/'],
+            ['enfants', '/famille/'],
+        ],
+        'galleries' => [
+            'Le studio' => [
+                ['plateau-blanc', 'Le plateau', 'Fond blanc, boîtes à lumière et projecteurs réglés pour chaque séance.'],
+                ['plateau', 'La lumière', 'Softbox et parapluie pour une lumière douce, sans ombre dure.'],
+                ['maquillage', 'Le coin maquillage', 'Miroirs éclairés et chaises : on se prépare avant la séance.'],
+                ['micro', 'La cabine d’enregistrement', 'Micro, table de mixage et casque pour une voix off ou un podcast.'],
+            ],
+            'Ce que vous emportez' => [
+                ['album', 'L’album de l’année', 'Vos plus belles photos réunies dans un livre imprimé.'],
+                ['album-famille', 'L’album de famille', 'Couverture en tissu, photo encadrée sur le dessus.'],
+                ['tournage', 'Le film de l’événement', 'Tournage stabilisé et montage pour un mariage ou une fête.'],
+            ],
+        ],
+    ],
+];
+
+/** Réglages des photos d'un type d'établissement, ou null. */
+function appt_photo_set(string $typeKey): ?array
+{
+    return APPT_PLACE_PHOTOS[$typeKey] ?? null;
+}
+
+/** Chemin depuis la racine d'une photo du type, si le fichier existe. */
+function appt_photo_path(array $set, string $slug): ?string
+{
+    $path = $set['dir'] . $slug . '.webp';
+    return is_file(__DIR__ . '/../../' . $path) ? $path : null;
+}
+
+/** Photo de la carte de l'établissement, ou null. */
+function appt_place_photo(string $typeKey): ?string
+{
+    $set = appt_photo_set($typeKey);
+    return $set ? appt_photo_path($set, $set['place']) : null;
+}
+
+/** Photo d'une prestation d'après son nom, puis sa description, ou null. */
+function appt_service_photo(string $typeKey, array $service): ?string
+{
+    $set = appt_photo_set($typeKey);
+    if (!$set) return null;
+    $plain = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ',
+        strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT', str_replace(['’', "'"], ' ', $s)))));
+    foreach ([$plain((string)$service['name']), $plain((string)($service['description'] ?? ''))] as $text) {
+        foreach ($set['services'] as [$slug, $pattern]) {
+            if (preg_match($pattern, $text) === 1 && ($path = appt_photo_path($set, $slug))) return $path;
+        }
+    }
+    return null;
+}
+
+/** Les galeries du type (lieux, produits…), en HTML. */
+function appt_galleries(string $typeKey): string
+{
+    $set = appt_photo_set($typeKey);
+    if (!$set) return '';
+    $html = '';
+    foreach ($set['galleries'] as $title => $rows) {
+        $html .= '<section class="module-spa-gallery" aria-label="' . module_h($title) . '"><h2 class="module-spa-title">' . module_h($title) . '</h2><div class="module-occasions">';
+        foreach ($rows as [$slug, $name, $line]) {
+            if (!($path = appt_photo_path($set, $slug))) continue;
+            $html .= '<figure><img src="' . module_h(module_url($path)) . '" alt="" loading="lazy"><figcaption><strong>' . module_h($name) . '</strong><span>' . module_h($line) . '</span></figcaption></figure>';
+        }
+        $html .= '</div></section>';
+    }
+    return $html;
+}

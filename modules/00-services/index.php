@@ -28,6 +28,7 @@ const SERVICES_PHOTOS = [
     'Pâtisserie marocaine' => ['assets/food/photos/chebakia.webp', 'cover'],
     'Caftans et tenues' => ['assets/outfits/photos/takchita-emeraude.webp', 'cover'],
     'Hammam et spa' => ['assets/spa/photos/hammam.webp', 'cover'],
+    'Studio photo' => ['assets/studio/photos/plateau-blanc.webp', 'cover'],
 ];
 
 /** [catégorie, titre, description, icône, chemin depuis la racine, types d'entreprises (pour le compteur)] */
