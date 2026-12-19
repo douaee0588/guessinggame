@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 20 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 30 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -364,3 +364,114 @@ SELECT 23, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_no
 INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
 SELECT UUID(), 23, s.name, s.description, s.duration_minutes, s.price, s.currency, s.needs_address, s.is_active, UTC_TIMESTAMP()
 FROM appointment_services s WHERE s.business_id=13 AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=23);
+
+-- ---------------------------------------------------------------------
+-- Encore d'autres entreprises (24 à 30) pour que chaque service en ait plusieurs :
+-- excursions (Chefchaouen), 2 hammams (Marrakech, Casablanca), studio photo (Marrakech),
+-- caftans (Fès), cuisine marocaine (Marrakech), pâtisserie (Casablanca).
+-- Comptes pro24 à pro30@synkra.test (mot de passe SynkraDemo2026). Leurs offres reprennent
+-- celles de la première entreprise du même métier.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (24, '00000024-0000-4000-8000-000000000024', 'Hamza', 'Riffi', 'pro24@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (25, '00000025-0000-4000-8000-000000000025', 'Nadia', 'Tazi', 'pro25@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (26, '00000026-0000-4000-8000-000000000026', 'Leila', 'Berrada', 'pro26@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (27, '00000027-0000-4000-8000-000000000027', 'Karim', 'Fassi', 'pro27@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (28, '00000028-0000-4000-8000-000000000028', 'Houda', 'Sqalli', 'pro28@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (29, '00000029-0000-4000-8000-000000000029', 'Mina', 'Chraibi', 'pro29@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (30, '00000030-0000-4000-8000-000000000030', 'Rachid', 'Lahlou', 'pro30@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (24, 'business_owner'), (25, 'business_owner'), (26, 'business_owner'), (27, 'business_owner'), (28, 'business_owner'), (29, 'business_owner'), (30, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (24, 'enrolled'), (25, 'enrolled'), (26, 'enrolled'), (27, 'enrolled'), (28, 'enrolled'), (29, 'enrolled'), (30, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 24, 'eeeeeeee-0024-4eee-8eee-eeeeeeeeeeee', 24, bt.id, 'Chaouen Sahara Tours', 'Chaouen Sahara Tours', 'sarl', 'RC-DEMO-000024',
+    'Circuits au départ de Chefchaouen vers les dunes de Merzouga : bivouac, dromadaires et quad.', 'MA', 'Chefchaouen', '', NULL, 'pro24@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='desert_tours';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 25, 'eeeeeeee-0025-4eee-8eee-eeeeeeeeeeee', 25, bt.id, 'Hammam Dar Zitoun', 'Hammam Dar Zitoun', 'sarl', 'RC-DEMO-000025',
+    'Hammam traditionnel près de la médina de Marrakech : gommage, argan et ghassoul.', 'MA', 'Marrakech', '', NULL, 'pro25@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='hammam_spa';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 26, 'eeeeeeee-0026-4eee-8eee-eeeeeeeeeeee', 26, bt.id, 'Spa Bahia Casa', 'Spa Bahia Casa', 'sarl', 'RC-DEMO-000026',
+    'Spa et hammam à Casablanca, rituels marocains et massages.', 'MA', 'Casablanca', '', NULL, 'pro26@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='hammam_spa';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 27, 'eeeeeeee-0027-4eee-8eee-eeeeeeeeeeee', 27, bt.id, 'Studio Majorelle Photo', 'Studio Majorelle Photo', 'sarl', 'RC-DEMO-000027',
+    'Studio photo à Marrakech : portraits, couples et photos de famille.', 'MA', 'Marrakech', '', NULL, 'pro27@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='photo_studio';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 28, 'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee', 28, bt.id, 'Dar Caftan Fès', 'Dar Caftan Fès', 'sarl', 'RC-DEMO-000028',
+    'Caftans, takchitas et tenues de fête à louer à Fès.', 'MA', 'Fès', '', NULL, 'pro28@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='outfit_rental';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 29, 'eeeeeeee-0029-4eee-8eee-eeeeeeeeeeee', 29, bt.id, 'Dar Mima Cuisine', 'Dar Mima Cuisine', 'sarl', 'RC-DEMO-000029',
+    'Cuisine marocaine faite maison à Marrakech, en livraison ou à emporter.', 'MA', 'Marrakech', '', NULL, 'pro29@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='moroccan_kitchen';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 30, 'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee', 30, bt.id, 'Pâtisserie Les Gazelles', 'Pâtisserie Les Gazelles', 'sarl', 'RC-DEMO-000030',
+    'Pâtisseries marocaines sur commande à Casablanca : fêtes, mariages et Ramadan.', 'MA', 'Casablanca', '', NULL, 'pro30@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='pastry_orders';
+
+-- Excursions de Chefchaouen : mêmes activités que Sahara Nomad Tours (11), départ de Chefchaouen.
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, created_at)
+SELECT UUID(), 24, e.title, e.kind, e.description, e.duration_minutes, 'Place Outa el Hammam, Chefchaouen (transfert inclus)', e.includes, e.languages, e.price_per_person + 150, e.currency, e.max_group, e.is_active, UTC_TIMESTAMP()
+FROM experiences e WHERE e.business_id=11 AND NOT EXISTS (SELECT 1 FROM experiences x WHERE x.business_id=24);
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at)
+SELECT UUID(), e.id, 24, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), IF(e.duration_minutes >= 600, '08:00:00', '16:00:00')), e.max_group, 'open', UTC_TIMESTAMP()
+FROM experiences e JOIN (SELECT 3 AS n UNION SELECT 6 UNION SELECT 9) d
+WHERE e.business_id=24 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.business_id=24);
+
+-- Prestations de l'entreprise 25 : reprises de l'entreprise 12.
+INSERT IGNORE INTO appointment_settings (business_id, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, updated_at)
+SELECT 25, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, UTC_TIMESTAMP() FROM appointment_settings WHERE business_id=12;
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 25, s.name, s.description, s.duration_minutes, s.price, s.currency, s.needs_address, s.is_active, UTC_TIMESTAMP()
+FROM appointment_services s WHERE s.business_id=12 AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=25);
+-- Prestations de l'entreprise 26 : reprises de l'entreprise 12.
+INSERT IGNORE INTO appointment_settings (business_id, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, updated_at)
+SELECT 26, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, UTC_TIMESTAMP() FROM appointment_settings WHERE business_id=12;
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 26, s.name, s.description, s.duration_minutes, s.price, s.currency, s.needs_address, s.is_active, UTC_TIMESTAMP()
+FROM appointment_services s WHERE s.business_id=12 AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=26);
+-- Prestations de l'entreprise 27 : reprises de l'entreprise 13.
+INSERT IGNORE INTO appointment_settings (business_id, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, updated_at)
+SELECT 27, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, UTC_TIMESTAMP() FROM appointment_settings WHERE business_id=13;
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 27, s.name, s.description, s.duration_minutes, s.price, s.currency, s.needs_address, s.is_active, UTC_TIMESTAMP()
+FROM appointment_services s WHERE s.business_id=13 AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=27);
+-- Caftans de Fès : mêmes tenues que Dar Caftan Lalla Salma (8).
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
+SELECT UUID(), 28, ri.name, ri.kind, ri.description, ri.size, ri.color, ri.stock, ri.daily_price, ri.deposit, ri.currency, ri.min_days, ri.needs_license, ri.is_active, UTC_TIMESTAMP()
+FROM rental_items ri WHERE ri.business_id=8 AND NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id=28);
+-- Plats de l'entreprise 29 : repris de l'entreprise 6.
+INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at)
+SELECT 29, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, 'Marrakech médina, Guéliz', UTC_TIMESTAMP() FROM food_kitchen_settings WHERE business_id=6;
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT UUID(), 29, d.name, d.description, d.category, d.region, d.price, d.serves, d.min_notice_hours, d.is_vegetarian, d.spice_level, d.is_available, d.sort_order, UTC_TIMESTAMP(), d.ingredients, d.allergens, d.health_flags
+FROM food_dishes d WHERE d.business_id=6 AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id=29);
+-- Plats de l'entreprise 30 : repris de l'entreprise 16.
+INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at)
+SELECT 30, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, 'Casablanca', UTC_TIMESTAMP() FROM food_kitchen_settings WHERE business_id=16;
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT UUID(), 30, d.name, d.description, d.category, d.region, d.price, d.serves, d.min_notice_hours, d.is_vegetarian, d.spice_level, d.is_available, d.sort_order, UTC_TIMESTAMP(), d.ingredients, d.allergens, d.health_flags
+FROM food_dishes d WHERE d.business_id=16 AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id=30);
