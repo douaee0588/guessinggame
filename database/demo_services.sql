@@ -288,3 +288,7 @@ INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand
 -- pour qu'elles restent à venir.
 UPDATE experience_sessions SET starts_at = starts_at + INTERVAL GREATEST(0, DATEDIFF(UTC_DATE(), '2026-12-19')) DAY
 WHERE business_id IN (10, 11) AND status = 'open' AND starts_at < UTC_TIMESTAMP();
+
+-- Véhicules complétés avec leur modèle et leur teinte (vraie photo correspondante).
+UPDATE car_rental_vehicles SET catalog_key = 'dacia-logan', body_style = 'sedan', color_name = 'Gris Comète', color_hex = '#6f7375'
+WHERE public_id = 'd5fd5f19-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;
