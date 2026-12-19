@@ -334,11 +334,11 @@ const MODULE_NAV_PHOTOS = [
     'Studio photo' => 'assets/studio/photos/plateau-blanc.webp',
     'Chauffeur privé' => 'assets/driver/photos/berline-van.webp',
     'Mes locations' => 'assets/cars/photos/dacia-logan--gris-comete.webp',
-    'Mes repas' => 'assets/food/photos/tajine-kefta.webp',
-    'Mes chefs' => 'assets/chef/photos/diner.webp',
-    'Mes articles loués' => 'assets/outfits/photos/caftan-bordeaux.webp',
+    'Mes repas' => 'assets/food/photos/mes-repas.webp',
+    'Mes chefs' => 'assets/chef/photos/mes-chefs.webp',
+    'Mes articles loués' => 'assets/outfits/photos/mes-articles.webp',
     'Mes activités' => 'assets/experiences/photos/desert-dromadaires.webp',
-    'Mes rendez-vous' => 'assets/spa/photos/massage.webp',
+    'Mes rendez-vous' => 'assets/spa/photos/mes-rendez-vous.webp',
 ];
 
 function module_nav_icon_for(array $groups, string $current): ?string
