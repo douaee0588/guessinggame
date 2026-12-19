@@ -965,3 +965,17 @@ SELECT UUID(), e.id, 44, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.sta
 FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
 WHERE e.business_id = 44 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
 DROP TEMPORARY TABLE demo_new_tours;
+-- Hammam Dar Zitoun (Marrakech) : hammam de riad, avec ses propres soins.
+-- Les copies des soins de Fès d'une ancienne version sont retirées (sauf si un rendez-vous les utilise).
+UPDATE businesses SET description='Hammam dans un riad de la médina de Marrakech : patio et bassin, salle en zellige, argan et henné.' WHERE id=25;
+DELETE s FROM appointment_services s WHERE s.business_id=25
+  AND s.name IN ('Hammam et gommage au savon noir','Massage à l''argan','Rituel de la mariée','Enveloppement au ghassoul','Soin éclat au nila')
+  AND NOT EXISTS (SELECT 1 FROM appointments a WHERE a.service_id=s.id);
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 25, a.name, a.description, a.duration, a.price, 'MAD', 0, 1, UTC_TIMESTAMP() FROM (
+  SELECT 'Hammam de riad et gommage au savon noir' AS name, 'Vapeur dans la salle en zellige, savon noir puis gommage au gant kessa.' AS description, 60 AS duration, 280.00 AS price
+  UNION ALL SELECT 'Massage à l''huile d''argan', 'Une heure de massage à l''huile d''argan chaude, à la lumière des bougies.', 60, 420.00
+  UNION ALL SELECT 'Rituel de la mariée au henné', 'Hammam, gommage, henné dessiné à la main et thé pour la mariée et ses proches.', 240, 1800.00
+  UNION ALL SELECT 'Journée au riad', 'Bassin du patio, hammam, déjeuner léger et repos à l''ombre des orangers.', 300, 750.00
+  UNION ALL SELECT 'Hammam et thé au salon', 'Hammam traditionnel, puis thé à la menthe et gâteaux marocains au salon.', 90, 320.00
+) a WHERE NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=25 AND x.name=a.name);

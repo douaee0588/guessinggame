@@ -90,10 +90,43 @@ const APPT_PLACE_PHOTOS = [
     ],
 ];
 
-/** Réglages des photos d'un type d'établissement, ou null. */
-function appt_photo_set(string $typeKey): ?array
+/**
+ * Établissements qui ont leurs propres photos (public_id => réglages, comme ci-dessus).
+ * Ils ne prennent pas les photos de leur type.
+ */
+const APPT_BUSINESS_PHOTOS = [
+    'eeeeeeee-0025-4eee-8eee-eeeeeeeeeeee' => [ // Hammam Dar Zitoun, Marrakech : hammam de riad
+        'dir' => 'assets/spa/photos/',
+        'place' => 'mk-patio-bassin',
+        'services' => [
+            ['mk-henne', '/mariee|henne/'],
+            ['mk-massage-argan', '/massage|argan/'],
+            ['mk-salon-the', '/the |salon|patisserie/'],
+            ['mk-patio-fontaine', '/patio|bassin|journee/'],
+            ['mk-savon-noir', '/savon noir|gommage/'],
+            ['mk-hammam-zellige', '/hammam/'],
+        ],
+        'galleries' => [
+            'Le riad' => [
+                ['mk-patio-bassin', 'Le patio et son bassin', 'Zellige vert, palmiers et plantes : on se baigne au calme avant le hammam.'],
+                ['mk-patio-fontaine', 'La fontaine', 'Un petit bassin bleu sous la fontaine en zellige.'],
+                ['mk-patio-soir', 'Le patio le soir', 'Lanternes allumées, fauteuils et orangers.'],
+                ['mk-hammam-zellige', 'La salle du hammam', 'Zellige rouge, voûte et seaux en cuivre.'],
+            ],
+            'Le rituel' => [
+                ['mk-savon-noir', 'Le savon noir', 'Appliqué dans la vapeur, avant le gommage au gant kessa.'],
+                ['mk-massage-argan', 'Le massage à l’argan', 'Huile d’argan chaude, à la lumière des bougies.'],
+                ['mk-henne', 'Le henné de la mariée', 'Motifs fins dessinés à la main, pour la mariée et ses invitées.'],
+                ['mk-salon-the', 'Le salon de thé', 'En peignoir, thé à la menthe et gâteaux marocains après le hammam.'],
+            ],
+        ],
+    ],
+];
+
+/** Réglages des photos : ceux de l'établissement s'il a les siens, sinon ceux de son type, ou null. */
+function appt_photo_set(string $typeKey, string $businessId = ''): ?array
 {
-    return APPT_PLACE_PHOTOS[$typeKey] ?? null;
+    return APPT_BUSINESS_PHOTOS[strtolower($businessId)] ?? APPT_PLACE_PHOTOS[$typeKey] ?? null;
 }
 
 /** Chemin depuis la racine d'une photo du type, si le fichier existe. */
@@ -104,16 +137,16 @@ function appt_photo_path(array $set, string $slug): ?string
 }
 
 /** Photo de la carte de l'établissement, ou null. */
-function appt_place_photo(string $typeKey): ?string
+function appt_place_photo(string $typeKey, string $businessId = ''): ?string
 {
-    $set = appt_photo_set($typeKey);
+    $set = appt_photo_set($typeKey, $businessId);
     return $set ? appt_photo_path($set, $set['place']) : null;
 }
 
 /** Photo d'une prestation d'après son nom, puis sa description, ou null. */
-function appt_service_photo(string $typeKey, array $service): ?string
+function appt_service_photo(string $typeKey, array $service, string $businessId = ''): ?string
 {
-    $set = appt_photo_set($typeKey);
+    $set = appt_photo_set($typeKey, $businessId);
     if (!$set) return null;
     $plain = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ',
         strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT', str_replace(['’', "'"], ' ', $s)))));
@@ -126,9 +159,9 @@ function appt_service_photo(string $typeKey, array $service): ?string
 }
 
 /** Les galeries du type (lieux, produits…), en HTML. */
-function appt_galleries(string $typeKey): string
+function appt_galleries(string $typeKey, string $businessId = ''): string
 {
-    $set = appt_photo_set($typeKey);
+    $set = appt_photo_set($typeKey, $businessId);
     if (!$set) return '';
     $html = '';
     foreach ($set['galleries'] as $title => $rows) {
