@@ -51,6 +51,38 @@ function synkra_is_production(): bool
     return strtolower(synkra_env('APP_ENV', 'production')) === 'production';
 }
 
+/**
+ * En local seulement (APP_ENV différent de production, visite depuis cet ordinateur) :
+ * explique en français pourquoi la base ne répond pas, et quoi faire. Ailleurs : chaîne vide.
+ */
+function synkra_dev_db_hint(Throwable $e): string
+{
+    if (synkra_is_production()) return '';
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    if (PHP_SAPI !== 'cli' && !in_array($ip, ['127.0.0.1', '::1'], true)) return '';
+    $message = $e->getMessage();
+    $name = synkra_env('DB_NAME', 'plateforme_saas_v2');
+    if (str_contains($message, 'could not find driver')) {
+        return 'Cause (visible en local seulement) : PHP n’a pas l’extension MySQL. Dans C:\xampp\php\php.ini, retirez le « ; » devant extension=pdo_mysql, puis redémarrez Apache.';
+    }
+    if (preg_match('/\[1049\]|Unknown database/i', $message)) {
+        return "Cause (visible en local seulement) : la base « {$name} » n’existe pas. Créez-la dans phpMyAdmin avec ce nom exact, ou corrigez la ligne DB_NAME= du fichier .env.";
+    }
+    if (preg_match('/\[1045\]|Access denied/i', $message)) {
+        return 'Cause (visible en local seulement) : MySQL refuse l’utilisateur ou le mot de passe. Vérifiez DB_USER= et DB_PASSWORD= dans le fichier .env (sur XAMPP : root et mot de passe vide).';
+    }
+    if (preg_match('/\[2002\]|\[2006\]|refused|actively refused|No such file|gone away/i', $message)) {
+        return 'Cause (visible en local seulement) : MySQL ne répond pas. Démarrez MySQL dans XAMPP, puis vérifiez DB_HOST=127.0.0.1 et DB_PORT=3306 dans le fichier .env (le port est affiché à côté de MySQL dans XAMPP).';
+    }
+    if (preg_match("/Table '[^']*?\\.?([a-z0-9_]+)' doesn't exist/i", $message, $m)) {
+        return "Cause (visible en local seulement) : la table « {$m[1]} » manque dans la base « {$name} ». Importez database/install.sql dans cette base, puis services_extension.sql, demo_data.sql et demo_services.sql.";
+    }
+    if (preg_match("/Unknown column '([^']+)'/i", $message, $m)) {
+        return "Cause (visible en local seulement) : la colonne « {$m[1]} » manque : la base « {$name} » vient d’une ancienne version. Supprimez-la, recréez-la vide, puis réimportez les fichiers SQL dans l’ordre.";
+    }
+    return 'Détail (visible en local seulement) : ' . mb_substr($message, 0, 300);
+}
+
 /** Adresse publique du site (APP_URL), sans barre finale ; sinon déduite de la requête. */
 function synkra_app_url(string $path = ''): string
 {

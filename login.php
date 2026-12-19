@@ -176,6 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 error_log('SYNKRA account access error: ' . $e->getMessage());
                 $errors[] = 'Account access is temporarily unavailable. Check the database connection and try again.';
+                if (($hint = synkra_dev_db_hint($e)) !== '') $errors[] = $hint;
             }
         }
     }
@@ -197,7 +198,7 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
     <meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>" /><title><?= $mode === 'signup' ? 'Create account' : 'Sign in' ?> | SYNKRA</title>
     <link rel="stylesheet" href="css/style.css?v=logo2" />
     <?php if ($platformTheme): ?>
-      <link rel="stylesheet" href="css/platform-auth.css?v=blanc1" />
+      <link rel="stylesheet" href="css/platform-auth.css?v=net2" />
       <script src="assets/platform/vendor/gsap.min.js?v=52116"></script>
     <?php else: ?>
       <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -257,7 +258,7 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
     </main>
     <?php if ($platformTheme): ?>
     <footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="platform.php"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a></footer>
-    <script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/script.js?v=2"></script><script src="js/platform-auth.js?v=52116"></script>
+    <script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/script.js?v=2"></script><script src="js/platform-auth.js?v=net2"></script>
     <?php else: ?>
     <footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="index.php">Find a space <span>↗</span></a></footer>
     <script src="js/script.js"></script>
