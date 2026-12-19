@@ -200,6 +200,30 @@ const APPT_BUSINESS_PHOTOS = [
             ],
         ],
     ],
+    'eeeeeeee-0027-4eee-8eee-eeeeeeeeeeee' => [ // Studio Majorelle Photo, Marrakech : couples et mariages
+        'dir' => 'assets/studio/photos/',
+        'place' => 'mj-mariage',
+        'services' => [
+            ['mj-album', '/album/'],
+            ['mj-fiancailles', '/fiancailles|bague/'],
+            ['mj-mariee-caftan', '/mariee|caftan|takchita/'],
+            ['mj-mariage', '/mariage/'],
+            ['mj-couple-riad', '/riad|jardin/'],
+            ['mj-couple-studio', '/couple|studio/'],
+        ],
+        'galleries' => [
+            'Couples et mariages' => [
+                ['mj-mariage', 'Le mariage', 'Les mariés en tenue marocaine, la famille et la décoration de la fête.'],
+                ['mj-mariee-caftan', 'La mariée en caftan', 'Portrait au studio, bijoux et ceinture dorée.'],
+                ['mj-couple-riad', 'Le couple dans un riad', 'Une séance au jardin, entre grenadiers et portes sculptées.'],
+                ['mj-couple-studio', 'Le couple au studio', 'Un portrait tendre, en noir et blanc ou en couleur.'],
+            ],
+            'Les souvenirs' => [
+                ['mj-fiancailles', 'Les fiançailles', 'Les bagues, les mains : les petits détails du grand jour.'],
+                ['mj-album', 'L’album de mariage', 'Vos plus belles photos dans un livre imprimé, à garder toute la vie.'],
+            ],
+        ],
+    ],
 ];
 
 /** Réglages des photos : ceux de l'établissement s'il a les siens, sinon ceux de son type, ou null. */

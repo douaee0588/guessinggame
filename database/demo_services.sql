@@ -1035,3 +1035,18 @@ SELECT UUID(), 23, a.name, a.description, a.duration, a.price, 'MAD', a.addr, 1,
   UNION ALL SELECT 'Photo de diplômé', 'Avec toge et chapeau, au studio ou dans un jardin. 8 photos retouchées.', 45, 300.00, 0
   UNION ALL SELECT 'Photo d''identité et passeport', 'Aux normes de la carte nationale, du passeport et des visas. Planche de 8 photos.', 10, 60.00, 0
 ) a WHERE NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=23 AND x.name=a.name);
+-- Studio Majorelle Photo (Marrakech) : couples et mariages, avec ses propres séances.
+-- Les copies des séances de Casablanca d'une ancienne version sont retirées (sauf si un rendez-vous les utilise).
+UPDATE businesses SET description='Studio photo à Marrakech pour les couples : mariages marocains, fiançailles, séances en riad et albums.' WHERE id=27;
+DELETE s FROM appointment_services s WHERE s.business_id=27
+  AND s.name IN ('Séance photo famille','Séance enfants','Portrait professionnel','Portrait studio','Séance en tenue traditionnelle','Séance nouveau-né','Enregistrement podcast ou voix off','Album photo imprimé')
+  AND NOT EXISTS (SELECT 1 FROM appointments a WHERE a.service_id=s.id);
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 27, a.name, a.description, a.duration, a.price, 'MAD', a.addr, 1, UTC_TIMESTAMP() FROM (
+  SELECT 'Reportage de mariage' AS name, 'Le photographe suit la fête : la mariée, les tenues, la famille et la soirée. 300 photos retouchées.' AS description, 480 AS duration, 6000.00 AS price, 1 AS addr
+  UNION ALL SELECT 'Séance de la mariée en caftan', 'Portrait au studio en caftan ou takchita, avec bijoux. 10 photos retouchées.', 60, 500.00, 0
+  UNION ALL SELECT 'Séance de fiançailles', 'Le couple, les bagues et les mains, au studio ou dehors. 15 photos retouchées.', 60, 450.00, 0
+  UNION ALL SELECT 'Séance couple dans un riad', 'Une heure et demie dans le jardin d''un riad de la médina. 20 photos retouchées.', 90, 900.00, 0
+  UNION ALL SELECT 'Portrait de couple au studio', 'En noir et blanc ou en couleur, sur fond sombre. 8 photos retouchées.', 45, 350.00, 0
+  UNION ALL SELECT 'Album de mariage', 'Choix des photos avec vous et album imprimé de 40 pages, couverture en tissu.', 60, 1200.00, 0
+) a WHERE NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=27 AND x.name=a.name);
