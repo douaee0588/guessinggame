@@ -52,6 +52,12 @@ function business_site_hero_assets(): array
         ['key' => 'rabat-poste-fenetre', 'label' => 'Window desk', 'path' => 'assets/images/rabat-poste-fenetre.webp'],
         ['key' => 'rabat-poste-vue', 'label' => 'Desk with a city view', 'path' => 'assets/images/rabat-poste-vue.webp'],
         ['key' => 'rabat-poste-verdure', 'label' => 'Quiet green desk', 'path' => 'assets/images/rabat-poste-verdure.webp'],
+        ['key' => 'marrakech-patio-riad', 'label' => 'Riad patio', 'path' => 'assets/images/marrakech-patio-riad.webp'],
+        ['key' => 'marrakech-salon-lanternes', 'label' => 'Lantern lounge', 'path' => 'assets/images/marrakech-salon-lanternes.webp'],
+        ['key' => 'marrakech-poste-terrasse', 'label' => 'Terrace desk', 'path' => 'assets/images/marrakech-poste-terrasse.webp'],
+        ['key' => 'marrakech-table-terrasse', 'label' => 'Terrace table', 'path' => 'assets/images/marrakech-table-terrasse.webp'],
+        ['key' => 'marrakech-bureau-prive', 'label' => 'Bright private office', 'path' => 'assets/images/marrakech-bureau-prive.webp'],
+        ['key' => 'marrakech-coin-cafe', 'label' => 'Coffee corner', 'path' => 'assets/images/marrakech-coin-cafe.webp'],
     ];
 }
 

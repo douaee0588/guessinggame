@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 51 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 52 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -1267,3 +1267,49 @@ SELECT r.* FROM (
       'Une table en bois face au jardin, au calme, avec un café offert.',
       'assets/images/rabat-poste-verdure.webp', 'Rabat', 'MA', '7 Avenue de France, Agdal', 1, 80.00, 'day', 'MAD', 'active'
 ) r WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 2);
+-- ---------------------------------------------------------------------
+-- Salles et coworking : Dar Zellige Coworking, Marrakech (coworking dans un riad).
+-- Compte pro52@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (52, '00000052-0000-4000-8000-000000000052', 'Salma', 'Benjelloun', 'pro52@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (52, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (52, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 52, 'eeeeeeee-0052-4eee-8eee-eeeeeeeeeeee', 52, bt.id, 'Dar Zellige Coworking', 'Dar Zellige Coworking', 'sarl', 'RC-DEMO-000052',
+    'Coworking dans un riad de la médina de Marrakech : patio, terrasses, salon marocain et bureaux privés au calme.', 'MA', 'Marrakech', 'Derb Dabachi, Médina', NULL, 'pro52@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='coworking';
+INSERT IGNORE INTO business_hours (business_id, weekday, is_closed, opens_at, closes_at)
+SELECT 52, d.n, d.closed, IF(d.closed, NULL, '08:30:00'), IF(d.closed, NULL, IF(d.n = 6, '15:00:00', '19:30:00'))
+FROM (SELECT 1 AS n, 0 AS closed UNION SELECT 2, 0 UNION SELECT 3, 0 UNION SELECT 4, 0 UNION SELECT 5, 0 UNION SELECT 6, 0 UNION SELECT 7, 1) d
+WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 52);
+INSERT IGNORE INTO resources (public_id, business_id, slug, resource_type, name, description, cover_image_path, city, country_code,
+    address_line_1, capacity, price, pricing_unit, currency, status)
+SELECT r.* FROM (
+  SELECT 'c0000000-0000-4000-8000-000000000016' AS public_id, 52 AS business_id, 'patio-du-riad' AS slug, 'coworking' AS resource_type, 'Le patio du riad' AS name,
+      'Une place à la grande table du patio, entre les orangers et le zellige. Wi-Fi rapide et thé à la menthe.' AS description,
+      'assets/images/marrakech-patio-riad.webp' AS cover_image_path, 'Marrakech' AS city, 'MA' AS country_code, 'Derb Dabachi, Médina' AS address_line_1, 1 AS capacity, 100.00 AS price, 'day' AS pricing_unit, 'MAD' AS currency, 'active' AS status
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000017', 52, 'salon-aux-lanternes', 'meeting', 'Le salon aux lanternes',
+      'Coussins, tapis et lanternes sur le toit : pour un atelier créatif ou une réunion détendue.',
+      'assets/images/marrakech-salon-lanternes.webp', 'Marrakech', 'MA', 'Derb Dabachi, Médina', 10, 200.00, 'hour', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000018', 52, 'poste-terrasse', 'desk', 'Poste sur la terrasse',
+      'Une table en bois au soleil, face aux arbres, pour travailler dehors.',
+      'assets/images/marrakech-poste-terrasse.webp', 'Marrakech', 'MA', 'Derb Dabachi, Médina', 1, 80.00, 'day', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000019', 52, 'table-terrasse', 'meeting', 'Table de réunion en terrasse',
+      'Six places autour d''une table en bois, sur la terrasse éclairée le soir.',
+      'assets/images/marrakech-table-terrasse.webp', 'Marrakech', 'MA', 'Derb Dabachi, Médina', 6, 150.00, 'hour', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000020', 52, 'bureau-prive', 'office', 'Bureau privé lumineux',
+      'Un bureau fermé et calme pour trois personnes, grandes fenêtres et plantes.',
+      'assets/images/marrakech-bureau-prive.webp', 'Marrakech', 'MA', 'Derb Dabachi, Médina', 3, 350.00, 'day', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000021', 52, 'pass-cafe', 'coworking', 'Pass journée avec café',
+      'Une place dans tout le riad, avec café à volonté au coin café.',
+      'assets/images/marrakech-coin-cafe.webp', 'Marrakech', 'MA', 'Derb Dabachi, Médina', 1, 120.00, 'day', 'MAD', 'active'
+) r WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 52);
+INSERT IGNORE INTO business_site_settings (business_id, settings_json)
+SELECT 52, '{"business_name":"Dar Zellige Coworking","tagline":"Travailler dans un riad","logo":"initial","hero":{"headline":"Un riad pour travailler au calme.","description":"Patio, terrasses et bureaux privés dans la médina de Marrakech. Réservez en quelques secondes.","cta":"Voir les espaces","image":"marrakech-patio-riad"},"palette":{"primary":"#8a3b2e","secondary":"#2f6f73","background":"#fbf6ef","text":"#2a211d","accent":"#d9a441"},"theme":"elegant","font_pair":"playfair-dm","layout":{"navigation":"centered","density":"comfortable","card_style":"image","footer":"dark","show_resources":true,"show_about":true,"show_contact":true}}'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 52);
+INSERT IGNORE INTO business_published_sites (business_id, published_settings_json, published_by_user_id)
+SELECT business_id, settings_json, 52 FROM business_site_settings WHERE business_id = 52;
