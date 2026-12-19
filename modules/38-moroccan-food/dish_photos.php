@@ -25,6 +25,10 @@ const FOOD_PHOTOS = [
     // Traiteur de mariage (Lila Traiteur, Marrakech)
     'traiteur-buffet' => 'Buffet de mariage', 'mechoui-mariage' => 'Méchoui de mariage', 'pastilla-royale' => 'Pastilla royale au poulet',
     'plateau-fruits-fete' => 'Plateau de fruits de fête', 'gateau-mariage' => 'Gâteau de mariage', 'service-the' => 'Service du thé à la marocaine',
+    // Street food de Marrakech (Dar Mima)
+    'mima-brochettes' => 'Brochettes grillées de Jemaa el-Fna', 'mima-harcha' => 'Harcha', 'mima-sfenj' => 'Sfenj',
+    'mima-babbouche' => 'Babbouche', 'mima-tanjia' => 'Tanjia de la place', 'mima-sandwich-kefta' => 'Sandwich kefta',
+    'mima-jus-orange' => 'Jus d\'orange de la place',
 ];
 
 /** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */
