@@ -29,6 +29,7 @@ const SERVICES_PHOTOS = [
     'Caftans et tenues' => ['assets/outfits/photos/takchita-emeraude.webp', 'cover'],
     'Hammam et spa' => ['assets/spa/photos/hammam.webp', 'cover'],
     'Studio photo' => ['assets/studio/photos/plateau-blanc.webp', 'cover'],
+    'Vélos et scooters' => ['assets/bikes/photos/velos-plage.webp', 'cover'],
 ];
 
 /** [catégorie, titre, description, icône, chemin depuis la racine, types d'entreprises (pour le compteur)] */

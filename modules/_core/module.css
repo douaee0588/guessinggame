@@ -902,3 +902,8 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-spa-gallery { margin: 1.4rem 0 0; }
 .module-spa-title { margin: 0 0 .7rem; font-size: 1.15rem; }
 @media (max-width: 560px) { .module-spa-photo { width: 72px; height: 72px; } }
+
+/* Vélos et scooters : photo produit entière */
+.module-favorite-art.module-bike-art { height: 220px; background: #fff; }
+.module-favorite-art.module-bike-art.is-contain img { padding: .4rem; }
+.module-outfit-photo.is-wide { aspect-ratio: 4 / 3; max-width: 420px; background: #fff; }
