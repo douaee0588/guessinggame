@@ -24,7 +24,7 @@ try {
 }
 $accountIsAdmin = auth_user_has_role('synkra_admin');
 $businessPublicId = $businessInput;
-$accountReturnUrl = $accountTheme === 'platform' ? 'platform.php#main' : 'index.php#spaces';
+$accountReturnUrl = $accountTheme === 'platform' ? 'platform.php#main' : 'modules/00-services/index.php';
 if ($rawBusinessInput !== '' && $businessInput === '') synkra_render_status_page(404, 'Business account unavailable', 'This business account view is not available.', [['label'=>'Return to SYNKRA','href'=>'platform.php']]);
 if ($businessInput !== '') {
     $businessContext = business_customer_lookup(auth_db(), $businessInput, false);

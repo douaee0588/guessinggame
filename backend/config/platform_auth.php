@@ -62,5 +62,5 @@ function platform_auth_destination(string $theme, string $next, string $business
         if ($theme === 'platform' && in_array($next, ['reservations', 'account'], true)) $target .= '?theme=platform';
         return $target;
     }
-    return $theme === 'platform' ? 'platform.php#main' : 'index.php#spaces';
+    return $theme === 'platform' ? 'platform.php#main' : 'modules/00-services/index.php';
 }

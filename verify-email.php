@@ -182,7 +182,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $tokenValid) {
     </div></section>
   </main>
   <?php if ($platformTheme): ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="platform.php"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a></footer><script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/script.js?v=2"></script><script src="js/platform-auth.js?v=net2"></script>
-  <?php else: ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="index.php#spaces">Find a space <span>↗</span></a></footer><?php endif; ?>
+  <?php else: ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="modules/00-services/index.php">Tous les services <span>↗</span></a></footer><?php endif; ?>
   <script src="js/auth-brand.js?v=1" defer></script>
   <script src="js/loading.js?v=1" defer></script>
 </body>
