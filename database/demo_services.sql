@@ -546,8 +546,8 @@ DROP TEMPORARY TABLE demo_new_menus;
 
 -- ---------------------------------------------------------------------
 -- Dar Mima Cuisine (Marrakech) et Pâtisserie Les Gazelles (Casablanca), en plus des autres.
--- Comptes pro33 et pro34@synkra.test. Leur carte reprend pour l'instant celle de Dar Lalla Fatima (6)
--- et de la Pâtisserie Bab Sebta (16).
+-- Comptes pro33 et pro34@synkra.test. Dar Mima a sa propre carte (street food) ; Les Gazelles reprend
+-- pour l'instant celle de la Pâtisserie Bab Sebta (16).
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
   (33, '00000033-0000-4000-8000-000000000033', 'Mina', 'Chraibi', 'pro33@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
@@ -558,7 +558,7 @@ INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, d
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
 SELECT 33, 'eeeeeeee-0033-4eee-8eee-eeeeeeeeeeee', 33, bt.id, 'Dar Mima Cuisine', 'Dar Mima Cuisine', 'sarl', 'RC-DEMO-000033',
-    'Cuisine marocaine faite maison à Marrakech, en livraison ou à emporter.', 'MA', 'Marrakech', '', NULL, 'pro33@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'Street food de Marrakech : les plats de la place Jemaa el-Fna, livrés chez vous.', 'MA', 'Marrakech', '', NULL, 'pro33@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='moroccan_kitchen';
 INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
@@ -570,9 +570,21 @@ SELECT 34, 'eeeeeeee-0034-4eee-8eee-eeeeeeeeeeee', 34, bt.id, 'Pâtisserie Les G
 FROM business_types bt WHERE bt.type_key='pastry_orders';
 INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at)
 SELECT 33, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, 'Marrakech médina, Guéliz', UTC_TIMESTAMP() FROM food_kitchen_settings WHERE business_id=6;
-INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
-SELECT UUID(), 33, d.name, d.description, d.category, d.region, d.price, d.serves, d.min_notice_hours, d.is_vegetarian, d.spice_level, d.is_available, d.sort_order, UTC_TIMESTAMP(), d.ingredients, d.allergens, d.health_flags
-FROM food_dishes d WHERE d.business_id=6 AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id=33);
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at) VALUES
+  (UUID(), 33, 'Brochettes grillées de Jemaa el-Fna', 'Brochettes de bœuf et de kefta au charbon, oignons et cumin.', 'grill', 'Marrakech', 60.00, 1, 0, 0, 0, 1, 10, UTC_TIMESTAMP()),
+  (UUID(), 33, 'Maakouda', 'Beignets de pommes de terre au persil et au cumin.', 'starter', 'Marrakech', 25.00, 1, 0, 0, 0, 1, 20, UTC_TIMESTAMP()),
+  (UUID(), 33, 'Harcha', 'Galette de semoule dorée à la poêle, beurre et miel.', 'bread', 'Marrakech', 15.00, 1, 0, 0, 0, 1, 30, UTC_TIMESTAMP()),
+  (UUID(), 33, 'Msemen farci', 'Msemen plié, farci à la viande hachée et aux oignons.', 'bread', 'Marrakech', 30.00, 1, 0, 0, 0, 1, 40, UTC_TIMESTAMP()),
+  (UUID(), 33, 'Babbouche', 'Escargots dans un bouillon aux quatorze épices.', 'soup', 'Marrakech', 20.00, 1, 0, 0, 0, 1, 50, UTC_TIMESTAMP()),
+  (UUID(), 33, 'Tanjia de la place', 'Bœuf cuit toute la nuit dans la jarre, au cumin et au citron confit.', 'grill', 'Marrakech', 140.00, 2, 0, 0, 0, 1, 60, UTC_TIMESTAMP()),
+  (UUID(), 33, 'Sandwich kefta', 'Pain rond, kefta grillée, tomates et sauce piquante.', 'starter', 'Marrakech', 35.00, 1, 0, 0, 0, 1, 70, UTC_TIMESTAMP()),
+  (UUID(), 33, 'Sfenj', 'Beignets marocains tout chauds, au sucre.', 'pastry', 'Marrakech', 15.00, 1, 0, 0, 0, 1, 80, UTC_TIMESTAMP()),
+  (UUID(), 33, 'Jus dorange de la place', 'Oranges pressées minute.', 'drink', 'Marrakech', 15.00, 1, 0, 0, 0, 1, 90, UTC_TIMESTAMP());
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at
+FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;
 INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at)
 SELECT 34, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, 'Casablanca', UTC_TIMESTAMP() FROM food_kitchen_settings WHERE business_id=16;
 INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
