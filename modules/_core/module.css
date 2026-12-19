@@ -904,3 +904,8 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 
 /* Cours et excursions : photo de l'activité, à sa taille */
 .module-exp-photo { display: block; width: 100%; max-width: 320px; aspect-ratio: 4 / 3; margin: 0 0 1rem; border-radius: 14px; object-fit: cover; }
+
+/* Menu client : petites photos à la place des symboles */
+.module-nav-photo { flex: none; width: 34px; height: 34px; border-radius: 10px; object-fit: cover; background: #f3f3f1; box-shadow: 0 0 0 1px rgba(19, 38, 59, .08); transition: transform .3s; }
+.module-nav a:hover .module-nav-photo { transform: scale(1.06); }
+.module-nav a.is-active .module-nav-photo { box-shadow: 0 0 0 2px var(--module-accent, #c4673f); }

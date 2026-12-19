@@ -68,7 +68,7 @@ function module_page_start(string $title, array $options = []): void
   <meta name="theme-color" content="#1a4268">
   <title><?= module_h($title) ?> · SYNKRA</title>
   <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/logo-3d-128.png')) ?>">
-  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=net8')) ?>">
+  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=net9')) ?>">
   <?php foreach ($options['styles'] ?? [] as $style): ?><link rel="stylesheet" href="<?= module_h(module_url($style)) ?>"><?php endforeach; ?>
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
   <script defer src="<?= module_h(module_url('modules/_core/module.js')) ?>"></script>
@@ -113,7 +113,8 @@ function module_page_start(string $title, array $options = []): void
         <ul>
           <?php foreach ($items as $item): $active = in_array($current, $item['match'], true); ?>
             <li><a href="<?= module_h($item['href']) ?>" <?= $active ? 'aria-current="page" class="is-active"' : '' ?>>
-              <?= module_icon($item['icon']) ?><span><?= module_h($item['label']) ?></span>
+              <?php $navPhoto = $area === 'client' ? (MODULE_NAV_PHOTOS[$item['label']] ?? null) : null; ?>
+            <?php if ($navPhoto): ?><img class="module-nav-photo" src="<?= module_h(module_url($navPhoto)) ?>" alt="" width="34" height="34"><?php else: ?><?= module_icon($item['icon']) ?><?php endif; ?><span><?= module_h($item['label']) ?></span>
               <?php if ($item['badge'] > 0): ?><span class="module-badge" aria-label="<?= (int)$item['badge'] ?> non lues"><?= (int)$item['badge'] ?></span><?php endif; ?>
             </a></li>
           <?php endforeach; ?>
@@ -310,6 +311,27 @@ function module_nav_groups(string $area, ?array $business): array
     }
     return array_filter(array_map(static fn(array $items): array => array_values(array_filter($items)), $groups));
 }
+
+/** Menu client : une vraie photo à la place du symbole, par libellé. */
+const MODULE_NAV_PHOTOS = [
+    'Salles et coworking' => 'assets/images/salle-reunion-lumineuse.jpg',
+    'Location de véhicules' => 'assets/cars/photos/ford-bronco--hot-pepper-red.webp',
+    'Cuisine marocaine' => 'assets/food/photos/couscous-7.webp',
+    'Chef à domicile' => 'assets/chef/photos/service.webp',
+    'Caftans et tenues' => 'assets/outfits/photos/takchita-emeraude.webp',
+    'Vélos et scooters' => 'assets/bikes/photos/velos-plage.webp',
+    'Cours de cuisine' => 'assets/experiences/photos/cuisine-preparation.webp',
+    'Excursions' => 'assets/experiences/photos/desert-camp-feu.webp',
+    'Hammam et spa' => 'assets/spa/photos/hammam.webp',
+    'Studio photo' => 'assets/studio/photos/plateau-blanc.webp',
+    'Chauffeur privé' => 'assets/driver/photos/berline-van.webp',
+    'Mes locations' => 'assets/cars/photos/dacia-logan--gris-comete.webp',
+    'Mes repas' => 'assets/food/photos/tajine-kefta.webp',
+    'Mes chefs' => 'assets/chef/photos/diner.webp',
+    'Mes articles loués' => 'assets/outfits/photos/caftan-bordeaux.webp',
+    'Mes activités' => 'assets/experiences/photos/desert-dromadaires.webp',
+    'Mes rendez-vous' => 'assets/spa/photos/massage.webp',
+];
 
 function module_nav_icon_for(array $groups, string $current): ?string
 {
