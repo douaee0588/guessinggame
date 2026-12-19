@@ -142,10 +142,24 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Babouches homme blanches surpiquées' => 'outfits/marrakech-babouches-blanches',
         'Babouches homme en daim kaki' => 'outfits/marrakech-babouches-daim',
     ],
+    // Palmeraie Vélo Marrakech.
+    'eeeeeeee-0041-4eee-8eee-eeeeeeeeeeee' => [
+        'Vélo de ville bleu canard' => 'bikes/marrakech-velo-bleu',
+        'Vélo de ville homme noir' => 'bikes/marrakech-velo-homme-noir',
+        'Vélo vintage à panier en osier' => 'bikes/marrakech-velo-vintage',
+        'Vélo rose à panier fleuri' => 'bikes/marrakech-velo-rose',
+        'Fat bike pour la palmeraie' => 'bikes/marrakech-fat-bike-rouge',
+        'Vélo électrique compact blanc' => 'bikes/marrakech-velo-electrique-blanc',
+        'Vélo électrique pliant jaune' => 'bikes/marrakech-velo-electrique-pliant',
+        'Scooter électrique rétro bleu ciel' => 'bikes/marrakech-scooter-bleu',
+        'Scooter électrique rétro vert et crème' => 'bikes/marrakech-scooter-vert',
+        'Casque enfant rose' => 'bikes/marrakech-casque-enfant-rose',
+    ],
 ];
 
 /** Photo de la carte des boutiques qui ont la leur (public_id => chemin). */
 const RENTAL_BUSINESS_SHOP_PHOTOS = [
+    'eeeeeeee-0041-4eee-8eee-eeeeeeeeeeee' => 'assets/bikes/photos/marrakech-boutique.webp',
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/fes-boutique.webp',
     'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/tetouan-boutique.webp',
     'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/alhoceima-boutique.webp',
@@ -174,7 +188,7 @@ const RENTAL_KIND_INFO = [
     'djellaba' => 'Djellabas à capuche et gandouras légères, pour les femmes et pour les hommes : l’Aïd, le vendredi, une visite à la famille.',
     'jabador' => 'Ensemble pour homme : une tunique brodée à l’encolure et son pantalon assorti.',
     'jewelry' => 'Couronne, ceinture, collier et boucles d’oreilles assortis à la tenue.',
-    'bike' => 'Vélo de ville avec panier : pour une balade au bord de la mer ou dans les jardins.',
+    'bike' => 'Vélo de ville avec panier : pour une balade en ville, dans les jardins ou au bord de la mer.',
     'ebike' => 'Assistance électrique jusqu’à 25 km/h : on monte les côtes sans effort. Batterie chargée au retrait.',
     'scooter' => 'Scooter électrique pour la ville : silencieux, facile à garer. Permis demandé.',
     'accessory' => 'Casque, antivol et siège enfant, à ajouter à votre location.',

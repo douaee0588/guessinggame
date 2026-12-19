@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 40 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 41 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -803,3 +803,33 @@ UPDATE businesses SET description = 'Voitures de ville et familiales, remises à
 UPDATE businesses SET city = 'Al Hoceima',
     description = 'Vélos de ville, vélos électriques et scooters pour la corniche, la plage de Quemado et la baie d’Al Hoceima.'
 WHERE id = 9 AND city = 'Marrakech';
+-- ---------------------------------------------------------------------
+-- Vélos et scooters : Palmeraie Vélo Marrakech (médina, jardins, palmeraie). Compte pro41@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (41, '00000041-0000-4000-8000-000000000041', 'Yassine', 'Lahlou', 'pro41@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (41, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (41, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 41, 'eeeeeeee-0041-4eee-8eee-eeeeeeeeeeee', 41, bt.id, 'Palmeraie Vélo Marrakech', 'Palmeraie Vélo Marrakech', 'sarl', 'RC-DEMO-000041',
+    'Vélos de ville, fat bikes et scooters électriques pour la médina, les jardins de la Ménara et la palmeraie.', 'MA', 'Marrakech', '', NULL, 'pro41@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='bike_scooter';
+CREATE TEMPORARY TABLE demo_new_items LIKE rental_items;
+INSERT INTO demo_new_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at) VALUES
+  (UUID(), 41, 'Vélo de ville bleu canard', 'bike', 'Cadre bas, panier à l’avant, porte-bagages et selle en cuir.', 'M', 'Bleu canard', 4, 80.00, 500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Vélo de ville homme noir', 'bike', 'Cadre haut, 7 vitesses, garde-boue et porte-bagages.', 'L', 'Noir', 4, 80.00, 500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Vélo vintage à panier en osier', 'bike', 'Cadre gris olive, grand panier en osier : pour les jardins de la Ménara.', 'M', 'Gris olive', 3, 90.00, 500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Vélo rose à panier fleuri', 'bike', 'Cadre rose, selle à ressorts, panier garni de roses pour les photos.', 'M', 'Rose', 2, 100.00, 500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Fat bike pour la palmeraie', 'bike', 'Pneus très larges pour les pistes de la palmeraie et de l’Agafay.', 'L', 'Rouge', 3, 150.00, 1000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Vélo électrique compact blanc', 'ebike', 'Petit vélo électrique à selle basse, facile pour la médina.', 'Unique', 'Blanc et gris', 3, 150.00, 1200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Vélo électrique pliant jaune', 'ebike', 'Se plie pour le coffre, pneus larges, batterie amovible.', 'Unique', 'Jaune', 2, 170.00, 1500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Scooter électrique rétro bleu ciel', 'scooter', 'Style vintage, selle en cuir marron, porte-bagages chromé.', NULL, 'Bleu ciel', 2, 250.00, 2500.00, 'MAD', 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Scooter électrique rétro vert et crème', 'scooter', 'Pare-brise, dosseret passager, plancher en damier.', NULL, 'Vert et crème', 2, 250.00, 2500.00, 'MAD', 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Casque enfant rose', 'accessory', 'Casque léger pour enfant, taille réglable.', 'S', 'Rose', 4, 15.00, 150.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP());
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
+SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.color, n.stock, n.daily_price, n.deposit, n.currency, n.min_days, n.needs_license, n.is_active, n.created_at
+FROM demo_new_items n WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_items;
