@@ -306,3 +306,61 @@ INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand
   (103,'c1a55100-0103-4000-8000-000000000103',5,'Vespa','150 (années 1960)',1962,'vespa-150-classic','scooter','Bleu gris','#5f8199','classic','manual','petrol',2,0,'A-1910',0,350.00,3000.00,'MAD',NULL,21,2,'Marrakech','available',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
   (104,'c1a55100-0104-4000-8000-000000000104',5,'Honda','CB750 Four',1970,'honda-cb750-four','motorcycle','Rouge','#a3121c','classic','manual','petrol',2,0,'A-1911',0,900.00,8000.00,'MAD',NULL,23,3,'Marrakech','available',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
   (105,'c1a55100-0105-4000-8000-000000000105',5,'BMW','R 75/5',1971,'bmw-r-75-5','motorcycle','Noir','#16171a','classic','manual','petrol',2,0,'A-1912',0,850.00,8000.00,'MAD',NULL,23,3,'Marrakech','available',UTC_TIMESTAMP(),UTC_TIMESTAMP());
+
+-- ---------------------------------------------------------------------
+-- Deuxièmes entreprises : vélos et scooters (Tétouan), cours de cuisine (Tanger),
+-- studio photo (Rabat). Comptes pro21 à pro23@synkra.test (mot de passe SynkraDemo2026).
+-- Les articles et prestations reprennent ceux des premières entreprises du même métier.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (21, '00000021-0000-4000-8000-000000000021', 'Yassine', 'El Idrissi', 'pro21@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (22, '00000022-0000-4000-8000-000000000022', 'Samira', 'Bennani', 'pro22@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (23, '00000023-0000-4000-8000-000000000023', 'Omar', 'Alaoui', 'pro23@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (21, 'business_owner'), (22, 'business_owner'), (23, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (21, 'enrolled'), (22, 'enrolled'), (23, 'enrolled');
+
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 21, 'eeeeeeee-0021-4eee-8eee-eeeeeeeeeeee', 21, bt.id, 'Tétouan Bike & Scoot', 'Tétouan Bike & Scoot', 'sarl', 'RC-DEMO-000021',
+    'Vélos et scooters pour la médina blanche, la corniche de Martil et la route de Chefchaouen.', 'MA', 'Tétouan', '', NULL, 'pro21@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='bike_scooter';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 22, 'eeeeeeee-0022-4eee-8eee-eeeeeeeeeeee', 22, bt.id, 'Dar Tanja — Cuisine du Nord', 'Dar Tanja — Cuisine du Nord', 'sarl', 'RC-DEMO-000022',
+    'Cours de cuisine dans une maison de la kasbah de Tanger : poissons, pastilla et pains du Nord.', 'MA', 'Tanger', '', NULL, 'pro22@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='cooking_class';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 23, 'eeeeeeee-0023-4eee-8eee-eeeeeeeeeeee', 23, bt.id, 'Studio Agdal Photo', 'Studio Agdal Photo', 'sarl', 'RC-DEMO-000023',
+    'Studio photo à Rabat : portraits, familles et photos professionnelles.', 'MA', 'Rabat', '', NULL, 'pro23@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='photo_studio';
+
+-- Vélos et scooters de Tétouan : mêmes modèles que Médina Bikes (entreprise 9).
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
+SELECT UUID(), 21, ri.name, ri.kind, ri.description, ri.size, ri.color, ri.stock, ri.daily_price, ri.deposit, ri.currency, ri.min_days, ri.needs_license, ri.is_active, UTC_TIMESTAMP()
+FROM rental_items ri WHERE ri.business_id=9 AND NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id=21);
+
+-- Cours de cuisine à Tanger : deux ateliers et leurs dates (à partir de demain).
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, created_at)
+SELECT UUID(), 22, 'Tajine de poisson et pastilla du Nord', 'cooking_class', 'Marché au poisson du Grand Socco, puis tajine de poisson et pastilla aux fruits de mer.', 240, 'Grand Socco, Tanger', 'Repas\nTablier\nRecettes', 'Français, Anglais, Espagnol', 520.00, 'MAD', 8, 1, UTC_TIMESTAMP()
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM experiences x WHERE x.business_id=22);
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, created_at)
+SELECT UUID(), 22, 'Pains, msemen et thé à la menthe', 'cooking_class', 'Pétrir le khobz, plier le msemen et servir le thé comme à la maison.', 150, 'Kasbah de Tanger', 'Dégustation\nRecettes', 'Français, Arabe', 320.00, 'MAD', 10, 1, UTC_TIMESTAMP()
+FROM DUAL WHERE (SELECT COUNT(*) FROM experiences x WHERE x.business_id=22) = 1;
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at)
+SELECT UUID(), e.id, 22, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), IF(e.duration_minutes > 200, '09:00:00', '15:00:00')), e.max_group, 'open', UTC_TIMESTAMP()
+FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7 UNION SELECT 10) d
+WHERE e.business_id=22 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.business_id=22);
+
+-- Studio photo de Rabat : mêmes séances que Studio Lumière Casa (entreprise 13).
+INSERT IGNORE INTO appointment_settings (business_id, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, updated_at)
+SELECT 23, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, UTC_TIMESTAMP() FROM appointment_settings WHERE business_id=13;
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 23, s.name, s.description, s.duration_minutes, s.price, s.currency, s.needs_address, s.is_active, UTC_TIMESTAMP()
+FROM appointment_services s WHERE s.business_id=13 AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=23);
