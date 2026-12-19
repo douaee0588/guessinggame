@@ -75,7 +75,7 @@ function synkra_dev_db_hint(Throwable $e): string
         return 'Cause (visible en local seulement) : MySQL ne répond pas. Démarrez MySQL dans XAMPP, puis vérifiez DB_HOST=127.0.0.1 et DB_PORT=3306 dans le fichier .env (le port est affiché à côté de MySQL dans XAMPP).';
     }
     if (preg_match("/Table '[^']*?\\.?([a-z0-9_]+)' doesn't exist/i", $message, $m)) {
-        return "Cause (visible en local seulement) : la table « {$m[1]} » manque dans la base « {$name} ». Importez database/install.sql dans cette base, puis services_extension.sql, demo_data.sql et demo_services.sql.";
+        return "Cause (visible en local seulement) : la table « {$m[1]} » manque dans la base « {$name} ». Solution simple sous XAMPP : double-cliquez sur le fichier installer-xampp.bat (dans le dossier syynkra), puis rechargez cette page.";
     }
     if (preg_match("/Unknown column '([^']+)'/i", $message, $m)) {
         return "Cause (visible en local seulement) : la colonne « {$m[1]} » manque : la base « {$name} » vient d’une ancienne version. Supprimez-la, recréez-la vide, puis réimportez les fichiers SQL dans l’ordre.";
