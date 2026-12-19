@@ -1021,3 +1021,17 @@ SELECT UUID(), 45, a.name, a.description, a.duration, a.price, 'MAD', 0, 1, UTC_
   UNION ALL SELECT 'Après-midi détente', 'Sauna, massage de 30 minutes à l''argan et thé sur la terrasse.', 150, 550.00
 ) a WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id=45)
   AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=45 AND x.name=a.name);
+-- Studio Agdal Photo (Rabat) : photos pro et entreprises, avec ses propres séances.
+-- Les copies des séances de Casablanca d'une ancienne version sont retirées (sauf si un rendez-vous les utilise).
+UPDATE businesses SET description='Studio photo à Rabat pour les pros : portraits CV et LinkedIn, photos d''équipe, diplômes et photos d''identité.' WHERE id=23;
+DELETE s FROM appointment_services s WHERE s.business_id=23
+  AND s.name IN ('Séance photo famille','Séance enfants','Portrait professionnel','Portrait studio','Séance en tenue traditionnelle','Séance nouveau-né','Enregistrement podcast ou voix off','Album photo imprimé')
+  AND NOT EXISTS (SELECT 1 FROM appointments a WHERE a.service_id=s.id);
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 23, a.name, a.description, a.duration, a.price, 'MAD', a.addr, 1, UTC_TIMESTAMP() FROM (
+  SELECT 'Portrait CV et LinkedIn' AS name, 'Sur fond gris ou blanc, en costume ou en tenue de travail. 3 photos retouchées.' AS description, 30 AS duration, 250.00 AS price, 0 AS addr
+  UNION ALL SELECT 'Portrait de dirigeant', 'Pour le site, la presse ou le rapport annuel. Plusieurs fonds et 5 photos retouchées.', 60, 600.00, 0
+  UNION ALL SELECT 'Photo d''équipe en entreprise', 'Nous venons dans vos locaux : photo de groupe et portrait de chaque personne.', 180, 2500.00, 1
+  UNION ALL SELECT 'Photo de diplômé', 'Avec toge et chapeau, au studio ou dans un jardin. 8 photos retouchées.', 45, 300.00, 0
+  UNION ALL SELECT 'Photo d''identité et passeport', 'Aux normes de la carte nationale, du passeport et des visas. Planche de 8 photos.', 10, 60.00, 0
+) a WHERE NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=23 AND x.name=a.name);

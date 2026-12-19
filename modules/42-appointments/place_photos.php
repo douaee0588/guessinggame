@@ -174,6 +174,32 @@ const APPT_BUSINESS_PHOTOS = [
             ],
         ],
     ],
+    'eeeeeeee-0023-4eee-8eee-eeeeeeeeeeee' => [ // Studio Agdal Photo, Rabat : photos pro et entreprises
+        'dir' => 'assets/studio/photos/',
+        'place' => 'rb-studio',
+        'services' => [
+            ['rb-diplomee', '/diplome|toge|remise/'],
+            ['rb-identite', '/identite|passeport|visa/'],
+            ['rb-equipe', '/equipe|groupe/'],
+            ['rb-portrait-femme', '/dirigeant|direction/'],
+            ['rb-portrait-homme', '/portrait|cv|linkedin/'],
+        ],
+        'galleries' => [
+            'Le studio' => [
+                ['rb-studio', 'Le plateau', 'Fonds gris, blanc ou bleu, et quatre lumières réglées pour vous.'],
+                ['rb-portrait-costume', 'Portrait sur fond clair', 'Bras croisés, regard droit : une photo sérieuse pour votre profil.'],
+                ['rb-portrait-femme', 'Portrait sur fond gris', 'Une lumière douce qui reste naturelle.'],
+            ],
+            'Vos photos' => [
+                ['rb-equipe', 'L’équipe au complet', 'Toute l’équipe réunie dans vos locaux.'],
+                ['rb-equipe-bureau', 'L’équipe dans le hall', 'Une photo pour votre site, votre brochure ou LinkedIn.'],
+                ['rb-diplomee', 'La remise des diplômes', 'Toge et chapeau, dans un jardin ou au studio.'],
+                ['rb-diplome', 'Le grand jour', 'Un souvenir pour vous et pour la famille.'],
+                ['rb-identite', 'Photos d’identité', 'Aux normes du passeport, de la carte nationale et des visas.'],
+                ['rb-identite-enfant', 'Pour les enfants aussi', 'Une planche de photos prête à découper.'],
+            ],
+        ],
+    ],
 ];
 
 /** Réglages des photos : ceux de l'établissement s'il a les siens, sinon ceux de son type, ou null. */
