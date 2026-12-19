@@ -34,6 +34,12 @@ const FOOD_PHOTOS = [
     'gazelles-mini-gateau' => 'Mini-gâteau personnalisé', 'gazelles-mignardises' => 'Plateau de mignardises',
     'gazelles-macarons' => 'Macarons', 'gazelles-boite-cadeau' => 'Boîte cadeau de macarons',
     'gazelles-plateau-fiancailles' => 'Plateau de fiançailles', 'mima-maakouda' => 'Maakouda', 'mima-msemen-farci' => 'Msemen farci',
+    // Dar Bahr : sucré et boissons
+    'bahr-salade-oranges' => 'Salade d\'oranges à la cannelle', 'bahr-pastilla-lait' => 'Pastilla au lait', 'bahr-glace' => 'Glaces maison',
+    'bahr-jus-orange' => 'Jus d\'orange pressé', 'bahr-jus-avocat' => 'Jus d\'avocat', 'bahr-limonade' => 'Limonade à la menthe',
+    // Traiteur Al Farah (Casablanca)
+    'farah-poulet-mhamer' => 'Poulet m\'hamer aux olives', 'farah-couscous-royal' => 'Couscous royal de fête', 'farah-tajine-veau' => 'Tajine de veau aux pruneaux et amandes',
+    'farah-briouates' => 'Plateau de briouates salées', 'farah-fruits-secs' => 'Plateau de fruits secs', 'farah-jus' => 'Jus de fruits pour la fête',
 ];
 
 /** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */
@@ -43,6 +49,7 @@ const FOOD_KITCHEN_COVERS = [
     'eeeeeeee-0031-4eee-8eee-eeeeeeeeeeee' => 'lila-traiteur-buffet-salle',
     'eeeeeeee-0033-4eee-8eee-eeeeeeeeeeee' => 'marrakech-dar-mima',
     'eeeeeeee-0034-4eee-8eee-eeeeeeeeeeee' => 'gazelles-vitrine',
+    'eeeeeeee-0015-4eee-8eee-eeeeeeeeeeee' => 'farah-table',
 ];
 
 /** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */

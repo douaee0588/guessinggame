@@ -600,3 +600,25 @@ INSERT INTO food_dishes (public_id, business_id, name, description, category, re
 SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at
 FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
 DROP TEMPORARY TABLE demo_new_dishes;
+
+-- ---------------------------------------------------------------------
+-- Dar Bahr (29) : son côté sucré et ses boissons. Traiteur Al Farah (15) : sa carte de fête.
+-- ---------------------------------------------------------------------
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at) VALUES
+  (UUID(), 29, 'Salade d''oranges à la cannelle', 'Oranges en rondelles, cannelle, fleur d''oranger et pistaches.', 'pastry', 'Agadir', 30.00, 1, 0, 1, 0, 1, 100, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Pastilla au lait', 'Feuilles croustillantes, crème au lait et pistaches.', 'pastry', 'Agadir', 45.00, 1, 0, 1, 0, 1, 101, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Glaces maison', 'Boules de glace vanille et fruits rouges, menthe fraîche.', 'pastry', 'Agadir', 35.00, 1, 0, 1, 0, 1, 102, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Jus d''orange pressé', 'Oranges pressées minute.', 'drink', 'Agadir', 20.00, 1, 0, 1, 0, 1, 103, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Jus d''avocat', 'Avocat, lait et une touche de miel.', 'drink', 'Agadir', 25.00, 1, 0, 1, 0, 1, 104, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Limonade à la menthe', 'Citron pressé, menthe fraîche et glace.', 'drink', 'Agadir', 20.00, 1, 0, 1, 0, 1, 105, UTC_TIMESTAMP()),
+  (UUID(), 15, 'Poulet m''hamer aux olives', 'Poulet rôti aux épices, olives vertes et citron confit.', 'tajine', 'Casablanca', 260.00, 4, 48, 0, 0, 1, 106, UTC_TIMESTAMP()),
+  (UUID(), 15, 'Couscous royal de fête', 'Couscous aux sept légumes, agneau, poulet et merguez.', 'couscous', 'Casablanca', 420.00, 6, 48, 0, 0, 1, 107, UTC_TIMESTAMP()),
+  (UUID(), 15, 'Tajine de veau aux pruneaux et amandes', 'Veau fondant, pruneaux caramélisés, amandes et sésame.', 'tajine', 'Casablanca', 380.00, 4, 48, 0, 0, 1, 108, UTC_TIMESTAMP()),
+  (UUID(), 15, 'Plateau de briouates salées', 'Cigares, briouates et feuilletés à la viande, au poulet et au fromage.', 'starter', 'Casablanca', 220.00, 10, 48, 0, 0, 1, 109, UTC_TIMESTAMP()),
+  (UUID(), 15, 'Plateau de fruits secs', 'Amandes, noix, pistaches, dattes et nougat, présentés pour la fête.', 'pastry', 'Casablanca', 350.00, 20, 48, 1, 0, 1, 110, UTC_TIMESTAMP()),
+  (UUID(), 15, 'Jus de fruits pour la fête', 'Jus frais : orange, fraise, mangue et kiwi, en bouteilles.', 'drink', 'Casablanca', 25.00, 1, 24, 1, 0, 1, 111, UTC_TIMESTAMP());
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at
+FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;

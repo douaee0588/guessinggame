@@ -22,7 +22,7 @@ require_once __DIR__ . '/dish_photos.php';
 const FOOD_CATEGORIES = [
     'soup' => 'Soupes', 'salad' => 'Salades marocaines', 'starter' => 'Entrées', 'tajine' => 'Tajines',
     'couscous' => 'Couscous et rfissa', 'grill' => 'Grillades, tanjia et méchoui', 'pastilla' => 'Pastillas',
-    'bread' => 'Msemen, baghrir et pains', 'pastry' => 'Pâtisseries', 'drink' => 'Boissons', 'platter' => 'Plateaux et réceptions',
+    'bread' => 'Msemen, baghrir et pains', 'pastry' => 'Pâtisseries et desserts', 'drink' => 'Boissons', 'platter' => 'Plateaux et réceptions',
 ];
 const FOOD_FULFILLMENT = [
     'delivery' => ['Livraison', 'truck'],
