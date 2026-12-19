@@ -34,7 +34,7 @@ if ($kitchenId === '') {
       <div class="module-favorites">
         <?php foreach ($kitchens as $i => $k): $open = (int)$k['is_open'] === 1; ?>
           <article class="module-favorite module-tone-<?= ($i + 1) % 4 ?><?= $open ? '' : ' is-off' ?>" data-reveal>
-            <?php $cover = food_kitchen_photo((string)$k['highlights']); ?>
+            <?php $cover = food_kitchen_photo((string)$k['highlights'], (string)$k['public_id']); ?>
             <div class="module-favorite-art<?= $cover ? ' has-photo' : '' ?>" aria-hidden="true"><?php if ($cover): ?><img src="<?= module_h(module_url($cover)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon('tajine') ?><?php endif; ?><span class="module-art-label"><?= (int)$k['dishes'] ?> plats</span></div>
             <div class="module-favorite-body">
               <div class="module-spread"><h2><?= module_h($k['display_name']) ?></h2><?= $open ? module_status('Ouvert', 'ok') : module_status('Fermé', 'off') ?></div>

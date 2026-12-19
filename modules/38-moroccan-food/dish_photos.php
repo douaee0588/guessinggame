@@ -15,6 +15,19 @@ const FOOD_PHOTOS = [
     'tajine-poulet-citron' => 'Tajine de poulet au citron confit', 'tajine-kefta' => 'Tajine de kefta aux œufs',
     'sellou' => 'Sellou', 'ghriba-amandes' => 'Ghriba aux amandes', 'mhencha' => 'M\'hencha',
     'taktouka' => 'Taktouka', 'fekkas' => 'Fekkas aux amandes et raisins', 'plateau-patisseries' => 'Plateau de pâtisseries marocaines', 'bissara' => 'Bissara', 'couscous-tfaya' => 'Couscous tfaya', 'mechoui' => 'Méchoui d\'épaule d\'agneau',
+    // Poissons d'Agadir (Dar Bahr)
+    'tajine-poisson' => 'Tajine de poisson au citron', 'marmite-mer' => 'Marmite de la mer', 'sardines-grillees' => 'Sardines grillées',
+    'pastilla-fruits-mer' => 'Pastilla aux fruits de mer', 'crevettes-pil-pil' => 'Crevettes pil-pil', 'calamars-frits' => 'Calamars frits',
+    'soupe-poisson' => 'Soupe de poisson', 'plateau-fruits-mer' => 'Plateau de fruits de mer',
+    // Pâtisserie fassie (Halwa Fassia)
+    'cornes-gazelle-fassies' => 'Cornes de gazelle fassies', 'briouates-fassies' => 'Briouates fassies au miel', 'makrout' => 'Makrout aux dattes',
+    'ghriba-sesame' => 'Ghriba au sésame', 'fekkas-fassi' => 'Fekkas fassi', 'mhencha-fassie' => 'M\'hencha fassie', 'plateau-mariage-fassi' => 'Plateau de mariage fassi',
+];
+
+/** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */
+const FOOD_KITCHEN_COVERS = [
+    'eeeeeeee-0029-4eee-8eee-eeeeeeeeeeee' => 'agadir-restaurant',
+    'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee' => 'fes-patisserie-vitrine',
 ];
 
 /** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */

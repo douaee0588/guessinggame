@@ -226,8 +226,10 @@ function food_kitchens(PDO $db, string $city = ''): array
 }
 
 /** Photo de couverture d'une cuisine : la photo du premier plat de sa carte qui en a une. */
-function food_kitchen_photo(string $highlights): ?string
+function food_kitchen_photo(string $highlights, ?string $businessId = null): ?string
 {
+    $cover = $businessId !== null ? (FOOD_KITCHEN_COVERS[$businessId] ?? null) : null;
+    if ($cover !== null && is_file(__DIR__ . '/../../assets/food/photos/' . $cover . '.webp')) return 'assets/food/photos/' . $cover . '.webp';
     foreach (explode('|', $highlights) as $name) if (($photo = food_dish_photo($name)) !== null) return $photo;
     return null;
 }

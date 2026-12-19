@@ -420,15 +420,15 @@ FROM business_types bt WHERE bt.type_key='outfit_rental';
 INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
-SELECT 29, 'eeeeeeee-0029-4eee-8eee-eeeeeeeeeeee', 29, bt.id, 'Dar Mima Cuisine', 'Dar Mima Cuisine', 'sarl', 'RC-DEMO-000029',
-    'Cuisine marocaine faite maison à Marrakech, en livraison ou à emporter.', 'MA', 'Marrakech', '', NULL, 'pro29@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+SELECT 29, 'eeeeeeee-0029-4eee-8eee-eeeeeeeeeeee', 29, bt.id, 'Dar Bahr — Poissons d''Agadir', 'Dar Bahr — Poissons d''Agadir', 'sarl', 'RC-DEMO-000029',
+    'Poissons et fruits de mer du port d''Agadir : tajines, grillades et pastilla de la mer.', 'MA', 'Agadir', '', NULL, 'pro29@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='moroccan_kitchen';
 INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
-SELECT 30, 'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee', 30, bt.id, 'Pâtisserie Les Gazelles', 'Pâtisserie Les Gazelles', 'sarl', 'RC-DEMO-000030',
-    'Pâtisseries marocaines sur commande à Casablanca : fêtes, mariages et Ramadan.', 'MA', 'Casablanca', '', NULL, 'pro30@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+SELECT 30, 'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee', 30, bt.id, 'Halwa Fassia', 'Halwa Fassia', 'sarl', 'RC-DEMO-000030',
+    'Pâtisserie fassie traditionnelle : cornes de gazelle, makrout, m''hencha et plateaux de mariage.', 'MA', 'Fès', '', NULL, 'pro30@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='pastry_orders';
 
@@ -467,15 +467,28 @@ FROM appointment_services s WHERE s.business_id=13 AND NOT EXISTS (SELECT 1 FROM
 INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
 SELECT UUID(), 28, ri.name, ri.kind, ri.description, ri.size, ri.color, ri.stock, ri.daily_price, ri.deposit, ri.currency, ri.min_days, ri.needs_license, ri.is_active, UTC_TIMESTAMP()
 FROM rental_items ri WHERE ri.business_id=8 AND NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id=28);
--- Plats de l'entreprise 29 : repris de l'entreprise 6.
-INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at)
-SELECT 29, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, 'Marrakech médina, Guéliz', UTC_TIMESTAMP() FROM food_kitchen_settings WHERE business_id=6;
-INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
-SELECT UUID(), 29, d.name, d.description, d.category, d.region, d.price, d.serves, d.min_notice_hours, d.is_vegetarian, d.spice_level, d.is_available, d.sort_order, UTC_TIMESTAMP(), d.ingredients, d.allergens, d.health_flags
-FROM food_dishes d WHERE d.business_id=6 AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id=29);
--- Plats de l'entreprise 30 : repris de l'entreprise 16.
-INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at)
-SELECT 30, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, 'Casablanca', UTC_TIMESTAMP() FROM food_kitchen_settings WHERE business_id=16;
-INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
-SELECT UUID(), 30, d.name, d.description, d.category, d.region, d.price, d.serves, d.min_notice_hours, d.is_vegetarian, d.spice_level, d.is_available, d.sort_order, UTC_TIMESTAMP(), d.ingredients, d.allergens, d.health_flags
-FROM food_dishes d WHERE d.business_id=16 AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id=30);
+-- Cartes de Dar Bahr (Agadir, poissons) et Halwa Fassia (Fès, pâtisserie) : plats propres, photos propres.
+INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at) VALUES
+  (29, 1, 1, 1, 1, 'MAD', 20.00, 300.00, 100.00, 40, 48, 10, 'Agadir, Taghazout', UTC_TIMESTAMP()),
+  (30, 1, 1, 1, 1, 'MAD', 25.00, 300.00, 100.00, 45, 48, 10, 'Fès', UTC_TIMESTAMP());
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at) VALUES
+  (UUID(), 29, 'Soupe de poisson', 'Bouillon de poissons de roche, moules et pain grillé.', 'soup', 'Agadir', 45.00, 1, 0, 0, 0, 1, 10, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Crevettes pil-pil', 'Crevettes sautées à l''ail, au piment et à la coriandre.', 'starter', 'Agadir', 80.00, 1, 0, 0, 0, 1, 20, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Calamars frits', 'Anneaux de calamar dorés, citron et persil.', 'starter', 'Agadir', 70.00, 1, 0, 0, 0, 1, 30, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Tajine de poisson au citron', 'Poisson blanc, chermoula, tomates cerises, olives et citron.', 'tajine', 'Agadir', 120.00, 2, 0, 0, 0, 1, 40, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Marmite de la mer', 'Poissons, gambas, langoustines et moules mijotés aux légumes.', 'tajine', 'Agadir', 180.00, 2, 0, 0, 0, 1, 50, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Sardines grillées', 'Sardines du port d''Agadir marinées à la chermoula, grillées au charbon.', 'grill', 'Agadir', 60.00, 1, 0, 0, 0, 1, 60, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Pastilla aux fruits de mer', 'Feuilles de brick, crevettes, calamars et vermicelles, gratinées.', 'pastilla', 'Agadir', 150.00, 2, 6, 0, 0, 1, 70, UTC_TIMESTAMP()),
+  (UUID(), 29, 'Plateau de fruits de mer', 'Homard, crabe, huîtres, crevettes et bulots pour deux.', 'platter', 'Agadir', 450.00, 2, 24, 0, 0, 1, 80, UTC_TIMESTAMP()),
+  (UUID(), 30, 'Cornes de gazelle fassies', 'Pâte d''amande à la fleur d''oranger dans une pâte très fine, à la façon de Fès.', 'pastry', 'Fès', 95.00, 6, 24, 1, 0, 1, 90, UTC_TIMESTAMP()),
+  (UUID(), 30, 'Briouates fassies au miel', 'Triangles aux amandes trempés dans le miel et le sésame.', 'pastry', 'Fès', 160.00, 8, 24, 1, 0, 1, 100, UTC_TIMESTAMP()),
+  (UUID(), 30, 'Makrout aux dattes', 'Semoule et pâte de dattes, dorés puis passés au miel.', 'pastry', 'Fès', 80.00, 6, 24, 1, 0, 1, 110, UTC_TIMESTAMP()),
+  (UUID(), 30, 'Ghriba au sésame', 'Biscuits craquelés au sésame grillé et au miel.', 'pastry', 'Fès', 90.00, 6, 24, 1, 0, 1, 120, UTC_TIMESTAMP()),
+  (UUID(), 30, 'Fekkas fassi', 'Biscuits croquants aux amandes et à l''anis, pour le thé.', 'pastry', 'Fès', 120.00, 10, 24, 1, 0, 1, 130, UTC_TIMESTAMP()),
+  (UUID(), 30, 'M''hencha fassie', 'Grande spirale aux amandes, cannelle et miel.', 'pastry', 'Fès', 230.00, 10, 48, 1, 0, 1, 140, UTC_TIMESTAMP()),
+  (UUID(), 30, 'Plateau de mariage fassi', 'Assortiment de fête : amandes, pistaches et pâte d''amande, présenté sur plateau.', 'pastry', 'Fès', 300.00, 12, 72, 1, 0, 1, 150, UTC_TIMESTAMP());
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at
+FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;
