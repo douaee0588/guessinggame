@@ -51,8 +51,12 @@ const RENTAL_BUSINESS_PHOTOS = [
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
         'outfits/fes-lebsa-izar-violet' => ['takchita', '/izar|violet/', 'contain'],
         'outfits/fes-mariee-rouge' => ['takchita', '/rouge/', 'contain'],
+        'outfits/fes-mariee-vert' => ['takchita', '/vert/', 'contain'],
+        'outfits/fes-lebsa-perles' => ['takchita', '/perles/', 'contain'],
         'outfits/fes-takchita-blanche' => ['takchita', '/blanc|ivoire/', 'contain'],
         'outfits/fes-caftan-blanc-or' => ['caftan', '/blanc/', 'contain'],
+        'outfits/fes-caftan-satin-gris' => ['caftan', '/gris|satin/', 'contain'],
+        'outfits/fes-caftan-paillettes' => ['caftan', '/paillettes|dore/', 'contain'],
         'outfits/fes-mdama-ancienne' => ['jewelry', '/ancienne|rosace/', 'contain'],
         'outfits/fes-parure-emeraude' => ['jewelry', '/emeraude|taj/', 'contain'],
     ],
