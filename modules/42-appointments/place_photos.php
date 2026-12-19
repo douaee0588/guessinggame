@@ -275,6 +275,56 @@ const APPT_BUSINESS_PHOTOS = [
             ],
         ],
     ],
+    'eeeeeeee-0050-4eee-8eee-eeeeeeeeeeee' => [ // Rabat Prestige Mariage, Rabat : voitures de mariage et d'événements
+        'dir' => 'assets/driver/photos/',
+        'place' => 'rb-mariee',
+        'services' => [
+            ['rb-limousine', '/limousine/'],
+            ['rb-voiture-ancienne', '/ancienne|vintage|photo/'],
+            ['rb-fleurs', '/mariage|mariee|fleur/'],
+            ['rb-au-volant', '/soiree|evenement|gala/'],
+            ['rb-chauffeur', '/./'],
+        ],
+        'galleries' => [
+            'Le jour du mariage' => [
+                ['rb-mariee', 'La mariée monte en voiture', 'Le chauffeur ouvre la portière et tient la traîne.'],
+                ['rb-fleurs', 'La voiture fleurie', 'Roses et lys sur le capot, assortis au bouquet.'],
+                ['rb-fleurs-blanches', 'Rubans et fleurs blanches', 'Une décoration classique, posée le matin même.'],
+                ['rb-voiture-ancienne', 'La voiture ancienne', 'Pour des photos de mariage pleines de charme.'],
+                ['rb-limousine', 'La limousine', 'Devant la salle de fête, pour une arrivée remarquée.'],
+            ],
+            'Nos chauffeurs' => [
+                ['rb-chauffeur', 'En costume et gants blancs', 'Casquette, gants et sourire, du début à la fin.'],
+                ['rb-au-volant', 'Une conduite douce', 'Pour arriver sans un pli sur la robe.'],
+            ],
+        ],
+    ],
+    'eeeeeeee-0051-4eee-8eee-eeeeeeeeeeee' => [ // Tanja Transferts, Tanger : port, gare et aéroport
+        'dir' => 'assets/driver/photos/',
+        'place' => 'tg-aeroport-van',
+        'services' => [
+            ['tg-aeroport-van', '/aeroport|battouta/'],
+            ['tg-train', '/gare|train|boraq/'],
+            ['tg-port', '/port|ferry/'],
+            ['tg-van-route', '/chefchaouen|excursion|journee/'],
+            ['tg-minibus', '/groupe|minibus|bus/'],
+            ['tg-aeroport-van', '/./'],
+        ],
+        'galleries' => [
+            'Vos transferts' => [
+                ['tg-aeroport-van', 'À l’aéroport', 'Le chauffeur charge les valises de toute la famille.'],
+                ['tg-train', 'À la gare Tanger Ville', 'On vous attend à la sortie du train Al Boraq.'],
+                ['tg-port', 'Au port', 'Arrivée ou départ du ferry, on s’occupe des bagages.'],
+                ['tg-valise', 'Vos valises', 'Le chauffeur les charge et les sort pour vous.'],
+            ],
+            'Nos véhicules' => [
+                ['tg-van-medina', 'Le van', 'Jusqu’à 7 personnes, ici à Chefchaouen.'],
+                ['tg-van-route', 'En route', 'Une pause pour la vue pendant le trajet.'],
+                ['tg-sprinter', 'Le minibus', 'Jusqu’à 16 places, climatisé.'],
+                ['tg-minibus', 'Minibus et autocar', 'Pour les groupes, les mariages et les séminaires.'],
+            ],
+        ],
+    ],
 ];
 
 /** Réglages des photos : ceux de l'établissement s'il a les siens, sinon ceux de son type, ou null. */

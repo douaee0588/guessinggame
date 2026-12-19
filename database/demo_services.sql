@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 49 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 51 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -1193,3 +1193,46 @@ SELECT UUID(), 49, a.name, a.description, a.duration, a.price, 'MAD', 1, 1, UTC_
   UNION ALL SELECT 'Col du Tichka et Ouarzazate', 'La route du Tichka, Aït Ben Haddou et Ouarzazate, avec arrêts photo. Retour le soir.', 720, 1900.00
 ) a WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id=49)
   AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=49 AND x.name=a.name);
+-- ---------------------------------------------------------------------
+-- Chauffeur privé : Rabat Prestige Mariage (Rabat) et Tanja Transferts (Tanger).
+-- Comptes pro50@synkra.test et pro51@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (50, '00000050-0000-4000-8000-000000000050', 'Mehdi', 'Alaoui', 'pro50@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (51, '00000051-0000-4000-8000-000000000051', 'Rachid', 'El Khamlichi', 'pro51@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (50, 'business_owner'), (51, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (50, 'enrolled'), (51, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 50, 'eeeeeeee-0050-4eee-8eee-eeeeeeeeeeee', 50, bt.id, 'Rabat Prestige Mariage', 'Rabat Prestige Mariage', 'sarl', 'RC-DEMO-000050',
+    'Voitures avec chauffeur pour les mariages et les soirées à Rabat : voiture fleurie, limousine et voiture ancienne.', 'MA', 'Rabat', '', NULL, 'pro50@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='driver_service';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 51, 'eeeeeeee-0051-4eee-8eee-eeeeeeeeeeee', 51, bt.id, 'Tanja Transferts', 'Tanja Transferts', 'sarl', 'RC-DEMO-000051',
+    'Transferts avec chauffeur à Tanger : aéroport Ibn Battouta, gare Tanger Ville, port Tanger Med et minibus pour les groupes.', 'MA', 'Tanger', '', NULL, 'pro51@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='driver_service';
+INSERT IGNORE INTO appointment_settings (business_id, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, updated_at)
+SELECT b.id, s.capacity, s.slot_step_minutes, s.opens_at, s.closes_at, s.closed_days, s.min_notice_hours, s.booking_days_ahead, s.auto_confirm, UTC_TIMESTAMP()
+FROM appointment_settings s JOIN businesses b ON b.id IN (50, 51) WHERE s.business_id=14;
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), a.biz, a.name, a.description, a.duration, a.price, 'MAD', 1, 1, UTC_TIMESTAMP() FROM (
+  SELECT 50 AS biz, 'Voiture de mariage fleurie' AS name, 'Berline blanche ou noire décorée de fleurs, avec chauffeur, de la maison à la salle.' AS description, 300 AS duration, 1500.00 AS price
+  UNION ALL SELECT 50, 'Limousine pour le mariage', 'Limousine blanche pour la mariée et ses proches, arrivée devant la salle de fête.', 240, 2800.00
+  UNION ALL SELECT 50, 'Voiture ancienne pour les photos', 'Une voiture ancienne avec chauffeur pour la séance photo des mariés.', 120, 1200.00
+  UNION ALL SELECT 50, 'Chauffeur pour une soirée ou un gala', 'Berline de luxe avec chauffeur en costume pour un dîner, un gala ou un anniversaire.', 240, 1000.00
+  UNION ALL SELECT 51, 'Transfert aéroport Ibn Battouta', 'Accueil à la sortie, aide pour les bagages et trajet jusqu''à votre hôtel.', 45, 250.00
+  UNION ALL SELECT 51, 'Transfert gare Tanger Ville', 'On vous attend à la sortie du train Al Boraq, en berline ou en van.', 30, 150.00
+  UNION ALL SELECT 51, 'Transfert port Tanger Med', 'Vers le port Tanger Med ou depuis le ferry, avec les bagages.', 75, 500.00
+  UNION ALL SELECT 51, 'Minibus pour un groupe', 'Jusqu''à 16 personnes : mariage, séminaire ou visite de la ville.', 240, 1800.00
+) a WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id=a.biz)
+  AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=a.biz AND x.name=a.name);
+-- Tanja Transferts : journée à Chefchaouen.
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 51, 'Journée à Chefchaouen en van', 'Aller-retour depuis Tanger en van avec chauffeur, arrêts photo sur la route.', 600, 1400.00, 'MAD', 1, 1, UTC_TIMESTAMP()
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id=51)
+  AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=51 AND x.name='Journée à Chefchaouen en van');
