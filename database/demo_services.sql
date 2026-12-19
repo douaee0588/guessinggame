@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 45 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 46 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -1054,3 +1054,29 @@ SELECT UUID(), 27, a.name, a.description, a.duration, a.price, 'MAD', a.addr, 1,
   UNION ALL SELECT 'Portrait de couple au studio', 'En noir et blanc ou en couleur, sur fond sombre. 8 photos retouchées.', 45, 350.00, 0
   UNION ALL SELECT 'Album de mariage', 'Choix des photos avec vous et album imprimé de 40 pages, couverture en tissu.', 60, 1200.00, 0
 ) a WHERE NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=27 AND x.name=a.name);
+-- ---------------------------------------------------------------------
+-- Studio photo : Tanja Plein Air Photo, Tanger (séances en extérieur).
+-- Compte pro46@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (46, '00000046-0000-4000-8000-000000000046', 'Karim', 'Ziani', 'pro46@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (46, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (46, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 46, 'eeeeeeee-0046-4eee-8eee-eeeeeeeeeeee', 46, bt.id, 'Tanja Plein Air Photo', 'Tanja Plein Air Photo', 'sarl', 'RC-DEMO-000046',
+    'Photographe en extérieur à Tanger : plage, médina, demande en mariage au cap Spartel, familles et grossesse.', 'MA', 'Tanger', '', NULL, 'pro46@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='photo_studio';
+INSERT IGNORE INTO appointment_settings (business_id, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours, booking_days_ahead, auto_confirm, updated_at)
+SELECT 46, capacity, slot_step_minutes, '08:00:00', '20:00:00', closed_days, min_notice_hours, booking_days_ahead, auto_confirm, UTC_TIMESTAMP() FROM appointment_settings WHERE business_id=13;
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
+SELECT UUID(), 46, a.name, a.description, a.duration, a.price, 'MAD', 0, 1, UTC_TIMESTAMP() FROM (
+  SELECT 'Séance famille à la plage' AS name, 'Une heure sur la plage, en fin de journée, avec les enfants. 25 photos retouchées.' AS description, 60 AS duration, 500.00 AS price
+  UNION ALL SELECT 'Séance dans la médina', 'Ruelles, escaliers et portes de la vieille ville, seul ou à deux. 15 photos retouchées.', 60, 400.00
+  UNION ALL SELECT 'Demande en mariage au cap Spartel', 'Le photographe se cache et saisit la demande, puis une séance du couple. 30 photos retouchées.', 90, 900.00
+  UNION ALL SELECT 'Séance famille en plein air', 'Dans un parc ou un jardin de Tanger, avec toute la famille. 20 photos retouchées.', 60, 450.00
+  UNION ALL SELECT 'Séance grossesse', 'Au studio ou dehors, seule, en couple ou avec l''aîné. 15 photos retouchées.', 60, 450.00
+) a WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id=46)
+  AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=46 AND x.name=a.name);

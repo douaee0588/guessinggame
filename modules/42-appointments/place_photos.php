@@ -224,6 +224,33 @@ const APPT_BUSINESS_PHOTOS = [
             ],
         ],
     ],
+    'eeeeeeee-0046-4eee-8eee-eeeeeeeeeeee' => [ // Tanja Plein Air Photo, Tanger : photos en extérieur
+        'dir' => 'assets/studio/photos/',
+        'place' => 'tg-plage-famille',
+        'services' => [
+            ['tg-demande', '/demande|fiancailles|spartel/'],
+            ['tg-grossesse', '/grossesse|maman/'],
+            ['tg-medina', '/medina|kasbah/'],
+            ['tg-plage-famille', '/plage|mer/'],
+            ['tg-famille', '/famille|plein air|jardin/'],
+        ],
+        'galleries' => [
+            'En plein air' => [
+                ['tg-plage-famille', 'La famille à la plage', 'Les pieds dans l’eau, tout le monde saute et rit.'],
+                ['tg-plage-maman', 'Dans les dunes', 'Une maman et sa fille au coucher du soleil.'],
+                ['tg-plage-bebe', 'Bébé sur le sable', 'Les premiers pas au bord de la mer.'],
+                ['tg-medina', 'Dans la médina', 'Ruelles blanches, escaliers et portes anciennes de Tanger.'],
+                ['tg-famille', 'La famille au parc', 'Sous les arbres, près de l’eau, dans la lumière du matin.'],
+            ],
+            'Les grands moments' => [
+                ['tg-demande', 'La demande au cap Spartel', 'Là où la Méditerranée rencontre l’Atlantique.'],
+                ['tg-coucher-soleil', 'Au coucher du soleil', 'Une silhouette, un genou à terre : le photographe saisit l’instant.'],
+                ['tg-grossesse', 'La future maman', 'Une séance douce pour garder le souvenir du ventre rond.'],
+                ['tg-grossesse-bebe', 'Bientôt grande sœur', 'Avec l’aîné, avant l’arrivée du bébé.'],
+                ['tg-photographe', 'Votre photographe', 'Il vient avec son appareil et ses objectifs, où vous voulez.'],
+            ],
+        ],
+    ],
 ];
 
 /** Réglages des photos : ceux de l'établissement s'il a les siens, sinon ceux de son type, ou null. */
