@@ -134,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $tokenValid) {
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="<?= $platformTheme ? '#163a5e' : '#f5f8fb' ?>">
-  <title>Verify your email | SYNKRA</title><link rel="stylesheet" href="css/style.css?v=chaouen4">
+  <title>Verify your email | SYNKRA</title><link rel="stylesheet" href="css/style.css?v=logo1">
   <?php if ($platformTheme): ?><link rel="stylesheet" href="css/platform-auth.css?v=blanc1"><script src="assets/platform/vendor/gsap.min.js?v=52116"></script><?php else: ?>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet"><?php endif; ?>
@@ -151,9 +151,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $tokenValid) {
   <?php endif; ?>
   <main class="auth-layout<?= $platformTheme ? ' platform-auth-layout' : '' ?>">
     <?php if ($platformTheme): ?>
-    <section class="auth-visual"><div class="platform-auth-art" id="platform-auth-art" data-auth-showcase><div class="auth-object-stage auth-door-stage" role="img" aria-label="Une porte marocaine qui s’ouvre"><div class="auth-door"><span class="auth-door-light" aria-hidden="true"></span><span class="auth-door-leaf is-left" aria-hidden="true"></span><span class="auth-door-leaf is-right" aria-hidden="true"></span></div></div></div><div class="platform-auth-visual-copy"><p class="eyebrow">SYNKRA · ACCOUNT SECURITY</p><h1>One secure<br><em>step forward.</em></h1><p>Verify your address to activate your SYNKRA account.</p></div><span class="platform-auth-caption">IMAGINE · CREATE · GROW</span></section>
+    <section class="auth-visual auth-brand-visual"><?php require __DIR__ . '/templates/auth_brand.php'; ?></section>
     <?php else: ?>
-    <section class="auth-visual"><img src="assets/images/salle-reunion-lumineuse.jpg" alt="A calm, thoughtfully designed workspace"><div class="auth-visual-copy"><p class="eyebrow">A PLACE TO FOCUS</p><h1>Your next<br><em>good idea</em><br>starts here.</h1><p>Thoughtful spaces for work that matters.</p></div><span class="auth-visual-caption">SYNKRA · WORK, WELL PLACED</span></section>
+    <section class="auth-visual auth-brand-visual"><?php require __DIR__ . '/templates/auth_brand.php'; ?></section>
     <?php endif; ?>
     <section class="auth-panel"><div class="auth-card">
       <p class="eyebrow">ACCOUNT VERIFICATION</p><h2><?= $showConfirmation ? 'Confirm your email.' : 'Check your inbox.' ?></h2>
@@ -183,6 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $tokenValid) {
   </main>
   <?php if ($platformTheme): ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="platform.php"><img src="assets/platform/brand/ribbon.svg" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a></footer><script type="module" src="js/platform-auth-showcase.js?v=52118"></script><script src="js/script.js?v=2"></script><script src="js/platform-auth.js?v=52116"></script>
   <?php else: ?><footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="index.php#spaces">Find a space <span>↗</span></a></footer><?php endif; ?>
+  <script src="js/auth-brand.js?v=1" defer></script>
   <script src="js/loading.js?v=1" defer></script>
 </body>
 </html>
