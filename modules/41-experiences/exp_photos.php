@@ -95,6 +95,44 @@ const EXP_BUSINESS_PHOTOS = [
             ],
         ],
     ],
+    'eeeeeeee-0043-4eee-8eee-eeeeeeeeeeee' => [ // Marrakech Atlas Découvertes, Marrakech
+        'place' => 'mk-montgolfiere',
+        'activities' => [
+            ['mk-montgolfiere', '/montgolfiere/'],
+            ['mk-agafay-caravane', '/agafay|dromadaire/'],
+            ['mk-quad-palmeraie', '/quad/'],
+            ['mk-ourika-riviere', '/ourika/'],
+            ['mk-ouzoud', '/ouzoud/'],
+            ['mk-majorelle', '/majorelle|medina/'],
+        ],
+        'galleries' => [
+            'En montgolfière' => [
+                ['mk-montgolfiere-gonflage', 'Le gonflage', 'Avant l’aube, les brûleurs gonflent les ballons.'],
+                ['mk-montgolfiere-sol', 'Prêts au départ', 'Les ballons s’allument sur la plaine, face à l’Atlas.'],
+                ['mk-montgolfiere-damier', 'Au-dessus de la plaine', 'Les villages et les champs vus du ciel.'],
+                ['mk-montgolfiere-ciel', 'Dans la brume du matin', 'Le soleil se lève, les ballons montent ensemble.'],
+            ],
+            'Agafay et la palmeraie' => [
+                ['mk-agafay-caravane', 'La caravane', 'Les dromadaires dans les dunes de pierre, l’Atlas au fond.'],
+                ['mk-agafay-coucher', 'Au coucher du soleil', 'La balade se termine face au soleil couchant.'],
+                ['mk-agafay-pause', 'La pause', 'Les dromadaires se reposent avant le retour.'],
+                ['mk-quad-palmeraie', 'En quad', 'Les pistes rouges entre les palmiers.'],
+                ['mk-quad-groupe', 'En groupe', 'Un guide devant, chacun son quad.'],
+            ],
+            'L’Ourika et Ouzoud' => [
+                ['mk-ourika-riviere', 'La rivière de l’Ourika', 'Des terrasses et des tapis posés au bord de l’eau.'],
+                ['mk-ourika-pont', 'Setti Fatma', 'Le village, ses ponts et ses cafés sur la rivière.'],
+                ['mk-ourika-terrasse', 'Le déjeuner les pieds dans l’eau', 'Tajine et thé à l’ombre des saules.'],
+                ['mk-ouzoud', 'Les cascades d’Ouzoud', 'Une chute de 110 mètres au milieu des falaises rouges.'],
+                ['mk-ouzoud-barques', 'En barque', 'La traversée du bassin jusqu’au pied des cascades.'],
+            ],
+            'Le jardin Majorelle' => [
+                ['mk-majorelle', 'La villa bleue', 'Le bleu Majorelle, les cactus et le bassin.'],
+                ['mk-majorelle-bassin', 'Le bassin', 'Les palmiers se reflètent dans l’eau.'],
+                ['mk-majorelle-allee', 'Les allées', 'Bougainvilliers, cactus géants et pots jaunes.'],
+            ],
+        ],
+    ],
 ];
 
 /** Les photos à utiliser : celles de l'entreprise si elle en a, sinon celles du type. */

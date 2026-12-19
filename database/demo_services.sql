@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 42 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 43 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -904,3 +904,34 @@ SELECT UUID(), 21, n.name, 'accessory', n.description, 'M/L', n.color, 4, 20.00,
 FROM (SELECT 'Casque VTT noir mat' AS name, 'Casque de VTT à visière, bien ventilé, pour les pistes du Rif.' AS description, 'Noir mat' AS color
       UNION ALL SELECT 'Casque VTT turquoise', 'Casque de VTT à visière, réglage à molette.', 'Turquoise') n
 WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = 21 AND x.name = n.name);
+-- ---------------------------------------------------------------------
+-- Excursions : Marrakech Atlas Découvertes (montgolfière, Agafay, palmeraie, Ourika, Ouzoud, Majorelle).
+-- Compte pro43@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (43, '00000043-0000-4000-8000-000000000043', 'Omar', 'Benjelloun', 'pro43@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (43, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (43, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 43, 'eeeeeeee-0043-4eee-8eee-eeeeeeeeeeee', 43, bt.id, 'Marrakech Atlas Découvertes', 'Marrakech Atlas Découvertes', 'sarl', 'RC-DEMO-000043',
+    'Montgolfière au lever du soleil, désert d''Agafay, quad dans la palmeraie, vallée de l''Ourika, cascades d''Ouzoud et jardin Majorelle.', 'MA', 'Marrakech', '', NULL, 'pro43@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='desert_tours';
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+INSERT INTO demo_new_tours VALUES
+  ('Vol en montgolfière au lever du soleil', 'Une heure dans le ciel au-dessus des villages et de l''Atlas, puis petit-déjeuner berbère sous la tente.', 240, 'Prise en charge à votre hôtel, Marrakech', 'Transport\nVol d''une heure\nPetit-déjeuner\nCertificat de vol', 2200.00, 16, '05:30:00'),
+  ('Désert d''Agafay à dos de dromadaire', 'Balade en caravane dans les dunes de pierre d''Agafay jusqu''au coucher du soleil, thé à la menthe au camp.', 240, 'Prise en charge à votre hôtel, Marrakech', 'Transport\nDromadaire et guide\nThé et pâtisseries', 450.00, 12, '15:30:00'),
+  ('Quad dans la palmeraie', 'Deux heures de quad sur les pistes de la palmeraie, avec une pause thé chez l''habitant.', 120, 'Palmeraie de Marrakech', 'Quad et casque\nGuide\nThé à la menthe', 550.00, 8, '10:00:00'),
+  ('Vallée de l''Ourika', 'Les villages berbères de l''Atlas, la rivière et ses terrasses, et la marche jusqu''aux cascades de Setti Fatma.', 480, 'Prise en charge à votre hôtel, Marrakech', 'Transport\nGuide\nDéjeuner au bord de la rivière', 350.00, 14, '08:30:00'),
+  ('Cascades d''Ouzoud', 'Les plus hautes cascades du Maroc, la descente jusqu''au bassin et la traversée en barque.', 600, 'Prise en charge à votre hôtel, Marrakech', 'Transport\nGuide\nTraversée en barque', 400.00, 14, '08:00:00'),
+  ('Jardin Majorelle et médina', 'Le jardin bleu de Majorelle, puis les souks, la place Jemaa el-Fna et un thé sur une terrasse.', 180, 'Entrée du jardin Majorelle, Marrakech', 'Guide\nEntrée du jardin\nThé à la menthe', 250.00, 12, '09:30:00');
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, created_at)
+SELECT UUID(), 43, t.title, 'tour', t.description, t.duration, t.meeting, t.includes, 'Français, Arabe, Anglais', t.price, 'MAD', t.grp, 1, UTC_TIMESTAMP()
+FROM demo_new_tours t WHERE NOT EXISTS (SELECT 1 FROM experiences x WHERE x.business_id = 43 AND x.title = t.title);
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at)
+SELECT UUID(), e.id, 43, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.starts), e.max_group, 'open', UTC_TIMESTAMP()
+FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
+WHERE e.business_id = 43 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+DROP TEMPORARY TABLE demo_new_tours;
