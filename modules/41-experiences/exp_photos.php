@@ -67,14 +67,33 @@ const EXP_PHOTOS = [
  */
 const EXP_BUSINESS_PHOTOS = [
     'eeeeeeee-0024-4eee-8eee-eeeeeeeeeeee' => [ // Chaouen Rif Aventures, Chefchaouen
-        'place' => 'chaouen-medina',
+        'place' => 'chaouen-panorama',
         'activities' => [
-            ['chaouen-akchour', '/akchour|cascade/'],
             ['chaouen-pont', '/pont/'],
+            ['chaouen-akchour', '/akchour|cascade/'],
             ['chaouen-randonnee', '/randonnee|montagne|talassemtane/'],
             ['chaouen-medina', '/./'],
         ],
-        'galleries' => [],
+        'galleries' => [
+            'La médina bleue' => [
+                ['chaouen-medina', 'Les ruelles bleues', 'Escaliers, pots de fleurs et murs passés à la chaux bleue.'],
+                ['chaouen-escalier-souk', 'Les souks', 'Tapis, bijoux et objets du Rif le long des escaliers.'],
+                ['chaouen-panorama', 'La ville vue d’en haut', 'Chefchaouen accrochée à la montagne, depuis la mosquée espagnole.'],
+            ],
+            'Akchour et le Pont de Dieu' => [
+                ['chaouen-akchour', 'Les cascades d’Akchour', 'Une eau turquoise au fond des gorges, à une heure de marche.'],
+                ['chaouen-akchour-grotte', 'La petite cascade', 'Une chute d’eau dans une grotte de roche, sur le chemin.'],
+                ['chaouen-akchour-bassins', 'Les bassins', 'Des bassins naturels et des chaises au bord de l’eau.'],
+                ['chaouen-akchour-dejeuner', 'Le déjeuner au bord de l’eau', 'Tajine et salade face à la cascade, avant de rentrer.'],
+                ['chaouen-pont', 'Le Pont de Dieu', 'Une arche de roche haute de 25 mètres au-dessus de la rivière.'],
+            ],
+            'Le Talassemtane' => [
+                ['chaouen-randonnee', 'Dans les gorges', 'Le sentier suit la vallée entre les falaises du Rif.'],
+                ['chaouen-foret-sapins', 'La forêt de sapins', 'Les sapins du Maroc, que l’on ne trouve que dans le Rif.'],
+                ['chaouen-sommet-lakraa', 'Le sommet du Jbel Lakraa', 'Le plus haut sommet du parc, à 2 159 mètres.'],
+                ['chaouen-crete', 'Sur les crêtes', 'Le retour par les crêtes, la vallée en contrebas.'],
+            ],
+        ],
     ],
 ];
 
