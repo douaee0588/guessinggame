@@ -32,7 +32,7 @@ const BUSINESS_SITE_CHOICES = [
 function business_site_hero_assets(): array
 {
     return [
-        ['key' => 'hero-morocco', 'label' => 'Moroccan architecture', 'path' => 'assets/images/hero-morocco.jpg'],
+        ['key' => 'hero-morocco', 'label' => 'Bright meeting room', 'path' => 'assets/images/hero-morocco.jpg'],
         ['key' => 'open-work', 'label' => 'Open workspace', 'path' => 'assets/images/open-work.jpg'],
         ['key' => 'library', 'label' => 'Quiet room', 'path' => 'assets/images/library.jpg'],
         ['key' => 'boardroom', 'label' => 'Boardroom', 'path' => 'assets/images/boardroom.jpg'],
