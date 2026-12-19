@@ -66,6 +66,32 @@ const EXP_PHOTOS = [
  * Tant qu'un fichier manque, l'activité n'a pas de photo : jamais celle d'une autre entreprise.
  */
 const EXP_BUSINESS_PHOTOS = [
+    'eeeeeeee-0010-4eee-8eee-eeeeeeeeeeee' => [ // Atelier Tajine & Épices, Marrakech : cuisine dans un riad
+        'place' => 'mc-terrasse',
+        'activities' => [
+            ['mc-souk', '/souk|epice/'],
+            ['mc-couscous', '/couscous/'],
+            ['mc-tanjia', '/tanjia/'],
+            ['mc-pain-four', '/pain|khobz|four/'],
+            ['mc-tajine', '/tajine/'],
+        ],
+        'galleries' => [
+            'La cuisine du riad' => [
+                ['mc-terrasse', 'La cuisine sur la terrasse', 'Zellige vert et rose, toit de roseaux et tapis berbère.'],
+                ['mc-terrasse-plan', 'Le plan de travail', 'Chacun sa place pour couper, mélanger et goûter.'],
+                ['mc-terrasse-detail', 'La table dressée', 'Assiettes, verres et bougies pour le repas après le cours.'],
+            ],
+            'Au menu' => [
+                ['mc-souk', 'Le souk aux épices', 'Cumin, paprika, ras el hanout : on choisit ensemble au souk.'],
+                ['mc-tajine', 'Le tajine', 'Poulet, légumes et fruits secs, cuits lentement.'],
+                ['mc-couscous', 'Le couscous', 'La semoule roulée à la main, comme le vendredi à la maison.'],
+                ['mc-couscous-mains', 'Entre les mains', 'On aère la semoule entre les paumes avant la cuisson à la vapeur.'],
+                ['mc-tanjia', 'La tanjia', 'La viande et ses épices, avant de cuire toute la nuit.'],
+                ['mc-pain-four', 'Le four en terre', 'Le pain cuit au feu de bois, à la sortie du four.'],
+                ['mc-pain', 'Le khobz', 'Des pains ronds tout chauds, à partager.'],
+            ],
+        ],
+    ],
     'eeeeeeee-0024-4eee-8eee-eeeeeeeeeeee' => [ // Chaouen Rif Aventures, Chefchaouen
         'place' => 'chaouen-panorama',
         'activities' => [

@@ -1080,3 +1080,19 @@ SELECT UUID(), 46, a.name, a.description, a.duration, a.price, 'MAD', 0, 1, UTC_
   UNION ALL SELECT 'Séance grossesse', 'Au studio ou dehors, seule, en couple ou avec l''aîné. 15 photos retouchées.', 60, 450.00
 ) a WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id=46)
   AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=46 AND x.name=a.name);
+-- Atelier Tajine & Épices (Marrakech) : cuisine sur la terrasse d'un riad, nouveaux cours.
+UPDATE businesses SET description='Cours de cuisine sur la terrasse d''un riad de Marrakech : souk aux épices, tajine, couscous, tanjia et pain au four.' WHERE id=10;
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+INSERT INTO demo_new_tours VALUES
+  ('Tajine de poulet sur la terrasse', 'Poulet, légumes et fruits secs : on prépare le tajine ensemble, puis on déjeune sur la terrasse du riad.', 180, 'Riad de l''atelier, médina de Marrakech', 'Repas\nTablier\nRecettes', 450.00, 8, '10:00:00'),
+  ('Couscous roulé à la main', 'Rouler la semoule, la cuire à la vapeur et préparer les sept légumes, comme le vendredi.', 240, 'Riad de l''atelier, médina de Marrakech', 'Repas\nTablier\nRecettes', 500.00, 8, '10:00:00'),
+  ('Tanjia marrakchia', 'La viande, le citron confit et le cumin dans la jarre, puis cuite au four du hammam. On goûte celle de la veille.', 150, 'Riad de l''atelier, médina de Marrakech', 'Dégustation\nRecettes', 400.00, 8, '11:00:00'),
+  ('Pain au four en terre', 'Pétrir le khobz et le cuire au feu de bois, puis le goûter avec l''huile d''olive et l''amlou.', 120, 'Riad de l''atelier, médina de Marrakech', 'Dégustation\nRecettes', 250.00, 10, '09:00:00');
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, created_at)
+SELECT UUID(), 10, t.title, 'cooking_class', t.description, t.duration, t.meeting, t.includes, 'Français, Anglais', t.price, 'MAD', t.grp, 1, UTC_TIMESTAMP()
+FROM demo_new_tours t WHERE NOT EXISTS (SELECT 1 FROM experiences x WHERE x.business_id = 10 AND x.title = t.title);
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at)
+SELECT UUID(), e.id, 10, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), t.starts), e.max_group, 'open', UTC_TIMESTAMP()
+FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS n UNION SELECT 4 UNION SELECT 7) d
+WHERE e.business_id = 10 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+DROP TEMPORARY TABLE demo_new_tours;
