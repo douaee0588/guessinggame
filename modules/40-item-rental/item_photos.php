@@ -44,27 +44,113 @@ const RENTAL_PHOTOS = [
 ];
 
 /**
- * Boutiques qui ont leurs propres photos (public_id => photos, même forme que RENTAL_PHOTOS).
- * Leurs articles ne prennent que ces photos : jamais celles d'une autre boutique.
+ * Boutiques qui ont leurs propres photos : public_id => [nom exact de l'article => « dossier/slug »].
+ * Leurs articles ne prennent que ces photos, jamais celles d'une autre boutique.
  */
 const RENTAL_BUSINESS_PHOTOS = [
+    // Dar Caftan Fès : style fassi traditionnel.
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
-        'outfits/fes-lebsa-izar-violet' => ['takchita', '/izar|violet/', 'contain'],
-        'outfits/fes-mariee-rouge' => ['takchita', '/rouge/', 'contain'],
-        'outfits/fes-mariee-vert' => ['takchita', '/vert/', 'contain'],
-        'outfits/fes-lebsa-perles' => ['takchita', '/perles/', 'contain'],
-        'outfits/fes-takchita-blanche' => ['takchita', '/blanc|ivoire/', 'contain'],
-        'outfits/fes-caftan-blanc-or' => ['caftan', '/blanc/', 'contain'],
-        'outfits/fes-caftan-satin-gris' => ['caftan', '/gris|satin/', 'contain'],
-        'outfits/fes-caftan-paillettes' => ['caftan', '/paillettes|dore/', 'contain'],
-        'outfits/fes-mdama-ancienne' => ['jewelry', '/ancienne|rosace/', 'contain'],
-        'outfits/fes-parure-emeraude' => ['jewelry', '/emeraude|taj/', 'contain'],
+        'Lebsa fassia au izar violet' => 'outfits/fes-lebsa-izar-violet',
+        'Mariée fassia en rouge' => 'outfits/fes-mariee-rouge',
+        'Mariée fassia en vert émeraude' => 'outfits/fes-mariee-vert',
+        'Lebsa fassia brodée de perles' => 'outfits/fes-lebsa-perles',
+        'Takchita en crêpe blanc' => 'outfits/fes-takchita-blanche',
+        'Caftan blanc brodé d’or' => 'outfits/fes-caftan-blanc-or',
+        'Caftan en satin gris perle' => 'outfits/fes-caftan-satin-gris',
+        'Caftan doré à paillettes' => 'outfits/fes-caftan-paillettes',
+        'Ceinture mdama ancienne' => 'outfits/fes-mdama-ancienne',
+        'Parure taj et mdama émeraude' => 'outfits/fes-parure-emeraude',
+        'Caftan en brocart vert et blanc' => 'outfits/fes-caftan-brocart-vert',
+    ],
+    // Dar Lebsa Tétouan (Tétouan).
+    'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => [
+        'Keswa el kbira' => 'outfits/tetouan-keswa-kbira',
+        'Keswa el kbira lilas' => 'outfits/tetouan-keswa-lilas',
+        'Caftan en velours vert brodé d’or' => 'outfits/tetouan-caftan-velours-vert',
+        'Caftan en velours violet' => 'outfits/tetouan-caftan-velours-violet',
+        'Caftan andalou au gilet brodé' => 'outfits/tetouan-caftan-gilet-brode',
+        'Caftan bleu au manteau fleuri' => 'outfits/tetouan-caftan-manteau-fleuri',
+        'Djellaba homme blanche' => 'outfits/tetouan-djellaba-homme-blanche',
+        'Djellaba homme rayée turquoise' => 'outfits/tetouan-djellaba-homme-turquoise',
+        'Djellaba homme en laine beige' => 'outfits/tetouan-djellaba-homme-beige',
+        'Babouches homme en cuir brun' => 'outfits/tetouan-babouches-brunes',
+        'Babouches en cuir crème' => 'outfits/tetouan-babouches-creme',
+    ],
+    // Tadart Rif (Al Hoceima).
+    'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee' => [
+        'Mariée rifaine au bendir' => 'outfits/alhoceima-mariee-bendir',
+        'Tenue de mariée rifaine rouge et blanche' => 'outfits/alhoceima-mariee-rouge-blanc',
+        'Mariée amazighe aux colliers de corail' => 'outfits/alhoceima-mariee-corail',
+        'Robe amazighe blanche et foulard rouge' => 'outfits/alhoceima-robe-foulard-rouge',
+        'Voile de mariée en dentelle' => 'outfits/alhoceima-voile-dentelle',
+        'Coiffe et voile rifains' => 'outfits/alhoceima-coiffe-blanche',
+        'Fibules berbères en argent' => 'outfits/alhoceima-fibules-argent',
+        'Collier amazigh en argent et corail' => 'outfits/alhoceima-collier-argent-corail',
+        'Collier de pièces en argent' => 'outfits/alhoceima-collier-pieces',
+        'Djellaba rifaine en laine noire' => 'outfits/alhoceima-djellaba-sacoche',
+        'Djellaba homme à pompons' => 'outfits/alhoceima-djellaba-pompons',
+        'Djellaba à capuche du Rif' => 'outfits/alhoceima-djellaba-capuche',
+    ],
+    // Maison Lina Témara (Témara).
+    'eeeeeeee-0039-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan vert sauge brodé' => 'outfits/temara-caftan-vert-sauge',
+        'Takchita bordeaux en brocart' => 'outfits/temara-takchita-bordeaux',
+        'Caftan de fiançailles en tulle mauve' => 'outfits/temara-caftan-tulle-mauve',
+        'Caftan à basque en dentelle' => 'outfits/temara-caftan-basque',
+        'Takchita vert d’eau' => 'outfits/temara-takchita-vert-eau',
+        'Caftan bordeaux en mousseline' => 'outfits/temara-caftan-bordeaux-mousseline',
+        'Caftan noir à ceinture rouge' => 'outfits/temara-caftan-noir-rouge',
+        'Takchita beige en organza brodé' => 'outfits/temara-takchita-organza',
+        'Caftan blanc brodé ton sur ton' => 'outfits/temara-caftan-blanc',
+        'Robe de mariée en dentelle' => 'outfits/temara-robe-dentelle',
+        'Robe de mariée en satin' => 'outfits/temara-robe-satin',
+        'Robe de mariée à cape' => 'outfits/temara-robe-cape',
+        'Robe de mariée voilée' => 'outfits/temara-robe-voilee',
+        'Caftans de fillette assortis' => 'outfits/temara-enfant-duo-vert',
+        'Robe de fillette brodée' => 'outfits/temara-enfant-vert',
+        'Caftan de fillette en velours' => 'outfits/temara-enfant-velours',
+        'Ceinture mdama argentée' => 'outfits/temara-mdama-argent',
+        'Bracelet de perles noires' => 'outfits/temara-bracelet-noir',
+        'Pochette rose brodée' => 'outfits/temara-sac-rose',
+        'Pochette dorée tressée' => 'outfits/temara-sac-dore',
+        'Minaudière à paillettes' => 'outfits/temara-sac-paillettes',
+        'Escarpins à paillettes' => 'outfits/temara-chaussures-paillettes',
+        'Sandales bleues à strass' => 'outfits/temara-sandales-bleues',
+        'Escarpins blancs à perles' => 'outfits/temara-escarpins-perles',
+    ],
+    // Dar Amaria Marrakech (Marrakech).
+    'eeeeeeee-0040-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan brodé aux perles vertes' => 'outfits/marrakech-caftan-perles-vertes',
+        'Takchita au manteau de velours' => 'outfits/marrakech-manteau-velours',
+        'Caftan bleu nuit brodé de cristaux' => 'outfits/marrakech-caftan-nuit',
+        'Caftan en brocart bleu et rouge' => 'outfits/marrakech-caftan-bleu-rouge',
+        'Takchita de mariée au voile' => 'outfits/marrakech-takchita-voile',
+        'Amaria dorée' => 'outfits/marrakech-amaria-doree',
+        'Amaria blanche et argent' => 'outfits/marrakech-amaria-argent',
+        'Jabador blanc brodé' => 'outfits/marrakech-jabador-blanc',
+        'Jabador vert et or' => 'outfits/marrakech-jabador-vert-or',
+        'Jabador crème' => 'outfits/marrakech-jabador-creme',
+        'Jabador en mousseline verte' => 'outfits/marrakech-jabador-vert-mousseline',
+        'Jabador court taupe' => 'outfits/marrakech-jabador-court',
+        'Gandoura blanche brodée' => 'outfits/marrakech-gandoura-blanche',
+        'Gandoura bleu ciel' => 'outfits/marrakech-gandoura-bleue',
+        'Gandoura homme bleu ciel' => 'outfits/marrakech-gandoura-homme',
+        'Gandoura vert menthe' => 'outfits/marrakech-gandoura-menthe',
+        'Babouches brodées lilas' => 'outfits/marrakech-babouches-lilas',
+        'Babouches homme chocolat' => 'outfits/marrakech-babouches-chocolat',
+        'Babouches homme bleu marine' => 'outfits/marrakech-babouches-marine',
+        'Babouches homme blanches surpiquées' => 'outfits/marrakech-babouches-blanches',
+        'Babouches homme en daim kaki' => 'outfits/marrakech-babouches-daim',
     ],
 ];
 
 /** Photo de la carte des boutiques qui ont la leur (public_id => chemin). */
 const RENTAL_BUSINESS_SHOP_PHOTOS = [
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/fes-boutique.webp',
+    'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/tetouan-boutique.webp',
+    'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/alhoceima-boutique.webp',
+    'eeeeeeee-0039-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/temara-boutique.webp',
+    'eeeeeeee-0040-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/marrakech-boutique.webp',
 ];
 
 /** Photo de la carte d'une boutique : la sienne, sinon celle de son activité. */
@@ -85,7 +171,7 @@ const RENTAL_SHOP_PHOTOS = [
 const RENTAL_KIND_INFO = [
     'takchita' => 'Deux pièces : une robe de dessous et une robe ouverte par-dessus, brodée de fil d’or, serrée par la ceinture. La tenue des mariages et du henné.',
     'caftan' => 'Une seule pièce en velours, en satin ou en mousseline, fermée par des boutons tissés et serrée par une ceinture. Pour les fiançailles et les fêtes.',
-    'djellaba' => 'Longue robe à capuche, pour les femmes et pour les hommes : l’Aïd, le vendredi, une visite à la famille.',
+    'djellaba' => 'Djellabas à capuche et gandouras légères, pour les femmes et pour les hommes : l’Aïd, le vendredi, une visite à la famille.',
     'jabador' => 'Ensemble pour homme : une tunique brodée à l’encolure et son pantalon assorti.',
     'jewelry' => 'Couronne, ceinture, collier et boucles d’oreilles assortis à la tenue.',
     'bike' => 'Vélo de ville avec panier : pour une balade au bord de la mer ou dans les jardins.',
@@ -94,14 +180,30 @@ const RENTAL_KIND_INFO = [
     'accessory' => 'Casque, antivol et siège enfant, à ajouter à votre location.',
 ];
 
+/** Présentation des types propres aux boutiques de tenues. */
+const RENTAL_OUTFIT_KIND_INFO = [
+    'accessory' => 'Babouches, chaussures de soirée, sacs et voiles, assortis à la tenue.',
+    'other' => 'Robes de mariée et amaria, le siège sur lequel on porte la mariée.',
+];
+
+/** Présentation d'un type d'article, selon la boutique. */
+function rental_kind_info(string $kind, bool $outfit): ?string
+{
+    return ($outfit ? RENTAL_OUTFIT_KIND_INFO[$kind] ?? null : null) ?? RENTAL_KIND_INFO[$kind] ?? null;
+}
+
 /** [chemin depuis la racine, affichage] de la photo d'un article, ou null. */
 function rental_item_photo(array $item, ?string $businessId = null): ?array
 {
-    $photos = RENTAL_BUSINESS_PHOTOS[strtolower((string)$businessId)] ?? RENTAL_PHOTOS;
+    $own = RENTAL_BUSINESS_PHOTOS[strtolower((string)$businessId)] ?? null;
+    if ($own !== null) {
+        $path = isset($own[$item['name']]) ? 'assets/' . str_replace('/', '/photos/', $own[$item['name']]) . '.webp' : null;
+        return $path !== null && is_file(__DIR__ . '/../../' . $path) ? [$path, 'contain'] : null;
+    }
     $text = strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT', str_replace(['’', "'"], ' ',
         $item['name'] . ' ' . ($item['color'] ?? '') . ' ' . ($item['description'] ?? ''))));
     $text = trim((string)preg_replace('/[^a-z0-9]+/', ' ', $text));
-    foreach ($photos as $key => [$kind, $pattern, $fit]) {
+    foreach (RENTAL_PHOTOS as $key => [$kind, $pattern, $fit]) {
         [$dir, $slug] = explode('/', $key, 2);
         $path = 'assets/' . $dir . '/photos/' . $slug . '.webp';
         if ($kind === $item['kind'] && preg_match($pattern, $text) === 1 && is_file(__DIR__ . '/../../' . $path)) {

@@ -48,6 +48,17 @@ function rental_is_outfit_shop(string $typeKey): bool
     return $typeKey === 'outfit_rental';
 }
 
+/** Noms des types d'articles dans une boutique de tenues : chaussures, sacs et amaria plutôt que casques. */
+const RENTAL_OUTFIT_KINDS = [
+    'accessory' => ['Chaussures et accessoires', 'tag'], 'other' => ['Robes de mariée et amaria', 'dress'],
+];
+
+/** Types d'articles avec leur nom selon la boutique (tenues ou vélos). */
+function rental_kinds(bool $outfit): array
+{
+    return $outfit ? array_replace(RENTAL_KINDS, RENTAL_OUTFIT_KINDS) : RENTAL_KINDS;
+}
+
 /* ---------------------------------------------------------------------
  * Articles (côté boutique)
  * ------------------------------------------------------------------- */

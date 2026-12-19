@@ -108,12 +108,12 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
   <?php if ($items === []): ?>
     <section class="module-card"><?= module_empty_state($outfit ? 'dress' : 'bike', 'Rien à louer pour l’instant', 'Cette boutique prépare sa collection.') ?></section>
   <?php else: ?>
-    <?php foreach (rental_items_by_kind($items) as $kind => $group): [$groupLabel, $groupIcon] = RENTAL_KINDS[$kind]; ?>
+    <?php foreach (rental_items_by_kind($items) as $kind => $group): [$groupLabel, $groupIcon] = rental_kinds($outfit)[$kind]; $kindInfo = rental_kind_info($kind, $outfit); ?>
     <section class="module-outfit-kind" id="kind-<?= module_h($kind) ?>">
       <header class="module-outfit-kind-head"><h2><?= module_icon($groupIcon) ?><?= module_h($groupLabel) ?> <span class="module-meta">(<?= count($group) ?>)</span></h2>
-        <?php if (isset(RENTAL_KIND_INFO[$kind])): ?><p class="module-meta"><?= module_h(RENTAL_KIND_INFO[$kind]) ?></p><?php endif; ?></header>
+        <?php if ($kindInfo !== null): ?><p class="module-meta"><?= module_h($kindInfo) ?></p><?php endif; ?></header>
     <div class="module-favorites">
-      <?php foreach ($group as $i => $item): [$kindLabel, $kindIcon] = RENTAL_KINDS[$item['kind']]; $free = (int)$item['free']; $photo = rental_item_photo($item, (string)$business['public_id']); ?>
+      <?php foreach ($group as $i => $item): [$kindLabel, $kindIcon] = rental_kinds($outfit)[$item['kind']]; $free = (int)$item['free']; $photo = rental_item_photo($item, (string)$business['public_id']); ?>
         <article class="module-favorite module-tone-<?= $i % 4 ?><?= $free > 0 ? '' : ' is-off' ?>" data-reveal>
           <div class="module-favorite-art<?= $photo ? ' has-photo ' . ($outfit ? 'module-outfit-art' : 'module-bike-art') . ' is-' . $photo[1] : '' ?>" aria-hidden="true"><?php if ($photo): ?><img src="<?= module_h(module_url($photo[0])) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($kindIcon) ?><?php endif; ?><span class="module-art-label"><?= module_h($kindLabel) ?></span></div>
           <div class="module-favorite-body">
@@ -130,15 +130,15 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
     <?php endforeach; ?>
   <?php endif; ?>
 
-<?php else: [$kindLabel] = RENTAL_KINDS[$chosen['kind']]; $chosenPhoto = rental_item_photo($chosen, (string)$business['public_id']); ?>
+<?php else: [$kindLabel] = rental_kinds($outfit)[$chosen['kind']]; $chosenInfo = rental_kind_info((string)$chosen['kind'], $outfit); $chosenPhoto = rental_item_photo($chosen, (string)$business['public_id']); ?>
   <form method="post" id="rental-booking" class="module-checkout">
     <section class="module-card">
       <?= module_form_tokens() ?><input type="hidden" name="shop" value="<?= module_h($business['public_id']) ?>"><input type="hidden" name="item" value="<?= module_h($chosen['public_id']) ?>">
-      <h2><?= module_icon(RENTAL_KINDS[$chosen['kind']][1]) ?><?= module_h($chosen['name']) ?></h2>
+      <h2><?= module_icon(rental_kinds($outfit)[$chosen['kind']][1]) ?><?= module_h($chosen['name']) ?></h2>
       <p class="module-meta"><?= module_h($kindLabel) ?><?= $chosen['size'] ? ' · taille ' . module_h($chosen['size']) : '' ?><?= $chosen['color'] ? ' · ' . module_h($chosen['color']) : '' ?></p>
       <?php if ($chosenPhoto): ?><img class="module-outfit-photo<?= $outfit ? '' : ' is-wide' ?> is-<?= module_h($chosenPhoto[1]) ?>" src="<?= module_h(module_url($chosenPhoto[0])) ?>" alt="<?= module_h($chosen['name']) ?>"><?php endif; ?>
       <?php if ($chosen['description']): ?><p><?= module_h($chosen['description']) ?></p><?php endif; ?>
-      <?php if (isset(RENTAL_KIND_INFO[$chosen['kind']])): ?><p class="module-meta"><?= module_h(RENTAL_KIND_INFO[$chosen['kind']]) ?></p><?php endif; ?>
+      <?php if ($chosenInfo !== null): ?><p class="module-meta"><?= module_h($chosenInfo) ?></p><?php endif; ?>
       <div class="module-row module-form-spaced">
         <div><label for="start_date">Retrait</label><input id="start_date" name="start_date" type="date" required value="<?= module_h($value('start_date')) ?>"></div>
         <div><label for="end_date">Retour</label><input id="end_date" name="end_date" type="date" required value="<?= module_h($value('end_date')) ?>"></div>

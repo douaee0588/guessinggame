@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 36 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 40 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -660,7 +660,7 @@ INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, d
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
 SELECT 36, 'eeeeeeee-0036-4eee-8eee-eeeeeeeeeeee', 36, bt.id, 'Tanger Airport Cars', 'Tanger Airport Cars', 'sarl', 'RC-DEMO-000036',
-    'Voitures de ville et familiales, remises à laéroport Ibn Battouta ou en ville.', 'MA', 'Tanger', '', NULL, 'pro36@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'Voitures de ville et familiales, remises à l’aéroport Ibn Battouta ou en ville.', 'MA', 'Tanger', '', NULL, 'pro36@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='car_rental';
 CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
@@ -683,3 +683,119 @@ INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_yea
 SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
 FROM demo_new_cars n WHERE NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
 DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Caftans et tenues : quatre nouvelles boutiques, chacune son style et ses photos.
+-- Dar Lebsa Tétouan (Nord, andalou), Tadart Rif (Al Hoceima, rifain), Maison Lina Témara (moderne, fiançailles),
+-- Dar Amaria Marrakech (luxe, amaria, homme). Comptes pro37 à pro40@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (37, '00000037-0000-4000-8000-000000000037', 'Khadija', 'Bennani', 'pro37@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (38, '00000038-0000-4000-8000-000000000038', 'Fadma', 'Amrani', 'pro38@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (39, '00000039-0000-4000-8000-000000000039', 'Lina', 'Berrada', 'pro39@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (40, '00000040-0000-4000-8000-000000000040', 'Hicham', 'Ouazzani', 'pro40@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (37, 'business_owner'), (38, 'business_owner'), (39, 'business_owner'), (40, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (37, 'enrolled'), (38, 'enrolled'), (39, 'enrolled'), (40, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 37, 'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee', 37, bt.id, 'Dar Lebsa Tétouan', 'Dar Lebsa Tétouan', 'sarl', 'RC-DEMO-000037',
+    'Keswa el kbira, caftans de velours, tenues andalouses, djellabas et babouches d’homme.', 'MA', 'Tétouan', '', NULL, 'pro37@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='outfit_rental';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 38, 'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee', 38, bt.id, 'Tadart Rif', 'Tadart Rif', 'sarl', 'RC-DEMO-000038',
+    'Tenues de mariée rifaines, robes amazighes, bijoux en argent et djellabas du Rif.', 'MA', 'Al Hoceima', '', NULL, 'pro38@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='outfit_rental';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 39, 'eeeeeeee-0039-4eee-8eee-eeeeeeeeeeee', 39, bt.id, 'Maison Lina Témara', 'Maison Lina Témara', 'sarl', 'RC-DEMO-000039',
+    'Caftans modernes, fiançailles, robes de mariée, tenues d’enfant, sacs et chaussures de soirée.', 'MA', 'Témara', '', NULL, 'pro39@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='outfit_rental';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 40, 'eeeeeeee-0040-4eee-8eee-eeeeeeeeeeee', 40, bt.id, 'Dar Amaria Marrakech', 'Dar Amaria Marrakech', 'sarl', 'RC-DEMO-000040',
+    'Grands caftans de luxe, takchitas de mariée, amaria, jabadors, gandouras et babouches d’homme.', 'MA', 'Marrakech', '', NULL, 'pro40@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='outfit_rental';
+CREATE TEMPORARY TABLE demo_new_items LIKE rental_items;
+INSERT INTO demo_new_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at) VALUES
+  (UUID(), 37, 'Keswa el kbira', 'takchita', 'La tenue de mariée de Tétouan : haute couronne, voile de perles, plastron brodé et foulard rayé.', 'Unique', 'Ivoire et or', 1, 1800.00, 9000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 37, 'Keswa el kbira lilas', 'takchita', 'Plastron de perles et de pierres de couleur, caftan lilas brodé d’or, foulard rayé.', 'Unique', 'Lilas et or', 1, 1700.00, 9000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 37, 'Caftan en velours vert brodé d’or', 'caftan', 'Velours vert bouteille couvert de broderie dorée, ceinture assortie.', '40', 'Vert bouteille et or', 1, 800.00, 4000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 37, 'Caftan en velours violet', 'caftan', 'Velours prune, galon tissé sur le devant et les manches.', '38', 'Prune', 2, 450.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 37, 'Caftan andalou au gilet brodé', 'caftan', 'Satin vert canard, gilet brodé de perles et de fils d’or, ceinture tressée.', '38', 'Vert canard et or', 1, 700.00, 3500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 37, 'Caftan bleu au manteau fleuri', 'caftan', 'Robe bleu paon et manteau ouvert à fleurs, ceinture tressée assortie.', '38', 'Bleu paon', 1, 550.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 37, 'Djellaba homme blanche', 'djellaba', 'Toile légère blanche, capuche, galon vert foncé.', 'L', 'Blanc et vert (homme)', 3, 180.00, 800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 37, 'Djellaba homme rayée turquoise', 'djellaba', 'Rayures turquoise et vert olive, encolure brodée.', 'L', 'Turquoise et vert (homme)', 2, 180.00, 800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 37, 'Djellaba homme en laine beige', 'djellaba', 'Laine chinée, capuche, boutons tissés.', 'XL', 'Beige chiné (homme)', 2, 200.00, 900.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 37, 'Babouches homme en cuir brun', 'accessory', 'Cuir lisse, bout pointu, semelle cousue.', '42', 'Brun', 4, 50.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 37, 'Babouches en cuir crème', 'accessory', 'Cuir crème, liseré brun, semelle en cuir.', '41', 'Crème', 4, 50.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Mariée rifaine au bendir', 'takchita', 'Robe de dentelle blanche, ceinture tissée rayée, coiffe de pièces d’argent.', 'Unique', 'Blanc et rouge', 1, 1200.00, 6000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Tenue de mariée rifaine rouge et blanche', 'takchita', 'Caftan rouge aux motifs amazighs, jupe blanche, couronne dorée et voile de dentelle.', 'Unique', 'Rouge et blanc', 1, 1400.00, 7000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Mariée amazighe aux colliers de corail', 'takchita', 'Robe blanche, colliers de corail et d’argent, ceinture et coiffe de pièces.', 'Unique', 'Blanc et corail', 1, 1300.00, 6500.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Robe amazighe blanche et foulard rouge', 'caftan', 'Robe brodée blanche, ceinture rayée rouge, foulard et broches en argent.', '38', 'Blanc et rouge', 2, 400.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Voile de mariée en dentelle', 'accessory', 'Grand voile blanc brodé de fils argentés.', NULL, 'Blanc et argent', 2, 150.00, 800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Coiffe et voile rifains', 'accessory', 'Coiffe blanche nouée et voile noir, à porter avec la robe amazighe.', NULL, 'Blanc et noir', 3, 80.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Fibules berbères en argent', 'jewelry', 'Paire de fibules triangulaires ciselées, pièces anciennes.', NULL, 'Argent', 2, 150.00, 1200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Collier amazigh en argent et corail', 'jewelry', 'Plaques d’argent ciselées, perles de corail, d’ambre et de turquoise.', NULL, 'Argent et corail', 2, 200.00, 1500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Collier de pièces en argent', 'jewelry', 'Plastron de pièces et de perles turquoise.', NULL, 'Argent et turquoise', 2, 150.00, 1000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Djellaba rifaine en laine noire', 'djellaba', 'Laine noire brodée, avec la sacoche de cuir à franges.', 'L', 'Noir (homme)', 2, 200.00, 900.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Djellaba homme à pompons', 'djellaba', 'Laine noire, galons blancs et pompons verts et rouges.', 'L', 'Noir et vert (homme)', 2, 180.00, 800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 38, 'Djellaba à capuche du Rif', 'djellaba', 'Laine épaisse, capuche bordée de vert, pompons de couleur.', 'M', 'Noir (homme)', 2, 160.00, 700.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Caftan vert sauge brodé', 'caftan', 'Crêpe vert sauge, broderie de perles brunes, ceinture tressée.', '40', 'Vert sauge et brun', 2, 500.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Takchita bordeaux en brocart', 'takchita', 'Brocart bordeaux et argent sur une robe dorée, ceinture de perles.', '38', 'Bordeaux et doré', 1, 600.00, 3000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Caftan de fiançailles en tulle mauve', 'caftan', 'Tulle mauve brodé d’or, manches ajourées.', '38', 'Mauve et or', 1, 600.00, 3000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Caftan à basque en dentelle', 'caftan', 'Haut en dentelle à basque, manches en mousseline, jupe crème.', '38', 'Beige rosé', 2, 450.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Takchita vert d’eau', 'takchita', 'Brocart vert d’eau et or, ceinture dorée.', '40', 'Vert d’eau et or', 1, 500.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Caftan bordeaux en mousseline', 'caftan', 'Mousseline bordeaux brodée d’or, ceinture fine.', '38', 'Bordeaux et or', 1, 450.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Caftan noir à ceinture rouge', 'caftan', 'Crêpe noir perlé, revers et ceinture rouges.', '40', 'Noir et rouge', 2, 400.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Takchita beige en organza brodé', 'takchita', 'Satin champagne et organza brodé, ceinture assortie.', '38', 'Beige champagne', 1, 650.00, 3000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Caftan blanc brodé ton sur ton', 'caftan', 'Crêpe blanc brodé de feuillages, ceinture nouée.', '38', 'Blanc', 2, 500.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Robe de mariée en dentelle', 'other', 'Corsage de dentelle, jupe de tulle et longue traîne.', '38', 'Blanc', 1, 1200.00, 6000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Robe de mariée en satin', 'other', 'Satin, épaules dénudées, coupe sirène et traîne.', '38', 'Blanc', 1, 1100.00, 6000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Robe de mariée à cape', 'other', 'Satin ivoire, longue cape et manches de dentelle.', '40', 'Ivoire', 1, 1000.00, 5000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Robe de mariée voilée', 'other', 'Robe et cape ivoire perlées, avec son voile.', '40', 'Ivoire', 1, 1000.00, 5000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Caftans de fillette assortis', 'caftan', 'Deux caftans verts brodés d’or, pour sœurs ou cousines.', '6 et 8 ans', 'Vert et or', 1, 250.00, 1000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Robe de fillette brodée', 'caftan', 'Jupe vert tilleul, haut brodé de motifs de couleur.', '4 ans', 'Vert tilleul', 2, 150.00, 600.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Caftan de fillette en velours', 'caftan', 'Velours prune, manches fleuries.', '6 ans', 'Prune et blanc', 2, 150.00, 600.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Ceinture mdama argentée', 'jewelry', 'Ceinture ajourée, couleur argent, boucle fleurie.', NULL, 'Argent', 3, 100.00, 600.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Bracelet de perles noires', 'jewelry', 'Perles noires et fleur de pierres prune.', NULL, 'Noir et prune', 3, 40.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Pochette rose brodée', 'accessory', 'Pochette rigide couverte de perles roses.', NULL, 'Rose', 2, 60.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Pochette dorée tressée', 'accessory', 'Pochette enveloppe tressée de fils d’or.', NULL, 'Doré', 2, 60.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Minaudière à paillettes', 'accessory', 'Boîte dorée à paillettes et motifs en relief.', NULL, 'Doré', 2, 70.00, 350.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Escarpins à paillettes', 'accessory', 'Paillettes rosées, bride en T dorée.', '38', 'Rose doré', 2, 60.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Sandales bleues à strass', 'accessory', 'Brides fines vernies, strass sur le devant.', '38', 'Bleu roi', 2, 60.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 39, 'Escarpins blancs à perles', 'accessory', 'Satin blanc, nœud de perles, talon doré.', '39', 'Blanc', 2, 60.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Caftan brodé aux perles vertes', 'caftan', 'Crêpe beige brodé d’or, sautoirs de perles vertes et diadème.', '38', 'Beige, or et vert', 1, 1100.00, 5000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Takchita au manteau de velours', 'takchita', 'Robe vert sapin et manteau de velours bordeaux brodé d’or.', '38', 'Bordeaux et vert', 1, 1000.00, 5000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Caftan bleu nuit brodé de cristaux', 'caftan', 'Crêpe bleu nuit couvert de perles et de cristaux.', '38', 'Bleu nuit', 1, 1200.00, 6000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Caftan en brocart bleu et rouge', 'caftan', 'Brocart bleu ciel et or, plastron rouge, ceinture mdama.', '40', 'Bleu ciel et rouge', 1, 900.00, 4500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Takchita de mariée au voile', 'takchita', 'Brocart argent et vert, plastron brodé, voile de tulle et diadème.', '38', 'Argent et vert', 1, 1500.00, 8000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Amaria dorée', 'other', 'Amaria à coupole dorée, portée par quatre porteurs (service compris).', 'Unique', 'Doré et ivoire', 1, 2500.00, 10000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Amaria blanche et argent', 'other', 'Amaria ciselée blanc et argent, porteurs en tenue (service compris).', 'Unique', 'Blanc et argent', 1, 2200.00, 10000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Jabador blanc brodé', 'jabador', 'Tunique et pantalon blancs, broderie ton sur ton.', 'L', 'Blanc (homme)', 3, 250.00, 1000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Jabador vert et or', 'jabador', 'Manteau vert brodé d’or sur tunique et pantalon blancs.', 'L', 'Vert et or (homme)', 2, 350.00, 1500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Jabador crème', 'jabador', 'Tunique longue crème brodée, pantalon assorti.', 'XL', 'Crème (homme)', 2, 280.00, 1200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Jabador en mousseline verte', 'jabador', 'Manteau de mousseline vert sapin sur tunique blanche.', 'L', 'Vert sapin (homme)', 2, 300.00, 1200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Jabador court taupe', 'jabador', 'Tunique courte taupe, galon assorti, à porter sur un pantalon.', 'M', 'Taupe (homme)', 2, 180.00, 800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Gandoura blanche brodée', 'djellaba', 'Gandoura femme légère, manches larges brodées.', 'M', 'Blanc', 2, 200.00, 800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Gandoura bleu ciel', 'djellaba', 'Gandoura femme en satin, galon doré.', 'M', 'Bleu ciel', 2, 180.00, 800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Gandoura homme bleu ciel', 'djellaba', 'Gandoura homme, encolure brodée.', 'L', 'Bleu ciel (homme)', 2, 180.00, 800.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Gandoura vert menthe', 'djellaba', 'Gandoura femme en lin, boutons tissés.', 'M', 'Vert menthe', 2, 150.00, 600.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Babouches brodées lilas', 'accessory', 'Cuir beige ajouré, bout lilas, pompons de couleur.', '38', 'Beige et lilas', 3, 50.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Babouches homme chocolat', 'accessory', 'Cuir lisse chocolat, bout pointu.', '43', 'Chocolat', 3, 50.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Babouches homme bleu marine', 'accessory', 'Cuir grainé bleu marine.', '42', 'Bleu marine', 3, 50.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Babouches homme blanches surpiquées', 'accessory', 'Cuir blanc, surpiqûres croisées.', '42', 'Blanc', 3, 50.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 40, 'Babouches homme en daim kaki', 'accessory', 'Daim kaki, bordure tressée.', '43', 'Kaki', 3, 50.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 28, 'Caftan en brocart vert et blanc', 'caftan', 'Brocart blanc à feuillages verts, ceinture tissée blanche.', '38', 'Blanc et vert', 1, 700.00, 3500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP());
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
+SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.color, n.stock, n.daily_price, n.deposit, n.currency, n.min_days, n.needs_license, n.is_active, n.created_at
+FROM demo_new_items n WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_items;
+UPDATE businesses SET description = 'Voitures de ville et familiales, remises à l’aéroport Ibn Battouta ou en ville.' WHERE id = 36 AND description LIKE '%laéroport%';
