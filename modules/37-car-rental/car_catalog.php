@@ -116,6 +116,7 @@ const CAR_PALETTE_CLASSIC = [
     ['Bleu ciel', '#7fb0d6', 'blue'], ['Bleu marine', '#1f2f55', 'blue'], ['Vert d’eau', '#9cc7b1', 'green'],
     ['Vert anglais', '#28392f', 'green'], ['Jaune', '#e8b51f', 'yellow'], ['Beige sable', '#cdbb98', 'beige'],
     ['Gris', '#7d8085', 'grey'], ['Gris argent', '#b5b7ba', 'silver'], ['Bordeaux et noir', '#7a1f2b', 'red', '#16171a'],
+    ['Bleu gris', '#5f8199', 'blue'],
 ];
 
 /**

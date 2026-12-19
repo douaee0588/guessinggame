@@ -298,3 +298,11 @@ UPDATE car_rental_vehicles SET catalog_key = 'toyota-land-cruiser-prado', body_s
 WHERE public_id = 'd5fd6442-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;
 UPDATE car_rental_vehicles SET catalog_key = 'hyundai-tucson', body_style = 'suv', color_name = 'Amazon Grey', color_hex = '#5b6064'
 WHERE public_id = 'd5fd64b9-faff-11f1-aaa3-02fc00000001' AND catalog_key IS NULL;
+
+-- Véhicules de collection ajoutés (vraies photos, plaques floutées).
+INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand`, `model`, `model_year`, `catalog_key`, `body_style`, `color_name`, `color_hex`, `category`, `transmission`, `fuel`, `seats`, `has_air_conditioning`, `plate_number`, `mileage_km`, `daily_price`, `deposit_amount`, `currency`, `included_km_per_day`, `min_driver_age`, `min_license_years`, `city`, `status`, `created_at`, `updated_at`) VALUES
+  (101,'c1a55100-0101-4000-8000-000000000101',20,'Mercedes-Benz','280 SL Pagode',1968,'mercedes-280sl','sedan','Rouge','#a3121c','classic','automatic','petrol',2,0,'C-2910',0,3500.00,25000.00,'MAD',NULL,25,3,'Casablanca','available',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+  (102,'c1a55100-0102-4000-8000-000000000102',20,'Land Rover','Series III',1978,'land-rover-series-iii','offroad','Bleu gris','#5f8199','classic','manual','diesel',7,0,'C-2911',0,1600.00,12000.00,'MAD',NULL,25,3,'Casablanca','available',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+  (103,'c1a55100-0103-4000-8000-000000000103',5,'Vespa','150 (années 1960)',1962,'vespa-150-classic','scooter','Bleu gris','#5f8199','classic','manual','petrol',2,0,'A-1910',0,350.00,3000.00,'MAD',NULL,21,2,'Marrakech','available',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+  (104,'c1a55100-0104-4000-8000-000000000104',5,'Honda','CB750 Four',1970,'honda-cb750-four','motorcycle','Rouge','#a3121c','classic','manual','petrol',2,0,'A-1911',0,900.00,8000.00,'MAD',NULL,23,3,'Marrakech','available',UTC_TIMESTAMP(),UTC_TIMESTAMP()),
+  (105,'c1a55100-0105-4000-8000-000000000105',5,'BMW','R 75/5',1971,'bmw-r-75-5','motorcycle','Noir','#16171a','classic','manual','petrol',2,0,'A-1912',0,850.00,8000.00,'MAD',NULL,23,3,'Marrakech','available',UTC_TIMESTAMP(),UTC_TIMESTAMP());
