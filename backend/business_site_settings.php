@@ -44,6 +44,14 @@ function business_site_hero_assets(): array
         ['key' => 'salle-reunion-lumineuse', 'label' => 'Bright meeting room', 'path' => 'assets/images/salle-reunion-lumineuse.jpg'],
         ['key' => 'salle-conseil-bois', 'label' => 'Wooden boardroom', 'path' => 'assets/images/salle-conseil-bois.jpg'],
         ['key' => 'salle-formation-informatique', 'label' => 'Training room', 'path' => 'assets/images/salle-formation-informatique.jpg'],
+        ['key' => 'rabat-formation-grande', 'label' => 'Large training room', 'path' => 'assets/images/rabat-formation-grande.webp'],
+        ['key' => 'rabat-formation-petite', 'label' => 'Small training room', 'path' => 'assets/images/rabat-formation-petite.webp'],
+        ['key' => 'rabat-bureau-orange', 'label' => 'Private office', 'path' => 'assets/images/rabat-bureau-orange.webp'],
+        ['key' => 'rabat-bureau-vitre', 'label' => 'Glass private office', 'path' => 'assets/images/rabat-bureau-vitre.webp'],
+        ['key' => 'rabat-ilot-postes', 'label' => 'Desk cluster', 'path' => 'assets/images/rabat-ilot-postes.webp'],
+        ['key' => 'rabat-poste-fenetre', 'label' => 'Window desk', 'path' => 'assets/images/rabat-poste-fenetre.webp'],
+        ['key' => 'rabat-poste-vue', 'label' => 'Desk with a city view', 'path' => 'assets/images/rabat-poste-vue.webp'],
+        ['key' => 'rabat-poste-verdure', 'label' => 'Quiet green desk', 'path' => 'assets/images/rabat-poste-verdure.webp'],
     ];
 }
 

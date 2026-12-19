@@ -1236,3 +1236,34 @@ INSERT INTO appointment_services (public_id, business_id, name, description, dur
 SELECT UUID(), 51, 'Journée à Chefchaouen en van', 'Aller-retour depuis Tanger en van avec chauffeur, arrêts photo sur la route.', 600, 1400.00, 'MAD', 1, 1, UTC_TIMESTAMP()
 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id=51)
   AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=51 AND x.name='Journée à Chefchaouen en van');
+-- ---------------------------------------------------------------------
+-- Salles et coworking : 8 nouveaux espaces chez Atlas Studio Rabat (entreprise 2).
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO resources (public_id, business_id, slug, resource_type, name, description, cover_image_path, city, country_code,
+    address_line_1, capacity, price, pricing_unit, currency, status)
+SELECT r.* FROM (
+  SELECT 'c0000000-0000-4000-8000-000000000008' AS public_id, 2 AS business_id, 'agdal-grande-salle-formation' AS slug, 'meeting' AS resource_type, 'Grande salle de formation' AS name,
+      'Seize postes avec ordinateur, vidéoprojecteur, grand écran et tableau blanc. Idéale pour une formation ou un atelier.' AS description,
+      'assets/images/rabat-formation-grande.webp' AS cover_image_path, 'Rabat' AS city, 'MA' AS country_code, '7 Avenue de France, Agdal' AS address_line_1, 16 AS capacity, 300.00 AS price, 'hour' AS pricing_unit, 'MAD' AS currency, 'active' AS status
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000009', 2, 'agdal-petite-salle-formation', 'meeting', 'Petite salle de formation',
+      'Six postes avec ordinateur et un écran de projection, pour un cours en petit groupe.',
+      'assets/images/rabat-formation-petite.webp', 'Rabat', 'MA', '7 Avenue de France, Agdal', 6, 150.00, 'hour', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000010', 2, 'agdal-bureau-orange', 'office', 'Bureau privé pour deux',
+      'Un bureau fermé et calme pour deux personnes, avec deux postes et des rangements.',
+      'assets/images/rabat-bureau-orange.webp', 'Rabat', 'MA', '7 Avenue de France, Agdal', 2, 250.00, 'day', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000011', 2, 'agdal-bureau-vitre', 'office', 'Bureau vitré pour quatre',
+      'Un bureau privé lumineux avec une grande table, quatre fauteuils et la climatisation.',
+      'assets/images/rabat-bureau-vitre.webp', 'Rabat', 'MA', '7 Avenue de France, Agdal', 4, 400.00, 'day', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000012', 2, 'agdal-ilot-trois-postes', 'desk', 'Îlot de trois postes',
+      'Trois postes séparés par des panneaux, avec caissons de rangement. Pour une petite équipe.',
+      'assets/images/rabat-ilot-postes.webp', 'Rabat', 'MA', '7 Avenue de France, Agdal', 3, 200.00, 'day', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000013', 2, 'agdal-poste-fenetre', 'desk', 'Poste près de la fenêtre',
+      'Un poste avec écran et lampe, face à la fenêtre, dans l''open space.',
+      'assets/images/rabat-poste-fenetre.webp', 'Rabat', 'MA', '7 Avenue de France, Agdal', 1, 90.00, 'day', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000014', 2, 'agdal-poste-double-ecran', 'desk', 'Poste double écran avec vue',
+      'Deux grands écrans et un bureau assis-debout, avec vue sur la ville. Pour les développeurs et les graphistes.',
+      'assets/images/rabat-poste-vue.webp', 'Rabat', 'MA', '7 Avenue de France, Agdal', 1, 120.00, 'day', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000015', 2, 'agdal-poste-verdure', 'desk', 'Poste au calme dans la verdure',
+      'Une table en bois face au jardin, au calme, avec un café offert.',
+      'assets/images/rabat-poste-verdure.webp', 'Rabat', 'MA', '7 Avenue de France, Agdal', 1, 80.00, 'day', 'MAD', 'active'
+) r WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 2);
