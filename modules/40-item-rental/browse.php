@@ -37,7 +37,7 @@ if ($shopId === '') {
       <section class="module-card"><?= module_empty_state($category['icon'], $category['empty'], 'Essayez une autre ville.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
-        <?php foreach ($shops as $i => $s): $outfit = rental_is_outfit_shop((string)$s['type_key']); $shopPhoto = RENTAL_SHOP_PHOTOS[$s['type_key']] ?? null; ?>
+        <?php foreach ($shops as $i => $s): $outfit = rental_is_outfit_shop((string)$s['type_key']); $shopPhoto = rental_shop_photo((string)$s['type_key'], (string)$s['public_id']); ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
             <div class="module-favorite-art<?= $shopPhoto ? ' has-photo is-cover' : '' ?>" aria-hidden="true"><?php if ($shopPhoto): ?><img src="<?= module_h(module_url($shopPhoto)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($outfit ? 'dress' : 'bike') ?><?php endif; ?><span class="module-art-label"><?= (int)$s['items'] ?> <?= module_h($category['unit']) ?></span></div>
             <div class="module-favorite-body">
@@ -113,7 +113,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
       <header class="module-outfit-kind-head"><h2><?= module_icon($groupIcon) ?><?= module_h($groupLabel) ?> <span class="module-meta">(<?= count($group) ?>)</span></h2>
         <?php if (isset(RENTAL_KIND_INFO[$kind])): ?><p class="module-meta"><?= module_h(RENTAL_KIND_INFO[$kind]) ?></p><?php endif; ?></header>
     <div class="module-favorites">
-      <?php foreach ($group as $i => $item): [$kindLabel, $kindIcon] = RENTAL_KINDS[$item['kind']]; $free = (int)$item['free']; $photo = rental_item_photo($item); ?>
+      <?php foreach ($group as $i => $item): [$kindLabel, $kindIcon] = RENTAL_KINDS[$item['kind']]; $free = (int)$item['free']; $photo = rental_item_photo($item, (string)$business['public_id']); ?>
         <article class="module-favorite module-tone-<?= $i % 4 ?><?= $free > 0 ? '' : ' is-off' ?>" data-reveal>
           <div class="module-favorite-art<?= $photo ? ' has-photo ' . ($outfit ? 'module-outfit-art' : 'module-bike-art') . ' is-' . $photo[1] : '' ?>" aria-hidden="true"><?php if ($photo): ?><img src="<?= module_h(module_url($photo[0])) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($kindIcon) ?><?php endif; ?><span class="module-art-label"><?= module_h($kindLabel) ?></span></div>
           <div class="module-favorite-body">
@@ -130,7 +130,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
     <?php endforeach; ?>
   <?php endif; ?>
 
-<?php else: [$kindLabel] = RENTAL_KINDS[$chosen['kind']]; $chosenPhoto = rental_item_photo($chosen); ?>
+<?php else: [$kindLabel] = RENTAL_KINDS[$chosen['kind']]; $chosenPhoto = rental_item_photo($chosen, (string)$business['public_id']); ?>
   <form method="post" id="rental-booking" class="module-checkout">
     <section class="module-card">
       <?= module_form_tokens() ?><input type="hidden" name="shop" value="<?= module_h($business['public_id']) ?>"><input type="hidden" name="item" value="<?= module_h($chosen['public_id']) ?>">

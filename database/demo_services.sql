@@ -463,10 +463,23 @@ SELECT 27, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_no
 INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, currency, needs_address, is_active, created_at)
 SELECT UUID(), 27, s.name, s.description, s.duration_minutes, s.price, s.currency, s.needs_address, s.is_active, UTC_TIMESTAMP()
 FROM appointment_services s WHERE s.business_id=13 AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=27);
--- Caftans de Fès : mêmes tenues que Dar Caftan Lalla Salma (8).
+-- Caftans de Fès : style fassi traditionnel, tenues propres à la boutique.
+-- Les copies des tenues de Rabat d'une ancienne version sont retirées (sauf si une réservation les utilise).
+DELETE ri FROM rental_items ri WHERE ri.business_id=28
+  AND ri.name IN ('Caftan brodé « Fassi »','Caftan « Nour »','Takchita émeraude','Takchita de velours','Tenue de mariée fassia','Tenue de mariée amazighe','Tenue de mariée en velours vert','Tenue de mariée au voile doré','Djellaba brodée','Djellaba d’été','Djellaba homme en laine','Djellaba homme et jabador','Duo de djellabas','Parure dorée')
+  AND NOT EXISTS (SELECT 1 FROM rental_item_bookings rb WHERE rb.item_id=ri.id);
+CREATE TEMPORARY TABLE demo_new_items LIKE rental_items;
+INSERT INTO demo_new_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at) VALUES
+  (UUID(), 28, 'Lebsa fassia au izar violet', 'takchita', 'La grande tenue de mariée de Fès : plastron doré, couronne, voile de perles et izar brodé violet et or.', 'Unique', 'Violet et or', 1, 1800.00, 9000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 28, 'Mariée fassia en rouge', 'takchita', 'Lebsa fassia en velours rouge : plastron de médaillons dorés, haute couronne et franges de perles.', 'Unique', 'Rouge et or', 1, 1700.00, 9000.00, 'MAD', 2, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 28, 'Takchita en crêpe blanc', 'takchita', 'Crêpe ivoire brodé à la main, boutons tissés, longue traîne et ceinture assortie.', '38', 'Blanc ivoire', 1, 900.00, 4500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 28, 'Caftan blanc brodé d’or', 'caftan', 'Broderie fassia au fil d’or sur les manches et le devant, ceinture tressée dorée.', '40', 'Blanc et or', 2, 700.00, 3500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 28, 'Ceinture mdama ancienne', 'jewelry', 'Mdama en métal doré ciselé, boucle en rosace ornée de pierres vertes.', NULL, 'Doré rose et vert', 2, 200.00, 1500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 28, 'Parure taj et mdama émeraude', 'jewelry', 'Couronne (taj) et ceinture assorties, strass et pierres vert émeraude.', NULL, 'Or et émeraude', 2, 300.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP());
 INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
-SELECT UUID(), 28, ri.name, ri.kind, ri.description, ri.size, ri.color, ri.stock, ri.daily_price, ri.deposit, ri.currency, ri.min_days, ri.needs_license, ri.is_active, UTC_TIMESTAMP()
-FROM rental_items ri WHERE ri.business_id=8 AND NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id=28);
+SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.color, n.stock, n.daily_price, n.deposit, n.currency, n.min_days, n.needs_license, n.is_active, n.created_at
+FROM demo_new_items n WHERE NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_items;
 -- Cartes de Dar Bahr (Agadir, poissons) et Halwa Fassia (Fès, pâtisserie) : plats propres, photos propres.
 INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at) VALUES
   (29, 1, 1, 1, 1, 'MAD', 20.00, 300.00, 100.00, 40, 48, 10, 'Agadir, Taghazout', UTC_TIMESTAMP()),

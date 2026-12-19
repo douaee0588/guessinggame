@@ -43,6 +43,34 @@ const RENTAL_PHOTOS = [
     'bikes/casque-rouge' => ['accessory', '/\bcasque\b/', 'contain'],
 ];
 
+/**
+ * Boutiques qui ont leurs propres photos (public_id => photos, même forme que RENTAL_PHOTOS).
+ * Leurs articles ne prennent que ces photos : jamais celles d'une autre boutique.
+ */
+const RENTAL_BUSINESS_PHOTOS = [
+    'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
+        'outfits/fes-lebsa-izar-violet' => ['takchita', '/izar|violet/', 'contain'],
+        'outfits/fes-mariee-rouge' => ['takchita', '/rouge/', 'contain'],
+        'outfits/fes-takchita-blanche' => ['takchita', '/blanc|ivoire/', 'contain'],
+        'outfits/fes-caftan-blanc-or' => ['caftan', '/blanc/', 'contain'],
+        'outfits/fes-mdama-ancienne' => ['jewelry', '/ancienne|rosace/', 'contain'],
+        'outfits/fes-parure-emeraude' => ['jewelry', '/emeraude|taj/', 'contain'],
+    ],
+];
+
+/** Photo de la carte des boutiques qui ont la leur (public_id => chemin). */
+const RENTAL_BUSINESS_SHOP_PHOTOS = [
+    'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => 'assets/outfits/photos/fes-boutique.webp',
+];
+
+/** Photo de la carte d'une boutique : la sienne, sinon celle de son activité. */
+function rental_shop_photo(string $typeKey, ?string $businessId = null): ?string
+{
+    $own = RENTAL_BUSINESS_SHOP_PHOTOS[strtolower((string)$businessId)] ?? null;
+    if ($own !== null && is_file(__DIR__ . '/../../' . $own)) return $own;
+    return RENTAL_SHOP_PHOTOS[$typeKey] ?? null;
+}
+
 /** Photo de la carte de chaque boutique, selon son activité. */
 const RENTAL_SHOP_PHOTOS = [
     'outfit_rental' => 'assets/outfits/photos/boutique.webp',
@@ -63,12 +91,13 @@ const RENTAL_KIND_INFO = [
 ];
 
 /** [chemin depuis la racine, affichage] de la photo d'un article, ou null. */
-function rental_item_photo(array $item): ?array
+function rental_item_photo(array $item, ?string $businessId = null): ?array
 {
+    $photos = RENTAL_BUSINESS_PHOTOS[strtolower((string)$businessId)] ?? RENTAL_PHOTOS;
     $text = strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT', str_replace(['’', "'"], ' ',
         $item['name'] . ' ' . ($item['color'] ?? '') . ' ' . ($item['description'] ?? ''))));
     $text = trim((string)preg_replace('/[^a-z0-9]+/', ' ', $text));
-    foreach (RENTAL_PHOTOS as $key => [$kind, $pattern, $fit]) {
+    foreach ($photos as $key => [$kind, $pattern, $fit]) {
         [$dir, $slug] = explode('/', $key, 2);
         $path = 'assets/' . $dir . '/photos/' . $slug . '.webp';
         if ($kind === $item['kind'] && preg_match($pattern, $text) === 1 && is_file(__DIR__ . '/../../' . $path)) {
