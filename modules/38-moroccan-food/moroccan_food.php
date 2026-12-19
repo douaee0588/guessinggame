@@ -181,7 +181,7 @@ function food_taste(array $dish): string
     $category = (string)($dish['category'] ?? '');
     if ($category === 'drink') return 'drink';
     if ($category === 'pastry') return 'sweet';
-    if ($category === 'platter' && preg_match('/p[âa]tisser|buffet th[ée]|\bth[ée]\b/iu', (string)($dish['name'] ?? ''))) return 'sweet';
+    if ($category === 'platter' && preg_match('/p[âa]tisser|buffet th[ée]|\bth[ée]\b|fruits de f[êe]te/iu', (string)($dish['name'] ?? ''))) return 'sweet';
     return 'savory';
 }
 

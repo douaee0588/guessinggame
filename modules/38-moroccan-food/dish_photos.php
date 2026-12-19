@@ -22,12 +22,16 @@ const FOOD_PHOTOS = [
     // Pâtisserie fassie (Halwa Fassia)
     'cornes-gazelle-fassies' => 'Cornes de gazelle fassies', 'briouates-fassies' => 'Briouates fassies au miel', 'makrout' => 'Makrout aux dattes',
     'ghriba-sesame' => 'Ghriba au sésame', 'fekkas-fassi' => 'Fekkas fassi', 'mhencha-fassie' => 'M\'hencha fassie', 'plateau-mariage-fassi' => 'Plateau de mariage fassi',
+    // Traiteur de mariage (Lila Traiteur, Marrakech)
+    'traiteur-buffet' => 'Buffet de mariage', 'mechoui-mariage' => 'Méchoui de mariage', 'pastilla-royale' => 'Pastilla royale au poulet',
+    'plateau-fruits-fete' => 'Plateau de fruits de fête', 'gateau-mariage' => 'Gâteau de mariage', 'service-the' => 'Service du thé à la marocaine',
 ];
 
 /** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */
 const FOOD_KITCHEN_COVERS = [
     'eeeeeeee-0029-4eee-8eee-eeeeeeeeeeee' => 'agadir-restaurant',
     'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee' => 'fes-patisserie-vitrine',
+    'eeeeeeee-0031-4eee-8eee-eeeeeeeeeeee' => 'traiteur-salle-marrakech',
 ];
 
 /** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */

@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 30 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 32 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -492,3 +492,54 @@ INSERT INTO food_dishes (public_id, business_id, name, description, category, re
 SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at
 FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
 DROP TEMPORARY TABLE demo_new_dishes;
+
+-- ---------------------------------------------------------------------
+-- Lila Traiteur (mariages, Marrakech) et Chef Yassir (cuisine du Nord, Tanger) : offres et photos propres.
+-- Comptes pro31 et pro32@synkra.test (mot de passe SynkraDemo2026).
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (31, '00000031-0000-4000-8000-000000000031', 'Lila', 'Benjelloun', 'pro31@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (32, '00000032-0000-4000-8000-000000000032', 'Yassir', 'Amrani', 'pro32@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (31, 'business_owner'), (32, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (31, 'enrolled'), (32, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 31, 'eeeeeeee-0031-4eee-8eee-eeeeeeeeeeee', 31, bt.id, 'Lila Traiteur', 'Lila Traiteur', 'sarl', 'RC-DEMO-000031',
+    'Traiteur de mariage à Marrakech : salle décorée, buffet, méchoui, gâteau et service du thé.', 'MA', 'Marrakech', '', NULL, 'pro31@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='wedding_caterer';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 32, 'eeeeeeee-0032-4eee-8eee-eeeeeeeeeeee', 32, bt.id, 'Chef Yassir — Saveurs du Nord', 'Chef Yassir — Saveurs du Nord', 'sarl', 'RC-DEMO-000032',
+    'Chef à domicile à Tanger : bissara, poisson du jour, tajines et salades du Nord.', 'MA', 'Tanger', '', NULL, 'pro32@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='private_chef';
+INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, updated_at) VALUES
+  (31, 1, 1, 0, 1, 'MAD', 0.00, NULL, 1000.00, 60, 72, 30, 'Marrakech et environs', UTC_TIMESTAMP());
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at) VALUES
+  (UUID(), 31, 'Buffet de mariage', 'Buffet salé et sucré dressé pour vos invités : feuilletés, mini-pizzas, brochettes et fruits.', 'platter', 'Marrakech', 180.00, 1, 72, 0, 0, 1, 10, UTC_TIMESTAMP()),
+  (UUID(), 31, 'Méchoui de mariage', 'Épaule d''agneau rôtie, haricots verts et fèves au cumin, pour la table d''honneur.', 'grill', 'Marrakech', 750.00, 6, 48, 0, 0, 1, 20, UTC_TIMESTAMP()),
+  (UUID(), 31, 'Pastilla royale au poulet', 'Grande pastilla au poulet, amandes, cannelle et sucre glace.', 'pastilla', 'Marrakech', 320.00, 8, 48, 0, 0, 1, 30, UTC_TIMESTAMP()),
+  (UUID(), 31, 'Plateau de fruits de fête', 'Fruits frais de saison découpés et dressés.', 'platter', 'Marrakech', 250.00, 10, 24, 0, 0, 1, 40, UTC_TIMESTAMP()),
+  (UUID(), 31, 'Gâteau de mariage', 'Gâteau à étages décoré de fleurs, parfum au choix.', 'pastry', 'Marrakech', 900.00, 40, 120, 0, 0, 1, 50, UTC_TIMESTAMP()),
+  (UUID(), 31, 'Service du thé à la marocaine', 'Thé à la menthe servi par un serveur en tenue, théières et plateaux d''argent.', 'drink', 'Marrakech', 15.00, 1, 48, 0, 0, 1, 60, UTC_TIMESTAMP());
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at
+FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;
+INSERT IGNORE INTO chef_profiles (business_id, headline, bio, specialties, cities_served, min_guests, max_guests, travel_fee, currency, min_notice_days, max_events_per_day, is_accepting, updated_at) VALUES
+  (32, 'La cuisine du Nord, chez vous', 'Chef né à Tanger, poissons du port et recettes de famille.', 'Bissara, poisson au four, tajine de kefta, salades', 'Tanger, Tétouan, Asilah', 2, 30, 150.00, 'MAD', 2, 1, 1, UTC_TIMESTAMP());
+CREATE TEMPORARY TABLE demo_new_menus LIKE chef_menus;
+INSERT INTO demo_new_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, is_active, created_at) VALUES
+  (UUID(), 32, 'Bissara et pain du matin', 'moroccan', 'Le petit-déjeuner du Nord, servi chez vous.', 'Bissara à l''huile d''olive\nPain chaud\nThé à la menthe', 150.00, 4, 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 32, 'Poisson de Tanger au four', 'moroccan', 'Le poisson du jour au four, pommes de terre et chermoula.', 'Salade marocaine\nPoisson au four et pommes de terre\nOranges à la cannelle', 380.00, 4, 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 32, 'Tajine de kefta en famille', 'moroccan', 'Le tajine de kefta aux œufs, comme à la maison.', 'Salade marocaine\nTajine de kefta aux œufs\nFruits de saison', 260.00, 4, 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 32, 'Déjeuner de salades marocaines', 'moroccan', 'Salades cuites et crues, pain maison.', 'Salade marocaine\nZaalouk\nTaktouka\nPain maison', 200.00, 4, 1, 1, 1, UTC_TIMESTAMP()),
+  (UUID(), 32, 'Dîner du Nord', 'moroccan', 'Une belle table pour vos invités, le chef s''occupe de tout.', 'Bissara\nPoisson au four\nTajine de kefta\nPâtisseries', 480.00, 6, 1, 1, 1, UTC_TIMESTAMP());
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, is_active, created_at)
+SELECT n.public_id, n.business_id, n.title, n.cuisine, n.description, n.courses, n.price_per_guest, n.min_guests, n.includes_groceries, n.includes_service, n.is_active, n.created_at
+FROM demo_new_menus n WHERE NOT EXISTS (SELECT 1 FROM chef_menus x WHERE x.business_id = n.business_id AND x.title = n.title);
+DROP TEMPORARY TABLE demo_new_menus;
