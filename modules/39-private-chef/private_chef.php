@@ -225,6 +225,7 @@ const CHEF_BUSINESS_PHOTOS = [
             ['assets/chef/photos/khadija-aqiqa.webp', '/aqiqa/iu'],
             ['assets/chef/photos/khadija-anniversaire-enfants.webp', '/anniversaire/iu'],
             ['assets/chef/photos/khadija-couscous.webp', '/couscous/iu'],
+            ['assets/chef/photos/khadija-rfissa.webp', '/rfissa/iu'],
             ['assets/chef/dishes/pastilla-fruits-de-mer.webp', '/pastilla aux fruits de mer/iu'],
         ],
     ],
