@@ -277,6 +277,7 @@ const EXP_MEAL_PHOTOS = [
     'Vallée de l\'Ourika' => ['repas-ourika-restaurant'],
     'Désert d\'Agafay à dos de dromadaire' => ['repas-agafay-camp', 'repas-agafay-diner'],
     'Paradise Valley' => ['repas-paradise-valley'],
+    'Vol en montgolfière au lever du soleil' => ['repas-montgolfiere-petit-dejeuner', 'repas-montgolfiere-terrasse'],
     'Dîner romantique sur les dunes' => ['repas-dunes-coeur'],
     'Nuit au désert de Merzouga' => ['repas-merzouga-tente'],
 ];
