@@ -115,7 +115,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
           <label class="module-check"><input type="radio" name="menu" value="<?= module_h($menu['public_id']) ?>" data-price="<?= module_h((string)$menu['price_per_guest']) ?>" <?= $value('menu') === $menu['public_id'] ? 'checked' : '' ?> required>
             <span><strong><?= module_h($menu['title']) ?></strong> <span class="module-meta">· <?= module_h(CHEF_CUISINES[$menu['cuisine']]) ?> · dès <?= (int)$menu['min_guests'] ?> invités</span>
               <?php if ($menu['description']): ?><br><span class="module-meta"><?= module_h($menu['description']) ?></span><?php endif; ?></span></label>
-          <span class="module-dish-price"><?= module_h(module_format_money((string)$menu['price_per_guest'], $currency)) ?> <span class="module-meta">/ invité</span></span>
+          <span class="module-dish-price"><?= module_h(module_format_money((string)((float)$menu['price_per_guest'] * (int)$menu['min_guests']), $currency)) ?> <span class="module-meta">la table de <?= (int)$menu['min_guests'] ?></span><br><span class="module-meta"><?= module_h(module_format_money((string)$menu['price_per_guest'], $currency)) ?> / invité</span></span>
           <div class="module-dish-wide">
             <img class="module-chef-menu-photo" src="<?= module_h(module_url(chef_menu_photo((string)$menu['title'], (string)$menu['description'], (string)$business['public_id']))) ?>" alt="" loading="lazy">
             <ol class="module-courses"><?php foreach (explode("\n", (string)$menu['courses']) as $course): ?><li><?= module_h($course) ?></li><?php endforeach; ?></ol>

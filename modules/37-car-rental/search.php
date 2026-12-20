@@ -74,7 +74,7 @@ module_page_start('Louer une voiture', ['area' => 'client', 'icon' => 'car', 'st
             <li><?= $car['included_km_per_day'] === null ? 'Km illimités' : (int)$car['included_km_per_day'] . ' km/jour' ?></li>
           </ul>
           <p class="module-favorite-price"><?= module_h(module_format_money($total, (string)$car['currency'])) ?>
-            <span class="module-meta">· <?= module_h(module_format_money((string)$car['daily_price'], (string)$car['currency'])) ?> / jour</span></p>
+            <span class="module-meta">· <?= offer_old_price_html($car, (string)$car['currency']) ?><?= module_h(module_format_money((string)$car['daily_price'], (string)$car['currency'])) ?> / jour</span></p>
           <div class="module-spread"><span class="module-meta">Caution <?= module_h(module_format_money((string)$car['deposit_amount'], (string)$car['currency'])) ?></span>
             <a class="module-button module-button-small" href="<?= module_h($link) ?>">Réserver<?= module_icon('arrow-right') ?></a></div>
         </div>

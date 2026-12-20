@@ -1353,3 +1353,261 @@ SELECT 53, '{"business_name":"Tanja Business Center","tagline":"Vos réunions fa
 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 53);
 INSERT IGNORE INTO business_published_sites (business_id, published_settings_json, published_by_user_id)
 SELECT business_id, settings_json, 53 FROM business_site_settings WHERE business_id = 53;
+
+-- ---------------------------------------------------------------------
+-- Composition de chaque plat (ingrédients avec quantités, allergènes, repères santé),
+-- et nouveaux plats : couscous royal, cigares, briouates, sellou, chebakia, fekkas, tajines, soupes.
+-- Ne touche qu'aux plats dont la composition est encore vide.
+-- ---------------------------------------------------------------------
+UPDATE food_dishes SET ingredients = 'Pour 1 bol (35 cl) : tomates 150 g, lentilles 20 g, pois chiches 20 g, agneau 30 g, céleri 10 g, oignon 20 g, coriandre et persil 10 g, farine de blé 10 g (tadouira), vermicelles 10 g, smen 5 g, gingembre, poivre, curcuma ; servie avec 2 dattes et 1 chebakia', allergens = 'gluten,milk,celery,eggs,sesame', health_flags = 'starch,salt,red_meat,sugar' WHERE business_id = 6 AND name = 'Harira' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 1 bol (35 cl) : fèves sèches cassées 80 g, ail 1 gousse, huile d''olive 2 c. à soupe (20 ml), cumin, paprika, sel', allergens = NULL, health_flags = 'fava' WHERE business_id = 6 AND name = 'Bissara' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 1 assiette : tomates 120 g, concombre 60 g, oignon 20 g, persil 5 g, jus de citron 1 c. à soupe, huile d''olive 1 c. à soupe, cumin, sel', allergens = NULL, health_flags = NULL WHERE business_id = 6 AND name = 'Salade marocaine' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 (400 g) : aubergines grillées 300 g, tomates 150 g, ail 2 gousses, huile d''olive 3 c. à soupe, cumin, paprika, coriandre et persil, sel', allergens = NULL, health_flags = NULL WHERE business_id = 6 AND name = 'Zaalouk' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 (400 g) : poivrons verts et rouges grillés 250 g, tomates 200 g, ail 2 gousses, huile d''olive 3 c. à soupe, paprika, cumin, une pointe de piment, sel', allergens = NULL, health_flags = 'spicy' WHERE business_id = 6 AND name = 'Taktouka' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '6 pièces (2 à la viande, 2 au poulet, 2 au fromage) : feuilles de brick 3 (farine de blé), viande hachée 50 g, poulet 50 g, fromage frais 40 g, œuf 1, oignon, persil, coriandre, cumin, huile de friture', allergens = 'gluten,milk,eggs', health_flags = 'starch,salt,fat,red_meat' WHERE business_id = 6 AND name = 'Briouates (6 pièces)' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : poulet fermier 800 g, oignons 200 g, citron confit 1, olives violettes 80 g, ail 2 gousses, gingembre, safran, curcuma, coriandre et persil, huile d''olive 3 c. à soupe ; pain maison 1 (farine de blé)', allergens = 'gluten', health_flags = 'salt' WHERE business_id = 6 AND name = 'Tajine de poulet au citron confit' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : viande hachée de bœuf 400 g en boulettes, œufs 3, tomates 400 g, oignon 1, ail 2 gousses, cumin, paprika, piment, persil et coriandre, huile 2 c. à soupe ; pain maison 1 (farine de blé)', allergens = 'eggs,gluten', health_flags = 'spicy,red_meat' WHERE business_id = 6 AND name = 'Tajine de kefta aux œufs' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : épaule d''agneau 700 g, pruneaux 150 g, miel 2 c. à soupe, sucre 1 c. à soupe, cannelle, amandes grillées 40 g, sésame 1 c. à soupe, oignons 200 g, safran, gingembre, smen 1 c. à soupe', allergens = 'milk,nuts,sesame,sulphites', health_flags = 'sugar,fat,red_meat' WHERE business_id = 6 AND name = 'Tajine d''agneau aux pruneaux' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : semoule de blé dur 300 g, bœuf 400 g (ou poulet), carottes 150 g, navets 150 g, courgettes 150 g, citrouille 150 g, chou 100 g, pois chiches 60 g, oignon 1, tomates 2, smen 1 c. à soupe, ras el-hanout, safran', allergens = 'gluten,milk', health_flags = 'starch,red_meat' WHERE business_id = 6 AND name = 'Couscous aux sept légumes' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : semoule de blé dur 300 g, poulet 600 g, oignons caramélisés 300 g, raisins secs 80 g, miel 2 c. à soupe, cannelle, amandes frites 50 g, pois chiches 60 g, smen 1 c. à soupe', allergens = 'gluten,milk,nuts,sulphites', health_flags = 'sugar,starch,fat' WHERE business_id = 6 AND name = 'Couscous tfaya' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : msemen effiloché 4 (farine de blé, semoule), poulet beldi 700 g, lentilles 60 g, oignons 250 g, fenugrec 1 c. à soupe, ras el-hanout, safran, smen 2 c. à soupe', allergens = 'gluten,milk', health_flags = 'starch,salt,fat' WHERE business_id = 6 AND name = 'Rfissa' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : jarret de bœuf 900 g, citron confit 1, ail 1 tête, cumin 1 c. à soupe, safran, smen 1 c. à soupe, huile d''olive 3 c. à soupe, sel', allergens = 'milk', health_flags = 'salt,fat,red_meat' WHERE business_id = 6 AND name = 'Tanjia marrakchia' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 6 : épaule d''agneau 2,5 kg, beurre 80 g, ail 1 tête, cumin et sel servis à part ; pain maison 3 (farine de blé)', allergens = 'milk,gluten', health_flags = 'salt,fat,red_meat' WHERE business_id = 6 AND name = 'Méchoui d''épaule d''agneau' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '500 g (environ 25 fleurs) : farine de blé 250 g, sésame grillé 80 g, amandes 30 g, beurre 30 g, œuf 1, vinaigre, eau de fleur d''oranger, anis, cannelle, safran, miel 200 g, huile de friture', allergens = 'gluten,milk,eggs,nuts,sesame', health_flags = 'sugar,fat' WHERE business_id = 6 AND name = 'Chebakia (500 g)' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 (400 g) : mauve (bakoula) 500 g, olives violettes 60 g, citron confit 1/2, ail 3 gousses, persil et coriandre, huile d''olive 3 c. à soupe, cumin, paprika', allergens = NULL, health_flags = 'salt' WHERE business_id = 6 AND name = 'Bakoula' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 4 : 1 poulet fermier entier 1,6 kg, olives vertes 150 g, citrons confits 2, oignons 300 g, ail, beurre 40 g, smen, safran, gingembre, cumin, paprika ; frites maison 400 g', allergens = 'milk', health_flags = 'salt,fat' WHERE business_id = 15 AND name = 'Poulet m''hamer aux olives' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 6 : semoule de blé dur 900 g, agneau 900 g, poulet 1 kg, merguez 6 (bœuf), carottes, navets, courgettes, citrouille et chou 1,8 kg, pois chiches 150 g, tfaya (oignons et raisins secs) 400 g, smen 3 c. à soupe, ras el-hanout', allergens = 'gluten,milk,sulphites', health_flags = 'starch,fat,red_meat,spicy' WHERE business_id = 15 AND name = 'Couscous royal de fête' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 4 : veau 1,4 kg, pruneaux 300 g, amandes émondées frites 100 g, sésame grillé 2 c. à soupe, oignons 400 g, miel 4 c. à soupe, cannelle, safran, gingembre, smen 2 c. à soupe ; 2 œufs durs', allergens = 'milk,nuts,sesame,sulphites,eggs', health_flags = 'sugar,fat,red_meat' WHERE business_id = 15 AND name = 'Tajine de veau aux pruneaux et amandes' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 10 (40 pièces) : 15 cigares à la viande hachée, 15 briouates au poulet, 10 feuilletés au fromage ; feuilles de brick et pâte feuilletée (farine de blé), viande hachée 400 g, poulet 400 g, fromage 250 g, œufs 3, oignon, persil, épices, huile de friture', allergens = 'gluten,milk,eggs', health_flags = 'starch,salt,fat,red_meat' WHERE business_id = 15 AND name = 'Plateau de briouates salées' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 20 (2 kg) : amandes 400 g, noix 300 g, pistaches 300 g, noisettes 200 g, dattes medjool 500 g, nougat aux amandes 300 g', allergens = 'nuts,sulphites', health_flags = 'sugar,fat' WHERE business_id = 15 AND name = 'Plateau de fruits secs' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 bouteille (33 cl), au choix : orange, fraise, mangue ou kiwi pressés, avec un peu de sucre (1 c. à café)', allergens = NULL, health_flags = 'sugar' WHERE business_id = 15 AND name = 'Jus de fruits pour la fête' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '500 g (environ 25 fleurs) : farine de blé 250 g, sésame grillé 80 g, amandes 30 g, beurre 30 g, œuf 1, vinaigre, eau de fleur d''oranger, anis, cannelle, gomme arabique, miel 200 g, huile de friture', allergens = 'gluten,milk,eggs,nuts,sesame', health_flags = 'sugar,fat' WHERE business_id = 16 AND name = 'Chebakia (500 g)' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '12 pièces (environ 300 g) : pâte d''amande 180 g (amandes, sucre), farine de blé 80 g, beurre 20 g, œuf 1, eau de fleur d''oranger, cannelle', allergens = 'gluten,milk,eggs,nuts', health_flags = 'sugar' WHERE business_id = 16 AND name = 'Cornes de gazelle (12 pièces)' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '500 g : farine grillée 200 g, amandes grillées 120 g, sésame grillé 80 g, beurre 60 g, miel 40 g, sucre glace, anis, fenouil, cannelle, gomme arabique', allergens = 'gluten,milk,nuts,sesame', health_flags = 'sugar,fat' WHERE business_id = 16 AND name = 'Sellou (500 g)' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 kg (environ 45 pièces) : amandes 500 g, sucre 300 g, œufs 3, farine de blé 50 g, zeste de citron, levure, sucre glace, eau de fleur d''oranger', allergens = 'gluten,eggs,nuts', health_flags = 'sugar' WHERE business_id = 16 AND name = 'Ghriba aux amandes (1 kg)' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 kg : farine de blé 450 g, sucre 180 g, œufs 3, beurre 80 g, amandes 150 g, raisins secs 100 g, anis, sésame, levure', allergens = 'gluten,milk,eggs,nuts,sesame,sulphites', health_flags = 'sugar' WHERE business_id = 16 AND name = 'Fekkas aux amandes et raisins (1 kg)' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 serpent (environ 1 kg, 10 parts) : feuilles de warqa 8 (farine de blé), pâte d''amande 600 g (amandes, sucre), beurre 80 g, cannelle, eau de fleur d''oranger, miel 100 g, œuf 1', allergens = 'gluten,milk,eggs,nuts', health_flags = 'sugar,fat' WHERE business_id = 16 AND name = 'M''hencha (serpent aux amandes)' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '24 pièces (environ 600 g) : feuilles de brick 8 (farine de blé), amandes 300 g, sucre 100 g, beurre 50 g, cannelle, eau de fleur d''oranger, miel 250 g, sésame, huile de friture', allergens = 'gluten,milk,nuts,sesame', health_flags = 'sugar,fat' WHERE business_id = 16 AND name = 'Briouates au miel et amandes (24 pièces)' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 kg (environ 40 pièces) : 10 cornes de gazelle, 10 ghriba, 8 briouates au miel, 8 fekkas, 6 makrout (semoule, dattes, miel)', allergens = 'gluten,milk,eggs,nuts,sesame', health_flags = 'sugar,fat' WHERE business_id = 16 AND name = 'Plateau de pâtisseries marocaines (1 kg)' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 1 bol (40 cl) : poissons de roche 150 g, moules 6, tomates 80 g, oignon, ail, céleri, vermicelles 15 g, chermoula (coriandre, cumin, paprika), safran ; pain grillé 2 tranches (farine de blé)', allergens = 'fish,molluscs,celery,gluten', health_flags = 'seafood,salt' WHERE business_id = 29 AND name = 'Soupe de poisson' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 1 cassolette : crevettes décortiquées 200 g, ail 3 gousses, piment rouge, huile d''olive 4 c. à soupe, coriandre, paprika, sel ; pain 1 tranche (farine de blé)', allergens = 'crustaceans,gluten', health_flags = 'seafood,spicy,fat' WHERE business_id = 29 AND name = 'Crevettes pil-pil' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 1 assiette : calamars 220 g, farine de blé 30 g, huile de friture, citron 1/2, persil, sel', allergens = 'molluscs,gluten', health_flags = 'seafood,fat' WHERE business_id = 29 AND name = 'Calamars frits' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : poisson blanc (pageot ou merlan) 700 g, chermoula (coriandre, persil, ail, cumin, paprika, citron), tomates cerises 200 g, pommes de terre 300 g, poivron 1, olives violettes 60 g, citron confit 1/2, huile d''olive 4 c. à soupe', allergens = 'fish', health_flags = 'seafood,salt' WHERE business_id = 29 AND name = 'Tajine de poisson au citron' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : poissons 400 g, gambas 6, langoustines 4, moules 200 g, tomates 300 g, pommes de terre 200 g, carottes 100 g, oignon, ail, céleri, chermoula, safran, huile d''olive', allergens = 'fish,crustaceans,molluscs,celery', health_flags = 'seafood,salt' WHERE business_id = 29 AND name = 'Marmite de la mer' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 1 : sardines fraîches 6 (environ 350 g), chermoula (coriandre, persil, ail, cumin, paprika, citron), huile d''olive, sel ; salade de tomates 100 g', allergens = 'fish', health_flags = 'seafood' WHERE business_id = 29 AND name = 'Sardines grillées' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 (environ 600 g) : feuilles de brick 6 (farine de blé), crevettes 120 g, calamars 120 g, poisson blanc 120 g, vermicelles de soja 40 g, champignons 60 g, chermoula, fromage râpé 40 g, beurre 20 g', allergens = 'gluten,milk,fish,crustaceans,molluscs,soy', health_flags = 'salt,fat,seafood' WHERE business_id = 29 AND name = 'Pastilla aux fruits de mer' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : demi-homard 1, crabe 1, huîtres de Dakhla 12, crevettes royales 8, bulots 200 g, citrons 2, sauce vinaigrette (moutarde)', allergens = 'crustaceans,molluscs,mustard', health_flags = 'seafood,salt' WHERE business_id = 29 AND name = 'Plateau de fruits de mer' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 1 : oranges 2 (environ 300 g), cannelle, eau de fleur d''oranger 1 c. à café, sucre glace 1 c. à café, pistaches 10 g', allergens = 'nuts', health_flags = 'sugar' WHERE business_id = 29 AND name = 'Salade d''oranges à la cannelle' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 1 part : feuilles de brick frites 3 (farine de blé), crème pâtissière 150 g (lait, œufs, sucre, maïzena, fleur d''oranger), pistaches 10 g', allergens = 'gluten,milk,eggs,nuts', health_flags = 'sugar,fat' WHERE business_id = 29 AND name = 'Pastilla au lait' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '2 boules (120 g) : vanille (lait, crème, sucre, jaunes d''œufs, vanille) et fruits rouges (fraises, framboises, sucre), menthe fraîche', allergens = 'milk,eggs', health_flags = 'sugar' WHERE business_id = 29 AND name = 'Glaces maison' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 verre (30 cl) : 4 oranges pressées, sans sucre ajouté', allergens = NULL, health_flags = 'sugar' WHERE business_id = 29 AND name = 'Jus d''orange pressé' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 verre (35 cl) : avocat 1, lait 20 cl, miel 1 c. à soupe', allergens = 'milk', health_flags = 'sugar,fat' WHERE business_id = 29 AND name = 'Jus d''avocat' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 verre (35 cl) : jus de 2 citrons, menthe fraîche 10 feuilles, sucre 2 c. à café, eau et glace', allergens = NULL, health_flags = 'sugar' WHERE business_id = 29 AND name = 'Limonade à la menthe' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '12 pièces (environ 300 g) : pâte d''amande 190 g (amandes, sucre), farine de blé 70 g, beurre 20 g, œuf 1, eau de fleur d''oranger, gomme arabique', allergens = 'gluten,milk,eggs,nuts', health_flags = 'sugar' WHERE business_id = 30 AND name = 'Cornes de gazelle fassies' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '24 pièces (environ 600 g) : feuilles de warqa 8 (farine de blé), amandes 300 g, sucre 90 g, beurre 50 g, cannelle, fleur d''oranger, miel 250 g, sésame 30 g, huile de friture', allergens = 'gluten,milk,nuts,sesame', health_flags = 'sugar,fat' WHERE business_id = 30 AND name = 'Briouates fassies au miel' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '12 pièces (environ 500 g) : semoule de blé 250 g, beurre fondu 80 g, pâte de dattes 180 g, cannelle, fleur d''oranger, miel 120 g, sésame, huile de friture', allergens = 'gluten,milk,sesame', health_flags = 'sugar,fat,starch' WHERE business_id = 30 AND name = 'Makrout aux dattes' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '20 pièces (environ 500 g) : sésame grillé 200 g, farine de blé 120 g, sucre 120 g, œufs 2, miel 1 c. à soupe, levure, sucre glace', allergens = 'gluten,eggs,sesame', health_flags = 'sugar' WHERE business_id = 30 AND name = 'Ghriba au sésame' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 kg : farine de blé 450 g, sucre 180 g, œufs 3, beurre 80 g, amandes 200 g, anis, eau de fleur d''oranger, levure', allergens = 'gluten,milk,eggs,nuts', health_flags = 'sugar' WHERE business_id = 30 AND name = 'Fekkas fassi' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 serpent (environ 1 kg, 10 parts) : feuilles de warqa 8 (farine de blé), pâte d''amande 600 g, beurre 80 g, cannelle, eau de fleur d''oranger, miel 100 g, œuf 1', allergens = 'gluten,milk,eggs,nuts', health_flags = 'sugar,fat' WHERE business_id = 30 AND name = 'M''hencha fassie' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 12 (1,2 kg, environ 50 pièces) : cornes de gazelle, briouates au miel, ghriba, fekkas, dattes farcies à la pâte d''amande, pistaches', allergens = 'gluten,milk,eggs,nuts,sesame', health_flags = 'sugar,fat' WHERE business_id = 30 AND name = 'Plateau de mariage fassi' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Par invité : 4 feuilletés salés (viande, poulet, fromage), 2 mini-pizzas, 2 brochettes de poulet, 1 verrine de salade, 150 g de fruits frais, 3 petits fours ; farine de blé, œufs, fromage, beurre', allergens = 'gluten,milk,eggs', health_flags = 'starch,fat,salt' WHERE business_id = 31 AND name = 'Buffet de mariage' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 6 : épaule d''agneau 2,5 kg, beurre 80 g, ail, cumin et sel ; haricots verts 500 g, fèves 500 g au cumin ; pain maison 3 (farine de blé)', allergens = 'gluten,milk', health_flags = 'salt,fat,red_meat,fava' WHERE business_id = 31 AND name = 'Méchoui de mariage' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 8 (environ 2 kg) : feuilles de warqa 15 (farine de blé), poulet 1,5 kg, œufs 8, amandes frites 300 g, oignons 600 g, sucre glace 60 g, cannelle, safran, beurre 100 g, eau de fleur d''oranger', allergens = 'gluten,milk,eggs,nuts', health_flags = 'sugar,starch,fat' WHERE business_id = 31 AND name = 'Pastilla royale au poulet' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 10 (3 kg) : ananas, melon, pastèque, fraises, raisin, kiwi, mangue et oranges de saison, découpés', allergens = NULL, health_flags = 'sugar' WHERE business_id = 31 AND name = 'Plateau de fruits de fête' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 40 (environ 5 kg, 3 étages) : génoise (farine de blé, œufs, sucre), crème au beurre ou chantilly, fourrage au choix (fraise, chocolat ou pistache), fleurs en pâte à sucre', allergens = 'gluten,milk,eggs', health_flags = 'sugar,fat' WHERE business_id = 31 AND name = 'Gâteau de mariage' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Par invité : 2 verres de thé à la menthe (thé vert gunpowder, menthe fraîche, sucre 10 g), service par un serveur en tenue', allergens = NULL, health_flags = 'sugar,caffeine' WHERE business_id = 31 AND name = 'Service du thé à la marocaine' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 1 : 2 brochettes de bœuf (150 g) et 2 de kefta (150 g), oignon, persil, cumin, paprika, sel ; pain 1/2 (farine de blé)', allergens = 'gluten', health_flags = 'salt,red_meat' WHERE business_id = 33 AND name = 'Brochettes grillées de Jemaa el-Fna' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '4 beignets (environ 250 g) : pommes de terre 200 g, œuf 1, persil, ail, cumin, curcuma, farine 1 c. à soupe, huile de friture', allergens = 'eggs,gluten', health_flags = 'starch,fat' WHERE business_id = 33 AND name = 'Maakouda' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 galette (120 g) : semoule fine 80 g, beurre 15 g, lait 5 cl, levure, sucre, sel ; servie avec beurre 10 g et miel 15 g', allergens = 'gluten,milk', health_flags = 'sugar,starch,fat' WHERE business_id = 33 AND name = 'Harcha' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 pièce (200 g) : farine de blé et semoule 100 g, viande hachée de bœuf 60 g, oignon 40 g, persil, cumin, paprika, beurre et huile', allergens = 'gluten,milk', health_flags = 'starch,fat,red_meat' WHERE business_id = 33 AND name = 'Msemen farci' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 bol (25 cl) : escargots 150 g, bouillon aux quatorze épices (anis, réglisse, thym, menthe sauvage, écorce d''orange, piment…), sel', allergens = 'molluscs', health_flags = 'spicy,salt' WHERE business_id = 33 AND name = 'Babbouche' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : jarret de bœuf 900 g, citron confit 1, ail 1 tête, cumin 1 c. à soupe, safran, smen 1 c. à soupe, huile 3 c. à soupe ; pain 2 (farine de blé)', allergens = 'milk,gluten', health_flags = 'salt,fat,red_meat' WHERE business_id = 33 AND name = 'Tanjia de la place' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 sandwich : pain rond 1 (farine de blé), kefta grillée 150 g (bœuf, oignon, persil, cumin), tomates 50 g, oignon, sauce piquante (harissa)', allergens = 'gluten', health_flags = 'spicy,red_meat,starch,salt' WHERE business_id = 33 AND name = 'Sandwich kefta' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '3 beignets (environ 180 g) : farine de blé 100 g, levure, sel, eau, huile de friture, sucre 1 c. à soupe', allergens = 'gluten', health_flags = 'starch,fat,sugar' WHERE business_id = 33 AND name = 'Sfenj' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 verre (30 cl) : 4 oranges pressées minute, sans sucre ajouté', allergens = NULL, health_flags = 'sugar' WHERE business_id = 33 AND name = 'Jus d''orange de la place' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '12 pièces (environ 350 g) : pâte d''amande 170 g, farine de blé 70 g, beurre 20 g, œuf 1, chocolat noir 60 g (contient du soja), sésame grillé 10 g', allergens = 'gluten,milk,eggs,nuts,sesame,soy', health_flags = 'sugar,fat' WHERE business_id = 34 AND name = 'Cornes de gazelle au chocolat' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '4 tartelettes (environ 320 g) : pâte sablée (farine de blé, beurre, sucre, œuf), crème d''amande 120 g (amandes, beurre, sucre, œuf), amandes effilées 20 g', allergens = 'gluten,milk,eggs,nuts', health_flags = 'sugar,fat' WHERE business_id = 34 AND name = 'Tartelettes aux amandes' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '12 macarons (environ 180 g) : poudre d''amande, sucre, blancs d''œufs ; ganaches framboise, citron, pistache et chocolat (crème, beurre)', allergens = 'nuts,eggs,milk', health_flags = 'sugar' WHERE business_id = 34 AND name = 'Macarons' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 10 (30 pièces) : 6 mini-tiramisus, 6 tartelettes au citron, 6 choux à la crème, 6 brownies aux noix, 6 verrines aux fruits ; farine de blé, œufs, lait, beurre, sucre, mascarpone, café', allergens = 'gluten,milk,eggs,nuts', health_flags = 'sugar,fat,caffeine' WHERE business_id = 34 AND name = 'Plateau de mignardises' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 (environ 350 g) : génoise (farine de blé, œufs, sucre), crème chantilly ou crème au beurre, fruits ou chocolat au choix, message en pâte à sucre', allergens = 'gluten,milk,eggs', health_flags = 'sugar,fat' WHERE business_id = 34 AND name = 'Mini-gâteau personnalisé' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = '1 boîte : 2 macarons (environ 30 g) à la poudre d''amande, sucre, blancs d''œufs et ganache au choix', allergens = 'nuts,eggs,milk', health_flags = 'sugar' WHERE business_id = 34 AND name = 'Boîte cadeau de macarons' AND ingredients IS NULL;
+UPDATE food_dishes SET ingredients = 'Pour 2 : plateau miroir décoré de roses fraîches, couteau, pelle et 2 verres ; gâteau des fiançailles à part (génoise, crème, fruits)', allergens = 'gluten,milk,eggs', health_flags = 'sugar' WHERE business_id = 34 AND name = 'Plateau de fiançailles' AND ingredients IS NULL;
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags) VALUES
+  (UUID(), 6, 'Pastilla au poulet et amandes', 'Feuilles de warqa, poulet au safran, œufs, amandes et sucre glace à la cannelle.', 'pastilla', 'Fès', 180.00, 4, 24, 0, 0, 1, 120, UTC_TIMESTAMP(), 'Pour 4 (environ 1,2 kg) : feuilles de warqa 10 (farine de blé), poulet 900 g, œufs 5, amandes frites 200 g, oignons 400 g, sucre glace 40 g, cannelle, safran, beurre 60 g, eau de fleur d''oranger', 'gluten,milk,eggs,nuts', 'sugar,starch,fat'),
+  (UUID(), 6, 'Couscous royal', 'Semoule fine, agneau, poulet et merguez, sept légumes et tfaya aux raisins secs.', 'couscous', 'Fès', 160.00, 2, 12, 0, 1, 1, 121, UTC_TIMESTAMP(), 'Pour 2 : semoule de blé dur 300 g, agneau 250 g, poulet 300 g, merguez 2 (bœuf), carottes, navets, courgettes et citrouille 500 g, pois chiches 60 g, tfaya (oignons, raisins secs, cannelle) 150 g, smen 1 c. à soupe, ras el-hanout', 'gluten,milk,sulphites', 'starch,fat,red_meat,spicy'),
+  (UUID(), 6, 'Tajine d''agneau aux coings', 'Agneau confit et quartiers de coing caramélisés au miel et à la cannelle, à la fassie.', 'tajine', 'Fès', 150.00, 2, 0, 0, 0, 1, 122, UTC_TIMESTAMP(), 'Pour 2 : épaule d''agneau 700 g, coings 2 (environ 400 g), oignons 200 g, miel 2 c. à soupe, sucre 1 c. à soupe, cannelle, safran, gingembre, smen 1 c. à soupe, sésame grillé', 'milk,sesame', 'sugar,fat,red_meat'),
+  (UUID(), 6, 'Tajine de bœuf aux petits pois et artichauts', 'Bœuf mijoté au citron confit, petits pois et cœurs d''artichauts, comme à Fès au printemps.', 'tajine', 'Fès', 130.00, 2, 0, 0, 0, 1, 123, UTC_TIMESTAMP(), 'Pour 2 : bœuf 600 g, petits pois 250 g, cœurs d''artichauts 4, citron confit 1/2, olives violettes 50 g, oignon 1, ail, gingembre, safran, curcuma, huile d''olive 3 c. à soupe', NULL, 'salt,red_meat'),
+  (UUID(), 6, 'Cigares à la viande (10 pièces)', 'Feuilles de brick roulées en cigares, viande hachée aux épices et persil, frites.', 'starter', 'Fès', 55.00, 2, 0, 0, 1, 1, 124, UTC_TIMESTAMP(), '10 pièces (environ 300 g) : feuilles de brick 5 (farine de blé), viande hachée de bœuf 200 g, oignon 1, œuf 1, persil et coriandre, cumin, paprika, cannelle, huile de friture', 'gluten,eggs', 'starch,fat,red_meat'),
+  (UUID(), 6, 'Hssoua belboula', 'Soupe d''orge concassée au lait et à l''anis, la soupe du soir des maisons fassies.', 'soup', 'Fès', 20.00, 1, 0, 1, 0, 1, 125, UTC_TIMESTAMP(), '1 bol (35 cl) : orge concassée (belboula) 50 g, lait 15 cl, eau, beurre 10 g, anis vert, sel', 'gluten,milk', 'starch'),
+  (UUID(), 29, 'Tajine de calamars à la tomate', 'Calamars d''Agadir mijotés dans une sauce tomate à la chermoula et aux olives.', 'tajine', 'Agadir', 120.00, 2, 0, 0, 1, 1, 126, UTC_TIMESTAMP(), 'Pour 2 : calamars 600 g, tomates 400 g, poivron 1, oignon 1, ail 3 gousses, chermoula (coriandre, persil, cumin, paprika, citron), olives violettes 60 g, piment, huile d''olive 4 c. à soupe', 'molluscs', 'seafood,salt,spicy'),
+  (UUID(), 29, 'Briouates aux crevettes (8 pièces)', 'Triangles de brick croustillants aux crevettes, vermicelles et chermoula.', 'starter', 'Agadir', 60.00, 2, 0, 0, 1, 1, 127, UTC_TIMESTAMP(), '8 pièces (environ 280 g) : feuilles de brick 4 (farine de blé), crevettes 150 g, vermicelles de soja 30 g, chermoula, fromage râpé 20 g, huile de friture', 'gluten,crustaceans,soy,milk', 'seafood,fat,starch'),
+  (UUID(), 33, 'Harira de la place', 'La harira des stands de Jemaa el-Fna, servie avec dattes et un morceau de chebakia.', 'soup', 'Marrakech', 15.00, 1, 0, 0, 0, 1, 128, UTC_TIMESTAMP(), '1 bol (30 cl) : tomates 120 g, lentilles 20 g, pois chiches 20 g, bœuf 25 g, céleri, coriandre et persil, oignon, farine de blé 10 g, vermicelles 10 g, smen, épices ; 2 dattes et 1 chebakia', 'gluten,milk,celery,eggs,sesame', 'starch,salt,red_meat,sugar'),
+  (UUID(), 33, 'Tajine berbère aux légumes', 'Légumes rangés en pyramide, cuits lentement à l''huile d''olive et aux épices de l''Atlas.', 'tajine', 'Marrakech', 60.00, 1, 0, 1, 0, 1, 129, UTC_TIMESTAMP(), 'Pour 1 : pommes de terre 150 g, carottes 100 g, courgette 100 g, tomate 1, poivron 1/2, oignon 1/2, petits pois 50 g, olives 30 g, huile d''olive 2 c. à soupe, cumin, paprika, curcuma, coriandre', NULL, NULL),
+  (UUID(), 33, 'Cigares au poulet (6 pièces)', 'Cigares de brick au poulet et au fromage, à manger chauds sur la place.', 'starter', 'Marrakech', 30.00, 1, 0, 0, 0, 1, 130, UTC_TIMESTAMP(), '6 pièces (environ 180 g) : feuilles de brick 3 (farine de blé), poulet 100 g, fromage fondu 30 g, œuf 1, persil, curcuma, poivre, huile de friture', 'gluten,milk,eggs', 'starch,fat'),
+  (UUID(), 16, 'Krichlat au sésame (500 g)', 'Petits biscuits ronds de Tétouan au sésame et à l''anis, pour le thé.', 'pastry', 'Tétouan', 60.00, 6, 24, 1, 0, 1, 131, UTC_TIMESTAMP(), '500 g (environ 60 pièces) : farine de blé 250 g, sésame grillé 70 g, sucre 80 g, huile 6 cl, œuf 1, anis vert, levure, eau de fleur d''oranger', 'gluten,eggs,sesame', 'sugar'),
+  (UUID(), 16, 'Ghriba bahla (1 kg)', 'Sablés marocains craquelés qui fondent en bouche, au beurre et à la vanille.', 'pastry', 'Tétouan', 140.00, 10, 24, 1, 0, 1, 132, UTC_TIMESTAMP(), '1 kg (environ 50 pièces) : farine de blé 450 g, beurre 200 g, sucre glace 200 g, huile 10 cl, sésame grillé 30 g, levure, vanille', 'gluten,milk,sesame', 'sugar,fat'),
+  (UUID(), 30, 'Sellou fassi (500 g)', 'Le sellou des maisons de Fès, aux amandes et au sésame, servi en dôme.', 'pastry', 'Fès', 85.00, 6, 24, 1, 0, 1, 133, UTC_TIMESTAMP(), '500 g : farine grillée 200 g, amandes grillées 140 g, sésame grillé 70 g, beurre 60 g, miel 30 g, sucre glace, anis, fenouil, cannelle, gomme arabique', 'gluten,milk,nuts,sesame', 'sugar,fat'),
+  (UUID(), 30, 'Chebakia fassia (500 g)', 'Fleurs de pâte au sésame, frites et trempées dans le miel à la fleur d''oranger.', 'pastry', 'Fès', 75.00, 4, 24, 1, 0, 1, 134, UTC_TIMESTAMP(), '500 g (environ 25 fleurs) : farine de blé 250 g, sésame grillé 80 g, amandes 30 g, beurre 30 g, œuf 1, vinaigre, fleur d''oranger, anis, safran, miel 200 g, huile de friture', 'gluten,milk,eggs,nuts,sesame', 'sugar,fat'),
+  (UUID(), 34, 'Fekkas au chocolat et noisettes (500 g)', 'Fekkas croquants revisités aux pépites de chocolat et aux noisettes.', 'pastry', 'Casablanca', 75.00, 6, 24, 1, 0, 1, 135, UTC_TIMESTAMP(), '500 g : farine de blé 220 g, sucre 90 g, œufs 2, beurre 40 g, noisettes 80 g, pépites de chocolat 60 g (contient du soja), levure, vanille', 'gluten,milk,eggs,nuts,soy', 'sugar,fat'),
+  (UUID(), 15, 'Pastilla au poulet de fête (pour 10)', 'Grande pastilla au poulet, amandes et cannelle, dorée pour la table d''honneur.', 'pastilla', 'Casablanca', 450.00, 10, 48, 0, 0, 1, 136, UTC_TIMESTAMP(), 'Pour 10 (environ 2,5 kg) : feuilles de warqa 18 (farine de blé), poulet 2 kg, œufs 10, amandes frites 350 g, oignons 800 g, sucre glace 70 g, cannelle, safran, beurre 120 g, eau de fleur d''oranger', 'gluten,milk,eggs,nuts', 'sugar,starch,fat'),
+  (UUID(), 15, 'Harira de fête (pour 10)', 'Grande marmite de harira avec dattes et chebakia, pour les soirées de Ramadan et les fêtes.', 'soup', 'Casablanca', 220.00, 10, 24, 0, 0, 1, 137, UTC_TIMESTAMP(), 'Pour 10 (3,5 litres) : tomates 1,5 kg, lentilles 200 g, pois chiches 200 g, agneau 300 g, céleri, coriandre et persil, oignons, farine de blé 100 g, vermicelles 100 g, smen, épices ; 20 dattes et 10 chebakia', 'gluten,milk,celery,eggs,sesame', 'starch,salt,red_meat,sugar'),
+  (UUID(), 31, 'Tajine d''agneau aux artichauts et petits pois (pour 6)', 'Agneau mijoté, cœurs d''artichauts et petits pois au citron confit, en grand plat de service.', 'tajine', 'Marrakech', 520.00, 6, 48, 0, 0, 1, 138, UTC_TIMESTAMP(), 'Pour 6 : épaule d''agneau 1,8 kg, cœurs d''artichauts 10, petits pois 600 g, citrons confits 2, olives violettes 120 g, oignons 400 g, ail, gingembre, safran, huile d''olive 8 c. à soupe', NULL, 'salt,red_meat'),
+  (UUID(), 31, 'Cigares et briouates assortis (40 pièces)', 'Plateau salé pour le cocktail : cigares à la viande, briouates au poulet et aux crevettes.', 'starter', 'Marrakech', 240.00, 10, 48, 0, 0, 1, 139, UTC_TIMESTAMP(), '40 pièces : 15 cigares à la viande hachée, 15 briouates au poulet, 10 briouates aux crevettes ; feuilles de brick (farine de blé), viande hachée 300 g, poulet 300 g, crevettes 200 g, œufs 2, oignon, persil, épices, huile de friture', 'gluten,eggs,crustaceans', 'starch,fat,red_meat,seafood');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at, n.ingredients, n.allergens, n.health_flags
+FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;
+
+-- Menus des chefs à domicile : plus de plats, avec la composition de chacun.
+UPDATE chef_menus SET courses = 'Assortiment de 7 salades marocaines : zaalouk, taktouka, carottes au cumin, betteraves, courgettes, poivrons grillés, bakoula
+Briouates à la viande hachée et au fromage (2 par personne)
+Pastilla au pigeon : warqa, pigeon, oignons, œufs, amandes, cannelle, sucre glace
+Pastilla aux fruits de mer : crevettes, calamars, poisson blanc, vermicelles, chermoula
+Tajine d''agneau aux pruneaux, amandes grillées et sésame
+Tajine de poulet au citron confit et olives violettes
+Tajine d''agneau aux coings caramélisés
+Couscous fassi aux sept légumes et tfaya (oignons, raisins secs, cannelle)
+Pain maison et khobz au cumin
+Oranges à la cannelle et à la fleur d''oranger
+Pastilla au lait et aux amandes
+Assiette de pâtisseries fassies : cornes de gazelle, briouates au miel, ghriba
+Thé à la menthe servi à la théière' WHERE business_id = 7 AND title = 'Dîner fassi';
+UPDATE chef_menus SET courses = 'Harira : tomates, lentilles, pois chiches, agneau, céleri, coriandre, vermicelles
+Dattes medjool et lait frais
+Chebakia au miel et sésame
+Sellou aux amandes et sésame
+Œufs durs au cumin et sel
+Msemen nature et msemen farci à la viande
+Baghrir au beurre et au miel
+Harcha et pain maison
+Briouates au poulet et cigares à la viande hachée
+Batbout farci (thon, œuf, olives)
+Tajine de poulet au citron confit et olives
+Jben (fromage frais), olives et huile d''olive
+Jus d''orange pressé et jus d''avocat aux dattes
+Thé à la menthe et café au lait' WHERE business_id = 7 AND title = 'Ftour royal';
+UPDATE chef_menus SET courses = 'Bissara : fèves sèches, ail, huile d''olive, cumin, paprika
+Pain chaud du four du quartier et pain d''orge
+Msemen et beghrir au beurre et au miel
+Œufs au khlii (viande séchée)
+Jben, olives noires et huile d''olive de Chefchaouen
+Amlou : amandes, huile d''argan, miel
+Oranges pressées
+Thé à la menthe' WHERE business_id = 32 AND title = 'Bissara et pain du matin';
+UPDATE chef_menus SET courses = 'Salade marocaine : tomates, concombre, oignon, persil, citron
+Zaalouk et taktouka
+Soupe de poisson au safran
+Calamars frits et citron
+Briouates aux crevettes
+Poisson au four (dorade ou pageot) à la chermoula, pommes de terre, tomates, poivrons et olives
+Tajine de sardines kefta à la sauce tomate
+Riz aux fruits de mer
+Pain maison
+Oranges à la cannelle
+Thé à la menthe' WHERE business_id = 32 AND title = 'Poisson de Tanger au four';
+UPDATE chef_menus SET courses = 'Salade marocaine
+Zaalouk aux aubergines
+Maakouda (beignets de pommes de terre)
+Tajine de kefta aux œufs : bœuf haché, tomates, oignon, cumin, persil
+Tajine de poulet aux olives et frites maison
+Brochettes de kefta grillées
+Pain maison
+Fruits de saison
+Thé à la menthe' WHERE business_id = 32 AND title = 'Tajine de kefta en famille';
+UPDATE chef_menus SET courses = 'Salade marocaine : tomates, concombre, oignon, persil
+Zaalouk : aubergines grillées, tomates, ail, cumin
+Taktouka : poivrons grillés et tomates
+Carottes au cumin et à la coriandre
+Betteraves à la fleur d''oranger
+Courgettes chermoula
+Bakoula : mauve, olives, citron confit
+Salade de lentilles et de pois chiches
+Salade d''oranges et olives noires
+Pain maison et pain d''orge
+Thé à la menthe' WHERE business_id = 32 AND title = 'Déjeuner de salades marocaines';
+UPDATE chef_menus SET courses = 'Bissara à l''huile d''olive
+Assortiment de salades marocaines
+Briouates au fromage et cigares à la viande
+Pastilla aux fruits de mer
+Poisson au four à la chermoula
+Tajine de kefta aux œufs
+Tajine d''agneau aux artichauts et petits pois
+Couscous aux sept légumes
+Pain maison
+Pâtisseries du Nord : krichlat, ghriba, cornes de gazelle
+Oranges à la cannelle
+Thé à la menthe' WHERE business_id = 32 AND title = 'Dîner du Nord';
+
+-- Prix des menus des chefs relevés : les menus ont maintenant beaucoup plus de plats.
+UPDATE chef_menus SET price_per_guest = CASE title
+  WHEN 'Dîner fassi' THEN 650.00
+  WHEN 'Ftour royal' THEN 450.00
+  WHEN 'Bissara et pain du matin' THEN 190.00
+  WHEN 'Poisson de Tanger au four' THEN 480.00
+  WHEN 'Tajine de kefta en famille' THEN 330.00
+  WHEN 'Déjeuner de salades marocaines' THEN 250.00
+  WHEN 'Dîner du Nord' THEN 620.00
+  ELSE price_per_guest END
+WHERE business_id IN (7, 32);
+
+-- Prix des grandes tables des chefs relevés une seconde fois (tables très garnies).
+UPDATE chef_menus SET price_per_guest = CASE title
+  WHEN 'Dîner fassi' THEN 1000.00
+  WHEN 'Ftour royal' THEN 1000.00
+  WHEN 'Dîner du Nord' THEN 950.00
+  WHEN 'Poisson de Tanger au four' THEN 750.00
+  WHEN 'Tajine de kefta en famille' THEN 500.00
+  WHEN 'Déjeuner de salades marocaines' THEN 450.00
+  WHEN 'Bissara et pain du matin' THEN 300.00
+  ELSE price_per_guest END
+WHERE business_id IN (7, 32);
+
+-- Prix des menus des chefs ramenés à un niveau raisonnable (par invité).
+UPDATE chef_menus SET price_per_guest = CASE title
+  WHEN 'Dîner fassi' THEN 700.00
+  WHEN 'Ftour royal' THEN 600.00
+  WHEN 'Dîner du Nord' THEN 650.00
+  WHEN 'Poisson de Tanger au four' THEN 550.00
+  WHEN 'Tajine de kefta en famille' THEN 380.00
+  WHEN 'Déjeuner de salades marocaines' THEN 300.00
+  WHEN 'Bissara et pain du matin' THEN 220.00
+  ELSE price_per_guest END
+WHERE business_id IN (7, 32);
+
+-- Prix des menus des chefs : entre 1000 et 2000 MAD pour toute la table (prix par invité × invités minimum).
+UPDATE chef_menus SET price_per_guest = CASE title
+  WHEN 'Dîner fassi' THEN 500.00
+  WHEN 'Ftour royal' THEN 330.00
+  WHEN 'Dîner du Nord' THEN 300.00
+  WHEN 'Poisson de Tanger au four' THEN 400.00
+  WHEN 'Tajine de kefta en famille' THEN 300.00
+  WHEN 'Déjeuner de salades marocaines' THEN 250.00
+  WHEN 'Bissara et pain du matin' THEN 250.00
+  ELSE price_per_guest END
+WHERE business_id IN (7, 32);
+
+-- ---------------------------------------------------------------------
+-- Offres spéciales (module 44) : quelques articles seulement, pas tout.
+-- Nouvel an 2027 (en cours), puis Ramadan et Aïd el-Fitr 2027 (à venir).
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), v.business_id, 'vehicle', v.id, 'new_year', 15, '2026-12-20', '2027-01-10' FROM car_rental_vehicles v WHERE v.id IN (26, 12);
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), i.business_id, 'rental_item', i.id, 'new_year', 20, '2026-12-20', '2027-01-10' FROM rental_items i WHERE i.id IN (7, 57, 69, 226);
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), i.business_id, 'rental_item', i.id, 'eid_fitr', 25, '2027-03-05', '2027-03-12' FROM rental_items i WHERE i.id IN (2, 61);
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), s.business_id, 'appointment_service', s.id, 'new_year', 15, '2026-12-20', '2027-01-10'
+FROM appointment_services s WHERE s.id IN (SELECT MIN(x.id) FROM appointment_services x WHERE x.business_id IN (25, 26, 45, 27) AND x.is_active = 1 GROUP BY x.business_id);
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), d.business_id, 'food_dish', d.id, 'new_year', 10, '2026-12-20', '2027-01-10' FROM food_dishes d
+WHERE (d.business_id = 6 AND d.name = 'Couscous royal') OR (d.business_id = 34 AND d.name = 'Macarons') OR (d.business_id = 15 AND d.name = 'Plateau de briouates salées');
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), d.business_id, 'food_dish', d.id, 'ramadan', 20, '2027-02-08', '2027-03-09' FROM food_dishes d
+WHERE (d.business_id = 6 AND d.name = 'Harira') OR (d.business_id = 16 AND d.name = 'Chebakia (500 g)');
+
+-- Plat ajouté à Dar Bahr (Agadir) pour la photo de crevettes à la tomate.
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT UUID(), 29, 'Tajine de crevettes à la tomate', 'Crevettes d''Agadir mijotées en tajine dans une sauce tomate à l''ail, au paprika et au citron.', 'tajine', 'Agadir', 130.00, 2, 0, 0, 2, 1, 128, UTC_TIMESTAMP(), 'Pour 2 : crevettes décortiquées 500 g, tomates 400 g, ail 4 gousses, paprika, cumin, piment, persil, citron 1, huile d''olive 4 c. à soupe ; pain 1 (farine de blé)', 'crustaceans,gluten', 'seafood,spicy,salt'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 29) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 29 AND name = 'Tajine de crevettes à la tomate');

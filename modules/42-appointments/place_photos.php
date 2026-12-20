@@ -18,8 +18,9 @@ const APPT_PLACE_PHOTOS = [
         'dir' => 'assets/spa/photos/',
         'place' => 'hammam',
         'services' => [
+            ['salon-marocain', '/mariee/'],
             ['gommage', '/gommage|kessa/'],
-            ['ghassoul', '/ghassoul|mariee|enveloppement/'],
+            ['ghassoul', '/ghassoul|enveloppement/'],
             ['nila', '/nila/'],
             ['savon-noir', '/savon noir/'],
             ['massage', '/massage|argan|pierres/'],
@@ -255,10 +256,10 @@ const APPT_BUSINESS_PHOTOS = [
         'dir' => 'assets/driver/photos/',
         'place' => 'mk-riad',
         'services' => [
-            ['mk-4x4-atlas', '/tichka|ouarzazate|atlas/'],
-            ['mk-4x4-piste', '/4x4|piste|desert/'],
+            ['mk-4x4-atlas', '/tichka|ouarzazate/'],
+            ['mk-4x4-piste', '/4x4|piste|desert|atlas/'],
             ['mk-valise', '/aeroport|gare|bagage/'],
-            ['mk-porte', '/heure|disposition|journee/'],
+            ['mk-porte', '/ville|heure|disposition|journee/'],
             ['mk-riad', '/./'],
         ],
         'galleries' => [

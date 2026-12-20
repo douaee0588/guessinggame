@@ -23,7 +23,7 @@ $families = [
         ['Pâtisserie marocaine', 'Cornes de gazelle, chebakia, ghriba et plateaux sur commande.', 'assets/food/photos/chebakia.webp', 'cover', 'modules/38-moroccan-food/order.php'],
     ]],
     ['Louer', 'pour un grand jour ou une balade', [
-        ['Caftans et tenues', 'Caftan, takchita, djellaba et parures pour les grands jours.', 'assets/outfits/photos/takchita-emeraude.webp', 'cover', 'modules/40-item-rental/browse.php?type=outfit_rental'],
+        ['Caftans et tenues', 'Caftan, takchita, djellaba et parures pour les grands jours.', 'assets/outfits/photos/temara-caftan-blanc.webp', 'cover', 'modules/40-item-rental/browse.php?type=outfit_rental'],
         ['Vélos et scooters', 'Vélo de ville ou électrique, à la journée, le long de la mer.', 'assets/bikes/photos/velos-plage.webp', 'cover', 'modules/40-item-rental/browse.php?type=bike_scooter'],
     ]],
     ['Vivre', 'apprendre, explorer, prendre soin de soi', [
@@ -65,9 +65,9 @@ platform_page_header($ctx, 'SYNKRA — Le Maroc qui vous fait envie, réservé e
         </ul>
       </div>
       <div class="mosaic" aria-label="<?= auth_h(t('Quelques services')) ?>">
-        <figure><img src="assets/experiences/photos/desert-camp-etoiles.webp" alt="<?= auth_h(t('Camp dans le désert sous les étoiles')) ?>" width="900" height="1100"><figcaption><?= auth_h(t('Excursions')) ?></figcaption></figure>
+        <figure><img src="assets/platform/hero/caftan-salon.webp" alt="<?= auth_h(t('Caftan brodé dans un salon marocain')) ?>" width="399" height="501"><figcaption><?= auth_h(t('Caftans')) ?></figcaption></figure>
+        <figure><img src="assets/platform/hero/caravane-dunes.webp" alt="<?= auth_h(t('Caravane de dromadaires dans les dunes')) ?>" width="678" height="452" loading="lazy"><figcaption><?= auth_h(t('Excursions')) ?></figcaption></figure>
         <figure><img src="assets/food/photos/couscous-7.webp" alt="<?= auth_h(t('Couscous marocain')) ?>" width="600" height="420" loading="lazy"><figcaption><?= auth_h(t('Cuisine')) ?></figcaption></figure>
-        <figure><img src="assets/outfits/photos/takchita-emeraude.webp" alt="<?= auth_h(t('Takchita émeraude')) ?>" width="600" height="420" loading="lazy"><figcaption><?= auth_h(t('Caftans')) ?></figcaption></figure>
         <p class="mosaic-badge"><?= platform_icon('check') ?><?= auth_h(t('Réservation confirmée')) ?></p>
       </div>
     </div>

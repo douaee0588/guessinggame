@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/food_health.php';
 require_once __DIR__ . '/dish_photos.php';
+require_once __DIR__ . '/../44-special-offers/special_offers.php';
 
 const FOOD_CATEGORIES = [
     'soup' => 'Soupes', 'salad' => 'Salades marocaines', 'starter' => 'Entrées', 'tajine' => 'Tajines',
@@ -168,7 +169,9 @@ function food_menu(PDO $db, int $businessId, bool $onlyAvailable): array
         . ' ORDER BY sort_order, name');
     $query->execute([$businessId]);
     $menu = array_fill_keys(array_keys(FOOD_CATEGORIES), []);
-    foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $dish) $menu[$dish['category']][] = $dish;
+    $dishes = $query->fetchAll(PDO::FETCH_ASSOC);
+    if ($onlyAvailable) $dishes = offers_apply($db, 'food_dish', $dishes, 'price');
+    foreach ($dishes as $dish) $menu[$dish['category']][] = $dish;
     return array_filter($menu);
 }
 
@@ -282,7 +285,7 @@ function food_place_order(PDO $db, int $userId, array $business, array $input): 
         $placeholders = implode(',', array_fill(0, count($wanted), '?'));
         $query = $db->prepare("SELECT * FROM food_dishes WHERE business_id = ? AND public_id IN ({$placeholders}) FOR UPDATE");
         $query->execute(array_merge([$business['id']], array_keys($wanted)));
-        $dishes = $query->fetchAll(PDO::FETCH_ASSOC);
+        $dishes = offers_apply($db, 'food_dish', $query->fetchAll(PDO::FETCH_ASSOC), 'price');
         if (count($dishes) !== count($wanted)) throw new ModuleException('Un plat de votre panier n’existe plus. Rechargez la carte.', 409);
 
         // Délai : le plus long entre la préparation normale, l'événement et chaque plat

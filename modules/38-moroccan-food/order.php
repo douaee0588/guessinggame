@@ -124,7 +124,8 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
                 <?= food_composition_html($dish) ?>
               </div>
               <div class="module-stack">
-                <span class="module-dish-price"><?= module_h(module_format_money((string)$dish['price'], $currency)) ?></span>
+                <?= offer_badge_html($dish) ?>
+                <span class="module-dish-price"><?= offer_old_price_html($dish, $currency) ?><?= module_h(module_format_money((string)$dish['price'], $currency)) ?></span>
                 <span class="module-qty">
                   <button type="button" data-step="-1" aria-label="Retirer un <?= module_h($dish['name']) ?>">−</button>
                   <input id="<?= module_h($field) ?>" name="qty[<?= module_h($dish['public_id']) ?>]" type="number" min="0" max="<?= FOOD_MAX_ITEMS ?>" inputmode="numeric" value="<?= module_h($qty) ?>" data-price="<?= module_h((string)$dish['price']) ?>">

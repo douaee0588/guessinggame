@@ -31,6 +31,14 @@ function business_onboarding_text($value, string $label, int $max, bool $require
     return $value;
 }
 
+/** Studio (reservation, food, commerce) qui regroupe un métier. Le site reste au modèle « reservation » pour tous. */
+function business_onboarding_studio_for(string $typeKey): string
+{
+    if (in_array($typeKey, ['moroccan_kitchen', 'wedding_caterer', 'pastry_orders'], true)) return 'food';
+    if (in_array($typeKey, ['car_rental', 'outfit_rental', 'bike_scooter'], true)) return 'commerce';
+    return 'reservation';
+}
+
 function business_onboarding_fetch_draft(PDO $db, int $userId, string $publicId): array
 {
     if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $publicId)) {
@@ -39,7 +47,7 @@ function business_onboarding_fetch_draft(PDO $db, int $userId, string $publicId)
     }
     $query = $db->prepare('SELECT b.id,b.public_id,b.owner_user_id,b.business_type_id,b.display_name,b.legal_name,
             b.description,b.country_code,b.city,b.address_line_1,b.contact_email,b.contact_phone,b.time_zone,
-            b.template_key,b.verification_status,b.operational_status,bt.name AS category
+            b.template_key,b.verification_status,b.operational_status,bt.name AS category,bt.type_key
         FROM businesses b INNER JOIN business_types bt ON bt.id=b.business_type_id
         WHERE b.public_id=? AND b.owner_user_id=? LIMIT 1');
     $query->execute([strtolower($publicId), $userId]);
@@ -54,7 +62,7 @@ function business_onboarding_fetch_draft(PDO $db, int $userId, string $publicId)
 try {
     $db = auth_db();
     if (!auth_user_can_access_professional($db, $userId)) auth_redirect('professional-enrollment.php');
-    $categoryRows = $db->query("SELECT id,type_key,name FROM business_types WHERE is_active=1 AND type_key='coworking' ORDER BY name,id")->fetchAll(PDO::FETCH_ASSOC);
+    $categoryRows = $db->query("SELECT id,type_key,name FROM business_types WHERE is_active=1 ORDER BY sort_order,name,id")->fetchAll(PDO::FETCH_ASSOC);
     if (!$categoryRows) throw new RuntimeException('No active business categories are configured.');
 } catch (Throwable $e) {
     error_log('SYNKRA onboarding initialization failed: ' . $e->getMessage());
@@ -62,8 +70,13 @@ try {
     exit('Business onboarding is temporarily unavailable. Please try again shortly.');
 }
 $categories = [];
-foreach ($categoryRows as $row) $categories[(int)$row['id']] = $row;
-$defaultCategoryId = (int)array_key_first($categories);
+$studioDefaults = [];
+foreach ($categoryRows as $row) {
+    $row['studio'] = business_onboarding_studio_for((string)$row['type_key']);
+    $categories[(int)$row['id']] = $row;
+    if ($row['type_key'] === 'coworking' || !isset($studioDefaults[$row['studio']])) $studioDefaults[$row['studio']] = (int)$row['id'];
+}
+$defaultCategoryId = (int)($studioDefaults['reservation'] ?? array_key_first($categories));
 $draftPublicIdInput = $_GET['draft'] ?? $_POST['draft'] ?? '';
 $draftPublicId = is_string($draftPublicIdInput) ? trim($draftPublicIdInput) : '';
 if ($draftPublicId !== '' && preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $draftPublicId) === 1) {
@@ -79,6 +92,10 @@ if ($draft !== null && $draft['template_key'] !== 'reservation') {
     http_response_code(409);
     exit('The selected studio is not currently available.');
 }
+$studioInput = $_GET['studio'] ?? $_POST['studio'] ?? '';
+$draftStudio = $draft !== null ? business_onboarding_studio_for((string)$draft['type_key']) : null;
+if ($draft !== null && is_string($studioInput) && isset($studioDefaults[$studioInput])) $draftStudio = $studioInput;
+$studioCategories = array_values(array_filter($categories, static fn(array $c): bool => $draftStudio === null || $c['studio'] === $draftStudio));
 $stepInput = $_GET['step'] ?? $_POST['step'] ?? 'template';
 $step = is_string($stepInput) && in_array($stepInput, ['template', 'details', 'review'], true) ? $stepInput : 'template';
 if ($draft === null && $step !== 'template') $step = 'template';
@@ -106,7 +123,8 @@ $formValues = [
     'display_name' => (string)($draft['display_name'] ?? ''),
     'legal_name' => (string)($draft['legal_name'] ?? ''),
     'description' => (string)($draft['description'] ?? ''),
-    'business_type_id' => (string)($draft['business_type_id'] ?? $defaultCategoryId),
+    'business_type_id' => (string)($draft !== null && $draftStudio !== business_onboarding_studio_for((string)$draft['type_key'])
+        ? $studioDefaults[$draftStudio] : ($draft['business_type_id'] ?? $defaultCategoryId)),
     'country_code' => (string)($draft['country_code'] ?? 'MA'),
     'city' => (string)($draft['city'] ?? ''),
     'address_line_1' => (string)($draft['address_line_1'] ?? ''),
@@ -124,7 +142,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'That onboarding action is not available.';
     } elseif ($_POST['onboarding_action'] === 'create_draft') {
         $templateKey = is_string($_POST['template_key'] ?? null) ? (string)$_POST['template_key'] : '';
-        if ($templateKey !== 'reservation') $errors[] = 'That studio is not available for new businesses yet.';
+        if (!isset($studioDefaults[$templateKey])) $errors[] = 'That studio is not available for new businesses yet.';
+        else $defaultCategoryId = $studioDefaults[$templateKey];
         if ($createRequestKey === '') $errors[] = 'This create request expired. Reload and try again.';
         if (!$errors) {
             try {
@@ -146,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     $category = $categories[$defaultCategoryId] ?? null;
                     if (!$category || (int)$category['id'] < 1) throw new DomainException('Choose an active business category.');
-                    $activeCategory = $db->prepare("SELECT id FROM business_types WHERE id=? AND is_active=1 AND type_key='coworking' LIMIT 1 FOR UPDATE");
+                    $activeCategory = $db->prepare("SELECT id FROM business_types WHERE id=? AND is_active=1 LIMIT 1 FOR UPDATE");
                     $activeCategory->execute([$defaultCategoryId]);
                     if (!$activeCategory->fetchColumn()) throw new DomainException('That business category is no longer available.');
                     $publicId = business_onboarding_uuid_v4();
@@ -217,7 +236,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $lock->execute([$draftPublicId, $userId]);
                 $businessId = $lock->fetchColumn();
                 if (!$businessId) throw new DomainException('This business draft is no longer editable.');
-                $activeCategory = $db->prepare("SELECT id FROM business_types WHERE id=? AND is_active=1 AND type_key='coworking' LIMIT 1 FOR UPDATE");
+                $activeCategory = $db->prepare("SELECT id FROM business_types WHERE id=? AND is_active=1 LIMIT 1 FOR UPDATE");
                 $activeCategory->execute([(int)$categoryId]);
                 if (!$activeCategory->fetchColumn()) throw new DomainException('That business category is no longer available.');
                 $update = $db->prepare("UPDATE businesses SET business_type_id=?,display_name=?,legal_name=?,description=?,country_code=?,city=?,
@@ -253,9 +272,9 @@ if ($draft !== null && $step === 'review') $draft = business_onboarding_fetch_dr
 $currentStepNumber = $step === 'template' ? 1 : ($step === 'details' ? 2 : 3);
 $draftLabel = $draft && $draft['display_name'] !== 'New business draft' ? (string)$draft['display_name'] : 'Untitled business';
 $templatePreviews = [
-    'reservation' => ['Reservation Studio', 'Available', 'A focused reservation experience for places and services that take scheduled requests.', 'assets/platform/templates/reservation-preview.webp'],
-    'commerce' => ['Commerce Studio', 'Coming soon', 'A storefront concept for products, collections and discovery.', 'assets/platform/templates/commerce-preview.webp'],
-    'food' => ['Food Studio', 'Coming soon', 'A menu concept for restaurants and food businesses.', 'assets/platform/templates/food-preview.webp'],
+    'reservation' => ['Reservation Studio', 'Available', 'Rooms, hammam and spa, photo studio, private driver, private chef, cooking classes and excursions: customers book a time slot.', 'assets/platform/templates/reservation-preview.webp'],
+    'commerce' => ['Commerce Studio', 'Available', 'Car, caftan and bike rental: a catalogue with photos, availability by date, deposit and contract.', 'assets/platform/templates/commerce-preview.webp'],
+    'food' => ['Food Studio', 'Available', 'Moroccan cuisine, caterers and pastry shops: a menu with photos, prices and dish composition, delivery or pick-up.', 'assets/platform/templates/food-preview.webp'],
 ];
 ?>
 <!doctype html>
@@ -275,14 +294,14 @@ $templatePreviews = [
     <section class="onboarding-panel" aria-labelledby="onboarding-title">
       <?php if ($errors): ?><div class="feedback error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= auth_h($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
       <?php if ($step === 'template'): ?>
-        <div class="onboarding-intro"><p class="eyebrow">STEP 01 · YOUR STARTING POINT</p><h1 id="onboarding-title">Choose a studio.</h1><p>Each studio shapes the tools available to your business. Reservation Studio is ready to use.</p></div>
+        <div class="onboarding-intro"><p class="eyebrow">STEP 01 · YOUR STARTING POINT</p><h1 id="onboarding-title">Choose a studio.</h1><p>Each studio shapes the tools available to your business. All three studios are ready to use: pick the one that fits your trade.</p></div>
         <div class="template-grid" role="group" aria-label="Business templates">
-          <?php foreach ($templatePreviews as $key=>$template): $available=$key==='reservation'; $selected=$draft && $draft['template_key']===$key; ?>
+          <?php foreach ($templatePreviews as $key=>$template): $available=isset($studioDefaults[$key]); $selected=$draft && $draftStudio===$key; ?>
             <article class="template-card <?= $available?'is-available':'is-unavailable' ?> <?= $selected?'is-selected':'' ?>" data-template-card="<?= auth_h($key) ?>">
               <div class="template-preview"><img src="<?= auth_h($template[3]) ?>" alt="<?= auth_h($template[0]) ?> preview" width="1672" height="941" fetchpriority="<?= $key==='reservation'?'high':'auto' ?>"><span class="template-status"><?= auth_h($template[1]) ?></span></div>
               <div class="template-copy"><div><h2><?= auth_h($template[0]) ?></h2><p><?= auth_h($template[2]) ?></p></div>
-                <?php if ($available && !$draft): ?><form method="post" data-loading-form data-loading-message="Building your business workspace…" action="business-onboarding.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="onboarding_action" value="create_draft"><input type="hidden" name="template_key" value="reservation"><input type="hidden" name="creation_request_key" value="<?= auth_h($createRequestKey) ?>"><button class="template-button" type="submit">Use this studio <span>→</span></button></form>
-                <?php elseif ($available && $draft): ?><a class="template-button" href="business-onboarding.php?draft=<?= rawurlencode($draftPublicId) ?>&amp;step=details">Continue with this studio <span>→</span></a>
+                <?php if ($available && !$draft): ?><form method="post" data-loading-form data-loading-message="Building your business workspace…" action="business-onboarding.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="onboarding_action" value="create_draft"><input type="hidden" name="template_key" value="<?= auth_h($key) ?>"><input type="hidden" name="creation_request_key" value="<?= auth_h($createRequestKey) ?>"><button class="template-button" type="submit">Use this studio <span>→</span></button></form>
+                <?php elseif ($available && $draft): ?><a class="template-button" href="business-onboarding.php?draft=<?= rawurlencode($draftPublicId) ?>&amp;step=details&amp;studio=<?= auth_h($key) ?>"><?= $selected ? 'Continue with this studio' : 'Switch to this studio' ?> <span>→</span></a>
                 <?php else: ?><button class="template-button is-disabled" type="button" disabled aria-disabled="true">Coming soon</button><?php endif; ?>
               </div>
             </article>
@@ -292,12 +311,12 @@ $templatePreviews = [
       <?php elseif ($step === 'details' && $draft): ?>
         <div class="onboarding-intro"><p class="eyebrow">STEP 02 · BUSINESS DETAILS</p><h1 id="onboarding-title">Tell us about it.</h1><p>Your information is saved to a private draft. It is not published or visible in the public catalogue.</p></div>
         <form class="business-details-form" method="post" data-loading-form data-loading-message="Saving your business details…" action="business-onboarding.php?draft=<?= rawurlencode($draftPublicId) ?>&amp;step=details">
-          <input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="onboarding_action" value="save_details"><input type="hidden" name="draft" value="<?= auth_h($draftPublicId) ?>"><input type="hidden" name="template_key" value="reservation">
+          <input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="onboarding_action" value="save_details"><input type="hidden" name="draft" value="<?= auth_h($draftPublicId) ?>"><input type="hidden" name="studio" value="<?= auth_h((string)$draftStudio) ?>">
           <div class="form-grid">
             <div class="field-block"><label for="display-name">Business display name <span>Required</span></label><input id="display-name" name="display_name" type="text" required maxlength="150" autocomplete="organization" value="<?= auth_h($formValues['display_name']) ?>" placeholder="How customers will see your business"></div>
             <div class="field-block"><label for="legal-name">Legal name <span>Optional</span></label><input id="legal-name" name="legal_name" type="text" maxlength="190" autocomplete="organization-title" value="<?= auth_h($formValues['legal_name']) ?>" placeholder="Defaults to the display name"></div>
             <div class="field-block field-wide"><label for="description">Description <span>Optional</span></label><textarea id="description" name="description" rows="4" maxlength="5000" placeholder="What should visitors know about your business?"><?= auth_h($formValues['description']) ?></textarea></div>
-            <div class="field-block"><label for="business-type">Business category <span>Required</span></label><select id="business-type" name="business_type_id" required><?php foreach($categoryRows as $category): ?><option value="<?= (int)$category['id'] ?>" <?= (int)$formValues['business_type_id']===(int)$category['id']?'selected':'' ?>><?= auth_h((string)$category['name']) ?></option><?php endforeach; ?></select></div>
+            <div class="field-block"><label for="business-type">Business category <span>Required</span></label><select id="business-type" name="business_type_id" required><?php foreach($studioCategories as $category): ?><option value="<?= (int)$category['id'] ?>" <?= (int)$formValues['business_type_id']===(int)$category['id']?'selected':'' ?>><?= auth_h((string)$category['name']) ?></option><?php endforeach; ?></select></div>
             <div class="field-block"><label for="country-code">Country <span>ISO 2-letter code</span></label><input id="country-code" name="country_code" type="text" required maxlength="2" minlength="2" pattern="[A-Za-z]{2}" autocomplete="country" value="<?= auth_h($formValues['country_code']) ?>" placeholder="MA"><small>For example, MA for Morocco.</small></div>
             <div class="field-block"><label for="city">City <span>Required</span></label><input id="city" name="city" type="text" required maxlength="100" autocomplete="address-level2" value="<?= auth_h($formValues['city']) ?>" placeholder="City"></div>
             <div class="field-block"><label for="address">Street address <span>Optional</span></label><input id="address" name="address_line_1" type="text" maxlength="190" autocomplete="street-address" value="<?= auth_h($formValues['address_line_1']) ?>" placeholder="Street and number"></div>
