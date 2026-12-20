@@ -2558,6 +2558,17 @@ CREATE TABLE IF NOT EXISTS appointment_services (
   CONSTRAINT chk_appointment_services_values CHECK (price >= 0 AND duration_minutes BETWEEN 10 AND 720)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ce que comprend chaque prestation, les packs, et pour un studio : photos retouchées et délai.
+ALTER TABLE appointment_services
+  ADD COLUMN IF NOT EXISTS includes TEXT NULL COMMENT 'Une étape ou un élément par ligne : vapeur, savon noir, gommage…',
+  ADD COLUMN IF NOT EXISTS is_pack TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 : forfait (pack mariée, duo, hammam…)',
+  ADD COLUMN IF NOT EXISTS photos_count SMALLINT UNSIGNED NULL COMMENT 'Studio : nombre de photos retouchées',
+  ADD COLUMN IF NOT EXISTS delivery_days SMALLINT UNSIGNED NULL COMMENT 'Studio : délai de livraison en jours';
+-- Hammam : horaires pour les femmes et pour les hommes (texte libre).
+ALTER TABLE appointment_settings
+  ADD COLUMN IF NOT EXISTS women_hours VARCHAR(150) NULL,
+  ADD COLUMN IF NOT EXISTS men_hours VARCHAR(150) NULL;
+
 CREATE TABLE IF NOT EXISTS appointments (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,

@@ -63,7 +63,7 @@ if (!$business): ?>
             <div>
               <div class="module-spread"><strong><?= module_h($s['name']) ?></strong><?= $on ? module_status((int)$s['upcoming'] . ' à venir', 'ok') : module_status('Retirée', 'off') ?></div>
               <?php if ($s['description']): ?><p class="module-meta"><?= module_h($s['description']) ?></p><?php endif; ?>
-              <ul class="module-specs"><li><?= module_icon('clock') ?><?= (int)$s['duration_minutes'] ?> min</li><li><?= module_h(module_format_money((string)$s['price'], (string)$s['currency'])) ?></li><?php if ((int)$s['needs_address'] === 1): ?><li><?= module_icon('location') ?>Adresse demandée</li><?php endif; ?></ul>
+              <ul class="module-specs"><?php if ((int)($s['is_pack'] ?? 0) === 1): ?><li><?= module_icon('sparkle') ?>Pack</li><?php endif; ?><li><?= module_icon('clock') ?><?= (int)$s['duration_minutes'] ?> min</li><li><?= module_h(module_format_money((string)$s['price'], (string)$s['currency'])) ?></li><?php if ((int)$s['needs_address'] === 1): ?><li><?= module_icon('location') ?>Adresse demandée</li><?php endif; ?></ul>
               <form method="post" class="module-actions"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="toggle"><input type="hidden" name="service_id" value="<?= (int)$s['id'] ?>">
                 <button class="module-button module-button-small module-button-ghost" type="submit"><?= $on ? 'Retirer' : 'Proposer' ?></button></form>
             </div>
@@ -86,7 +86,16 @@ if (!$business): ?>
           <div><label for="duration_minutes">Durée (minutes)</label><input id="duration_minutes" name="duration_minutes" type="number" min="10" max="720" step="5" required value="<?= module_h($value('duration_minutes')) ?>"></div>
           <div><label for="price">Prix (MAD)</label><input id="price" name="price" inputmode="decimal" required value="<?= module_h($value('price')) ?>" placeholder="<?= $driver ? '300' : '250' ?>"></div>
         </div>
-        <label class="module-check"><input type="checkbox" name="needs_address" value="1" <?= $value('needs_address') === '1' ? 'checked' : '' ?>> Demander l’adresse de prise en charge et la destination</label>
+        <label for="includes">Ce qui est compris <span class="module-optional">(facultatif, un élément par ligne)</span></label>
+        <textarea id="includes" name="includes" rows="4" maxlength="1500" placeholder="<?= module_h(match ($typeKey) { 'photo_studio' => "Maquillage léger\nCaftan fourni\nDeux décors", 'driver_service' => "Eau fraîche\nWi-Fi à bord\nAide pour les bagages", default => "Vapeur dans le hammam\nSavon noir à l’eucalyptus\nGommage au gant kessa\nThé à la menthe" }) ?>"><?= module_h($value('includes')) ?></textarea>
+        <?php if ($typeKey === 'photo_studio'): ?>
+        <div class="module-row">
+          <div><label for="photos_count">Photos retouchées</label><input id="photos_count" name="photos_count" type="number" min="1" max="1000" value="<?= module_h($value('photos_count')) ?>" placeholder="15"></div>
+          <div><label for="delivery_days">Livrées en (jours)</label><input id="delivery_days" name="delivery_days" type="number" min="0" max="120" value="<?= module_h($value('delivery_days')) ?>" placeholder="7"></div>
+        </div>
+        <?php endif; ?>
+        <label class="module-check"><input type="checkbox" name="is_pack" value="1" <?= $value('is_pack') === '1' ? 'checked' : '' ?>> C’est un pack (plusieurs soins ou services ensemble)</label>
+        <?php if ($driver): ?><label class="module-check"><input type="checkbox" name="needs_address" value="1" <?= $value('needs_address') === '1' ? 'checked' : '' ?>> Demander l’adresse de prise en charge et la destination</label><?php endif; ?>
         <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter</button></div>
       </form>
     </section>
@@ -110,6 +119,12 @@ if (!$business): ?>
           <div><label for="min_notice_hours">Délai minimum (heures)</label><input id="min_notice_hours" name="min_notice_hours" type="number" min="0" max="240" required value="<?= (int)$settings['min_notice_hours'] ?>"></div>
           <div><label for="booking_days_ahead">Réservable jusqu’à (jours)</label><input id="booking_days_ahead" name="booking_days_ahead" type="number" min="1" max="180" required value="<?= (int)$settings['booking_days_ahead'] ?>"></div>
         </div>
+        <?php if ($typeKey === 'hammam_spa'): ?>
+        <div class="module-row">
+          <div><label for="women_hours">Horaires femmes <span class="module-optional">(facultatif)</span></label><input id="women_hours" name="women_hours" maxlength="150" value="<?= module_h((string)($settings['women_hours'] ?? '')) ?>" placeholder="Tous les jours, 9 h – 15 h"></div>
+          <div><label for="men_hours">Horaires hommes <span class="module-optional">(facultatif)</span></label><input id="men_hours" name="men_hours" maxlength="150" value="<?= module_h((string)($settings['men_hours'] ?? '')) ?>" placeholder="Tous les jours, 15 h – 21 h"></div>
+        </div>
+        <?php endif; ?>
         <label class="module-check"><input type="checkbox" name="auto_confirm" value="1" <?= (int)$settings['auto_confirm'] === 1 ? 'checked' : '' ?>> Confirmer automatiquement les rendez-vous</label>
         <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('check') ?>Enregistrer</button></div>
       </form>

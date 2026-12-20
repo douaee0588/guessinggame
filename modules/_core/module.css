@@ -936,3 +936,15 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-exp-program li { position: relative; display: flex; gap: 12px; padding: 5px 0 5px 14px; font-size: .93rem; }
 .module-exp-program li::before { content: ""; position: absolute; left: -6px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: #e9c46a; }
 .module-exp-program time { flex: none; min-width: 52px; font-weight: 700; color: #7a4f00; font-variant-numeric: tabular-nums; }
+
+/* Rendez-vous : packs, ce que comprend le soin, horaires femmes et hommes */
+.module-pack-badge { display: inline-flex; align-items: center; gap: 5px; width: max-content; margin: 0 6px 4px 0; padding: 2px 10px; border-radius: 999px; background: #eef3fb; border: 1px solid #b9cbe6; color: #1f4e79; font-size: .76rem; font-weight: 700; }
+.module-pack-badge svg { width: 13px; height: 13px; }
+.module-appt-includes { margin: 6px 0; font-size: .92rem; }
+.module-appt-includes summary { cursor: pointer; color: #1f4e79; font-weight: 600; }
+.module-appt-includes ul { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 3px; }
+.module-appt-includes li { display: flex; gap: 6px; align-items: flex-start; }
+.module-appt-includes li svg { flex: none; width: 15px; height: 15px; margin-top: 3px; color: #2f7d4f; }
+.module-appt-hours ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.module-appt-hours li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 10px; background: #f6f2ea; }
+.module-appt-hours strong { color: #7a4f00; }

@@ -102,6 +102,15 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $voc
   <?php if ($services === []): ?>
     <section class="module-card"><?= module_empty_state($vocab['icon'], 'Rien à réserver pour l’instant', 'Cet établissement prépare ses prestations.') ?></section>
   <?php else: ?>
+    <?php if (!empty($settings['women_hours']) || !empty($settings['men_hours'])): ?>
+      <section class="module-card module-appt-hours">
+        <h2><?= module_icon('clock') ?>Horaires du hammam</h2>
+        <ul>
+          <?php if (!empty($settings['women_hours'])): ?><li><strong>Femmes</strong><span><?= module_h((string)$settings['women_hours']) ?></span></li><?php endif; ?>
+          <?php if (!empty($settings['men_hours'])): ?><li><strong>Hommes</strong><span><?= module_h((string)$settings['men_hours']) ?></span></li><?php endif; ?>
+        </ul>
+      </section>
+    <?php endif; ?>
     <section class="module-card">
       <ul class="module-list">
         <?php foreach ($services as $i => $s): $photo = appt_service_photo($typeKey, $s, $business['public_id']); ?>
@@ -109,9 +118,13 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $voc
             <?php if ($photo): ?><img class="module-spa-photo" src="<?= module_h(module_url($photo)) ?>" alt="" loading="lazy">
             <?php else: ?><span class="module-avatar module-avatar-square module-tone-<?= $i % 4 ?>" aria-hidden="true"><?= module_icon($vocab['icon']) ?></span><?php endif; ?>
             <div>
-              <?= module_popular_badge($s) ?><div class="module-spread"><strong><?= module_h($s['name']) ?><?= $s['offer'] ?? null ? '<br>' . offer_badge_html($s) : '' ?></strong><span class="module-favorite-price"><?= offer_old_price_html($s, (string)$s['currency']) ?><?= module_h(module_format_money((string)$s['price'], (string)$s['currency'])) ?></span></div>
+              <?= module_popular_badge($s) ?><?= (int)($s['is_pack'] ?? 0) === 1 ? '<span class="module-pack-badge">' . module_icon('sparkle') . 'Pack</span>' : '' ?><div class="module-spread"><strong><?= module_h($s['name']) ?><?= $s['offer'] ?? null ? '<br>' . offer_badge_html($s) : '' ?></strong><span class="module-favorite-price"><?= offer_old_price_html($s, (string)$s['currency']) ?><?= module_h(module_format_money((string)$s['price'], (string)$s['currency'])) ?></span></div>
               <?php if ($s['description']): ?><p class="module-meta"><?= module_h($s['description']) ?></p><?php endif; ?>
-              <div class="module-spread"><span class="module-meta"><?= module_icon('clock') ?> <?= (int)$s['duration_minutes'] ?> min</span>
+              <?php if (($parts = appt_includes($s['includes'] ?? null)) !== []): ?>
+                <details class="module-appt-includes"><summary><?= (int)($s['is_pack'] ?? 0) === 1 ? 'Ce que comprend le pack' : match ($typeKey) { 'photo_studio' => 'Ce que comprend la séance', 'driver_service' => 'Ce que comprend le trajet', default => 'Ce que comprend le soin' } ?> (<?= count($parts) ?>)</summary>
+                  <ul><?php foreach ($parts as $part): ?><li><?= module_icon('check') ?><?= module_h($part) ?></li><?php endforeach; ?></ul></details>
+              <?php endif; ?>
+              <div class="module-spread"><ul class="module-specs"><?php foreach (appt_service_specs($s) as [$specIcon, $specText]): ?><li><?= module_icon($specIcon) ?><?= module_h($specText) ?></li><?php endforeach; ?></ul>
                 <a class="module-button module-button-small" href="<?= module_h($link(['service' => $s['public_id']])) ?>">Choisir<?= module_icon('arrow-right') ?></a></div>
             </div>
           </li>

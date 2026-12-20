@@ -1890,3 +1890,223 @@ UPDATE experiences SET program = '10:00 — Rendez-vous au marché au poisson
 11:00 — Arrivée à l''atelier, préparation du tajine de poisson
 12:15 — Cuisson sur la terrasse, vue sur les remparts
 13:30 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Chef de l''atelier, cuisinier souiri, parle français et anglais' WHERE business_id = 48 AND title = 'Marché au poisson et tajine sur la terrasse' AND program IS NULL;
+
+-- Spa, hammam et studio : ce que comprend chaque prestation, packs, horaires femmes et hommes, photos retouchées et délai.
+UPDATE appointment_services SET includes = 'Vapeur dans la salle chaude (15 min)
+Savon noir à l''eucalyptus
+Gommage au gant kessa par la kessala
+Ghassoul pour les cheveux, rinçage à l''eau tiède
+Thé à la menthe au salon de repos' WHERE business_id = 12 AND name = 'Hammam et gommage au savon noir' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Choix de l''huile : argan nature ou à la fleur d''oranger
+Massage du dos, des jambes et des bras (50 min)
+Massage du crâne
+Thé à la menthe' WHERE business_id = 12 AND name = 'Massage à l''argan' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Hammam et gommage au savon noir
+Masque au ghassoul et à l''eau de rose
+Henné des mains et des pieds par une nqacha
+Massage à l''argan
+Thé et gâteaux pour la mariée' WHERE business_id = 12 AND name = 'Rituel de la mariée' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Vapeur dans la salle chaude
+Savon noir mêlé de nila (indigo)
+Gommage doux
+Lait corporel à la rose' WHERE business_id = 12 AND name = 'Soin éclat au nila' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Vapeur dans la salle chaude
+Ghassoul de l''Atlas à l''eau de rose, corps et cheveux
+Pose de 15 min sous une serviette chaude
+Rinçage et huile d''argan' WHERE business_id = 12 AND name = 'Enveloppement au ghassoul' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Vapeur dans la salle en zellige
+Savon noir à l''olive
+Gommage au gant kessa
+Rinçage au seau de cuivre
+Eau de fleur d''oranger' WHERE business_id = 25 AND name = 'Hammam de riad et gommage au savon noir' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Accueil au patio, jus d''orange frais
+Bain au bassin du patio
+Hammam et gommage au savon noir
+Déjeuner léger marocain
+Repos à l''ombre des orangers
+Thé à la menthe et gâteaux' WHERE business_id = 25 AND name = 'Journée au riad' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Hammam et gommage au savon noir
+Masque au ghassoul
+Henné dessiné à la main par une nqacha
+Thé à la menthe et gâteaux pour la mariée' WHERE business_id = 25 AND name = 'Rituel de la mariée au henné' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Huile d''argan chauffée
+Massage du corps (50 min) à la lumière des bougies
+Massage du visage
+Thé à la menthe' WHERE business_id = 25 AND name = 'Massage à l''huile d''argan' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Vapeur et savon noir
+Gommage au gant kessa
+Repos en peignoir au salon
+Thé à la menthe et gâteaux marocains' WHERE business_id = 25 AND name = 'Hammam et thé au salon' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Bain des mains et des pieds
+Limage et soin des cuticules
+Gommage et crème hydratante
+Vernis au choix' WHERE business_id = 26 AND name = 'Manucure et pédicure' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Choix de l''huile (amande douce, jasmin ou argan)
+Massage du corps (55 min) en cabine
+Tisane au salon' WHERE business_id = 26 AND name = 'Massage relaxant' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Massage du crâne
+Front, tempes et nuque
+Huile légère au jasmin' WHERE business_id = 26 AND name = 'Massage du visage et du crâne' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Peignoir, serviette et chaussons
+Piscine intérieure chauffée
+Jacuzzi
+Tisane et eau citronnée' WHERE business_id = 26 AND name = 'Accès piscine et jacuzzi' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Démaquillage et nettoyage
+Gommage doux
+Masque selon votre peau
+Massage du visage
+Crème hydratante' WHERE business_id = 26 AND name = 'Soin du visage éclat' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Vapeur dans le hammam en marbre
+Savon noir
+Gommage au gant
+Douche et crème hydratante' WHERE business_id = 26 AND name = 'Hammam en marbre et gommage' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Pierres de basalte chaudes posées sur le dos
+Massage aux huiles (60 min)
+Tisane au salon' WHERE business_id = 26 AND name = 'Massage aux pierres chaudes' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Huile d''argan pure du Souss
+Massage du corps (55 min)
+Thé à la menthe sur la terrasse' WHERE business_id = 45 AND name = 'Massage à l''huile d''argan' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Sauna (30 min)
+Massage à l''argan (30 min)
+Thé et amlou sur la terrasse face à la mer' WHERE business_id = 45 AND name = 'Après-midi détente' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Deux tables côte à côte sur la terrasse
+Massage à l''argan (55 min) pour chacun
+Jus frais pour deux' WHERE business_id = 45 AND name = 'Massage en duo face à la mer' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Sauna en bois
+Vapeur du hammam
+Savon noir
+Douche fraîche' WHERE business_id = 45 AND name = 'Sauna et hammam' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Gommage doux
+Masque au miel et à l''argan sur tout le corps
+Pose sous une couverture chaude
+Douche et huile d''argan' WHERE business_id = 45 AND name = 'Enveloppement argan et miel' AND includes IS NULL;
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 12, 'Pack mariée fassie', 'Le grand jour commence au hammam : la mariée et quatre invitées, avec le henné d''une nqacha.', 300, 2200, 'Hammam réservé pour la mariée et 4 invitées
+Gommage au savon noir par la kessala
+Masque au ghassoul et à l''eau de rose
+Henné des mains et des pieds par une nqacha
+Massage à l''argan pour la mariée
+Thé, jus et gâteaux fassis', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 12) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 12 AND name = 'Pack mariée fassie');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 12, 'Pack mariée fassie avec photographe', 'Le pack mariée, avec une photographe pour garder les souvenirs du hammam et du henné.', 360, 3200, 'Tout le pack mariée fassie
+Une photographe (une femme) pendant le henné et le thé
+30 photos retouchées
+Photos livrées en 7 jours', 1, 30, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 12) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 12 AND name = 'Pack mariée fassie avec photographe');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 12, 'Pack hammam complet', 'Le hammam traditionnel en entier : vapeur, gommage, ghassoul et massage.', 120, 450, 'Hammam et gommage au savon noir
+Enveloppement au ghassoul
+Massage à l''argan (30 min)
+Thé à la menthe', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 12) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 12 AND name = 'Pack hammam complet');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 25, 'Pack mariée au riad', 'Le patio du riad pour la mariée et ses amies : hammam, henné et thé autour du bassin.', 360, 2800, 'Patio et hammam réservés pour la mariée et 6 invitées
+Hammam et gommage au savon noir
+Masque au ghassoul
+Henné dessiné à la main par une nqacha
+Massage à l''argan pour la mariée
+Thé, jus et gâteaux autour du bassin', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 25) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 25 AND name = 'Pack mariée au riad');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 25, 'Pack mariée au riad avec photographe', 'Le pack mariée au riad, avec une photographe dans le patio et pendant le henné.', 420, 3800, 'Tout le pack mariée au riad
+Une photographe (une femme) pendant le henné et le thé
+40 photos retouchées
+Photos livrées en 7 jours', 1, 40, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 25) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 25 AND name = 'Pack mariée au riad avec photographe');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 25, 'Pack duo au riad', 'Pour deux : hammam côte à côte, massage à l''argan et thé au salon.', 120, 950, 'Hammam pour deux
+Gommage au savon noir
+Massage à l''argan (45 min) pour chacun
+Thé à la menthe et gâteaux au salon', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 25) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 25 AND name = 'Pack duo au riad');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 26, 'Pack duo détente', 'Pour deux : hammam en marbre, massage en cabine double et piscine.', 150, 1300, 'Hammam en marbre et gommage pour deux
+Massage relaxant (60 min) en cabine double
+Accès piscine et jacuzzi
+Tisane au salon', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 26) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 26 AND name = 'Pack duo détente');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 26, 'Pack hammam et soin du visage', 'Le hammam en marbre puis un soin du visage éclat.', 120, 600, 'Hammam en marbre et gommage
+Soin du visage éclat
+Tisane au salon', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 26) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 26 AND name = 'Pack hammam et soin du visage');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 45, 'Pack mariée face à la mer', 'Hammam, argan et henné sur la terrasse, face à l''océan.', 300, 2500, 'Hammam et gommage pour la mariée et 4 invitées
+Enveloppement argan et miel
+Henné par une nqacha sur la terrasse
+Massage à l''argan pour la mariée
+Thé et amlou face à la mer', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 45) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 45 AND name = 'Pack mariée face à la mer');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 45, 'Pack mariée face à la mer avec photographe', 'Le pack mariée face à la mer, avec une photographe au coucher du soleil.', 360, 3400, 'Tout le pack mariée face à la mer
+Une photographe (une femme) pendant le henné et le thé
+30 photos retouchées
+Photos livrées en 7 jours', 1, 30, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 45) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 45 AND name = 'Pack mariée face à la mer avec photographe');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 45, 'Pack hammam et argan', 'Sauna, hammam, gommage et massage à l''argan.', 120, 520, 'Sauna et hammam
+Gommage au savon noir
+Massage à l''argan (30 min)
+Thé à la menthe sur la terrasse', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 45) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 45 AND name = 'Pack hammam et argan');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 13, 'Pack shooting en caftan, tenue fournie', 'Venez comme vous êtes : le caftan, la takchita et les bijoux sont fournis.', 120, 650, 'Caftan ou takchita fourni (choix parmi 15 tenues)
+Bijoux et ceinture
+Maquillage et coiffure légers
+Deux décors marocains', 1, 20, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 13) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 13 AND name = 'Pack shooting en caftan, tenue fournie');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 13, 'Pack famille', 'Toute la famille au studio : photos de groupe, des parents et des enfants.', 90, 700, 'Jusqu''à 8 personnes
+Photos de groupe, de couple et des enfants
+Tirage 30 x 40 cm offert', 1, 25, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 13) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 13 AND name = 'Pack famille');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 27, 'Pack mariée : caftan fourni et album', 'Séance de la mariée en caftan fourni, puis un album imprimé de 20 pages.', 180, 2200, 'Caftan ou takchita fourni
+Maquillage et coiffure
+Séance au studio et dans le jardin
+Album imprimé de 20 pages', 1, 25, 14 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 27) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 27 AND name = 'Pack mariée : caftan fourni et album');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 46, 'Pack famille plage et médina', 'Une séance en deux temps : la médina puis la plage au coucher du soleil.', 150, 900, 'Séance dans la médina (45 min)
+Séance sur la plage au coucher du soleil (45 min)
+Trajet entre les deux avec le photographe', 1, 35, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 46) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 46 AND name = 'Pack famille plage et médina');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 23, 'Pack portraits pour l''équipe', 'Nous venons dans vos locaux : portrait de chaque personne, jusqu''à 10 personnes.', 240, 2200, 'Studio mobile installé dans vos locaux
+Portrait de 10 personnes
+Fond gris ou blanc au choix
+Photo de groupe', 1, 30, 5 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 23) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 23 AND name = 'Pack portraits pour l''équipe');
+UPDATE appointment_services SET photos_count = 3, delivery_days = 2, includes = 'Fond blanc ou gris
+Deux tenues
+Retouche légère de la peau' WHERE business_id = 13 AND name = 'Portrait professionnel' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 12, delivery_days = 10, includes = 'Studio chauffé
+Panier, couvertures et accessoires fournis
+Photos avec les parents' WHERE business_id = 13 AND name = 'Séance nouveau-né' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 15, delivery_days = 7, includes = 'Fonds colorés
+Jouets et accessoires
+Photos seul et ensemble' WHERE business_id = 13 AND name = 'Séance enfants' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 10, delivery_days = 7, includes = 'Décor marocain
+Caftan, takchita ou djellaba (la vôtre)
+Portraits et photos en pied' WHERE business_id = 13 AND name = 'Séance en tenue traditionnelle' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = NULL, delivery_days = 14, includes = 'Choix des photos avec vous
+Mise en page de 30 pages
+Couverture rigide' WHERE business_id = 13 AND name = 'Album photo imprimé' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 15, delivery_days = 7, includes = 'Une heure en studio
+Photos de groupe et par couple' WHERE business_id = 13 AND name = 'Séance photo famille' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 5, delivery_days = 3, includes = 'Lumière travaillée
+Fond noir ou gris' WHERE business_id = 13 AND name = 'Portrait studio' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = NULL, delivery_days = NULL, includes = 'Cabine insonorisée
+Micro et casques
+Ingénieur du son
+Fichier audio nettoyé' WHERE business_id = 13 AND name = 'Enregistrement podcast ou voix off' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 5, delivery_days = 3, includes = 'Plusieurs fonds
+Deux tenues
+Retouche légère' WHERE business_id = 23 AND name = 'Portrait de dirigeant' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 4, delivery_days = 0, includes = 'Aux normes du passeport et des visas
+Tirage papier et fichier' WHERE business_id = 23 AND name = 'Photo d''identité et passeport' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 3, delivery_days = 2, includes = 'Fond gris ou blanc
+Conseils de pose' WHERE business_id = 23 AND name = 'Portrait CV et LinkedIn' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 8, delivery_days = 5, includes = 'Toge et chapeau fournis
+Au studio ou dans un jardin' WHERE business_id = 23 AND name = 'Photo de diplômé' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 30, delivery_days = 7, includes = 'Studio mobile dans vos locaux
+Photo de groupe
+Portrait de chaque personne' WHERE business_id = 23 AND name = 'Photo d''équipe en entreprise' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 15, delivery_days = 10, includes = 'Le couple, les bagues et les mains
+Au studio ou dehors' WHERE business_id = 27 AND name = 'Séance de fiançailles' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = NULL, delivery_days = 21, includes = 'Choix des photos avec vous
+Album imprimé de 40 pages
+Couverture en tissu' WHERE business_id = 27 AND name = 'Album de mariage' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 10, delivery_days = 7, includes = 'Votre caftan ou takchita
+Bijoux
+Décor marocain' WHERE business_id = 27 AND name = 'Séance de la mariée en caftan' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 8, delivery_days = 7, includes = 'Noir et blanc ou couleur
+Fond sombre' WHERE business_id = 27 AND name = 'Portrait de couple au studio' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 300, delivery_days = 30, includes = 'Le photographe suit toute la fête
+La mariée, les tenues, la famille
+Toutes les photos en ligne' WHERE business_id = 27 AND name = 'Reportage de mariage' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 20, delivery_days = 10, includes = 'Une heure et demie dans un riad
+Jardin, patio et terrasse' WHERE business_id = 27 AND name = 'Séance couple dans un riad' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 25, delivery_days = 7, includes = 'Le photographe se cache pendant la demande
+Puis séance du couple face à la mer' WHERE business_id = 46 AND name = 'Demande en mariage au cap Spartel' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 15, delivery_days = 7, includes = 'Ruelles, escaliers et portes de la vieille ville
+Seul ou à deux' WHERE business_id = 46 AND name = 'Séance dans la médina' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 15, delivery_days = 7, includes = 'Au studio ou dehors
+Seule, en couple ou avec l''aîné' WHERE business_id = 46 AND name = 'Séance grossesse' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 20, delivery_days = 7, includes = 'Une heure sur la plage
+En fin de journée, avec les enfants' WHERE business_id = 46 AND name = 'Séance famille à la plage' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 20, delivery_days = 7, includes = 'Dans un parc ou un jardin de Tanger
+Toute la famille' WHERE business_id = 46 AND name = 'Séance famille en plein air' AND includes IS NULL;
+UPDATE appointment_settings SET women_hours = 'Tous les jours, 9 h – 15 h', men_hours = 'Tous les jours, 15 h 30 – 21 h' WHERE business_id = 12 AND women_hours IS NULL AND men_hours IS NULL;
+UPDATE appointment_settings SET women_hours = 'Tous les jours, 10 h – 16 h', men_hours = 'Tous les jours, 16 h 30 – 20 h' WHERE business_id = 25 AND women_hours IS NULL AND men_hours IS NULL;
+UPDATE appointment_settings SET women_hours = 'Du lundi au samedi, 9 h – 14 h', men_hours = 'Du lundi au samedi, 14 h 30 – 21 h' WHERE business_id = 26 AND women_hours IS NULL AND men_hours IS NULL;
+UPDATE appointment_settings SET women_hours = 'Tous les jours, 10 h – 15 h', men_hours = 'Tous les jours, 15 h – 20 h (massage en duo : mixte)' WHERE business_id = 45 AND women_hours IS NULL AND men_hours IS NULL;
