@@ -54,6 +54,7 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Lebsa fassia au izar violet' => 'outfits/fes-lebsa-izar-violet',
         'Mariée fassia en rouge' => 'outfits/fes-mariee-rouge',
         'Neggafa fassia : 7 tenues, bijoux et amaria' => 'outfits/fes-neggafa',
+        'Neggafa pour la soirée du henné' => 'outfits/fes-henne',
         'Mariée fassia en vert émeraude' => 'outfits/fes-mariee-vert',
         'Lebsa fassia brodée de perles' => 'outfits/fes-lebsa-perles',
         'Takchita en crêpe blanc' => 'outfits/fes-takchita-blanche',
@@ -66,6 +67,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Lebsa Tétouan (Tétouan).
     'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => [
+        'Neggafa tétouanaise : 5 tenues et l\'amaria' => 'outfits/tetouan-neggafa',
         'Keswa el kbira' => 'outfits/tetouan-keswa-kbira',
         'Keswa el kbira lilas' => 'outfits/tetouan-keswa-lilas',
         'Caftan en velours vert brodé d’or' => 'outfits/tetouan-caftan-velours-vert',
@@ -80,6 +82,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Tadart Rif (Al Hoceima).
     'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee' => [
+        'Neggafa rifaine : tenues amazighes et bijoux en argent' => 'outfits/alhoceima-neggafa',
         'Mariée rifaine au bendir' => 'outfits/alhoceima-mariee-bendir',
         'Tenue de mariée rifaine rouge et blanche' => 'outfits/alhoceima-mariee-rouge-blanc',
         'Mariée amazighe aux colliers de corail' => 'outfits/alhoceima-mariee-corail',
@@ -124,6 +127,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     // Dar Amaria Marrakech (Marrakech).
     'eeeeeeee-0040-4eee-8eee-eeeeeeeeeeee' => [
         'Neggafa marrakchia : 6 tenues, amaria et mise en beauté' => 'outfits/marrakech-neggafa',
+        'Neggafa pour la soirée du henné' => 'outfits/marrakech-henne',
         'Caftan brodé aux perles vertes' => 'outfits/marrakech-caftan-perles-vertes',
         'Takchita au manteau de velours' => 'outfits/marrakech-manteau-velours',
         'Caftan bleu nuit brodé de cristaux' => 'outfits/marrakech-caftan-nuit',
