@@ -189,7 +189,10 @@ const CHEF_BUSINESS_PHOTOS = [
         ],
     ],
     'dddddddd-0007-4ddd-8ddd-dddddddddddd' => [ // Chef Amine, Casablanca : cuisine marocaine traditionnelle
+        'cover' => 'assets/chef/photos/chef-amine.webp',
         'menus' => [
+            ['assets/chef/photos/amine-diner-fassi.webp', '/d[îi]ner fassi/iu'],
+            ['assets/chef/photos/amine-aqiqa.webp', '/aqiqa/iu'],
             ['assets/chef/photos/tanger-bissara.webp', '/bissara/iu'],
             ['assets/chef/photos/tanger-poisson.webp', '/poisson/iu'],
             ['assets/chef/photos/tanger-kefta.webp', '/kefta/iu'],
@@ -204,12 +207,16 @@ const CHEF_BUSINESS_PHOTOS = [
         'menus' => [
             ['assets/chef/dishes/linguine-fruits-de-mer.webp', '/partager/iu'],
             ['assets/chef/photos/table-creative.webp', '/cr[ée]ati/iu'],
+            ['assets/chef/photos/nadia-ftour.webp', '/ftour/iu'],
+            ['assets/chef/photos/nadia-tajine.webp', '/tajine et tanjia/iu'],
         ],
     ],
     'eeeeeeee-0055-4eee-8eee-eeeeeeeeeeee' => [ // Cheffe Khadija, Rabat
         'cover' => 'assets/chef/photos/cheffe-khadija.webp',
         'menus' => [
             ['assets/chef/photos/table-raffinee.webp', '/raffin/iu'],
+            ['assets/chef/photos/khadija-aid-fitr.webp', '/a[ïi]d el-fitr/iu'],
+            ['assets/chef/photos/khadija-fiancailles.webp', '/fian[çc]ailles/iu'],
             ['assets/chef/dishes/pastilla-fruits-de-mer.webp', '/pastilla aux fruits de mer/iu'],
         ],
     ],
