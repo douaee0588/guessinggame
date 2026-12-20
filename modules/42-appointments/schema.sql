@@ -52,11 +52,13 @@ ALTER TABLE appointment_services
   ADD COLUMN IF NOT EXISTS includes TEXT NULL COMMENT 'Une étape ou un élément par ligne : vapeur, savon noir, gommage…',
   ADD COLUMN IF NOT EXISTS is_pack TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 : forfait (pack mariée, duo, hammam…)',
   ADD COLUMN IF NOT EXISTS photos_count SMALLINT UNSIGNED NULL COMMENT 'Studio : nombre de photos retouchées',
-  ADD COLUMN IF NOT EXISTS delivery_days SMALLINT UNSIGNED NULL COMMENT 'Studio : délai de livraison en jours';
+  ADD COLUMN IF NOT EXISTS delivery_days SMALLINT UNSIGNED NULL COMMENT 'Studio : délai de livraison en jours',
+  ADD COLUMN IF NOT EXISTS vehicle VARCHAR(150) NULL COMMENT 'Chauffeur : véhicule utilisé pour ce trajet';
 -- Hammam : horaires pour les femmes et pour les hommes (texte libre).
 ALTER TABLE appointment_settings
   ADD COLUMN IF NOT EXISTS women_hours VARCHAR(150) NULL,
-  ADD COLUMN IF NOT EXISTS men_hours VARCHAR(150) NULL;
+  ADD COLUMN IF NOT EXISTS men_hours VARCHAR(150) NULL,
+  ADD COLUMN IF NOT EXISTS languages VARCHAR(120) NULL COMMENT 'Chauffeur : langues parlées par les chauffeurs';
 
 CREATE TABLE IF NOT EXISTS appointments (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

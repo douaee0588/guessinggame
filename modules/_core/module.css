@@ -948,3 +948,5 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-appt-hours ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .module-appt-hours li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 10px; background: #f6f2ea; }
 .module-appt-hours strong { color: #7a4f00; }
+
+.module-exp-recipes li svg { color: #9a5b2c; }

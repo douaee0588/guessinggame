@@ -39,7 +39,10 @@ CREATE TABLE IF NOT EXISTS experiences (
 ALTER TABLE experiences
   ADD COLUMN IF NOT EXISTS program TEXT NULL COMMENT 'Une étape par ligne : « 09:00 — Départ de l''hôtel »',
   ADD COLUMN IF NOT EXISTS partner_restaurant VARCHAR(200) NULL COMMENT 'Où le repas est servi (restaurant partenaire)',
-  ADD COLUMN IF NOT EXISTS guide_info VARCHAR(200) NULL COMMENT 'Le guide : langue, spécialité…';
+  ADD COLUMN IF NOT EXISTS guide_info VARCHAR(200) NULL COMMENT 'Le guide : langue, spécialité…',
+  ADD COLUMN IF NOT EXISTS level VARCHAR(40) NULL COMMENT 'Cours : Débutant, Tous niveaux, Confirmé…',
+  ADD COLUMN IF NOT EXISTS recipes TEXT NULL COMMENT 'Cours : une recette apprise par ligne',
+  ADD COLUMN IF NOT EXISTS vegetarian_option TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 : une version végétarienne est possible';
 
 CREATE TABLE IF NOT EXISTS experience_sessions (
   id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

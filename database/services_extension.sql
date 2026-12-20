@@ -2468,7 +2468,10 @@ CREATE TABLE IF NOT EXISTS experiences (
 ALTER TABLE experiences
   ADD COLUMN IF NOT EXISTS program TEXT NULL COMMENT 'Une étape par ligne : « 09:00 — Départ de l''hôtel »',
   ADD COLUMN IF NOT EXISTS partner_restaurant VARCHAR(200) NULL COMMENT 'Où le repas est servi (restaurant partenaire)',
-  ADD COLUMN IF NOT EXISTS guide_info VARCHAR(200) NULL COMMENT 'Le guide : langue, spécialité…';
+  ADD COLUMN IF NOT EXISTS guide_info VARCHAR(200) NULL COMMENT 'Le guide : langue, spécialité…',
+  ADD COLUMN IF NOT EXISTS level VARCHAR(40) NULL COMMENT 'Cours : Débutant, Tous niveaux, Confirmé…',
+  ADD COLUMN IF NOT EXISTS recipes TEXT NULL COMMENT 'Cours : une recette apprise par ligne',
+  ADD COLUMN IF NOT EXISTS vegetarian_option TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 : une version végétarienne est possible';
 
 CREATE TABLE IF NOT EXISTS experience_sessions (
   id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -2563,11 +2566,13 @@ ALTER TABLE appointment_services
   ADD COLUMN IF NOT EXISTS includes TEXT NULL COMMENT 'Une étape ou un élément par ligne : vapeur, savon noir, gommage…',
   ADD COLUMN IF NOT EXISTS is_pack TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 : forfait (pack mariée, duo, hammam…)',
   ADD COLUMN IF NOT EXISTS photos_count SMALLINT UNSIGNED NULL COMMENT 'Studio : nombre de photos retouchées',
-  ADD COLUMN IF NOT EXISTS delivery_days SMALLINT UNSIGNED NULL COMMENT 'Studio : délai de livraison en jours';
+  ADD COLUMN IF NOT EXISTS delivery_days SMALLINT UNSIGNED NULL COMMENT 'Studio : délai de livraison en jours',
+  ADD COLUMN IF NOT EXISTS vehicle VARCHAR(150) NULL COMMENT 'Chauffeur : véhicule utilisé pour ce trajet';
 -- Hammam : horaires pour les femmes et pour les hommes (texte libre).
 ALTER TABLE appointment_settings
   ADD COLUMN IF NOT EXISTS women_hours VARCHAR(150) NULL,
-  ADD COLUMN IF NOT EXISTS men_hours VARCHAR(150) NULL;
+  ADD COLUMN IF NOT EXISTS men_hours VARCHAR(150) NULL,
+  ADD COLUMN IF NOT EXISTS languages VARCHAR(120) NULL COMMENT 'Chauffeur : langues parlées par les chauffeurs';
 
 CREATE TABLE IF NOT EXISTS appointments (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

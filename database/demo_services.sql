@@ -2110,3 +2110,220 @@ UPDATE appointment_settings SET women_hours = 'Tous les jours, 9 h – 15 h', me
 UPDATE appointment_settings SET women_hours = 'Tous les jours, 10 h – 16 h', men_hours = 'Tous les jours, 16 h 30 – 20 h' WHERE business_id = 25 AND women_hours IS NULL AND men_hours IS NULL;
 UPDATE appointment_settings SET women_hours = 'Du lundi au samedi, 9 h – 14 h', men_hours = 'Du lundi au samedi, 14 h 30 – 21 h' WHERE business_id = 26 AND women_hours IS NULL AND men_hours IS NULL;
 UPDATE appointment_settings SET women_hours = 'Tous les jours, 10 h – 15 h', men_hours = 'Tous les jours, 15 h – 20 h (massage en duo : mixte)' WHERE business_id = 45 AND women_hours IS NULL AND men_hours IS NULL;
+
+-- Chauffeurs : véhicule, ce qui est compris, langues. Cours de cuisine : niveau, recettes, option végétarienne, nouveaux cours.
+UPDATE appointment_services SET vehicle = 'Skoda Superb, 3 passagers, climatisée', includes = 'Accueil dans le hall avec une pancarte à votre nom
+Aide pour les bagages
+Attente gratuite si le vol a du retard
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 14 AND name = 'Transfert aéroport' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe E, climatisée', includes = 'Chauffeur en costume
+Arrêts libres pendant l''heure
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 14 AND name = 'Chauffeur à l’heure en ville' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe V, 7 places, grand coffre', includes = 'Chauffeur pour toute la durée
+Place pour les valises et les poussettes
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 14 AND name = 'Van pour groupe ou famille' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Skoda Superb ou Hyundai H1 selon le nombre', includes = 'Le chauffeur vient à la porte de votre riad
+Porteur jusqu''à la voiture dans la médina
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 49 AND name = 'Riad ou hôtel vers l''aéroport' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe E, climatisée', includes = '8 heures avec le même chauffeur
+Arrêts photos et visites à votre rythme
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 49 AND name = 'Chauffeur à la journée en ville' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Toyota Land Cruiser, 6 places', includes = 'Pistes et villages berbères
+Thé chez l''habitant
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 49 AND name = 'Journée en 4x4 dans l''Atlas' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Toyota Land Cruiser ou Mercedes Classe V', includes = 'Arrêt photo au col du Tichka
+Visite d''Aït Ben Haddou
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 49 AND name = 'Col du Tichka et Ouarzazate' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe S blanche ou noire', includes = 'Décoration de fleurs fraîches
+Chauffeur en costume
+Tapis pour la mariée
+Eau fraîche à bord' WHERE business_id = 50 AND name = 'Voiture de mariage fleurie' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Limousine Lincoln blanche, 8 places', includes = 'Arrivée devant la salle
+Boissons fraîches à bord
+Musique de votre choix' WHERE business_id = 50 AND name = 'Limousine pour le mariage' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes 280 SL de collection', includes = 'Chauffeur pour la séance photo
+Déplacements entre les lieux de la séance' WHERE business_id = 50 AND name = 'Voiture ancienne pour les photos' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe S, climatisée', includes = 'Chauffeur en costume
+Attente pendant la soirée
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 50 AND name = 'Chauffeur pour une soirée ou un gala' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Skoda Superb, 3 passagers', includes = 'Accueil à la sortie avec une pancarte à votre nom
+Aide pour les bagages
+Attente gratuite si le vol a du retard
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 51 AND name = 'Transfert aéroport Ibn Battouta' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Skoda Superb ou Dacia Lodgy', includes = 'Accueil à la sortie du train Al Boraq
+Aide pour les bagages
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 51 AND name = 'Transfert gare Tanger Ville' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe V, 7 places', includes = 'Accueil à la sortie du ferry
+Place pour les grosses valises
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 51 AND name = 'Transfert port Tanger Med' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Sprinter, 16 places', includes = 'Chauffeur pour toute la durée
+Micro pour le guide du groupe
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 51 AND name = 'Minibus pour un groupe' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe V, 7 places', includes = 'Aller-retour depuis Tanger
+Arrêts photos sur la route
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 51 AND name = 'Journée à Chefchaouen en van' AND vehicle IS NULL;
+UPDATE appointment_settings SET languages = 'Arabe, français, anglais' WHERE business_id = 14 AND languages IS NULL;
+UPDATE appointment_settings SET languages = 'Arabe, amazigh, français, anglais, espagnol' WHERE business_id = 49 AND languages IS NULL;
+UPDATE appointment_settings SET languages = 'Arabe, français, anglais' WHERE business_id = 50 AND languages IS NULL;
+UPDATE appointment_settings SET languages = 'Arabe, français, espagnol, anglais' WHERE business_id = 51 AND languages IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Tajine de poulet au citron confit
+Salade marocaine
+Thé à la menthe', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 10 AND title = 'Tajine et souk aux épices' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Tajine de poulet aux olives
+Msemen
+Salade de tomates et poivrons', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 10 AND title = 'Tajine de poulet sur la terrasse' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Couscous aux sept légumes
+Tfaya aux oignons et raisins', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 10 AND title = 'Couscous roulé à la main' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Tanjia marrakchia
+Pain au cumin', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 10 AND title = 'Tanjia marrakchia' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Khobz
+Msemen
+Beurre au miel', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 10 AND title = 'Pain au four en terre' AND level IS NULL;
+UPDATE experiences SET level = 'Confirmé', recipes = 'Tajine de poisson aux légumes
+Pastilla aux fruits de mer
+Chermoula', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 22 AND title = 'Tajine de poisson et pastilla du Nord' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Msemen
+Baghrir
+Thé à la menthe', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 22 AND title = 'Pains, msemen et thé à la menthe' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Crevettes pil-pil
+Pain chaud', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 22 AND title = 'Crevettes pil-pil du port' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Poisson farci au four
+Chermoula
+Salades du Nord', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 22 AND title = 'Marché au poisson et chermoula' AND level IS NULL;
+UPDATE experiences SET level = 'Confirmé', recipes = 'Pastilla au poulet et amandes
+Sucre à la cannelle', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 47 AND title = 'Pastilla fassie au poulet' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Cornes de gazelle
+Pâte d''amande à la fleur d''oranger', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 47 AND title = 'Cornes de gazelle' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Chebakia
+Sellou', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 47 AND title = 'Chebakia au miel' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Ghriba
+Fekkas
+Thé à la menthe', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 47 AND title = 'Plateau de gâteaux et thé' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Tajine du jour
+Salades fassies (zaalouk, taktouka)', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 47 AND title = 'Souk de la médina et cuisine du jour' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Poisson grillé à la chermoula
+Salade de tomates', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 48 AND title = 'Poisson du port grillé' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Couscous au poisson
+Bouillon au safran', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 48 AND title = 'Couscous au poisson de Mogador' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Amlou
+Tartines au miel et à l''argan', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 48 AND title = 'Amlou et huile d''argan' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Tajine de poisson
+Salade de carottes au cumin', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 48 AND title = 'Marché au poisson et tajine sur la terrasse' AND level IS NULL;
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, program, guide_info, level, recipes, vegetarian_option) SELECT UUID(), 10, 'Cours en famille avec les enfants', 'cooking_class', 'Parents et enfants cuisinent ensemble : petits gestes faciles et goûter marocain.', 150, 'Riad de l''atelier, médina de Marrakech', 'Repas
+Tablier pour chaque enfant
+Livret de recettes
+Certificat de petit chef', 'Français, Arabe, Anglais', 300, 'MAD', 10, 1, '15:00 — Accueil au riad, jus d''orange
+15:15 — Les enfants pétrissent la pâte à msemen
+15:45 — Boulettes de kefta et sauce tomate
+16:30 — Cuisson du mini-tajine
+17:00 — Goûter tous ensemble
+17:30 — Remise des certificats de petit chef', 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais', 'En famille, dès 6 ans', 'Mini-tajine de kefta
+Msemen
+Jus d''orange et cannelle', 0 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 10) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 10 AND title = 'Cours en famille avec les enfants');
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 10, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '15:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 10 AND e.title = 'Cours en famille avec les enfants' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, program, guide_info, level, recipes, vegetarian_option) SELECT UUID(), 10, 'Cours privé pour un couple', 'cooking_class', 'Un atelier rien que pour vous deux, sur la terrasse, avec le menu de votre choix.', 180, 'Riad de l''atelier, médina de Marrakech', 'Repas aux chandelles sur la terrasse
+Tabliers
+Livret de recettes
+Certificat de l''atelier', 'Français, Arabe, Anglais', 700, 'MAD', 2, 1, '17:00 — Accueil sur la terrasse, thé à la menthe
+17:20 — Choix du menu avec la cheffe
+17:40 — Préparation du tajine et des salades
+19:00 — Coucher du soleil sur la médina
+19:15 — Dîner aux chandelles
+20:00 — Fin de l''atelier', 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais', 'Tous niveaux', 'Tajine au choix (poulet, agneau ou légumes)
+Salades marocaines
+Oranges à la cannelle', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 10) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 10 AND title = 'Cours privé pour un couple');
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 10, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '17:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 10 AND e.title = 'Cours privé pour un couple' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, program, guide_info, level, recipes, vegetarian_option) SELECT UUID(), 47, 'Cérémonie du thé à la menthe', 'cooking_class', 'L''art de préparer et de servir le thé à la fassie, avec des gâteaux de la maison.', 60, 'Maison de l''atelier, médina de Fès', 'Dégustation de thé et de gâteaux
+Verre à thé offert
+Livret de recettes', 'Français, Arabe, Anglais', 150, 'MAD', 10, 1, '17:00 — Accueil au salon
+17:10 — Le thé vert, la menthe, l''absinthe en hiver
+17:25 — Préparer la théière et servir de haut
+17:45 — Dégustation avec ghriba et cornes de gazelle
+18:00 — Fin de la cérémonie', 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais', 'Débutant', 'Thé à la menthe à la fassie
+Ghriba', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 47) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 47 AND title = 'Cérémonie du thé à la menthe');
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 47, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '17:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 47 AND e.title = 'Cérémonie du thé à la menthe' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, program, guide_info, level, recipes, vegetarian_option) SELECT UUID(), 48, 'Cours végétarien : tajine de légumes et salades', 'cooking_class', 'Un menu sans viande ni poisson, avec les légumes du marché d''Essaouira.', 180, 'Maison de l''atelier, médina d''Essaouira', 'Repas
+Tablier
+Livret de recettes
+Certificat de l''atelier', 'Français, Arabe, Anglais', 400, 'MAD', 8, 1, '10:00 — Marché aux légumes avec le chef
+10:45 — Arrivée à l''atelier, thé à la menthe
+11:00 — Zaalouk et taktouka
+11:45 — Tajine de légumes aux olives
+12:45 — Repas tous ensemble, recettes à emporter', 'Chef de l''atelier, cuisinier souiri, parle français et anglais', 'Débutant', 'Tajine de légumes aux olives
+Zaalouk
+Taktouka
+Salade d''oranges à la cannelle', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 48) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 48 AND title = 'Cours végétarien : tajine de légumes et salades');
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 48, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '10:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 48 AND e.title = 'Cours végétarien : tajine de légumes et salades' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, program, guide_info, level, recipes, vegetarian_option) SELECT UUID(), 22, 'Cours en famille : msemen et briouates', 'cooking_class', 'Une après-midi en famille pour plier des msemen et des briouates.', 150, 'Kasbah de Tanger', 'Goûter
+Tablier pour chaque enfant
+Livret de recettes
+Certificat de petit chef', 'Français, Espagnol, Arabe', 280, 'MAD', 10, 1, '15:00 — Accueil à la Kasbah, jus frais
+15:15 — Pâte à msemen avec les enfants
+16:00 — Pliage des briouates salées et sucrées
+16:45 — Cuisson et goûter tous ensemble
+17:30 — Remise des certificats', 'Cheffe de l''atelier, cuisinière tangéroise, parle français, espagnol et anglais', 'En famille, dès 6 ans', 'Msemen
+Briouates au fromage
+Briouates au miel', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 22) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 22 AND title = 'Cours en famille : msemen et briouates');
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 22, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '15:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 22 AND e.title = 'Cours en famille : msemen et briouates' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);

@@ -102,6 +102,12 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $voc
   <?php if ($services === []): ?>
     <section class="module-card"><?= module_empty_state($vocab['icon'], 'Rien à réserver pour l’instant', 'Cet établissement prépare ses prestations.') ?></section>
   <?php else: ?>
+    <?php if (!empty($settings['languages'])): ?>
+      <section class="module-card module-appt-hours">
+        <h2><?= module_icon('message') ?>Nos chauffeurs parlent</h2>
+        <ul><li><strong><?= module_h((string)$settings['languages']) ?></strong><span>Accueil avec une pancarte à votre nom, prix fixe annoncé à l’avance.</span></li></ul>
+      </section>
+    <?php endif; ?>
     <?php if (!empty($settings['women_hours']) || !empty($settings['men_hours'])): ?>
       <section class="module-card module-appt-hours">
         <h2><?= module_icon('clock') ?>Horaires du hammam</h2>

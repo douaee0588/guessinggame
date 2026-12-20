@@ -86,15 +86,17 @@ function exp_add(PDO $db, int $businessId, array $input): int
     if (count(exp_program($program)) > 20) $errors[] = 'Le programme peut contenir 20 étapes au maximum.';
     $restaurant = module_text($input, 'partner_restaurant', 'Restaurant partenaire', 200, false, $errors);
     $guide = module_text($input, 'guide_info', 'Guide', 200, false, $errors);
+    $level = module_text($input, 'level', 'Niveau', 40, false, $errors);
+    $recipes = module_text($input, 'recipes', 'Recettes apprises', 1000, false, $errors);
     $price = module_money($input, 'price_per_person', 'Prix par personne', true, $errors);
     if ($price !== null && module_cents($price) <= 0) $errors[] = 'Le prix doit être supérieur à zéro.';
     $maxGroup = module_int($input, 'max_group', 'Taille du groupe', 1, 200, true, $errors);
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
     $db->prepare('INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes,
-            languages, price_per_person, max_group, program, partner_restaurant, guide_info) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            languages, price_per_person, max_group, program, partner_restaurant, guide_info, level, recipes, vegetarian_option) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([module_uuid(), $businessId, $title, $kind, $description ?: null, $duration, $meeting ?: null, $includes ?: null,
-            $languages ?: null, $price, $maxGroup, $program ?: null, $restaurant ?: null, $guide ?: null]);
+            $languages ?: null, $price, $maxGroup, $program ?: null, $restaurant ?: null, $guide ?: null, $level ?: null, $recipes ?: null, ($input['vegetarian_option'] ?? '') === '1' ? 1 : 0]);
     return (int)$db->lastInsertId();
 }
 

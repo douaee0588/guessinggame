@@ -95,6 +95,7 @@ if (!$business): ?>
         </div>
         <?php endif; ?>
         <label class="module-check"><input type="checkbox" name="is_pack" value="1" <?= $value('is_pack') === '1' ? 'checked' : '' ?>> C’est un pack (plusieurs soins ou services ensemble)</label>
+        <?php if ($driver): ?><label for="vehicle">Véhicule <span class="module-optional">(facultatif)</span></label><input id="vehicle" name="vehicle" maxlength="150" value="<?= module_h($value('vehicle')) ?>" placeholder="Mercedes Classe V, 7 places, climatisée"><?php endif; ?>
         <?php if ($driver): ?><label class="module-check"><input type="checkbox" name="needs_address" value="1" <?= $value('needs_address') === '1' ? 'checked' : '' ?>> Demander l’adresse de prise en charge et la destination</label><?php endif; ?>
         <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter</button></div>
       </form>
@@ -125,6 +126,7 @@ if (!$business): ?>
           <div><label for="men_hours">Horaires hommes <span class="module-optional">(facultatif)</span></label><input id="men_hours" name="men_hours" maxlength="150" value="<?= module_h((string)($settings['men_hours'] ?? '')) ?>" placeholder="Tous les jours, 15 h – 21 h"></div>
         </div>
         <?php endif; ?>
+        <?php if ($driver): ?><label for="languages">Langues parlées par vos chauffeurs <span class="module-optional">(facultatif)</span></label><input id="languages" name="languages" maxlength="120" value="<?= module_h((string)($settings['languages'] ?? '')) ?>" placeholder="Arabe, français, anglais, espagnol"><?php endif; ?>
         <label class="module-check"><input type="checkbox" name="auto_confirm" value="1" <?= (int)$settings['auto_confirm'] === 1 ? 'checked' : '' ?>> Confirmer automatiquement les rendez-vous</label>
         <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('check') ?>Enregistrer</button></div>
       </form>

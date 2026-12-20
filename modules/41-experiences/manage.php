@@ -104,6 +104,13 @@ if (!$business): ?>
         <div><label for="partner_restaurant">Repas : restaurant partenaire <span class="module-optional">(facultatif)</span></label><input id="partner_restaurant" name="partner_restaurant" maxlength="200" value="<?= module_h($value('partner_restaurant')) ?>" placeholder="Restaurant berbère au bord de la rivière"></div>
         <div><label for="guide_info">Guide <span class="module-optional">(facultatif)</span></label><input id="guide_info" name="guide_info" maxlength="200" value="<?= module_h($value('guide_info')) ?>" placeholder="Guide local agréé, parle français et anglais"></div>
       </div>
+      <?php if (!$tour): ?>
+      <div class="module-row">
+        <div><label for="level">Niveau <span class="module-optional">(facultatif)</span></label><input id="level" name="level" maxlength="40" list="levels" value="<?= module_h($value('level')) ?>" placeholder="Débutant"><datalist id="levels"><option value="Débutant"><option value="Tous niveaux"><option value="Confirmé"><option value="En famille, dès 6 ans"></datalist></div>
+        <div><label for="recipes">Recettes apprises <span class="module-optional">(une par ligne)</span></label><textarea id="recipes" name="recipes" rows="3" maxlength="1000" placeholder="Tajine de poulet au citron&#10;Salade marocaine"><?= module_h($value('recipes')) ?></textarea></div>
+      </div>
+      <label class="module-check"><input type="checkbox" name="vegetarian_option" value="1" <?= $value('vegetarian_option') === '1' ? 'checked' : '' ?>> Une version végétarienne est possible</label>
+      <?php endif; ?>
       <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Créer l’activité</button></div>
     </form>
   </section>

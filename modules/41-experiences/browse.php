@@ -105,7 +105,13 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
         <li><?= module_icon('users') ?><?= (int)$e['max_group'] ?> pers. max.</li>
         <?php if ($e['languages']): ?><li><?= module_h($e['languages']) ?></li><?php endif; ?>
         <?php if ($e['meeting_point']): ?><li><?= module_icon('location') ?><?= module_h($e['meeting_point']) ?></li><?php endif; ?>
+        <?php if (!empty($e['level'])): ?><li><?= module_icon('gauge') ?>Niveau : <?= module_h($e['level']) ?></li><?php endif; ?>
+        <?php if ((int)($e['vegetarian_option'] ?? 0) === 1): ?><li><?= module_icon('leaf') ?>Option végétarienne</li><?php endif; ?>
       </ul>
+      <?php if (($recipes = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string)($e['recipes'] ?? '')) ?: [])))) !== []): ?>
+        <p class="module-exp-label">Recettes apprises</p>
+        <ul class="module-specs module-exp-recipes"><?php foreach ($recipes as $recipe): ?><li><?= module_icon('utensils') ?><?= module_h($recipe) ?></li><?php endforeach; ?></ul>
+      <?php endif; ?>
       <?php if (($included = exp_includes($e['includes'])) !== []): ?>
         <p class="module-exp-label">Inclus</p>
         <ul class="module-specs module-exp-included"><?php foreach ($included as $thing): ?><li><?= module_icon('check') ?><?= module_h($thing) ?></li><?php endforeach; ?></ul>
@@ -113,7 +119,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
       <?php if (!empty($e['partner_restaurant']) || !empty($e['guide_info'])): ?>
         <ul class="module-exp-extras">
           <?php if (!empty($e['partner_restaurant'])): ?><li><?= module_icon('utensils') ?><span><strong>Repas</strong> <?= module_h($e['partner_restaurant']) ?></span></li><?php endif; ?>
-          <?php if (!empty($e['guide_info'])): ?><li><?= module_icon('user') ?><span><strong>Guide</strong> <?= module_h($e['guide_info']) ?></span></li><?php endif; ?>
+          <?php if (!empty($e['guide_info'])): ?><li><?= module_icon('user') ?><span><strong><?= $e['kind'] !== 'cooking_class' ? 'Guide' : (str_starts_with((string)$e['guide_info'], 'Cheffe') ? 'Cheffe' : 'Chef') ?></strong> <?= module_h($e['guide_info']) ?></span></li><?php endif; ?>
         </ul>
       <?php endif; ?>
       <?php if (($steps = exp_program($e['program'] ?? null)) !== []): ?>
