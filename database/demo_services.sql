@@ -1562,3 +1562,15 @@ UPDATE chef_menus SET price_per_guest = CASE title
   WHEN 'Bissara et pain du matin' THEN 300.00
   ELSE price_per_guest END
 WHERE business_id IN (7, 32);
+
+-- Prix des menus des chefs ramenés à un niveau raisonnable (par invité).
+UPDATE chef_menus SET price_per_guest = CASE title
+  WHEN 'Dîner fassi' THEN 700.00
+  WHEN 'Ftour royal' THEN 600.00
+  WHEN 'Dîner du Nord' THEN 650.00
+  WHEN 'Poisson de Tanger au four' THEN 550.00
+  WHEN 'Tajine de kefta en famille' THEN 380.00
+  WHEN 'Déjeuner de salades marocaines' THEN 300.00
+  WHEN 'Bissara et pain du matin' THEN 220.00
+  ELSE price_per_guest END
+WHERE business_id IN (7, 32);
