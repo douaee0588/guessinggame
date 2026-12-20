@@ -18,7 +18,7 @@ const RENTAL_KINDS = [
     'caftan' => ['Caftan', 'dress'], 'takchita' => ['Takchita', 'dress'], 'djellaba' => ['Djellaba', 'dress'],
     'jabador' => ['Jabador (homme)', 'dress'], 'jewelry' => ['Parure et bijoux', 'sparkle'],
     'bike' => ['Vélo', 'bike'], 'ebike' => ['Vélo électrique', 'bike'], 'scooter' => ['Scooter', 'gauge'],
-    'accessory' => ['Accessoire', 'tag'], 'other' => ['Autre', 'tag'],
+    'accessory' => ['Accessoire', 'tag'], 'neggafa' => ['Neggafa pour le jour J', 'sparkle'], 'other' => ['Autre', 'tag'],
 ];
 const RENTAL_STATUS = [
     'pending' => ['En attente', 'warn'], 'confirmed' => ['Confirmée', 'ok'], 'picked_up' => ['Retiré', 'info'],

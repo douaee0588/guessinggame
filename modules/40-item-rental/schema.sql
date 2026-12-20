@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS rental_items (
   public_id     CHAR(36) NOT NULL,
   business_id   INT UNSIGNED NOT NULL,
   name          VARCHAR(120) NOT NULL COMMENT 'Ex. : Caftan brodé « Fassi », Vélo de ville, Scooter 125 cm³',
-  kind          ENUM('caftan','takchita','djellaba','jabador','jewelry','bike','ebike','scooter','accessory','other') NOT NULL,
+  kind          ENUM('caftan','takchita','djellaba','jabador','jewelry','bike','ebike','scooter','accessory','neggafa','other') NOT NULL,
   description   VARCHAR(500) NULL,
   size          VARCHAR(20) NULL COMMENT 'Taille (38, M…) ou cadre du vélo',
   color         VARCHAR(40) NULL,
@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS rental_items (
   CONSTRAINT fk_rental_items_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
   CONSTRAINT chk_rental_items_values CHECK (daily_price > 0 AND deposit >= 0 AND stock BETWEEN 1 AND 500)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Neggafa : la femme qui habille et pare la mariée le jour J (changements de tenues, bijoux, amaria).
+ALTER TABLE rental_items
+  MODIFY kind ENUM('caftan','takchita','djellaba','jabador','jewelry','bike','ebike','scooter','accessory','neggafa','other') NOT NULL;
 
 CREATE TABLE IF NOT EXISTS rental_item_bookings (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

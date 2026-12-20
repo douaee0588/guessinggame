@@ -240,6 +240,7 @@ const RENTAL_KIND_INFO = [
 const RENTAL_OUTFIT_KIND_INFO = [
     'accessory' => 'Babouches, chaussures de soirée, sacs et voiles, assortis à la tenue.',
     'other' => 'Robes de mariée et amaria, le siège sur lequel on porte la mariée.',
+    'neggafa' => 'La neggafa et ses assistantes habillent la mariée toute la soirée : changements de tenues, bijoux, coiffure et entrée sur l’amaria.',
 ];
 
 /** Présentation d'un type d'article, selon la boutique. */

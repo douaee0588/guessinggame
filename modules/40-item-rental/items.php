@@ -65,7 +65,7 @@ if (!$business): ?>
                 <?php if ((int)$item['pending'] > 0): ?><li><?= (int)$item['pending'] ?> demande(s)</li><?php endif; ?>
                 <?php if ((int)$item['needs_license'] === 1): ?><li>Permis demandé</li><?php endif; ?>
               </ul>
-              <p class="module-favorite-price"><?= module_h(module_format_money((string)$item['daily_price'], (string)$item['currency'])) ?> <span class="module-meta">/ jour · caution <?= module_h(module_format_money((string)$item['deposit'], (string)$item['currency'])) ?></span></p>
+              <p class="module-favorite-price"><?= module_h(module_format_money((string)$item['daily_price'], (string)$item['currency'])) ?> <span class="module-meta"><?= $item['kind'] === 'neggafa' ? '/ soirée' : '/ jour' ?> · caution <?= module_h(module_format_money((string)$item['deposit'], (string)$item['currency'])) ?></span></p>
               <div class="module-spread">
                 <form method="post" class="module-inline"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="stock"><input type="hidden" name="item_id" value="<?= (int)$item['id'] ?>">
                   <label class="module-sr-only" for="stock-<?= (int)$item['id'] ?>">Exemplaires</label>
