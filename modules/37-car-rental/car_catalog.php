@@ -28,6 +28,11 @@ declare(strict_types=1);
 /** Présentation courte de chaque marque, montrée au client quand il choisit la marque chez une agence. */
 const CAR_BRAND_INFO = [
     'Abarth' => 'Marque sportive italienne, qui prépare des petites Fiat 500 plus puissantes et plus vives.',
+    'Mitsubishi' => 'Constructeur japonais connu pour ses 4×4 solides, comme le Pajero, très présents sur les pistes du Sud marocain.',
+    'Foton' => 'Constructeur chinois de pick-up et d’utilitaires. Son Tunland est un pick-up double cabine robuste et bien équipé.',
+    'Changan' => 'Constructeur chinois. Sa gamme Kaicene propose des pick-up double cabine simples et solides.',
+    'Hisun' => 'Constructeur de quads et de buggys. Ses quads à deux places, avec treuil et transmission intégrale, sont faits pour les balades en duo.',
+    'GOES' => 'Marque de quads robustes, pensés pour les pistes, le sable et la randonnée.',
     'Jeep' => 'Marque américaine du 4×4. Le Wrangler, héritier de la Jeep militaire, passe partout : pistes, sable et montagne.',
     'Ram' => 'Marque américaine de gros pick-up et de 4×4, très puissants, faits pour les pistes et les longues routes.',
     'Dacia' => 'Marque roumaine du groupe Renault, fabriquée au Maroc à Tanger et à Casablanca. Des voitures simples, robustes et économiques, faciles à entretenir partout dans le pays.',
@@ -65,6 +70,16 @@ const CAR_MODEL_INFO = [
     'renault-twingo' => 'Petite citadine à moteur arrière, très maniable : idéale pour les ruelles de Tétouan et la côte.',
     'citroen-e-c3' => 'Petit SUV 100 % électrique, confortable et haut perché, avec environ 300 km d’autonomie.',
     'kia-ev9' => 'Grand SUV 100 % électrique à 7 places, très spacieux et silencieux, pour les familles et les longs trajets.',
+    'toyota-land-cruiser-250' => 'Le nouveau Land Cruiser, 4×4 à 7 places, solide et confortable : parfait pour les pistes de Ouarzazate, du Drâa et de Merzouga.',
+    'mitsubishi-destinator' => 'SUV familial à 7 places, haut perché et moderne, pour les routes du Sud et les vallées.',
+    'mitsubishi-pajero-sport' => 'SUV 4×4 à 7 places, robuste et réputé, fait pour les pistes et les longs trajets dans le désert.',
+    'peugeot-landtrek' => 'Pick-up double cabine 4×4, solide, pour le matériel, les bagages et les pistes.',
+    'foton-tunland' => 'Pick-up double cabine 4×4 robuste, avec une grande benne pour le matériel de bivouac.',
+    'changan-kaicene-f70' => 'Pick-up double cabine 4×4, simple et solide, pour les pistes et le travail.',
+    'jeep-wrangler-tente' => 'Wrangler équipé d’une tente de toit pour deux : on roule le jour et on dort sous les étoiles du désert.',
+    'chaouen-kids-quad-125' => 'Quad pour les jeunes de 10 à 14 ans, avec bridage de vitesse, pour une première balade dans les dunes, toujours avec un moniteur.',
+    'hisun-tactic-550' => 'Quad à deux places avec dossier passager, treuil et transmission intégrale, pour une balade en duo dans les dunes.',
+    'goes-terrox' => 'Quad robuste pour les dunes et les pistes autour de Ouarzazate.',
     'jeep-wrangler-rubicon' => 'Vrai 4×4 tout-terrain, pour les pistes du Rif, la montagne et la plage.',
     'renault-espace' => 'Grand SUV hybride à 7 places, élégant et confortable, pour voyager en famille.',
     'peugeot-308' => 'Compacte moderne au grand écran numérique, confortable et sobre sur l’autoroute Fès–Rabat.',
@@ -225,6 +240,20 @@ const CAR_CATALOG = [
         [['Sting-Gray', '#5d6062', 'grey']]],
     'renault-espace' => ['Renault', 'Espace', 'suv', 'suv', 7, 'hybrid', 'automatic',
         [['Bleu Nocturne', '#1e2a5e', 'blue']]],
+    'toyota-land-cruiser-250' => ['Toyota', 'Land Cruiser 250', 'offroad', '4x4', 7, 'diesel', 'automatic',
+        [['Ice Cap', '#eeeeea', 'white'], ['Meteor Shower', '#8d8f8f', 'silver'], ['Underground', '#3a3c3f', 'grey']]],
+    'mitsubishi-destinator' => ['Mitsubishi', 'Destinator', 'suv', 'suv', 7, 'petrol', 'automatic',
+        [['Bronze Cuivré', '#7a4a33', 'brown']]],
+    'mitsubishi-pajero-sport' => ['Mitsubishi', 'Pajero Sport', 'offroad', '4x4', 7, 'diesel', 'automatic',
+        [['Sterling Silver', '#a9abad', 'silver'], ['Red Diamond', '#a3141c', 'red']]],
+    'peugeot-landtrek' => ['Peugeot', 'Landtrek', 'pickup', '4x4', 5, 'diesel', 'manual',
+        [['Vert Olive', '#5e6a1f', 'green']]],
+    'foton-tunland' => ['Foton', 'Tunland', 'pickup', '4x4', 5, 'diesel', 'automatic',
+        [['Bleu Électrique', '#1f5fd0', 'blue']]],
+    'changan-kaicene-f70' => ['Changan', 'Kaicene F70', 'pickup', '4x4', 5, 'diesel', 'manual',
+        [['Bleu Acier', '#5a6f8c', 'blue']]],
+    'jeep-wrangler-tente' => ['Jeep', 'Wrangler avec tente de toit', 'offroad', '4x4', 4, 'petrol', 'automatic',
+        [['Bright White', '#f1f1ef', 'white']]],
     'ram-1500-trx-mammoth' => ['Ram', '1500 TRX Mammoth', 'offroad', '4x4', 5, 'petrol', 'automatic',
         [['Hydro Blue', '#1f7fc4', 'blue']]],
     'kia-picanto' => ['Kia', 'Picanto', 'mini', 'city', 4, 'petrol', 'manual',
@@ -292,6 +321,11 @@ const CAR_CATALOG = [
     'kerox-mini-quad' => ['Kerox', 'Mini quad enfant', 'quad', 'kids', 1, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     'yamaha-grizzly-700' => ['Yamaha', 'Grizzly 700', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     'polaris-sportsman-570' => ['Polaris', 'Sportsman 570', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
+    'chaouen-kids-quad-125' => ['Chaouen', 'Kids Quad 125', 'quad', 'kids', 1, 'petrol', 'automatic',
+        [['Rose', '#e0569a', 'red'], ['Noir et vert', '#1d1f1f', 'black', '#7cc531']]],
+    'hisun-tactic-550' => ['Hisun', 'Tactic 550 (2 places)', 'quad', 'quad', 2, 'petrol', 'automatic',
+        [['Bleu', '#1f5aa8', 'blue']]],
+    'goes-terrox' => ['GOES', 'Terrox', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     'can-am-outlander-570' => ['Can-Am', 'Outlander 570', 'quad', 'quad', 2, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     // Agadir Sun Drive et Tanger Airport Cars
     'nissan-patrol' => ['Nissan', 'Patrol', 'offroad', '4x4', 7, 'petrol', 'automatic',
@@ -367,10 +401,16 @@ function car_photo_file(array $vehicle): ?string
 }
 
 /** Photo de la voiture (balise img), ou chaîne vide. */
+/** Photos gardées avec leur décor (dunes, forêt) : elles remplissent tout le cadre au lieu d'être posées sur le fond clair. */
+const CAR_SCENE_PHOTOS = [
+    'goes-terrox--gris', 'chaouen-kids-quad-125--noir-et-vert', 'jeep-wrangler-tente--bright-white',
+];
+
 function car_photo_html(array $vehicle, string $class = 'car-photo'): string
 {
     $file = car_photo_file($vehicle);
     if ($file === null) return '';
+    if (in_array(pathinfo($file, PATHINFO_FILENAME), CAR_SCENE_PHOTOS, true)) $class .= ' is-scene';
     $alt = car_label($vehicle) . ' ' . (string)$vehicle['color_name'];
     return '<img class="' . module_h($class) . '" src="' . module_h(module_url($file)) . '" alt="' . module_h($alt) . '" loading="lazy">';
 }
@@ -410,6 +450,13 @@ const CAR_MODEL_SPECS = [
     'toyota-corolla-touring-sports' => [180, 140, 5, 4],
     'citroen-spacetourer' => [170, 145, 4, 5],
     'renault-5-e-tech' => [150, 150, 5, 2],
+    'toyota-land-cruiser-250' => [175, 204, 5, 4],
+    'mitsubishi-destinator' => [180, 163, 5, 3],
+    'mitsubishi-pajero-sport' => [180, 181, 5, 3],
+    'peugeot-landtrek' => [170, 150, 4, 3],
+    'foton-tunland' => [170, 161, 4, 3],
+    'changan-kaicene-f70' => [165, 150, 4, 3],
+    'jeep-wrangler-tente' => [160, 272, 5, 2],
     'renault-twingo' => [151, 65, 5, 1],
     'citroen-e-c3' => [132, 113, 5, 2],
     'kia-ev9' => [200, 384, 5, 4],
@@ -452,6 +499,9 @@ const CAR_MODEL_SPECS = [
     'chaouen-kids-cross-50' => [30, 4, 0, 0],
     'kerox-mini-quad' => [20, 2, 0, 0],
     'yamaha-grizzly-700' => [100, 46, 0, 0],
+    'goes-terrox' => [90, 38, 0, 0],
+    'hisun-tactic-550' => [90, 38, 0, 0],
+    'chaouen-kids-quad-125' => [50, 8, 0, 0],
     'polaris-sportsman-570' => [95, 44, 0, 0],
     'can-am-outlander-570' => [105, 48, 0, 0],
     'nissan-patrol' => [200, 400, 5, 4],
@@ -657,7 +707,7 @@ function car_viewer_html(array $vehicle, bool $inDialog, string $id = ''): strin
 }
 
 /** Feuilles de style et scripts des pages qui montrent une voiture en 3D. */
-const CAR_3D_STYLES = ['css/synkra-3d.css?v=chaouen4'];
+const CAR_3D_STYLES = ['css/synkra-3d.css?v=scene1'];
 const CAR_3D_SCRIPTS = ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js',
     'assets/platform/vendor/three/GLTFLoader.js', 'js/synkra-3d.js?v=chaouen4', 'js/car-360.js?v=chaouen4', 'js/car-fleet.js?v=chaouen4'];
 

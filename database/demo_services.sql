@@ -2859,3 +2859,39 @@ INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_yea
 SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
 FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
 DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Nouvelle agence de location à Ouarzazate : Ouarzazate Desert Cars (4×4, pick-up, Jeep avec tente de toit, quads adultes et enfants). Compte pro59@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (59, '00000059-0000-4000-8000-000000000059', 'Brahim', 'Ait Ouahmane', 'pro59@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (59, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (59, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 59, 'eeeeeeee-0059-4eee-8eee-eeeeeeeeeeee', 59, bt.id, 'Ouarzazate Desert Cars', 'Ouarzazate Desert Cars', 'sarl', 'RC-DEMO-000059',
+    '4×4 et pick-up pour les pistes du Sud, Jeep avec tente de toit pour dormir dans le désert, quads pour adultes et pour enfants, remis en ville ou à l’aéroport de Ouarzazate.', 'MA', 'Ouarzazate', '', NULL, 'pro59@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 59, 'Toyota', 'Land Cruiser 250', 2025, 'toyota-land-cruiser-250', 'offroad', 'Ice Cap', '#eeeeea', '4x4', 'automatic', 'diesel', 7, 1, 'O-5901', 0, 1300.00, 15000.00, 'MAD', NULL, 25, 3, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Toyota', 'Land Cruiser 250', 2025, 'toyota-land-cruiser-250', 'offroad', 'Meteor Shower', '#8d8f8f', '4x4', 'automatic', 'diesel', 7, 1, 'O-5902', 0, 1300.00, 15000.00, 'MAD', NULL, 25, 3, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Toyota', 'Land Cruiser 250', 2025, 'toyota-land-cruiser-250', 'offroad', 'Underground', '#3a3c3f', '4x4', 'automatic', 'diesel', 7, 1, 'O-5903', 0, 1350.00, 15000.00, 'MAD', NULL, 25, 3, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Mitsubishi', 'Destinator', 2025, 'mitsubishi-destinator', 'suv', 'Bronze Cuivré', '#7a4a33', 'suv', 'automatic', 'petrol', 7, 1, 'O-5904', 0, 900.00, 10000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Mitsubishi', 'Pajero Sport', 2022, 'mitsubishi-pajero-sport', 'offroad', 'Sterling Silver', '#a9abad', '4x4', 'automatic', 'diesel', 7, 1, 'O-5905', 0, 850.00, 10000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Mitsubishi', 'Pajero Sport', 2025, 'mitsubishi-pajero-sport', 'offroad', 'Red Diamond', '#a3141c', '4x4', 'automatic', 'diesel', 7, 1, 'O-5906', 0, 950.00, 10000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Peugeot', 'Landtrek', 2024, 'peugeot-landtrek', 'pickup', 'Vert Olive', '#5e6a1f', '4x4', 'manual', 'diesel', 5, 1, 'O-5907', 0, 800.00, 8000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Foton', 'Tunland', 2025, 'foton-tunland', 'pickup', 'Bleu Électrique', '#1f5fd0', '4x4', 'automatic', 'diesel', 5, 1, 'O-5908', 0, 750.00, 8000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Changan', 'Kaicene F70', 2023, 'changan-kaicene-f70', 'pickup', 'Bleu Acier', '#5a6f8c', '4x4', 'manual', 'diesel', 5, 1, 'O-5909', 0, 700.00, 8000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Jeep', 'Wrangler avec tente de toit', 2023, 'jeep-wrangler-tente', 'offroad', 'Bright White', '#f1f1ef', '4x4', 'automatic', 'petrol', 4, 1, 'O-5910', 0, 1600.00, 15000.00, 'MAD', NULL, 25, 3, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Polaris', 'Sportsman 570', 2024, 'polaris-sportsman-570', 'quad', 'Vert anglais', '#28392f', 'quad', 'automatic', 'petrol', 2, 0, 'O-5911', 0, 700.00, 5000.00, 'MAD', 100, 18, 1, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Yamaha', 'Grizzly 700', 2024, 'yamaha-grizzly-700', 'quad', 'Gris', '#7d8085', 'quad', 'automatic', 'petrol', 2, 0, 'O-5912', 0, 800.00, 5000.00, 'MAD', 100, 18, 1, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'GOES', 'Terrox', 2023, 'goes-terrox', 'quad', 'Gris', '#7d8085', 'quad', 'automatic', 'petrol', 2, 0, 'O-5913', 0, 650.00, 5000.00, 'MAD', 100, 18, 1, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Hisun', 'Tactic 550 (2 places)', 2024, 'hisun-tactic-550', 'quad', 'Bleu', '#1f5aa8', 'quad', 'automatic', 'petrol', 2, 0, 'O-5914', 0, 800.00, 5000.00, 'MAD', 100, 18, 1, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Chaouen', 'Kids Quad 125', 2024, 'chaouen-kids-quad-125', 'quad', 'Rose', '#e0569a', 'kids', 'automatic', 'petrol', 1, 0, 'O-5915', 0, 300.00, 1500.00, 'MAD', 20, 10, 0, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Chaouen', 'Kids Quad 125', 2024, 'chaouen-kids-quad-125', 'quad', 'Noir et vert', '#1d1f1f', 'kids', 'automatic', 'petrol', 1, 0, 'O-5916', 0, 300.00, 1500.00, 'MAD', 20, 10, 0, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;

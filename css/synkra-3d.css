@@ -31,6 +31,8 @@
 /* Vraie photo de la voiture, dans sa teinte */
 .car-photo-art { background: #f3f3f1; padding: 0; overflow: hidden; }
 .car-photo-art .car-photo { width: 100%; height: 100%; object-fit: contain; display: block; }
+.car-photo-art .car-photo.is-scene { object-fit: cover; }
+.car-photo-wide.is-scene { object-fit: cover; }
 .car-photo-wide { width: 100%; height: auto; max-height: 220px; object-fit: contain; display: block; margin-bottom: .75rem; border-radius: 12px; background: #f3f3f1; }
 
 /* Tour à 360° en vraies photos (js/car-360.js) */
