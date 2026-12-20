@@ -75,6 +75,7 @@ module_page_start($brand === '' ? (string)$agency['display_name'] : $brand . ' c
       <?php if (($photo = car_photo_html($car)) !== ''): ?><div class="module-favorite-art car-photo-art"><?= $photo ?></div>
 <?php else: ?><div class="module-favorite-art" aria-hidden="true"><?= module_icon('car') ?><span class="module-art-label"><?= module_h(CAR_CATEGORIES[$car['category']] ?? '') ?></span><i></i><i></i></div><?php endif; ?>
       <div class="module-favorite-body">
+        <?= module_popular_badge($car) ?>
         <h2><?= module_h(car_label($car)) ?><?= $car['model_year'] ? ' <span class="module-meta">' . (int)$car['model_year'] . '</span>' : '' ?></h2>
         <p class="module-meta"><?= module_h(CAR_CATEGORIES[$car['category']] ?? '') ?><?= car_age($car) === 'classic' && $car['model_year'] ? ' de ' . (int)$car['model_year'] : '' ?> · <?= module_h((string)($car['city'] ?? $agency['city'] ?? '')) ?></p>
         <?php if (($info = car_model_info($car)) !== ''): ?><p class="car-model-info"><?= module_h($info) ?></p><?php endif; ?>

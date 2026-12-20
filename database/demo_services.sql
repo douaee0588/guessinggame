@@ -1636,3 +1636,54 @@ FROM demo_popular_orders o JOIN food_orders f ON f.public_id = o.public_id COLLA
 WHERE NOT EXISTS (SELECT 1 FROM food_order_items i WHERE i.order_id = f.id);
 DROP TEMPORARY TABLE demo_popular_orders;
 DROP TEMPORARY TABLE demo_popular;
+
+-- « Le plus réservé » : 3 réservations passées et terminées pour un article de chaque entreprise
+-- (voitures, caftans, vélos, hammam, studio, chauffeur, excursions). L'étiquette vient des vraies réservations terminées.
+CREATE TEMPORARY TABLE demo_k (n TINYINT UNSIGNED);
+INSERT INTO demo_k VALUES (1), (2), (3);
+SET @demo_client = (SELECT id FROM users WHERE email = 'client@synkra.test');
+
+INSERT IGNORE INTO car_rental_bookings (public_id, business_id, vehicle_id, client_user_id, pickup_at, return_at, rental_days, driver_name, driver_birth_date,
+    license_number, license_issued_on, contact_phone, daily_price, rental_amount, total_price, currency, status)
+SELECT CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)),
+       x.business_id, x.id, @demo_client, UTC_TIMESTAMP() - INTERVAL (x.n * 10 + 2) DAY, UTC_TIMESTAMP() - INTERVAL (x.n * 10) DAY, 2,
+       'Client de démonstration', '1990-01-01', 'DEMO-0000', '2012-01-01', '0600000000', x.daily_price, x.daily_price * 2, x.daily_price * 2, x.currency, 'returned'
+FROM (SELECT v.id, v.business_id, v.daily_price, v.currency, k.n, MD5(CONCAT('synkra-popular-car-', v.id, '-', k.n)) AS h
+      FROM car_rental_vehicles v JOIN demo_k k
+      WHERE v.id = (SELECT MIN(v2.id) FROM car_rental_vehicles v2 WHERE v2.business_id = v.business_id AND v2.status = 'available')) x
+WHERE @demo_client IS NOT NULL;
+
+INSERT IGNORE INTO rental_item_bookings (public_id, business_id, item_id, item_name, client_user_id, start_date, end_date, days, unit_price, total_price, currency, contact_phone, status)
+SELECT CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)),
+       x.business_id, x.id, x.name, @demo_client, CURDATE() - INTERVAL (x.n * 10 + 1) DAY, CURDATE() - INTERVAL (x.n * 10) DAY, 2,
+       x.daily_price, x.daily_price * 2, x.currency, '0600000000', 'returned'
+FROM (SELECT i.id, i.business_id, i.name, i.daily_price, i.currency, k.n, MD5(CONCAT('synkra-popular-item-', i.id, '-', k.n)) AS h
+      FROM rental_items i JOIN demo_k k
+      WHERE i.id = (SELECT MIN(i2.id) FROM rental_items i2 WHERE i2.business_id = i.business_id AND i2.is_active = 1)) x
+WHERE @demo_client IS NOT NULL;
+
+INSERT IGNORE INTO appointments (public_id, business_id, service_id, client_user_id, starts_at, ends_at, service_name, price, currency, contact_phone, status)
+SELECT CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)),
+       x.business_id, x.id, @demo_client, x.starts_at, x.starts_at + INTERVAL x.duration_minutes MINUTE, x.name, x.price, x.currency, '0600000000', 'completed'
+FROM (SELECT s.id, s.business_id, s.name, s.price, s.currency, s.duration_minutes, k.n,
+             TIMESTAMP(CURDATE() - INTERVAL (k.n * 9) DAY, '10:00:00') AS starts_at, MD5(CONCAT('synkra-popular-appt-', s.id, '-', k.n)) AS h
+      FROM appointment_services s JOIN demo_k k
+      WHERE s.id = (SELECT MIN(s2.id) FROM appointment_services s2 WHERE s2.business_id = s.business_id AND s2.is_active = 1)) x
+WHERE @demo_client IS NOT NULL;
+
+INSERT IGNORE INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity)
+SELECT CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)),
+       x.id, x.business_id, TIMESTAMP(CURDATE() - INTERVAL (x.n * 8) DAY, '09:00:00'), x.max_group
+FROM (SELECT e.id, e.business_id, e.max_group, k.n, MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)) AS h
+      FROM experiences e JOIN demo_k k
+      WHERE e.id = (SELECT MIN(e2.id) FROM experiences e2 WHERE e2.business_id = e.business_id AND e2.is_active = 1)) x;
+INSERT IGNORE INTO experience_bookings (public_id, business_id, session_id, client_user_id, participants, price_per_person, total_price, currency, contact_phone, status)
+SELECT CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)),
+       x.business_id, x.session_id, @demo_client, 2, x.price_per_person, x.price_per_person * 2, x.currency, '0600000000', 'confirmed'
+FROM (SELECT s.id AS session_id, e.business_id, e.price_per_person, e.currency, MD5(CONCAT('synkra-popular-expbooking-', s.id)) AS h
+      FROM experience_sessions s JOIN experiences e ON e.id = s.experience_id JOIN demo_k k
+      WHERE s.public_id = CONCAT_WS('-', SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 1, 8), SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 9, 4),
+            SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 13, 4), SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 17, 4),
+            SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 21, 12)) COLLATE utf8mb4_unicode_ci) x
+WHERE @demo_client IS NOT NULL;
+DROP TEMPORARY TABLE demo_k;

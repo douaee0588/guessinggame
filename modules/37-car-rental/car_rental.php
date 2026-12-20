@@ -421,7 +421,9 @@ function car_agency_vehicles(PDO $db, int $businessId): array
         FROM car_rental_vehicles v WHERE v.business_id = ? AND v.status = 'available'
         ORDER BY v.brand, v.model, v.daily_price LIMIT 500");
     $query->execute([$businessId]);
-    return offers_apply($db, 'vehicle', $query->fetchAll(PDO::FETCH_ASSOC), 'daily_price');
+    $vehicles = module_popular_mark($db, $query->fetchAll(PDO::FETCH_ASSOC),
+        "SELECT vehicle_id FROM car_rental_bookings WHERE business_id = ? AND status = 'returned' GROUP BY vehicle_id", $businessId);
+    return offers_apply($db, 'vehicle', $vehicles, 'daily_price');
 }
 
 function car_is_free(PDO $db, int $vehicleId, string $pickupUtc, string $returnUtc): bool

@@ -131,7 +131,9 @@ function appt_services(PDO $db, int $businessId, bool $onlyActive): array
         FROM appointment_services s WHERE s.business_id = ?" . ($onlyActive ? ' AND s.is_active = 1' : '') . ' ORDER BY s.is_active DESC, s.price');
     $query->execute([$businessId]);
     $services = $query->fetchAll(PDO::FETCH_ASSOC);
-    return $onlyActive ? offers_apply($db, 'appointment_service', $services, 'price') : $services;
+    if (!$onlyActive) return $services;
+    $services = module_popular_mark($db, $services, "SELECT service_id FROM appointments WHERE business_id = ? AND status = 'completed' GROUP BY service_id", $businessId);
+    return offers_apply($db, 'appointment_service', $services, 'price');
 }
 
 /* ---------------------------------------------------------------------

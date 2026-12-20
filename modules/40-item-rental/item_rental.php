@@ -116,7 +116,9 @@ function rental_items(PDO $db, int $businessId, bool $onlyActive): array
         ORDER BY i.is_active DESC, i.kind, i.name');
     $query->execute([$businessId]);
     $items = $query->fetchAll(PDO::FETCH_ASSOC);
-    return $onlyActive ? offers_apply($db, 'rental_item', $items, 'daily_price') : $items;
+    if (!$onlyActive) return $items;
+    $items = module_popular_mark($db, $items, "SELECT item_id FROM rental_item_bookings WHERE business_id = ? AND status = 'returned' GROUP BY item_id", $businessId);
+    return offers_apply($db, 'rental_item', $items, 'daily_price');
 }
 
 /* ---------------------------------------------------------------------

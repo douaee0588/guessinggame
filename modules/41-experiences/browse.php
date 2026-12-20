@@ -96,6 +96,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
   <?php else: foreach ($catalog as $i => $e): [$kindLabel, $kindIcon] = EXP_KINDS[$e['kind']]; ?>
     <section class="module-card" data-reveal>
       <?php if ($activityPhoto = exp_activity_photo($hostType, $e, (string)$business['public_id'])): ?><img class="module-exp-photo" src="<?= module_h(module_url($activityPhoto)) ?>" alt="" loading="lazy"><?php endif; ?>
+      <?= module_popular_badge($e) ?>
       <div class="module-card-head"><h2><?= module_icon($kindIcon) ?><?= module_h($e['title']) ?></h2>
         <span class="module-favorite-price"><?= module_h(module_format_money((string)$e['price_per_person'], (string)$e['currency'])) ?> <span class="module-meta">/ pers.</span></span></div>
       <?php if ($e['description']): ?><p><?= module_h($e['description']) ?></p><?php endif; ?>

@@ -199,6 +199,9 @@ function exp_catalog(PDO $db, int $businessId): array
     $byExperience = [];
     foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) $byExperience[(int)$row['experience_id']][] = $row;
     foreach ($experiences as &$experience) $experience['sessions'] = array_slice($byExperience[(int)$experience['id']] ?? [], 0, 12);
+    unset($experience);
+    $experiences = module_popular_mark($db, $experiences, "SELECT s.experience_id FROM experience_bookings b JOIN experience_sessions s ON s.id = b.session_id
+        WHERE b.business_id = ? AND b.status = 'confirmed' AND s.starts_at < UTC_TIMESTAMP() GROUP BY s.experience_id", $businessId);
     return array_values(array_filter($experiences, static fn($e) => $e['sessions'] !== []));
 }
 

@@ -171,30 +171,10 @@ function food_menu(PDO $db, int $businessId, bool $onlyAvailable): array
     $menu = array_fill_keys(array_keys(FOOD_CATEGORIES), []);
     $dishes = $query->fetchAll(PDO::FETCH_ASSOC);
     if ($onlyAvailable) $dishes = offers_apply($db, 'food_dish', $dishes, 'price');
-    if ($onlyAvailable) {
-        $popular = food_popular_ids($db, $businessId, count($dishes));
-        foreach ($dishes as &$dish) $dish['popular'] = isset($popular[(int)$dish['id']]);
-        unset($dish);
-    }
+    if ($onlyAvailable) $dishes = module_popular_mark($db, $dishes, "SELECT i.dish_id FROM food_order_items i JOIN food_orders o ON o.id = i.order_id
+        WHERE o.business_id = ? AND o.status = 'completed' AND i.dish_id IS NOT NULL GROUP BY i.dish_id", $businessId);
     foreach ($dishes as $dish) $menu[$dish['category']][] = $dish;
     return array_filter($menu);
-}
-
-/**
- * Plats les plus commandés d'une cuisine : environ 5 % de la carte (au moins 1),
- * d'après les commandes livrées. Un plat doit avoir été commandé au moins 2 fois.
- * Renvoie [id du plat => true].
- */
-function food_popular_ids(PDO $db, int $businessId, int $dishCount): array
-{
-    if ($dishCount < 1) return [];
-    $limit = max(1, (int)round($dishCount * 0.05));
-    $query = $db->prepare("SELECT i.dish_id FROM food_order_items i JOIN food_orders o ON o.id = i.order_id
-        WHERE o.business_id = ? AND o.status = 'completed' AND i.dish_id IS NOT NULL
-        GROUP BY i.dish_id HAVING COUNT(DISTINCT o.id) >= 2
-        ORDER BY COUNT(DISTINCT o.id) DESC, SUM(i.quantity) DESC, i.dish_id LIMIT " . $limit);
-    $query->execute([$businessId]);
-    return array_fill_keys(array_map('intval', $query->fetchAll(PDO::FETCH_COLUMN)), true);
 }
 
 /** La carte est présentée en trois côtés : plats salés, plats sucrés, boissons. */

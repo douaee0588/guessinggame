@@ -117,6 +117,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
         <article class="module-favorite module-tone-<?= $i % 4 ?><?= $free > 0 ? '' : ' is-off' ?>" data-reveal>
           <div class="module-favorite-art<?= $photo ? ' has-photo ' . ($outfit ? 'module-outfit-art' : 'module-bike-art') . ' is-' . $photo[1] : '' ?>" aria-hidden="true"><?php if ($photo): ?><img src="<?= module_h(module_url($photo[0])) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($kindIcon) ?><?php endif; ?><span class="module-art-label"><?= module_h($kindLabel) ?></span></div>
           <div class="module-favorite-body">
+            <?= module_popular_badge($item) ?>
             <div class="module-spread"><h2><?= module_h($item['name']) ?></h2><?= $start !== null ? ($free > 0 ? module_status($free . ' libre(s)', 'ok') : module_status('Déjà loué', 'off')) : '' ?></div>
             <?php if ($item['description']): ?><p class="module-meta"><?= module_h($item['description']) ?></p><?php endif; ?>
             <ul class="module-specs"><?php if ($item['size']): ?><li>Taille <?= module_h($item['size']) ?></li><?php endif; ?><?php if ($item['color']): ?><li><?= module_h($item['color']) ?></li><?php endif; ?><?php if ((int)$item['min_days'] > 1): ?><li><?= (int)$item['min_days'] ?> jours min.</li><?php endif; ?></ul>

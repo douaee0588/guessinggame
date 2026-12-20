@@ -109,7 +109,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $voc
             <?php if ($photo): ?><img class="module-spa-photo" src="<?= module_h(module_url($photo)) ?>" alt="" loading="lazy">
             <?php else: ?><span class="module-avatar module-avatar-square module-tone-<?= $i % 4 ?>" aria-hidden="true"><?= module_icon($vocab['icon']) ?></span><?php endif; ?>
             <div>
-              <div class="module-spread"><strong><?= module_h($s['name']) ?><?= $s['offer'] ?? null ? '<br>' . offer_badge_html($s) : '' ?></strong><span class="module-favorite-price"><?= offer_old_price_html($s, (string)$s['currency']) ?><?= module_h(module_format_money((string)$s['price'], (string)$s['currency'])) ?></span></div>
+              <?= module_popular_badge($s) ?><div class="module-spread"><strong><?= module_h($s['name']) ?><?= $s['offer'] ?? null ? '<br>' . offer_badge_html($s) : '' ?></strong><span class="module-favorite-price"><?= offer_old_price_html($s, (string)$s['currency']) ?><?= module_h(module_format_money((string)$s['price'], (string)$s['currency'])) ?></span></div>
               <?php if ($s['description']): ?><p class="module-meta"><?= module_h($s['description']) ?></p><?php endif; ?>
               <div class="module-spread"><span class="module-meta"><?= module_icon('clock') ?> <?= (int)$s['duration_minutes'] ?> min</span>
                 <a class="module-button module-button-small" href="<?= module_h($link(['service' => $s['public_id']])) ?>">Choisir<?= module_icon('arrow-right') ?></a></div>
