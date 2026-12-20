@@ -2797,3 +2797,36 @@ INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_yea
 SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
 FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
 DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Nouvelle agence de location à Fès : Fès Saïss Cars (citadines, électrique, berlines, SUV 7 places, minibus, voitures de mariage). Compte pro57@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (57, '00000057-0000-4000-8000-000000000057', 'Mehdi', 'Tazi', 'pro57@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (57, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (57, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 57, 'eeeeeeee-0057-4eee-8eee-eeeeeeeeeeee', 57, bt.id, 'Fès Saïss Cars', 'Fès Saïss Cars', 'sarl', 'RC-DEMO-000057',
+    'Citadines, voiture électrique, berlines, SUV 7 places, minibus 9 places et voitures de mariage, remis en ville ou à l’aéroport Fès-Saïss.', 'MA', 'Fès', '', NULL, 'pro57@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 57, 'Renault', 'Clio', 2024, 'renault-clio', 'hatch', 'Bleu Iron', '#2b4a6a', 'city', 'manual', 'petrol', 5, 1, 'F-5701', 0, 320.00, 3500.00, 'MAD', NULL, 21, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Renault', 'Clio Full Hybrid', 2026, 'renault-clio', 'hatch', 'Rouge Flamme', '#a3121c', 'city', 'automatic', 'hybrid', 5, 1, 'F-5702', 0, 400.00, 4000.00, 'MAD', NULL, 21, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Renault', 'Twingo E-Tech électrique', 2026, 'renault-twingo-e-tech', 'mini', 'Vert Émeraude', '#1d7a3f', 'city', 'automatic', 'electric', 4, 1, 'F-5703', 0, 350.00, 3500.00, 'MAD', NULL, 21, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Abarth', '595', 2023, 'abarth-595', 'mini', 'Gris Campovolo', '#a9adb0', 'city', 'manual', 'petrol', 4, 1, 'F-5704', 0, 600.00, 7000.00, 'MAD', NULL, 25, 3, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Peugeot', '308', 2024, 'peugeot-308', 'hatch', 'Vert Avatar', '#0e6f6c', 'sedan', 'automatic', 'hybrid', 5, 1, 'F-5705', 0, 550.00, 6000.00, 'MAD', NULL, 21, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Renault', 'Talisman', 2022, 'renault-talisman', 'sedan', 'Gris Titanium', '#5f6366', 'sedan', 'automatic', 'diesel', 5, 1, 'F-5706', 0, 600.00, 6000.00, 'MAD', NULL, 21, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Toyota', 'Crown Signia', 2025, 'toyota-crown-signia', 'suv', 'Heavy Metal', '#4b5663', 'suv', 'automatic', 'hybrid', 5, 1, 'F-5707', 0, 900.00, 10000.00, 'MAD', NULL, 23, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Toyota', 'Highlander', 2024, 'toyota-highlander', 'suv', 'Cypress Green', '#2f4a3c', 'suv', 'automatic', 'hybrid', 7, 1, 'F-5708', 0, 1000.00, 12000.00, 'MAD', NULL, 23, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Renault', 'Trafic', 2023, 'renault-trafic', 'minibus', 'Noir Étoilé', '#16171a', 'van', 'manual', 'diesel', 9, 1, 'F-5709', 0, 900.00, 10000.00, 'MAD', NULL, 23, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Renault', 'Trafic', 2024, 'renault-trafic', 'minibus', 'Blanc Glacier', '#e9eaeb', 'van', 'manual', 'diesel', 9, 1, 'F-5710', 0, 900.00, 10000.00, 'MAD', NULL, 23, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'BMW', 'Série 7', 2022, 'bmw-serie-7', 'sedan', 'Gris Bernina', '#8a8c8e', 'luxury', 'automatic', 'petrol', 5, 1, 'F-5711', 0, 2200.00, 25000.00, 'MAD', NULL, 25, 3, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Mercedes-Benz', 'AMG GT Roadster', 2021, 'mercedes-amg-gt-roadster', 'cabrio', 'Blanc Diamant', '#f1f0ec', 'luxury', 'automatic', 'petrol', 2, 1, 'F-5712', 0, 3500.00, 40000.00, 'MAD', NULL, 25, 5, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Ford', 'Vedette cabriolet', 1952, 'ford-vedette-cabriolet', 'cabrio', 'Crème', '#e9dfc4', 'classic', 'manual', 'petrol', 4, 0, 'F-5713', 0, 2500.00, 20000.00, 'MAD', NULL, 25, 3, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
