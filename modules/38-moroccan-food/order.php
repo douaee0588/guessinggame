@@ -101,6 +101,11 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
   <section class="module-card">
     <?= module_form_tokens() ?><input type="hidden" name="kitchen" value="<?= module_h($business['public_id']) ?>">
     <h2><?= module_icon('utensils') ?>La carte</h2>
+    <ul class="module-food-times">
+      <li><?= module_icon('clock') ?>Préparation : environ <?= (int)$settings['prep_minutes'] ?> min</li>
+      <?php if (isset($modes['delivery']) && !empty($settings['delivery_minutes'])): ?><li><?= module_icon('truck') ?>Livraison : environ <?= (int)$settings['delivery_minutes'] ?> min</li>
+        <li><?= module_icon('check') ?>Chez vous en <?= (int)$settings['prep_minutes'] + (int)$settings['delivery_minutes'] ?> min environ</li><?php endif; ?>
+    </ul>
     <?php if ($menu === []): ?><?= module_empty_state('tajine', 'La carte arrive bientôt', 'Cette cuisine n’a pas encore de plat disponible.') ?><?php endif; ?>
     <?php $sides = food_menu_by_taste($menu); ?>
     <?php if (count($sides) > 1): ?>
@@ -111,14 +116,14 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
     <h3 class="module-taste-title"><?= module_h(FOOD_TASTES[$taste]) ?></h3>
     <?php foreach ($groups as $category => $dishes): ?>
       <div class="module-menu-section">
-        <h3><?= module_h(FOOD_CATEGORIES[$category]) ?></h3>
+        <h3><?= module_h(FOOD_CATEGORIES[$category] ?? 'Formules complètes') ?></h3>
         <ul class="module-dishes">
           <?php foreach ($dishes as $dish): $field = 'qty-' . $dish['public_id']; $qty = (string)($quantities[$dish['public_id']] ?? '0'); ?>
             <?php $photo = food_dish_photo((string)$dish['name']); ?>
             <li class="module-dish<?= $photo ? ' has-photo' : '' ?>" data-dish>
               <?php if ($photo): ?><img class="module-dish-photo" src="<?= module_h(module_url($photo)) ?>" alt="<?= module_h($dish['name']) ?>" loading="lazy" width="96" height="96"><?php endif; ?>
               <div>
-                <?= module_popular_badge($dish, 'Plat le plus commandé') ?>
+                <?= module_popular_badge($dish, 'Plat le plus commandé') ?><?= food_day_badge($dish, (string)$business['time_zone']) ?>
                 <h4><label for="<?= module_h($field) ?>"><?= module_h($dish['name']) ?></label></h4>
                 <?php if ($dish['description']): ?><p class="module-meta"><?= module_h($dish['description']) ?></p><?php endif; ?>
                 <?= food_badges($dish) ?>

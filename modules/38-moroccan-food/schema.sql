@@ -30,6 +30,10 @@ CREATE TABLE IF NOT EXISTS food_kitchen_settings (
   CONSTRAINT fk_food_settings_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Temps de livraison moyen, affiché avec le temps de préparation.
+ALTER TABLE food_kitchen_settings
+  ADD COLUMN IF NOT EXISTS delivery_minutes SMALLINT UNSIGNED NULL COMMENT 'Temps moyen de livraison';
+
 -- Carte : les plats de chaque cuisine
 CREATE TABLE IF NOT EXISTS food_dishes (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -216,3 +220,8 @@ CREATE TABLE IF NOT EXISTS food_order_items (
   CONSTRAINT fk_food_items_dish FOREIGN KEY (dish_id) REFERENCES food_dishes(id) ON DELETE SET NULL,
   CONSTRAINT chk_food_items_qty CHECK (quantity BETWEEN 1 AND 500)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Plat du jour (couscous du vendredi…) et formules complètes (entrée, plat, dessert et thé).
+ALTER TABLE food_dishes
+  ADD COLUMN IF NOT EXISTS day_of_week TINYINT UNSIGNED NULL COMMENT '1 = lundi … 7 = dimanche : plat du jour',
+  ADD COLUMN IF NOT EXISTS is_formula  TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Formule complète';
