@@ -272,14 +272,14 @@ const EXP_BUSINESS_PHOTOS = [
 const EXP_MEAL_PHOTOS = [
     'Randonnée dans le Talassemtane' => ['repas-talassemtane-maison'],
     'Le Pont de Dieu' => ['repas-chaouen-terrasse', 'repas-chaouen-maison-hotes', 'repas-chaouen-buffet'],
-    'Cascades d\'Akchour' => ['repas-akchour-tajine', 'repas-akchour-table', 'repas-akchour-cascade'],
+    'Cascades d\'Akchour' => ['repas-akchour-tajine-riviere', 'repas-akchour-tajine', 'repas-akchour-table', 'repas-akchour-cascade'],
     'Cascades d\'Ouzoud' => ['repas-ouzoud-terrasse', 'repas-ouzoud-barques'],
-    'Vallée de l\'Ourika' => ['repas-ourika-restaurant'],
+    'Vallée de l\'Ourika' => ['repas-ourika-riviere', 'repas-ourika-restaurant'],
     'Désert d\'Agafay à dos de dromadaire' => ['repas-agafay-camp', 'repas-agafay-diner'],
     'Paradise Valley' => ['repas-paradise-valley'],
     'Vol en montgolfière au lever du soleil' => ['repas-montgolfiere-petit-dejeuner', 'repas-montgolfiere-terrasse'],
     'Dîner romantique sur les dunes' => ['repas-dunes-coeur'],
-    'Nuit au désert de Merzouga' => ['repas-merzouga-tente'],
+    'Nuit au désert de Merzouga' => ['repas-merzouga-camp', 'repas-merzouga-tente'],
 ];
 
 /** Chemins des photos du repas d'une excursion (vide s'il n'y en a pas). */
