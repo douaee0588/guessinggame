@@ -201,6 +201,8 @@ return [
     'Salles, voitures, tajines, caftans, hammam, excursions : réservez et commandez auprès des meilleurs professionnels marocains.' => 'Rooms, cars, tajines, caftans, hammam, excursions: book and order from the best Moroccan professionals.',
     'Salon de repos d’un spa marocain' => 'Relaxation lounge of a Moroccan spa',
     'Salon marocain d’un hammam' => 'Moroccan lounge of a hammam',
+    'Patio d’un spa à Marrakech' => 'Patio of a spa in Marrakech',
+    'Table marocaine servie par un chef' => 'Moroccan table served by a chef',
     'Scooter' => 'Scooter',
     'Se connecter' => 'Sign in',
     'Services' => 'Services',

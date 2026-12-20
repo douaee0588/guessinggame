@@ -201,6 +201,8 @@ return [
     'Salles, voitures, tajines, caftans, hammam, excursions : réservez et commandez auprès des meilleurs professionnels marocains.' => 'قاعات، سيارات، طواجن، قفاطين، حمّام، رحلات: احجز واطلب من أفضل المهنيين المغاربة.',
     'Salon de repos d’un spa marocain' => 'صالون استراحة في سبا مغربي',
     'Salon marocain d’un hammam' => 'صالون مغربي في حمّام',
+    'Patio d’un spa à Marrakech' => 'فناء منتجع صحي في مراكش',
+    'Table marocaine servie par un chef' => 'مائدة مغربية يقدّمها طاهٍ',
     'Scooter' => 'سكوتر',
     'Se connecter' => 'تسجيل الدخول',
     'Services' => 'الخدمات',
