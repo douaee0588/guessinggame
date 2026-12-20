@@ -18,6 +18,7 @@ const FOOD_PHOTOS = [
     // Nouveaux plats (photos envoyées en décembre 2026)
     'couscous-royal' => 'Couscous royal', 'tajine-agneau-coings' => 'Tajine d\'agneau aux coings',
     'tajine-boeuf-petits-pois' => 'Tajine de bœuf aux petits pois et artichauts', 'cigares-viande' => 'Cigares à la viande',
+    'hssoua-belboula' => 'Hssoua belboula', 'briouates-crevettes' => 'Briouates aux crevettes',
     'tajine-calamars' => 'Tajine de calamars à la tomate', 'tajine-crevettes-tomate' => 'Tajine de crevettes à la tomate',
     'harira-place' => 'Harira de la place', 'tajine-berbere-legumes' => 'Tajine berbère aux légumes', 'cigares-poulet' => 'Cigares au poulet',
     'krichlat-sesame' => 'Krichlat au sésame', 'ghriba-bahla' => 'Ghriba bahla',
