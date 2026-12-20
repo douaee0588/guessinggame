@@ -2384,6 +2384,21 @@ CREATE TABLE IF NOT EXISTS chef_bookings (
   CONSTRAINT chk_chef_bookings_guests CHECK (guests BETWEEN 1 AND 1000)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Les plats du chef, avec leur photo et leur composition. Les menus (tables)
+-- citent ces plats dans leur liste : la photo s'affiche à côté.
+CREATE TABLE IF NOT EXISTS chef_dishes (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  business_id   INT UNSIGNED NOT NULL,
+  name          VARCHAR(120) NOT NULL,
+  composition   VARCHAR(500) NULL,
+  photo_path    VARCHAR(255) NULL COMMENT 'Fichier de assets/chef/dishes',
+  sort_order    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  is_active     TINYINT(1) NOT NULL DEFAULT 1,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_chef_dishes_name (business_id, name),
+  CONSTRAINT fk_chef_dishes_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- =====================================================================
 -- Module 40 — Location d'articles : caftans et tenues, vélos et scooters
 -- =====================================================================

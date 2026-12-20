@@ -180,14 +180,37 @@ const CHEF_PHOTO_DEFAULT = 'assets/chef/photos/service.webp';
 
 /** Photos propres à un chef (clé : public_id) : sa photo de carte et celle de chaque menu, d'après son nom. */
 const CHEF_BUSINESS_PHOTOS = [
-    'eeeeeeee-0032-4eee-8eee-eeeeeeeeeeee' => [ // Chef Yassir, Tanger
+    'eeeeeeee-0032-4eee-8eee-eeeeeeeeeeee' => [ // Chef Yassir, Tanger : cuisine gastronomique moderne
         'cover' => 'assets/chef/photos/tanger-chef.webp',
+        'menus' => [
+            ['assets/chef/dishes/boeuf-wellington.webp', '/grande table/iu'],
+            ['assets/chef/dishes/filet-boeuf-champignons.webp', '/gastronomique/iu'],
+            ['assets/chef/dishes/brochettes-kefta-trois-sauces.webp', '/partager/iu'],
+        ],
+    ],
+    'dddddddd-0007-4ddd-8ddd-dddddddddddd' => [ // Chef Amine, Casablanca : cuisine marocaine traditionnelle
         'menus' => [
             ['assets/chef/photos/tanger-bissara.webp', '/bissara/iu'],
             ['assets/chef/photos/tanger-poisson.webp', '/poisson/iu'],
             ['assets/chef/photos/tanger-kefta.webp', '/kefta/iu'],
             ['assets/chef/photos/tanger-salade.webp', '/salade/iu'],
-            ['assets/chef/photos/tanger-table.webp', '/d[îi]ner/iu'],
+            ['assets/chef/photos/tanger-table.webp', '/du nord/iu'],
+            ['assets/chef/photos/table-aid.webp', '/a[ïi]d/iu'],
+            ['assets/chef/dishes/couscous-sept-legumes.webp', '/traditionnelle/iu'],
+        ],
+    ],
+    'eeeeeeee-0054-4eee-8eee-eeeeeeeeeeee' => [ // Cheffe Nadia, Marrakech
+        'cover' => 'assets/chef/photos/cheffe-nadia.webp',
+        'menus' => [
+            ['assets/chef/photos/table-creative.webp', '/cr[ée]ati/iu'],
+            ['assets/chef/dishes/linguine-fruits-de-mer.webp', '/partager/iu'],
+        ],
+    ],
+    'eeeeeeee-0055-4eee-8eee-eeeeeeeeeeee' => [ // Cheffe Khadija, Rabat
+        'cover' => 'assets/chef/photos/cheffe-khadija.webp',
+        'menus' => [
+            ['assets/chef/photos/table-raffinee.webp', '/raffin/iu'],
+            ['assets/chef/dishes/pastilla-fruits-de-mer.webp', '/pastilla aux fruits de mer/iu'],
         ],
     ],
 ];
@@ -200,16 +223,74 @@ const CHEF_OCCASION_PHOTOS = [
     ['assets/chef/photos/ftour-3.webp', 'Réception', 'Soupes, briouates et feuilletés pour un grand nombre d’invités.'],
 ];
 
+/* ---------------------------------------------------------------------
+ * Plats du chef (photo et composition)
+ * ------------------------------------------------------------------- */
+
+/** Photos de plats proposées au chef : fichiers de assets/chef/dishes. @return list<string> */
+function chef_dish_photo_options(): array
+{
+    $files = glob(__DIR__ . '/../../assets/chef/dishes/*.webp') ?: [];
+    sort($files);
+    return array_map(static fn(string $f): string => 'assets/chef/dishes/' . basename($f), $files);
+}
+
+/** @return list<array{id:int,name:string,composition:?string,photo_path:?string,is_active:int}> */
+function chef_dishes(PDO $db, int $businessId, bool $onlyActive = true): array
+{
+    try {
+        $q = $db->prepare('SELECT id, name, composition, photo_path, is_active FROM chef_dishes WHERE business_id = ?'
+            . ($onlyActive ? ' AND is_active = 1' : '') . ' ORDER BY sort_order, id');
+        $q->execute([$businessId]);
+        return $q->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException) {
+        return [];
+    }
+}
+
+function chef_add_dish(PDO $db, int $businessId, array $input): void
+{
+    $errors = [];
+    $name = module_text($input, 'dish_name', 'Nom du plat', 120, true, $errors);
+    $composition = module_text($input, 'composition', 'Composition', 500, false, $errors);
+    $photo = module_input($input, 'photo_path') ?? '';
+    if ($photo !== '' && !in_array($photo, chef_dish_photo_options(), true)) $errors[] = 'Choisissez une photo de la liste.';
+    if ($errors !== []) throw new ModuleException(implode(' ', $errors));
+    $exists = $db->prepare('SELECT 1 FROM chef_dishes WHERE business_id = ? AND name = ?');
+    $exists->execute([$businessId, $name]);
+    if ($exists->fetchColumn()) throw new ModuleException("« {$name} » est déjà dans vos plats.");
+    $db->prepare('INSERT INTO chef_dishes (business_id, name, composition, photo_path, sort_order)
+        SELECT ?, ?, ?, ?, COALESCE(MAX(sort_order), 0) + 1 FROM chef_dishes WHERE business_id = ?')
+        ->execute([$businessId, $name, $composition ?: null, $photo ?: null, $businessId]);
+}
+
+function chef_toggle_dish(PDO $db, int $businessId, int $dishId): void
+{
+    $q = $db->prepare('UPDATE chef_dishes SET is_active = 1 - is_active WHERE id = ? AND business_id = ?');
+    $q->execute([$dishId, $businessId]);
+    if ($q->rowCount() === 0) throw new ModuleException('Plat introuvable.', 404);
+}
+
+/** Le plat du chef cité par une ligne de menu (« Bœuf Wellington » ou « Bœuf Wellington et purée »), ou null. */
+function chef_course_dish(string $course, array $dishes): ?array
+{
+    $line = mb_strtolower(trim($course));
+    foreach ($dishes as $dish) {
+        $name = mb_strtolower((string)$dish['name']);
+        if ($name !== '' && str_starts_with($line, $name)) return $dish;
+    }
+    return null;
+}
+
 /** Photo d'un menu d'après son nom et sa description. */
 function chef_menu_photo(string $title, string $description = '', ?string $businessId = null): string
 {
     $own = $businessId !== null ? (CHEF_BUSINESS_PHOTOS[$businessId] ?? null) : null;
     if ($own !== null) {
         foreach ($own['menus'] as [$photo, $pattern]) if (preg_match($pattern, $title) && is_file(__DIR__ . '/../../' . $photo)) return $photo;
-        return $own['cover'];
     }
     foreach (CHEF_PHOTOS as [$photo, $pattern]) if (preg_match($pattern, $title . ' ' . $description)) return $photo;
-    return CHEF_PHOTO_DEFAULT;
+    return $own['cover'] ?? CHEF_PHOTO_DEFAULT;
 }
 
 /** Réserve un chef. Renvoie le public_id de la réservation. */

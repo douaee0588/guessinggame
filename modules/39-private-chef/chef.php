@@ -15,7 +15,7 @@ $errors = [];
 $values = ['cuisine' => 'moroccan', 'min_guests' => '2', 'includes_groceries' => '1'];
 
 if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    $action = module_choice($_POST, 'action', ['profile', 'add_menu', 'toggle_menu', 'block', 'unblock'], '');
+    $action = module_choice($_POST, 'action', ['profile', 'add_menu', 'toggle_menu', 'block', 'unblock', 'add_dish', 'toggle_dish'], '');
     $back = 'chef.php?business=' . rawurlencode($business['public_id']);
     try {
         module_require_post_csrf();
@@ -30,6 +30,14 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $active = chef_toggle_menu($db, $business['id'], $id);
             module_flash('notice', $active ? 'Menu de nouveau proposé.' : 'Menu masqué aux clients.');
             $back .= '#menus';
+        } elseif ($action === 'add_dish') {
+            chef_add_dish($db, $business['id'], $_POST);
+            module_flash('notice', 'Plat ajouté : il s’affiche avec sa photo et sa composition.');
+            $back .= '#plats';
+        } elseif ($action === 'toggle_dish') {
+            chef_toggle_dish($db, $business['id'], module_post_id('dish_id') ?? throw new ModuleException('Plat introuvable.', 404));
+            module_flash('notice', 'Plat mis à jour.');
+            $back .= '#plats';
         } elseif ($action === 'profile') {
             chef_save_profile($db, $business['id'], $_POST);
             module_audit($db, (int)$user['id'], $business['id'], 'chef.profile_saved', 'business', $business['id']);
@@ -150,6 +158,26 @@ if (!$business): ?>
       </form>
     </section>
   </div>
+
+  <section class="module-card" id="plats">
+    <h2><?= module_icon('utensils') ?>Mes plats</h2>
+    <p class="module-hint">Vos plats avec leur photo et leur composition. Écrivez le nom du plat au début d’une ligne de menu : sa photo s’y affiche.</p>
+    <?php $myDishes = chef_dishes($db, $business['id'], false); ?>
+    <?php if ($myDishes !== []): ?><ul class="module-chef-dishes is-manage">
+      <?php foreach ($myDishes as $dish): ?><li class="<?= (int)$dish['is_active'] === 1 ? '' : 'is-off' ?>"><?php if ($dish['photo_path']): ?><img src="<?= module_h(module_url((string)$dish['photo_path'])) ?>" alt="" loading="lazy"><?php endif; ?>
+        <div><strong><?= module_h((string)$dish['name']) ?></strong><?php if ($dish['composition']): ?><span class="module-meta"><?= module_h((string)$dish['composition']) ?></span><?php endif; ?>
+          <form method="post" class="module-inline"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="toggle_dish"><input type="hidden" name="dish_id" value="<?= (int)$dish['id'] ?>"><button class="module-button module-button-small module-button-ghost" type="submit"><?= (int)$dish['is_active'] === 1 ? 'Masquer' : 'Afficher' ?></button></form></div></li>
+      <?php endforeach; ?></ul><?php endif; ?>
+    <form method="post" class="module-form module-form-spaced"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_dish">
+      <div class="module-row">
+        <div><label for="dish_name">Nom du plat</label><input id="dish_name" name="dish_name" maxlength="120" required placeholder="Pastilla au poulet et aux amandes"></div>
+        <div><label for="photo_path">Photo</label><select id="photo_path" name="photo_path"><option value="">Sans photo</option><?php foreach (chef_dish_photo_options() as $ph): ?><option value="<?= module_h($ph) ?>"><?= module_h(basename($ph, '.webp')) ?></option><?php endforeach; ?></select></div>
+      </div>
+      <label for="composition">Composition</label>
+      <input id="composition" name="composition" maxlength="500" placeholder="Feuilles croustillantes, poulet, amandes, cannelle">
+      <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter le plat</button></div>
+    </form>
+  </section>
 
   <section class="module-card" id="repos">
     <h2><?= module_icon('calendar') ?>Jours de repos</h2>
