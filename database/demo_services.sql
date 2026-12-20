@@ -1538,3 +1538,15 @@ Pain maison
 Pâtisseries du Nord : krichlat, ghriba, cornes de gazelle
 Oranges à la cannelle
 Thé à la menthe' WHERE business_id = 32 AND title = 'Dîner du Nord';
+
+-- Prix des menus des chefs relevés : les menus ont maintenant beaucoup plus de plats.
+UPDATE chef_menus SET price_per_guest = CASE title
+  WHEN 'Dîner fassi' THEN 650.00
+  WHEN 'Ftour royal' THEN 450.00
+  WHEN 'Bissara et pain du matin' THEN 190.00
+  WHEN 'Poisson de Tanger au four' THEN 480.00
+  WHEN 'Tajine de kefta en famille' THEN 330.00
+  WHEN 'Déjeuner de salades marocaines' THEN 250.00
+  WHEN 'Dîner du Nord' THEN 620.00
+  ELSE price_per_guest END
+WHERE business_id IN (7, 32);
