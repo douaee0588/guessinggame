@@ -1550,3 +1550,15 @@ UPDATE chef_menus SET price_per_guest = CASE title
   WHEN 'Dîner du Nord' THEN 620.00
   ELSE price_per_guest END
 WHERE business_id IN (7, 32);
+
+-- Prix des grandes tables des chefs relevés une seconde fois (tables très garnies).
+UPDATE chef_menus SET price_per_guest = CASE title
+  WHEN 'Dîner fassi' THEN 1000.00
+  WHEN 'Ftour royal' THEN 1000.00
+  WHEN 'Dîner du Nord' THEN 950.00
+  WHEN 'Poisson de Tanger au four' THEN 750.00
+  WHEN 'Tajine de kefta en famille' THEN 500.00
+  WHEN 'Déjeuner de salades marocaines' THEN 450.00
+  WHEN 'Bissara et pain du matin' THEN 300.00
+  ELSE price_per_guest END
+WHERE business_id IN (7, 32);
