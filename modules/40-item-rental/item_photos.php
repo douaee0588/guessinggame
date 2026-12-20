@@ -33,6 +33,8 @@ const RENTAL_PHOTOS = [
     'outfits/djellaba-gris-bleu' => ['djellaba', '/^(?!.*\bhomme\b).*\b(gris|bleu)\b/', 'contain'],
     'outfits/parure-doree' => ['jewelry', '/\b(doree?|or|corail)\b/', 'contain'],
     'outfits/rabat-neggafa' => ['neggafa', '/rbatia/', 'contain'],
+    'outfits/rabat-sac-noir-chaines' => ['accessory', '/sac noir a chaines dorees/', 'contain'],
+    'outfits/rabat-pochette-anse-strass' => ['accessory', '/pochette doree a anse de strass/', 'contain'],
     'outfits/rabat-escarpins-cristal' => ['accessory', '/escarpins de cristal/', 'contain'],
     'outfits/rabat-escarpins-noeud-strass' => ['accessory', '/escarpins pailletes a noeud de strass/', 'contain'],
     'bikes/velos-plage' => ['bike', '/./', 'contain'],
@@ -53,6 +55,7 @@ const RENTAL_PHOTOS = [
 const RENTAL_BUSINESS_PHOTOS = [
     // Dar Caftan Fès : style fassi traditionnel.
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
+        'Escarpins champagne brodés d’or' => 'outfits/fes-escarpins-champagne-brodes',
         'Escarpins blancs au talon feuilles d’or' => 'outfits/fes-escarpins-feuilles-or',
         'Caftan de fillette bleu ciel et pêche' => 'outfits/fes-fillette-bleu-peche',
         'Boucles d’oreilles anciennes émail et émeraude' => 'outfits/fes-boucles-anciennes',
@@ -76,6 +79,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Lebsa Tétouan (Tétouan).
     'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => [
+        'Escarpins argentés à talon carré' => 'outfits/tetouan-escarpins-argentes-talon-carre',
         'Escarpins ivoire à nœud de perles' => 'outfits/tetouan-escarpins-noeud-perles',
         'Caftan de fillette en organza rose' => 'outfits/tetouan-fillette-organza-rose',
         'Broche et mdama émeraude et rubis' => 'outfits/tetouan-broche-mdama-emeraude',
@@ -97,6 +101,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Tadart Rif (Al Hoceima).
     'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee' => [
+        'Pochette noire pailletée à chaîne de strass' => 'outfits/alhoceima-pochette-noire-strass',
         'Sandales blanches en dentelle fleurie' => 'outfits/alhoceima-sandales-dentelle',
         'Caftan de fillette rose et argent' => 'outfits/alhoceima-fillette-rose-argent',
         'Caftan blanc en satin brodé' => 'outfits/alhoceima-caftan-satin-blanc',
