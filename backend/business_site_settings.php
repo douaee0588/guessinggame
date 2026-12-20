@@ -58,6 +58,10 @@ function business_site_hero_assets(): array
         ['key' => 'marrakech-table-terrasse', 'label' => 'Terrace table', 'path' => 'assets/images/marrakech-table-terrasse.webp'],
         ['key' => 'marrakech-bureau-prive', 'label' => 'Bright private office', 'path' => 'assets/images/marrakech-bureau-prive.webp'],
         ['key' => 'marrakech-coin-cafe', 'label' => 'Coffee corner', 'path' => 'assets/images/marrakech-coin-cafe.webp'],
+        ['key' => 'tanger-salle-reunion', 'label' => 'Long meeting room', 'path' => 'assets/images/tanger-salle-reunion.webp'],
+        ['key' => 'tanger-salle-spectacle', 'label' => 'Event hall with stage', 'path' => 'assets/images/tanger-salle-spectacle.webp'],
+        ['key' => 'tanger-salle-conference', 'label' => 'Conference hall', 'path' => 'assets/images/tanger-salle-conference.webp'],
+        ['key' => 'tanger-terrasse-port', 'label' => 'Terrace over the port', 'path' => 'assets/images/tanger-terrasse-port.webp'],
     ];
 }
 

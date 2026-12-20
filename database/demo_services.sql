@@ -7,7 +7,7 @@
 -- À importer APRÈS install.sql, services_extension.sql et demo_data.sql, dans une base
 -- de démonstration (phpMyAdmin → Importer, ou : mysql -u root -p synkra < database/demo_services.sql).
 -- Ré-exécutable : INSERT IGNORE (ce qui existe déjà n'est pas modifié).
--- Les identifiants 5 à 52 (entreprises et comptes) doivent être libres : base de démonstration seulement.
+-- Les identifiants 5 à 53 (entreprises et comptes) doivent être libres : base de démonstration seulement.
 --
 -- Une entreprise approuvée par service, avec ses articles, ses prestations et ses prix de démonstration :
 --   voitures, motos, quads et véhicules enfants (Atlas Cars, Casa Prestige Cars), cuisine marocaine,
@@ -1313,3 +1313,43 @@ SELECT 52, '{"business_name":"Dar Zellige Coworking","tagline":"Travailler dans 
 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 52);
 INSERT IGNORE INTO business_published_sites (business_id, published_settings_json, published_by_user_id)
 SELECT business_id, settings_json, 52 FROM business_site_settings WHERE business_id = 52;
+-- ---------------------------------------------------------------------
+-- Salles et coworking : Tanja Business Center, Tanger (salles face au port).
+-- Compte pro53@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (53, '00000053-0000-4000-8000-000000000053', 'Omar', 'Tazi', 'pro53@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (53, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (53, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 53, 'eeeeeeee-0053-4eee-8eee-eeeeeeeeeeee', 53, bt.id, 'Tanja Business Center', 'Tanja Business Center', 'sarl', 'RC-DEMO-000053',
+    'Salles de réunion et de conférence à Tanger, avec une terrasse face au port et au détroit.', 'MA', 'Tanger', 'Avenue Mohammed VI, Corniche', NULL, 'pro53@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='coworking';
+INSERT IGNORE INTO business_hours (business_id, weekday, is_closed, opens_at, closes_at)
+SELECT 53, d.n, d.closed, IF(d.closed, NULL, '08:00:00'), IF(d.closed, NULL, IF(d.n = 6, '14:00:00', '21:00:00'))
+FROM (SELECT 1 AS n, 0 AS closed UNION SELECT 2, 0 UNION SELECT 3, 0 UNION SELECT 4, 0 UNION SELECT 5, 0 UNION SELECT 6, 0 UNION SELECT 7, 1) d
+WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 53);
+INSERT IGNORE INTO resources (public_id, business_id, slug, resource_type, name, description, cover_image_path, city, country_code,
+    address_line_1, capacity, price, pricing_unit, currency, status)
+SELECT r.* FROM (
+  SELECT 'c0000000-0000-4000-8000-000000000022' AS public_id, 53 AS business_id, 'salle-reunion-detroit' AS slug, 'meeting' AS resource_type, 'Salle de réunion du Détroit' AS name,
+      'Une longue table pour quatorze personnes, prises au centre et grand écran au fond.' AS description,
+      'assets/images/tanger-salle-reunion.webp' AS cover_image_path, 'Tanger' AS city, 'MA' AS country_code, 'Avenue Mohammed VI, Corniche' AS address_line_1, 14 AS capacity, 280.00 AS price, 'hour' AS pricing_unit, 'MAD' AS currency, 'active' AS status
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000023', 53, 'salle-evenements', 'meeting', 'Salle d''événements avec scène',
+      'Scène, lumières et sonorisation pour un lancement de produit, un spectacle ou une remise de prix. 120 places.',
+      'assets/images/tanger-salle-spectacle.webp', 'Tanger', 'MA', 'Avenue Mohammed VI, Corniche', 120, 1500.00, 'hour', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000024', 53, 'salle-conference', 'meeting', 'Grande salle de conférence',
+      'Jusqu''à 200 places en rangées, grand écran, projecteurs et micros. Pour un congrès ou un séminaire.',
+      'assets/images/tanger-salle-conference.webp', 'Tanger', 'MA', 'Avenue Mohammed VI, Corniche', 200, 5000.00, 'day', 'MAD', 'active'
+  UNION ALL SELECT 'c0000000-0000-4000-8000-000000000025', 53, 'terrasse-port', 'coworking', 'Terrasse face au port',
+      'Une place sur la terrasse, face au port et au détroit, pour travailler au soleil ou faire une pause.',
+      'assets/images/tanger-terrasse-port.webp', 'Tanger', 'MA', 'Avenue Mohammed VI, Corniche', 1, 100.00, 'day', 'MAD', 'active'
+) r WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 53);
+INSERT IGNORE INTO business_site_settings (business_id, settings_json)
+SELECT 53, '{"business_name":"Tanja Business Center","tagline":"Vos réunions face au détroit","logo":"initial","hero":{"headline":"Des salles avec vue sur la mer.","description":"Réunions, conférences et événements à Tanger, avec une terrasse face au port. Réservez en quelques secondes.","cta":"Voir les salles","image":"tanger-terrasse-port"},"palette":{"primary":"#14507a","secondary":"#e0a43a","background":"#f6f9fb","text":"#1d2630","accent":"#2f8f9d"},"theme":"modern","font_pair":"playfair-dm","layout":{"navigation":"split","density":"comfortable","card_style":"image","footer":"dark","show_resources":true,"show_about":true,"show_contact":true}}'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 53);
+INSERT IGNORE INTO business_published_sites (business_id, published_settings_json, published_by_user_id)
+SELECT business_id, settings_json, 53 FROM business_site_settings WHERE business_id = 53;
