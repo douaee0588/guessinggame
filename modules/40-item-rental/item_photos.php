@@ -51,6 +51,7 @@ const RENTAL_PHOTOS = [
 const RENTAL_BUSINESS_PHOTOS = [
     // Dar Caftan Fès : style fassi traditionnel.
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan rouge lamé or' => 'outfits/fes-caftan-rouge-lame',
         'Lebsa fassia au izar violet' => 'outfits/fes-lebsa-izar-violet',
         'Mariée fassia en rouge' => 'outfits/fes-mariee-rouge',
         'Neggafa fassia : 7 tenues, bijoux et amaria' => 'outfits/fes-neggafa',
@@ -67,6 +68,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Lebsa Tétouan (Tétouan).
     'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan vert sapin à sfifa bordeaux' => 'outfits/tetouan-caftan-vert-sapin',
         'Neggafa tétouanaise : 5 tenues et l\'amaria' => 'outfits/tetouan-neggafa',
         'Keswa el kbira' => 'outfits/tetouan-keswa-kbira',
         'Keswa el kbira lilas' => 'outfits/tetouan-keswa-lilas',
@@ -82,6 +84,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Tadart Rif (Al Hoceima).
     'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan noir brodé d’or et corail' => 'outfits/alhoceima-caftan-noir-or',
         'Neggafa rifaine : tenues amazighes et bijoux en argent' => 'outfits/alhoceima-neggafa',
         'Mariée rifaine au bendir' => 'outfits/alhoceima-mariee-bendir',
         'Tenue de mariée rifaine rouge et blanche' => 'outfits/alhoceima-mariee-rouge-blanc',
@@ -98,6 +101,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Maison Lina Témara (Témara).
     'eeeeeeee-0039-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan en satin orange à manches dentelle' => 'outfits/temara-caftan-satin-orange',
         'Neggafa : 4 tenues pour le henné et la soirée' => 'outfits/temara-neggafa',
         'Caftan vert sauge brodé' => 'outfits/temara-caftan-vert-sauge',
         'Takchita bordeaux en brocart' => 'outfits/temara-takchita-bordeaux',
@@ -126,6 +130,8 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Amaria Marrakech (Marrakech).
     'eeeeeeee-0040-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan en velours prune brodé d’or' => 'outfits/marrakech-caftan-velours-prune',
+        'Caftan lamé bronze à ceinture orange' => 'outfits/marrakech-caftan-lame-bronze',
         'Neggafa marrakchia : 6 tenues, amaria et mise en beauté' => 'outfits/marrakech-neggafa',
         'Neggafa pour la soirée du henné' => 'outfits/marrakech-henne',
         'Caftan brodé aux perles vertes' => 'outfits/marrakech-caftan-perles-vertes',
