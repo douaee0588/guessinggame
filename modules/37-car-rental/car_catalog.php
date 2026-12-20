@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 /** Présentation courte de chaque marque, montrée au client quand il choisit la marque chez une agence. */
 const CAR_BRAND_INFO = [
+    'Ram' => 'Marque américaine de gros pick-up et de 4×4, très puissants, faits pour les pistes et les longues routes.',
     'Dacia' => 'Marque roumaine du groupe Renault, fabriquée au Maroc à Tanger et à Casablanca. Des voitures simples, robustes et économiques, faciles à entretenir partout dans le pays.',
     'Renault' => 'Constructeur français, présent au Maroc depuis des décennies avec ses usines de Tanger et de Casablanca. Des citadines pratiques et des utilitaires spacieux.',
     'Peugeot' => 'Constructeur français du groupe Stellantis, qui produit aussi au Maroc, à Kénitra. Confort de suspension et bonne tenue de route, en ville comme sur autoroute. Sa 404 des années 1960 a longtemps roulé sur les routes marocaines.',
@@ -58,6 +59,11 @@ const CAR_BRAND_INFO = [
 
 /** Caractéristiques d'un modèle, montrées sur sa fiche (clé du catalogue => texte). */
 const CAR_MODEL_INFO = [
+    'peugeot-e-208' => 'Citadine 100 % électrique, silencieuse et vive, avec environ 400 km d’autonomie : idéale pour Rabat et ses environs.',
+    'toyota-corolla-touring-sports' => 'Break hybride, très sobre en ville, avec un grand coffre pour les valises de toute la famille.',
+    'citroen-spacetourer' => 'Grand van 8 places, confortable pour les familles et les groupes, avec de la place pour tous les bagages.',
+    'hyundai-santa-fe' => 'Grand SUV hybride à 7 places, spacieux et très bien équipé, pour les voyages en famille.',
+    'ram-1500-trx-mammoth' => '4×4 géant à 5 places et moteur V8 de plus de 1 000 ch, pour les pistes, la montagne et les grandes occasions.',
     'yamaha-nmax-125' => 'Scooter urbain de 125 cm³, sobre et maniable, avec un coffre sous la selle.',
     'honda-pcx-125' => 'Scooter urbain de 125 cm³, économique et confortable pour la ville.',
     'yamaha-tmax' => 'Maxi-scooter bicylindre de 562 cm³, à l’aise sur la route et l’autoroute.',
@@ -160,7 +166,18 @@ const CAR_CATALOG = [
          ['Fiery Red', '#b0151b', 'red']]],
     'hyundai-tucson' => ['Hyundai', 'Tucson', 'suv', 'suv', 5, 'diesel', 'automatic',
         [['Polar White', '#f2f2f0', 'white'], ['Shimmering Silver', '#b3b5b7', 'silver'], ['Amazon Grey', '#5b6064', 'grey'],
-         ['Phantom Black', '#18191b', 'black'], ['Intense Blue', '#1c3561', 'blue'], ['Engine Red', '#8b1a1f', 'red']]],
+         ['Phantom Black', '#18191b', 'black'], ['Intense Blue', '#1c3561', 'blue'], ['Engine Red', '#8b1a1f', 'red'],
+         ['Ecotronic Grey', '#5c6a60', 'green']]],
+    'hyundai-santa-fe' => ['Hyundai', 'Santa Fe', 'suv', 'suv', 7, 'hybrid', 'automatic',
+        [['Creamy White', '#efeee9', 'white'], ['Phantom Black', '#18191b', 'black']]],
+    'peugeot-e-208' => ['Peugeot', 'e-208', 'hatch', 'city', 5, 'electric', 'automatic',
+        [['Vert Agueda', '#b5c51e', 'green'], ...CAR_PALETTE_PEUGEOT]],
+    'toyota-corolla-touring-sports' => ['Toyota', 'Corolla Touring Sports', 'hatch', 'sedan', 5, 'hybrid', 'automatic',
+        [['Rouge Carmin, toit Noir', '#7d0f1d', 'red', '#16171a'], ['Blanc Pur', '#f3f3f1', 'white']]],
+    'citroen-spacetourer' => ['Citroën', 'SpaceTourer', 'minibus', 'van', 8, 'diesel', 'automatic',
+        [['Gris Platinium', '#9b9da0', 'silver'], ['Noir Perla Nera', '#17181a', 'black']]],
+    'ram-1500-trx-mammoth' => ['Ram', '1500 TRX Mammoth', 'offroad', '4x4', 5, 'petrol', 'automatic',
+        [['Hydro Blue', '#1f7fc4', 'blue']]],
     'kia-picanto' => ['Kia', 'Picanto', 'mini', 'city', 4, 'petrol', 'manual',
         [['Clear White', '#f3f3f1', 'white'], ['Sparkling Silver', '#b5b7b9', 'silver'], ['Aurora Black', '#16171a', 'black'],
          ['Signal Red', '#b5141b', 'red'], ['Adventurous Green', '#7d9089', 'green']]],
@@ -329,6 +346,11 @@ const CAR_MODEL_SPECS = [
     'hyundai-i10' => [156, 67, 5, 1],
     'hyundai-accent' => [180, 100, 4, 3],
     'hyundai-tucson' => [190, 150, 5, 4],
+    'hyundai-santa-fe' => [180, 215, 5, 4],
+    'peugeot-e-208' => [150, 156, 5, 2],
+    'toyota-corolla-touring-sports' => [180, 140, 5, 4],
+    'citroen-spacetourer' => [170, 145, 4, 5],
+    'ram-1500-trx-mammoth' => [190, 1012, 4, 4],
     'kia-picanto' => [161, 67, 5, 1],
     'volkswagen-polo' => [187, 95, 5, 2],
     'ford-puma' => [191, 125, 5, 3],

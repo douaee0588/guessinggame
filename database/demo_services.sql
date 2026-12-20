@@ -2768,3 +2768,32 @@ INSERT INTO rental_items (public_id, business_id, name, kind, description, size,
 UPDATE rental_items SET fabric = 'Crêpe, broderie perlée' WHERE business_id = 39 AND name = 'Caftan bleu nuit à ceinture bleu ciel' AND fabric IS NULL;
 UPDATE rental_items SET color = 'Fleuri vert et or', description = 'Petit caftan en satin fleuri, plastron brodé d''or et col de perles vertes, comme celui de maman.', fabric = 'Satin imprimé, broderie dorée' WHERE business_id = 28 AND name = 'Caftan de fillette fassi' AND color = 'Blanc et or';
 UPDATE rental_items SET description = 'Petit caftan bleu nuit brodé d''or, avec ceinture assortie, comme le caftan bleu nuit de maman.', fabric = 'Crêpe, broderie dorée' WHERE business_id = 40 AND name = 'Caftan de fillette bleu nuit' AND description LIKE 'Petit caftan brodé de cristaux%';
+-- ---------------------------------------------------------------------
+-- Nouvelle agence de location à Rabat : Rabat Agdal Cars (citadines, électrique, hybride, SUV, van, 4×4). Compte pro56@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (56, '00000056-0000-4000-8000-000000000056', 'Youssef', 'El Idrissi', 'pro56@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (56, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (56, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 56, 'eeeeeeee-0056-4eee-8eee-eeeeeeeeeeee', 56, bt.id, 'Rabat Agdal Cars', 'Rabat Agdal Cars', 'sarl', 'RC-DEMO-000056',
+    'Citadines, voiture électrique, break hybride, SUV familiaux, van 8 places et berline de prestige, remis à Agdal, à la gare Rabat-Agdal ou à l’aéroport Rabat-Salé.', 'MA', 'Rabat', '', NULL, 'pro56@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 56, 'Hyundai', 'i10', 2024, 'hyundai-i10', 'mini', 'Dragon Red', '#a3141c', 'city', 'manual', 'petrol', 4, 1, 'R-5601', 0, 280.00, 3000.00, 'MAD', NULL, 21, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Peugeot', 'e-208', 2024, 'peugeot-e-208', 'hatch', 'Vert Agueda', '#b5c51e', 'city', 'automatic', 'electric', 5, 1, 'R-5602', 0, 450.00, 5000.00, 'MAD', NULL, 21, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Toyota', 'Corolla Touring Sports', 2024, 'toyota-corolla-touring-sports', 'hatch', 'Rouge Carmin, toit Noir', '#7d0f1d', 'sedan', 'automatic', 'hybrid', 5, 1, 'R-5603', 0, 550.00, 6000.00, 'MAD', NULL, 21, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Mercedes-Benz', 'Classe C', 2024, 'mercedes-classe-c', 'sedan', 'Blanc Polaire', '#f2f2f1', 'luxury', 'automatic', 'diesel', 5, 1, 'R-5604', 0, 1200.00, 15000.00, 'MAD', NULL, 25, 3, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Hyundai', 'Tucson', 2021, 'hyundai-tucson', 'suv', 'Shimmering Silver', '#b3b5b7', 'suv', 'automatic', 'diesel', 5, 1, 'R-5605', 0, 650.00, 7000.00, 'MAD', NULL, 21, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Hyundai', 'Tucson', 2025, 'hyundai-tucson', 'suv', 'Ecotronic Grey', '#5c6a60', 'suv', 'automatic', 'hybrid', 5, 1, 'R-5606', 0, 750.00, 8000.00, 'MAD', NULL, 21, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Hyundai', 'Santa Fe', 2025, 'hyundai-santa-fe', 'suv', 'Creamy White', '#efeee9', 'suv', 'automatic', 'hybrid', 7, 1, 'R-5607', 0, 1100.00, 12000.00, 'MAD', NULL, 23, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Citroën', 'SpaceTourer', 2024, 'citroen-spacetourer', 'minibus', 'Gris Platinium', '#9b9da0', 'van', 'automatic', 'diesel', 8, 1, 'R-5608', 0, 1000.00, 10000.00, 'MAD', NULL, 23, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Ram', '1500 TRX Mammoth', 2024, 'ram-1500-trx-mammoth', 'offroad', 'Hydro Blue', '#1f7fc4', '4x4', 'automatic', 'petrol', 5, 1, 'R-5609', 0, 2500.00, 30000.00, 'MAD', NULL, 25, 3, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
