@@ -51,6 +51,10 @@ const RENTAL_PHOTOS = [
 const RENTAL_BUSINESS_PHOTOS = [
     // Dar Caftan Fès : style fassi traditionnel.
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan de fillette bleu ciel et pêche' => 'outfits/fes-fillette-bleu-peche',
+        'Boucles d’oreilles anciennes émail et émeraude' => 'outfits/fes-boucles-anciennes',
+        'Parure complète fassia aux pierres vertes' => 'outfits/fes-parure-complete-emeraude',
+        'Minaudière dorée à sequins' => 'outfits/fes-minaudiere-sequins',
         'Caftan en velours moutarde brodé' => 'outfits/fes-caftan-velours-moutarde',
         'Caftan rouge lamé or' => 'outfits/fes-caftan-rouge-lame',
         'Lebsa fassia au izar violet' => 'outfits/fes-lebsa-izar-violet',
@@ -69,6 +73,9 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Lebsa Tétouan (Tétouan).
     'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan de fillette en organza rose' => 'outfits/tetouan-fillette-organza-rose',
+        'Broche et mdama émeraude et rubis' => 'outfits/tetouan-broche-mdama-emeraude',
+        'Sac de soirée rose scintillant' => 'outfits/tetouan-sac-soiree-rose',
         'Caftan en velours aubergine et satin blanc' => 'outfits/tetouan-caftan-velours-aubergine',
         'Caftan vert sapin à sfifa bordeaux' => 'outfits/tetouan-caftan-vert-sapin',
         'Neggafa tétouanaise : 5 tenues et l\'amaria' => 'outfits/tetouan-neggafa',
@@ -86,6 +93,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Tadart Rif (Al Hoceima).
     'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan de fillette rose et argent' => 'outfits/alhoceima-fillette-rose-argent',
         'Caftan blanc en satin brodé' => 'outfits/alhoceima-caftan-satin-blanc',
         'Caftan noir brodé d’or et corail' => 'outfits/alhoceima-caftan-noir-or',
         'Neggafa rifaine : tenues amazighes et bijoux en argent' => 'outfits/alhoceima-neggafa',
@@ -133,6 +141,9 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Amaria Marrakech (Marrakech).
     'eeeeeeee-0040-4eee-8eee-eeeeeeeeeeee' => [
+        'Boucles d’oreilles pendantes vertes' => 'outfits/marrakech-boucles-vertes',
+        'Parure mdama aux pierres rouges et vertes' => 'outfits/marrakech-parure-mdama-rubis',
+        'Sac de soirée doré scintillant' => 'outfits/marrakech-sac-soiree-dore',
         'Caftan en tulle brodé violet et argent' => 'outfits/marrakech-caftan-tulle-violet',
         'Caftan en velours prune brodé d’or' => 'outfits/marrakech-caftan-velours-prune',
         'Caftan lamé bronze à ceinture orange' => 'outfits/marrakech-caftan-lame-bronze',
