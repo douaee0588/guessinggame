@@ -92,7 +92,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
 <?php if (!$open): ?><p class="module-flash module-flash-error" role="status"><?= module_icon('clock') ?>Ce chef est complet pour le moment.</p><?php endif; ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
 
-<?php if ($profile['bio'] || $profile['specialties']): ?>
+<?php if ($profile['bio'] || $profile['specialties'] || !empty($profile['extras'])): ?>
 <section class="module-card">
   <?php if ($profile['bio']): ?><p><?= nl2br(module_h((string)$profile['bio'])) ?></p><?php endif; ?>
   <dl class="module-facts">
@@ -101,6 +101,10 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
     <div><dt>Invités</dt><dd><?= (int)$profile['min_guests'] ?> à <?= (int)$profile['max_guests'] ?></dd></div>
     <div><dt>Réserver</dt><dd><?= (int)$profile['min_notice_days'] ?> jour(s) avant</dd></div>
   </dl>
+  <?php if (($extras = chef_extras($profile['extras'] ?? null)) !== []): ?>
+    <h3 class="module-exp-label">Options en plus (à demander dans « Remarques et options »)</h3>
+    <ul class="module-exp-extras"><?php foreach ($extras as [$extraName, $extraPrice]): ?><li><?= module_icon('plus') ?><span><strong><?= module_h($extraName) ?></strong><?= $extraPrice !== '' ? ' ' . module_h($extraPrice) : '' ?></span></li><?php endforeach; ?></ul>
+  <?php endif; ?>
 </section>
 <?php endif; ?>
 
@@ -122,6 +126,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
             <ul class="module-specs">
               <?php if ((int)$menu['includes_groceries'] === 1): ?><li><?= module_icon('cart') ?>Courses comprises</li><?php endif; ?>
               <?php if ((int)$menu['includes_service'] === 1): ?><li><?= module_icon('sparkle') ?>Service à table et vaisselle</li><?php endif; ?>
+              <?php if ((int)($menu['includes_cleanup'] ?? 0) === 1): ?><li><?= module_icon('check') ?>Rangement compris</li><?php endif; ?>
             </ul>
           </div>
         </li>
@@ -145,7 +150,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
           <div><label for="city_field">Ville</label><input id="city_field" name="city" maxlength="100" required value="<?= module_h($value('city')) ?>"></div>
           <div><label for="contact_phone">Téléphone</label><input id="contact_phone" name="contact_phone" type="tel" maxlength="30" required autocomplete="tel" value="<?= module_h($value('contact_phone')) ?>"></div>
         </div>
-        <label for="dietary_notes">Allergies et régimes <span class="module-optional">(facultatif)</span></label>
+        <label for="dietary_notes">Remarques et options : allergies, régime, serveur, décoration… <span class="module-optional">(facultatif)</span></label>
         <textarea id="dietary_notes" name="dietary_notes" rows="2" maxlength="500" placeholder="Une invitée sans gluten, pas de fruits de mer…"><?= module_h($value('dietary_notes')) ?></textarea>
       </div>
       <dl class="module-summary module-form-spaced">

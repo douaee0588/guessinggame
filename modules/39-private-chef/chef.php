@@ -114,6 +114,7 @@ if (!$business): ?>
         </div>
         <label class="module-check"><input type="checkbox" name="includes_groceries" value="1" <?= $value('includes_groceries') === '1' ? 'checked' : '' ?>> Courses comprises</label>
         <label class="module-check"><input type="checkbox" name="includes_service" value="1" <?= $value('includes_service') === '1' ? 'checked' : '' ?>> Service à table et vaisselle</label>
+        <label class="module-check"><input type="checkbox" name="includes_cleanup" value="1" <?= $value('includes_cleanup') === '1' ? 'checked' : '' ?>> Rangement de la cuisine après le repas</label>
         <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter le menu</button></div>
       </form>
     </section>
@@ -130,6 +131,8 @@ if (!$business): ?>
           <div><label for="specialties">Spécialités</label><input id="specialties" name="specialties" maxlength="255" value="<?= module_h((string)$profile['specialties']) ?>" placeholder="Pastilla, méchoui, pâtisserie fine"></div>
           <div><label for="cities_served">Villes</label><input id="cities_served" name="cities_served" maxlength="255" value="<?= module_h((string)$profile['cities_served']) ?>" placeholder="Casablanca, Rabat, Mohammedia"></div>
         </div>
+        <label for="extras">Options en plus <span class="module-optional">(une par ligne, avec le prix)</span></label>
+        <textarea id="extras" name="extras" rows="4" maxlength="1500" placeholder="Serveur en tenue traditionnelle — 300 MAD&#10;Vaisselle traditionnelle — 400 MAD&#10;Décoration de la table — 500 MAD"><?= module_h((string)($profile['extras'] ?? '')) ?></textarea>
         <div class="module-row">
           <div><label for="min_guests">Invités min.</label><input id="min_guests" name="min_guests" type="number" min="1" max="1000" required value="<?= (int)$profile['min_guests'] ?>"></div>
           <div><label for="max_guests">Invités max.</label><input id="max_guests" name="max_guests" type="number" min="1" max="1000" required value="<?= (int)$profile['max_guests'] ?>"></div>

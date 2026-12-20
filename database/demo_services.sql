@@ -2327,3 +2327,113 @@ Certificat de petit chef', 'Français, Espagnol, Arabe', 280, 'MAD', 10, 1, '15:
 Briouates au fromage
 Briouates au miel', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 22) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 22 AND title = 'Cours en famille : msemen et briouates');
 INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 22, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '15:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 22 AND e.title = 'Cours en famille : msemen et briouates' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+
+-- ---------------------------------------------------------------------
+-- Chef à domicile : deux cheffes (pro54 et pro55@synkra.test), options de chaque chef,
+-- rangement compris, menus de fiançailles et de l'Aïd.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (54, '00000054-0000-4000-8000-000000000054', 'Nadia', 'Berrada', 'pro54@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (55, '00000055-0000-4000-8000-000000000055', 'Khadija', 'Bennani', 'pro55@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (54, 'business_owner'), (55, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (54, 'enrolled'), (55, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 54, 'eeeeeeee-0054-4eee-8eee-eeeeeeeeeeee', 54, bt.id, 'Cheffe Nadia — Table de Marrakech', 'Cheffe Nadia — Table de Marrakech', 'auto_entrepreneur', 'RC-DEMO-000054',
+    'Cheffe à domicile à Marrakech : tajines, tanjia, mrouzia et grandes tables de fête.', 'MA', 'Marrakech', '', NULL, 'pro54@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='private_chef';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 55, 'eeeeeeee-0055-4eee-8eee-eeeeeeeeeeee', 55, bt.id, 'Cheffe Khadija — Cuisine de Rabat', 'Cheffe Khadija — Cuisine de Rabat', 'auto_entrepreneur', 'RC-DEMO-000055',
+    'Cheffe à domicile à Rabat : couscous du vendredi, rfissa, pastilla et tables de l''Aïd.', 'MA', 'Rabat', '', NULL, 'pro55@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='private_chef';
+INSERT IGNORE INTO chef_profiles (business_id, headline, bio, specialties, cities_served, min_guests, max_guests, travel_fee, currency, min_notice_days, max_events_per_day, is_accepting, extras, updated_at)
+SELECT p.* FROM (
+  SELECT 54 AS business_id, 'La cuisine marrakchie de ma mère, chez vous' AS headline,
+    'Cheffe née dans la médina de Marrakech. J''ai appris la tanjia et la mrouzia avec ma mère, puis j''ai cuisiné dix ans dans des riads. Je fais les courses au souk le matin même.' AS bio,
+    'Tanjia, mrouzia, tajines, pastilla, tables de fiançailles' AS specialties, 'Marrakech, Ourika, Agafay' AS cities_served, 2 AS min_guests, 40 AS max_guests, 150.00 AS travel_fee, 'MAD' AS currency, 3 AS min_notice_days, 1 AS max_events_per_day, 1 AS is_accepting,
+    'Serveuse en tenue traditionnelle — 300 MAD\nVaisselle traditionnelle (tajines, plats en argent, théières) — 400 MAD\nDécoration de la table (nappes brodées, fleurs, bougies) — 500 MAD\nPlateau de pâtisseries marocaines — 350 MAD' AS extras, UTC_TIMESTAMP() AS updated_at
+  UNION ALL SELECT 55, 'Les recettes de Rabat et de Salé, comme à la maison',
+    'Cheffe de Rabat, spécialiste des repas de famille et des fêtes. Couscous du vendredi, rfissa et pastilla : tout est fait maison, même la semoule roulée à la main.',
+    'Couscous, rfissa, pastilla, msemen et baghrir, tables de l''Aïd', 'Rabat, Salé, Témara, Kénitra', 2, 30, 120.00, 'MAD', 2, 1, 1,
+    'Serveuse pour le service à table — 250 MAD\nVaisselle traditionnelle — 350 MAD\nDécoration de la table — 450 MAD\nThé à la menthe servi à la théière — 200 MAD', UTC_TIMESTAMP()
+) p WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = p.business_id);
+UPDATE chef_profiles SET extras = 'Serveur en tenue traditionnelle — 300 MAD\nVaisselle traditionnelle — 400 MAD\nDécoration de la table — 500 MAD' WHERE business_id = 7 AND extras IS NULL;
+UPDATE chef_profiles SET extras = 'Serveur pour le service à table — 250 MAD\nVaisselle traditionnelle — 300 MAD\nDécoration de la table — 400 MAD' WHERE business_id = 32 AND extras IS NULL;
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Tajine et tanjia marrakchis', 'moroccan', 'Le repas du vendredi à Marrakech, cuit doucement chez vous.', 'Salades marocaines : zaalouk, taktouka, carottes au cumin
+Briouates à la viande hachée
+Tanjia marrakchia au citron confit
+Tajine de poulet aux olives
+Pain maison
+Oranges à la cannelle
+Thé à la menthe', 300, 4, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Tajine et tanjia marrakchis');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Menu des fiançailles', 'moroccan', 'Une grande table pour la famille des deux fiancés.', 'Jus d''orange et jus d''avocat
+Assortiment de briouates et cigares
+Pastilla au poulet et amandes
+Méchoui d''épaule d''agneau
+Tajine d''agneau aux pruneaux et amandes
+Salade de fruits
+Plateau de pâtisseries : cornes de gazelle, ghriba, fekkas
+Thé à la menthe', 250, 8, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Menu des fiançailles');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Table de l''Aïd al-Adha', 'moroccan', 'Les plats du jour de l''Aïd : boulfaf, mrouzia et tajine.', 'Boulfaf : brochettes de foie grillées
+Tajine de tête et pieds aux pois chiches
+Mrouzia aux raisins secs et amandes
+Salades marocaines
+Pain maison
+Fruits de saison
+Thé à la menthe', 300, 6, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Table de l''Aïd al-Adha');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Ftour marrakchi', 'moroccan', 'Le ftour de Ramadan, servi à l''heure de l''adhan.', 'Dattes et lait
+Harira
+Chebakia et sellou
+Msemen et baghrir au miel
+Œufs durs au cumin
+Briouates
+Jus frais
+Thé à la menthe', 250, 6, 1, 1, 0, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Ftour marrakchi');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Couscous du vendredi', 'moroccan', 'La semoule roulée à la main, sept légumes et bouillon parfumé.', 'Salade marocaine
+Couscous aux sept légumes et à l''agneau
+Tfaya aux oignons et raisins secs
+Lben
+Fruits de saison
+Thé à la menthe', 250, 6, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Couscous du vendredi');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Rfissa de fête', 'moroccan', 'Pour une naissance ou une grande occasion.', 'Salades marocaines
+Rfissa au poulet beldi, lentilles et fenugrec
+Pain maison
+Plateau de fruits
+Thé à la menthe', 300, 4, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Rfissa de fête');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Table de l''Aïd el-Fitr', 'moroccan', 'Le matin de l''Aïd : msemen, baghrir et gâteaux.', 'Msemen et baghrir au beurre et au miel
+Harcha
+Ghriba, fekkas et cornes de gazelle
+Amlou et miel
+Jus d''orange
+Thé à la menthe et café', 200, 6, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Table de l''Aïd el-Fitr');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Menu des fiançailles rbati', 'moroccan', 'La table de la khotba, à la manière de Rabat.', 'Jus frais
+Briouates et cigares
+Pastilla au poulet et amandes
+Tajine de poulet au citron confit
+Tajine d''agneau aux pruneaux
+Plateau de pâtisseries rbaties
+Thé à la menthe', 250, 8, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Menu des fiançailles rbati');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Pastilla aux fruits de mer', 'moroccan', 'La pastilla de la côte : crevettes, calamars et poisson.', 'Salades marocaines
+Pastilla aux fruits de mer
+Poisson au four à la chermoula
+Salade d''oranges à la cannelle
+Thé à la menthe', 400, 4, 1, 1, 0, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Pastilla aux fruits de mer');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 7, 'Menu des fiançailles', 'moroccan', 'Une grande table pour la famille des deux fiancés.', 'Jus frais
+Briouates à la viande et au fromage
+Pastilla au pigeon
+Méchoui d''épaule d''agneau
+Tajine d''agneau aux coings
+Plateau de pâtisseries fassies
+Thé à la menthe', 250, 8, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 7) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 7 AND title = 'Menu des fiançailles');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 32, 'Table de l''Aïd', 'moroccan', 'Le repas de l''Aïd, à la manière du Nord.', 'Boulfaf : brochettes de foie grillées
+Tajine d''agneau aux pruneaux
+Salades du Nord
+Pain maison
+Fruits de saison
+Thé à la menthe', 300, 6, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 32 AND title = 'Table de l''Aïd');
+UPDATE chef_menus SET includes_cleanup = 1 WHERE business_id IN (7, 32) AND title IN ('Dîner fassi', 'Ftour royal', 'Dîner du Nord');

@@ -2323,6 +2323,12 @@ CREATE TABLE IF NOT EXISTS chef_menus (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Jours où le chef n'est pas disponible (congés, autre engagement)
+-- Options du chef (serveurs, vaisselle, décoration…) et rangement compris dans un menu.
+ALTER TABLE chef_profiles
+  ADD COLUMN IF NOT EXISTS extras TEXT NULL COMMENT 'Une option par ligne : « Serveur en tenue traditionnelle — 300 MAD »';
+ALTER TABLE chef_menus
+  ADD COLUMN IF NOT EXISTS includes_cleanup TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Rangement et vaisselle après le repas';
+
 CREATE TABLE IF NOT EXISTS chef_unavailable_days (
   business_id INT UNSIGNED NOT NULL,
   day         DATE NOT NULL COMMENT 'Date locale du chef',

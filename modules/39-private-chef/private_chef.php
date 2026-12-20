@@ -26,7 +26,7 @@ function chef_profile(PDO $db, int $businessId, bool $lock = false): array
     $query = $db->prepare('SELECT * FROM chef_profiles WHERE business_id = ?' . ($lock ? ' FOR UPDATE' : ''));
     $query->execute([$businessId]);
     return $query->fetch(PDO::FETCH_ASSOC) ?: [
-        'business_id' => $businessId, 'headline' => null, 'bio' => null, 'specialties' => null, 'cities_served' => null,
+        'business_id' => $businessId, 'headline' => null, 'bio' => null, 'specialties' => null, 'cities_served' => null, 'extras' => null,
         'min_guests' => 2, 'max_guests' => 30, 'travel_fee' => '0.00', 'currency' => 'MAD',
         'min_notice_days' => 3, 'max_events_per_day' => 1, 'is_accepting' => 1,
     ];
@@ -39,6 +39,8 @@ function chef_save_profile(PDO $db, int $businessId, array $input): void
     $bio = module_text($input, 'bio', 'Présentation', 2000, false, $errors);
     $specialties = module_text($input, 'specialties', 'Spécialités', 255, false, $errors);
     $cities = module_text($input, 'cities_served', 'Villes', 255, false, $errors);
+    $extras = module_text($input, 'extras', 'Options', 1500, false, $errors);
+    if (count(chef_extras($extras)) > 12) $errors[] = 'Indiquez 12 options au maximum.';
     $min = module_int($input, 'min_guests', 'Invités minimum', 1, 1000, true, $errors);
     $max = module_int($input, 'max_guests', 'Invités maximum', 1, 1000, true, $errors);
     if ($min !== null && $max !== null && $max < $min) $errors[] = 'Le maximum d’invités doit être supérieur ou égal au minimum.';
@@ -49,13 +51,25 @@ function chef_save_profile(PDO $db, int $businessId, array $input): void
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
     $db->prepare('INSERT INTO chef_profiles (business_id, headline, bio, specialties, cities_served, min_guests, max_guests,
-            travel_fee, min_notice_days, max_events_per_day, is_accepting) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            travel_fee, min_notice_days, max_events_per_day, is_accepting, extras) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE headline = VALUES(headline), bio = VALUES(bio), specialties = VALUES(specialties),
             cities_served = VALUES(cities_served), min_guests = VALUES(min_guests), max_guests = VALUES(max_guests),
             travel_fee = VALUES(travel_fee), min_notice_days = VALUES(min_notice_days),
-            max_events_per_day = VALUES(max_events_per_day), is_accepting = VALUES(is_accepting)')
+            max_events_per_day = VALUES(max_events_per_day), is_accepting = VALUES(is_accepting), extras = VALUES(extras)')
         ->execute([$businessId, $headline ?: null, $bio ?: null, $specialties ?: null, $cities ?: null, $min, $max, $fee,
-            $notice, $perDay, $accepting]);
+            $notice, $perDay, $accepting, $extras ?: null]);
+}
+
+/** Options du chef : [[nom, prix ou ''], …]. « Serveur — 300 MAD » donne ['Serveur', '300 MAD']. */
+function chef_extras(?string $extras): array
+{
+    $out = [];
+    foreach (preg_split('/\R/u', (string)$extras) ?: [] as $line) {
+        $line = trim($line);
+        if ($line === '') continue;
+        $out[] = preg_match('/^(.+?)\s*[—–-]\s*([0-9][0-9 .,]*\s*(?:MAD|DH|dirhams?)?.*)$/u', $line, $m) ? [$m[1], $m[2]] : [$line, ''];
+    }
+    return $out;
 }
 
 function chef_add_menu(PDO $db, int $businessId, array $input): int
@@ -73,9 +87,10 @@ function chef_add_menu(PDO $db, int $businessId, array $input): int
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
     $db->prepare('INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests,
-            includes_groceries, includes_service) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            includes_groceries, includes_service, includes_cleanup) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([module_uuid(), $businessId, $title, $cuisine, $description ?: null, implode("\n", $courseLines), $price, $min,
-            ($input['includes_groceries'] ?? '') === '1' ? 1 : 0, ($input['includes_service'] ?? '') === '1' ? 1 : 0]);
+            ($input['includes_groceries'] ?? '') === '1' ? 1 : 0, ($input['includes_service'] ?? '') === '1' ? 1 : 0,
+            ($input['includes_cleanup'] ?? '') === '1' ? 1 : 0]);
     return (int)$db->lastInsertId();
 }
 
