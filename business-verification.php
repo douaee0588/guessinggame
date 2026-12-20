@@ -83,7 +83,7 @@ $structureLabels = [
     'sarl' => 'SARL', 'sarl_au' => 'SARL AU', 'sa' => 'SA', 'partnership' => 'Partnership',
     'association' => 'Association', 'other' => 'Other', 'not_registered_yet' => 'Not registered yet',
 ];
-$documentLabels = ['commercial_registration' => 'Commercial registration', 'professional_certificate' => 'Professional registration certificate', 'supporting_document' => 'Other supporting business document'];
+$documentLabels = ['commercial_registration' => 'Commercial registration', 'professional_certificate' => 'Professional registration certificate', 'supporting_document' => 'Real photo of your place, team or vehicles (JPEG or PNG), or other document'];
 $statusLabel = ucfirst(str_replace('_', ' ', (string)$business['verification_status']));
 ?>
 <!doctype html>
@@ -126,7 +126,7 @@ $statusLabel = ucfirst(str_replace('_', ' ', (string)$business['verification_sta
     </form>
   </section>
 
-  <section class="verification-card" aria-labelledby="documents-title"><div class="verification-section-head"><div><p class="eyebrow">SUPPORTING DOCUMENTS</p><h2 id="documents-title">Add relevant documents</h2></div><span class="step-number">02</span></div><p class="verification-help">At least one relevant document is needed to submit. Which documents apply depends on your business. Files are limited to PDF, JPEG or PNG and 5 MB each; they are stored privately and are not malware-scanned.</p>
+  <section class="verification-card" aria-labelledby="documents-title"><div class="verification-section-head"><div><p class="eyebrow">SUPPORTING DOCUMENTS</p><h2 id="documents-title">Add relevant documents</h2></div><span class="step-number">02</span></div><p class="verification-help">To submit, add your registration document and at least one real photo of your place, team or vehicles, taken by you: it shows our team that the business really exists. A file already sent by another business is refused. Files are limited to PDF, JPEG or PNG and 5 MB each; they are stored privately and are not malware-scanned.</p>
     <form method="post" data-loading-form enctype="multipart/form-data" action="business-verification.php?business=<?= rawurlencode((string)$business['public_id']) ?>#documents-title" class="verification-upload" data-upload-form>
       <input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="business" value="<?= auth_h((string)$business['public_id']) ?>"><input type="hidden" name="verification_action" value="upload_document"><input type="hidden" name="MAX_FILE_SIZE" value="5242880">
       <div class="verification-field"><label for="document-type">Document category</label><select id="document-type" name="document_type" required><?php foreach($documentLabels as $key=>$label): ?><option value="<?= auth_h($key) ?>"><?= auth_h($label) ?></option><?php endforeach; ?></select></div>

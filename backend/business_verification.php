@@ -132,6 +132,7 @@ function business_verification_store_document(PDO $db, int $userId, string $publ
     $original = is_string($file['name'] ?? null) ? $file['name'] : 'document';
     $original = mb_substr(trim(preg_replace('/[\x00-\x1F\x7F\/\\\\]+/u', '_', basename($original)) ?? 'document'), 0, 190) ?: 'document';
 
+    $sha256 = (string)hash_file('sha256', $file['tmp_name']);
     $dir = business_verification_storage_dir();
     if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
         error_log('SYNKRA private document directory is not writable.');
@@ -145,11 +146,17 @@ function business_verification_store_document(PDO $db, int $userId, string $publ
         $count = $db->prepare('SELECT COUNT(*) FROM business_documents WHERE business_id=?');
         $count->execute([$business['id']]);
         if ((int)$count->fetchColumn() >= BUSINESS_VERIFICATION_MAX_DOCUMENTS) throw new BusinessVerificationException('This application already has the maximum number of documents.');
+        // Un même fichier envoyé par deux entreprises trahit souvent un dossier copié : on le refuse.
+        $same = $db->prepare('SELECT business_id FROM business_documents WHERE sha256=? LIMIT 1');
+        $same->execute([$sha256]);
+        $owner = $same->fetchColumn();
+        if ($owner !== false && (int)$owner === (int)$business['id']) throw new BusinessVerificationException('You already uploaded this exact file.');
+        if ($owner !== false) throw new BusinessVerificationException('This exact file was already sent by another business. Upload your own original documents and photos.');
         if (!move_uploaded_file($file['tmp_name'], $target)) throw new BusinessVerificationException('The document could not be stored. Try again.', 503);
         @chmod($target, 0600);
         $db->prepare('INSERT INTO business_documents (public_id, business_id, uploaded_by_user_id, document_type, storage_filename, original_filename, mime_type, file_size, sha256)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-            ->execute([synkra_uuid_v4(), $business['id'], $userId, $type, $storage, $original, $mime, $size, hash_file('sha256', $target)]);
+            ->execute([synkra_uuid_v4(), $business['id'], $userId, $type, $storage, $original, $mime, $size, $sha256]);
         $db->commit();
     } catch (Throwable $e) {
         if ($db->inTransaction()) $db->rollBack();
@@ -163,6 +170,8 @@ function business_verification_completeness(PDO $db, array $business): array
 {
     $documents = $db->prepare("SELECT COUNT(*) FROM business_documents WHERE business_id=? AND document_type IN ('commercial_registration','professional_certificate') AND status<>'rejected'");
     $documents->execute([(int)$business['id']]);
+    $photos = $db->prepare("SELECT COUNT(*) FROM business_documents WHERE business_id=? AND document_type='supporting_document' AND mime_type IN ('image/jpeg','image/png') AND status<>'rejected'");
+    $photos->execute([(int)$business['id']]);
     $settings = $db->prepare('SELECT settings_json FROM business_site_settings WHERE business_id=? LIMIT 1');
     $settings->execute([(int)$business['id']]);
     $json = $settings->fetchColumn();
@@ -184,6 +193,7 @@ function business_verification_completeness(PDO $db, array $business): array
         ['Registration number', $structure === 'not_registered_yet' || trim((string)($business['registration_number'] ?? '')) !== ''],
         ['Contact email or phone', trim((string)($business['contact_email'] ?? '')) !== '' || trim((string)($business['contact_phone'] ?? '')) !== ''],
         ['Registration document uploaded', (int)$documents->fetchColumn() > 0],
+        ['Real photo of your place, team or vehicles uploaded', (int)$photos->fetchColumn() > 0],
         ['Website design saved', $designSaved],
     ];
 }
