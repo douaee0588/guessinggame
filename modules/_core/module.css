@@ -956,3 +956,12 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-room-amenities li { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; border-radius: 999px; font-size: .78rem; background: #eef6f4; border: 1px solid #cfe3de; color: #2f5f57; }
 .module-room-amenities .module-icon { width: .85rem; height: .85rem; }
 .module-room-title { margin: 1rem 0 .2rem; font-size: 1rem; }
+
+/* Location : inclus, services, circuits */
+.module-rental-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem 1.5rem; }
+.module-rental-info.is-aside { display: block; }
+.module-rental-info h3 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .4rem; font-size: .95rem; }
+.module-rental-info h3 .module-icon { width: 1rem; height: 1rem; color: var(--module-accent, #b5651d); }
+.module-rental-info ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--module-muted); }
+.module-rental-info li { margin: .15rem 0; }
+.module-rental-specs { margin-top: .45rem; }

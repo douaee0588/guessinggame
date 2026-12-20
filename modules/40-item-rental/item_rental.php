@@ -16,7 +16,7 @@ require_once __DIR__ . '/../44-special-offers/special_offers.php';
 
 const RENTAL_KINDS = [
     'caftan' => ['Caftan', 'dress'], 'takchita' => ['Takchita', 'dress'], 'djellaba' => ['Djellaba', 'dress'],
-    'jabador' => ['Jabador (homme)', 'dress'], 'jewelry' => ['Parure et bijoux', 'sparkle'],
+    'jabador' => ['Jabador (homme et garçon)', 'dress'], 'jewelry' => ['Parure et bijoux', 'sparkle'],
     'bike' => ['Vélo', 'bike'], 'ebike' => ['Vélo électrique', 'bike'], 'scooter' => ['Scooter', 'gauge'],
     'accessory' => ['Accessoire', 'tag'], 'neggafa' => ['Neggafa pour le jour J', 'sparkle'], 'other' => ['Autre', 'tag'],
 ];
@@ -80,13 +80,66 @@ function rental_add_item(PDO $db, int $businessId, array $input): int
     $deposit = module_money($input, 'deposit', 'Caution', false, $errors) ?? '0.00';
     $minDays = module_int($input, 'min_days', 'Durée minimum', 1, 30, false, $errors) ?? 1;
     $license = ($input['needs_license'] ?? '') === '1' || $kind === 'scooter' ? 1 : 0;
+    $fabric = module_text($input, 'fabric', 'Tissu et broderie', 150, false, $errors);
+    $range = module_int($input, 'range_km', 'Autonomie', 1, 500, false, $errors);
+    $hourly = module_money($input, 'hourly_price', 'Prix à l’heure', false, $errors);
+    $weekly = module_money($input, 'weekly_price', 'Prix pour 7 jours', false, $errors);
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
     $db->prepare('INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit,
             min_days, needs_license) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([module_uuid(), $businessId, $name, $kind, $description ?: null, $size ?: null, $color ?: null, $stock, $price,
             $deposit, $minDays, $license]);
-    return (int)$db->lastInsertId();
+    $id = (int)$db->lastInsertId();
+    if ($fabric !== '' || $range !== null || $hourly !== null || $weekly !== null) {
+        try {
+            $db->prepare('UPDATE rental_items SET fabric = ?, range_km = ?, hourly_price = ?, weekly_price = ? WHERE id = ?')
+                ->execute([$fabric ?: null, $range, $hourly, $weekly, $id]);
+        } catch (PDOException) {
+            // Base sans ces colonnes : l'article est enregistré sans elles.
+        }
+    }
+    return $id;
+}
+
+/** Prix d'un exemplaire pour $days jours : les semaines complètes au prix semaine s'il est plus avantageux. */
+function rental_total_cents(array $item, int $days): int
+{
+    $daily = module_cents($item['daily_price']);
+    $days = max(1, $days);
+    $plain = $days * $daily;
+    if (empty($item['weekly_price']) || $days < 7) return $plain;
+    $weekly = module_cents($item['weekly_price']);
+    return min($plain, intdiv($days, 7) * min($weekly, 7 * $daily) + ($days % 7) * $daily);
+}
+
+/** Ce que la boutique inclut, ses services et ses circuits conseillés. @return array{included:list<string>,services:list<string>,routes:list<string>} */
+function rental_shop_info(PDO $db, int $businessId): array
+{
+    $info = ['included' => [], 'services' => [], 'routes' => []];
+    try {
+        $q = $db->prepare('SELECT included, services, routes FROM rental_shop_info WHERE business_id = ?');
+        $q->execute([$businessId]);
+        $row = $q->fetch(PDO::FETCH_ASSOC) ?: [];
+    } catch (PDOException) {
+        return $info;
+    }
+    foreach ($info as $key => $_) {
+        $info[$key] = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string)($row[$key] ?? '')) ?: []), 'strlen'));
+    }
+    return $info;
+}
+
+function rental_save_shop_info(PDO $db, int $businessId, array $input): void
+{
+    $errors = [];
+    $included = module_text($input, 'included', 'Inclus', 1000, false, $errors);
+    $services = module_text($input, 'services', 'Services', 1500, false, $errors);
+    $routes = module_text($input, 'routes', 'Circuits', 1500, false, $errors);
+    if ($errors !== []) throw new ModuleException(implode(' ', $errors));
+    $db->prepare('INSERT INTO rental_shop_info (business_id, included, services, routes) VALUES (?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE included = VALUES(included), services = VALUES(services), routes = VALUES(routes)')
+        ->execute([$businessId, $included ?: null, $services ?: null, $routes ?: null]);
 }
 
 function rental_update_item(PDO $db, int $businessId, int $itemId, string $action, array $input): string
@@ -214,7 +267,7 @@ function rental_book(PDO $db, int $userId, array $business, array $input): strin
         if ($quantity > $free) {
             throw new ModuleException($free > 0 ? "Il ne reste que {$free} exemplaire(s) libre(s) sur ces dates." : 'Cet article est déjà loué sur ces dates. Essayez d’autres dates.', 409);
         }
-        $total = $days * $quantity * module_cents($item['daily_price']);
+        $total = $quantity * rental_total_cents($item, $days);
         $publicId = module_uuid();
         $db->prepare('INSERT INTO rental_item_bookings (public_id, business_id, item_id, item_name, client_user_id, quantity, start_date,
                 end_date, days, unit_price, total_price, deposit_total, currency, contact_phone, license_number, notes)

@@ -39,6 +39,25 @@ CREATE TABLE IF NOT EXISTS rental_items (
 ALTER TABLE rental_items
   MODIFY kind ENUM('caftan','takchita','djellaba','jabador','jewelry','bike','ebike','scooter','accessory','neggafa','other') NOT NULL;
 
+-- Tissu et broderie (tenues), autonomie (vélos et scooters électriques),
+-- prix à l'heure (sur place) et prix pour 7 jours (appliqué à la réservation).
+ALTER TABLE rental_items
+  ADD COLUMN IF NOT EXISTS fabric       VARCHAR(150) NULL COMMENT 'Tissu et broderie',
+  ADD COLUMN IF NOT EXISTS range_km     SMALLINT UNSIGNED NULL COMMENT 'Autonomie de la batterie (km)',
+  ADD COLUMN IF NOT EXISTS hourly_price DECIMAL(10,2) NULL COMMENT 'À l’heure, sur place sans réservation',
+  ADD COLUMN IF NOT EXISTS weekly_price DECIMAL(10,2) NULL COMMENT 'Prix pour 7 jours';
+
+-- Ce que la boutique inclut et propose : casque et cadenas, livraison à
+-- l'hôtel, essayage, retouches, nettoyage… et les circuits conseillés.
+CREATE TABLE IF NOT EXISTS rental_shop_info (
+  business_id   INT UNSIGNED NOT NULL PRIMARY KEY,
+  included      TEXT NULL COMMENT 'Une ligne par élément inclus',
+  services      TEXT NULL COMMENT 'Une ligne par service, « Nom — prix »',
+  routes        TEXT NULL COMMENT 'Circuits conseillés, une ligne chacun',
+  updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_rental_shop_info_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS rental_item_bookings (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id       CHAR(36) NOT NULL,

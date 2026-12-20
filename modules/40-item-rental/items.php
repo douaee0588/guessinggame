@@ -16,11 +16,14 @@ $outfit = $business ? rental_is_outfit_shop(module_business_type_key($db, $busin
 $values = ['kind' => $outfit ? 'caftan' : 'bike', 'stock' => '1', 'min_days' => '1'];
 
 if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    $action = module_choice($_POST, 'action', ['add', 'stock', 'toggle'], '');
+    $action = module_choice($_POST, 'action', ['add', 'stock', 'toggle', 'info'], '');
     $back = 'items.php?business=' . rawurlencode($business['public_id']);
     try {
         module_require_post_csrf();
-        if ($action === 'add') {
+        if ($action === 'info') {
+            rental_save_shop_info($db, $business['id'], $_POST);
+            module_flash('notice', 'Informations de la boutique enregistrées.');
+        } elseif ($action === 'add') {
             $values = array_merge($values, array_filter($_POST, 'is_string'));
             $id = rental_add_item($db, $business['id'], $_POST);
             module_audit($db, (int)$user['id'], $business['id'], 'rental.item_added', 'rental_item', $id);
@@ -64,6 +67,9 @@ if (!$business): ?>
                 <li><?= (int)$item['out_now'] ?> / <?= (int)$item['stock'] ?> chez des clients</li>
                 <?php if ((int)$item['pending'] > 0): ?><li><?= (int)$item['pending'] ?> demande(s)</li><?php endif; ?>
                 <?php if ((int)$item['needs_license'] === 1): ?><li>Permis demandé</li><?php endif; ?>
+                <?php if (!empty($item['fabric'])): ?><li><?= module_h((string)$item['fabric']) ?></li><?php endif; ?>
+                <?php if (!empty($item['range_km'])): ?><li>Autonomie <?= (int)$item['range_km'] ?> km</li><?php endif; ?>
+                <?php if (!empty($item['weekly_price'])): ?><li>Semaine <?= module_h(module_format_money((string)$item['weekly_price'], (string)$item['currency'])) ?></li><?php endif; ?>
               </ul>
               <p class="module-favorite-price"><?= module_h(module_format_money((string)$item['daily_price'], (string)$item['currency'])) ?> <span class="module-meta"><?= $item['kind'] === 'neggafa' ? '/ soirée' : '/ jour' ?> · caution <?= module_h(module_format_money((string)$item['deposit'], (string)$item['currency'])) ?></span></p>
               <div class="module-spread">
@@ -101,8 +107,32 @@ if (!$business): ?>
         <div><label for="deposit">Caution</label><input id="deposit" name="deposit" inputmode="decimal" value="<?= module_h($value('deposit')) ?>" placeholder="<?= $outfit ? '2000' : '500' ?>"></div>
         <div><label for="min_days">Jours minimum</label><input id="min_days" name="min_days" type="number" min="1" max="30" value="<?= module_h($value('min_days')) ?>"></div>
       </div>
+      <?php if ($outfit): ?>
+        <label for="fabric">Tissu et broderie <span class="module-optional">(facultatif)</span></label>
+        <input id="fabric" name="fabric" maxlength="150" value="<?= module_h($value('fabric')) ?>" placeholder="Velours de soie, broderie sfifa et aakad à la main">
+      <?php else: ?>
+      <div class="module-row">
+        <div><label for="range_km">Autonomie en km <span class="module-optional">(électrique)</span></label><input id="range_km" name="range_km" type="number" min="1" max="500" value="<?= module_h($value('range_km')) ?>"></div>
+        <div><label for="hourly_price">Prix à l’heure <span class="module-optional">(sur place)</span></label><input id="hourly_price" name="hourly_price" inputmode="decimal" value="<?= module_h($value('hourly_price')) ?>" placeholder="30"></div>
+        <div><label for="weekly_price">Prix pour 7 jours <span class="module-optional">(facultatif)</span></label><input id="weekly_price" name="weekly_price" inputmode="decimal" value="<?= module_h($value('weekly_price')) ?>" placeholder="450"></div>
+      </div>
+      <?php endif; ?>
       <?php if (!$outfit): ?><label class="module-check"><input type="checkbox" name="needs_license" value="1" <?= $value('needs_license') === '1' ? 'checked' : '' ?>> Permis de conduire demandé (toujours le cas pour un scooter)</label><?php endif; ?>
       <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter</button></div>
+    </form>
+  </section>
+  <?php $info = rental_shop_info($db, $business['id']); ?>
+  <section class="module-card" id="infos">
+    <h2><?= module_icon('sparkle') ?>Inclus, services et <?= $outfit ? 'bon à savoir' : 'circuits' ?></h2>
+    <p class="module-hint">Une ligne par élément. Vos clients les voient sur la page de la boutique.</p>
+    <form method="post" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="info">
+      <label for="included"><?= $outfit ? 'Compris dans la location' : 'Inclus avec chaque location' ?></label>
+      <textarea id="included" name="included" rows="3" maxlength="1000" placeholder="<?= $outfit ? "Nettoyage au retour\nHousse de transport" : "Casque\nCadenas\nGilet réfléchissant" ?>"><?= module_h(implode("\n", $info['included'])) ?></textarea>
+      <label for="services"><?= $outfit ? 'Essayage, retouches et services' : 'Services en plus' ?></label>
+      <textarea id="services" name="services" rows="3" maxlength="1500" placeholder="<?= $outfit ? "Essayage en boutique sur rendez-vous — offert\nRetouches — 100 MAD" : "Livraison à l’hôtel — 50 MAD\nSiège enfant — 20 MAD / jour" ?>"><?= module_h(implode("\n", $info['services'])) ?></textarea>
+      <label for="routes"><?= $outfit ? 'Bon à savoir' : 'Circuits conseillés' ?></label>
+      <textarea id="routes" name="routes" rows="3" maxlength="1500" placeholder="<?= $outfit ? 'Réservez 2 à 3 semaines avant la fête' : 'La palmeraie — 25 km, plat, 2 h' ?>"><?= module_h(implode("\n", $info['routes'])) ?></textarea>
+      <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('check') ?>Enregistrer</button></div>
     </form>
   </section>
 <?php endif;

@@ -2465,3 +2465,86 @@ UPDATE resources SET month_price = ROUND(price * 18 / 50) * 50
 WHERE month_price IS NULL AND pricing_unit = 'day' AND resource_type IN ('coworking','desk');
 UPDATE resources SET month_price = ROUND(price * 20 / 100) * 100
 WHERE month_price IS NULL AND pricing_unit = 'day' AND resource_type = 'office';
+
+-- ---------------------------------------------------------------------
+-- Vélos et scooters : inclus, services, circuits, autonomie, heure et semaine
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 9, 'Casque\nCadenas\nKit de réparation et pompe\nCarte des balades de la baie', 'Livraison à l’hôtel — 50 MAD\nSiège enfant — 20 MAD / jour\nAssurance casse et vol — 30 MAD / jour\nBalade guidée jusqu’à Sfiha — 150 MAD par personne', 'La corniche de Sabadia jusqu’à la plage de Quemado — 8 km, plat, 1 h\nLa route de Sfiha et l’île Nekor — 25 km, 2 h 30\nLe parc national d’Al Hoceima en VTT électrique — 40 km, demi-journée'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 9);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 21, 'Casque\nCadenas en U\nGilet réfléchissant\nBouteille d’eau', 'Livraison à l’hôtel ou au riad — 40 MAD\nSiège enfant — 20 MAD / jour\nAssurance casse et vol — 25 MAD / jour\nBalade guidée dans la médina et le Mellah — 120 MAD par personne', 'La corniche de Martil — 12 km aller, plat, 1 h\nLa route de Cabo Negro — 25 km, 2 h, quelques côtes\nLe barrage de Smir en VTT électrique — 35 km, demi-journée'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 21);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 41, 'Casque\nCadenas\nPanier ou sacoche\nBouteille d’eau fraîche', 'Livraison au riad ou à l’hôtel — 50 MAD\nSiège enfant — 20 MAD / jour\nAssurance casse et vol — 30 MAD / jour\nBalade guidée dans la palmeraie avec thé chez l’habitant — 200 MAD par personne', 'Le tour de la palmeraie — 25 km, plat, 2 h\nLes jardins de la Menara et l’Agdal — 15 km, 1 h 30\nLe lac de Lalla Takerkoust en vélo électrique — 40 km, journée'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 41);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 42, 'Casque\nCadenas\nPorte-planche sur les vélos de plage\nCrème solaire en libre-service', 'Livraison à l’hôtel — 40 MAD\nSiège enfant — 20 MAD / jour\nAssurance casse et vol — 30 MAD / jour\nSortie guidée surf et vélo à Taghazout — 250 MAD par personne', 'La corniche d’Agadir jusqu’à la marina — 6 km, plat, 45 min\nLa route des plages jusqu’à Taghazout — 20 km, 2 h\nLa vallée du Paradis en scooter — 60 km, journée'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 42);
+
+UPDATE rental_items SET range_km = CASE
+    WHEN name LIKE '%Trottinette%' THEN 25
+    WHEN name LIKE '%Fat bike%' OR name LIKE '%grosses roues%' THEN 70
+    WHEN name LIKE '%cargo%' THEN 50
+    WHEN kind = 'scooter' THEN 60
+    ELSE 65 END
+WHERE range_km IS NULL AND (kind = 'ebike' OR (kind = 'scooter' AND (name LIKE '%électrique%' OR name LIKE '%Trottinette%')))
+  AND business_id IN (SELECT b.id FROM businesses b JOIN business_types t ON t.id = b.business_type_id WHERE t.type_key = 'bike_scooter');
+UPDATE rental_items SET weekly_price = daily_price * 6
+WHERE weekly_price IS NULL AND kind IN ('bike','ebike','scooter')
+  AND business_id IN (SELECT b.id FROM businesses b JOIN business_types t ON t.id = b.business_type_id WHERE t.type_key = 'bike_scooter');
+UPDATE rental_items SET hourly_price = GREATEST(20, ROUND(daily_price / 4 / 5) * 5)
+WHERE hourly_price IS NULL AND kind IN ('bike','ebike')
+  AND business_id IN (SELECT b.id FROM businesses b JOIN business_types t ON t.id = b.business_type_id WHERE t.type_key = 'bike_scooter');
+
+-- ---------------------------------------------------------------------
+-- Caftans : essayage, retouches, nettoyage, tissu et broderie, hommes et enfants
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 8, 'Nettoyage au retour\nHousse de transport\nCeinture assortie au caftan', 'Essayage en boutique sur rendez-vous — offert\nRetouches de longueur et de taille — 100 MAD\nLivraison et retrait à domicile à Rabat — 80 MAD\nRéservation en ligne de la neggafa et des tenues', 'Réservez 2 à 3 semaines avant la fête\nVenez essayer avec vos chaussures de soirée\nTenues pour hommes et enfants disponibles'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 28, 'Nettoyage au retour\nHousse et cintre\nMdama assortie sur les lebsas fassias', 'Essayage dans notre maison de la médina — offert\nRetouches faites par notre maâlma — 120 MAD\nMise en beauté la veille de la fête — 400 MAD\nLivraison à domicile à Fès — 60 MAD', 'Réservez au moins 3 semaines avant un mariage\nLes lebsas fassias se portent avec leurs bijoux : demandez la parure\nJabadors pour hommes et garçons disponibles'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 37, 'Nettoyage au retour\nHousse de transport', 'Essayage en boutique — offert\nRetouches — 100 MAD\nCoiffe tétouanaise posée le jour J — 250 MAD', 'Réservez 2 semaines avant la fête\nDjellabas et babouches pour hommes et garçons'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 38, 'Nettoyage au retour\nFoulard assorti aux tenues amazighes', 'Essayage en boutique — offert\nRetouches — 80 MAD\nPose des bijoux en argent par notre artisane — 150 MAD', 'Les bijoux en argent sont lourds : essayez-les avec la tenue\nTenues du Rif pour hommes et enfants'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 38);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 39, 'Nettoyage au retour\nHousse de transport\nJupon pour les robes de mariée', 'Essayage sur rendez-vous, même le samedi — offert\nRetouches en 48 h — 100 MAD\nLivraison à Témara et Rabat — 60 MAD', 'Réservez 2 à 3 semaines avant la fête\nCaftans assortis mère et fille\nJabadors pour garçons disponibles'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 39);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 40, 'Nettoyage au retour\nHousse de transport\nBabouches assorties aux jabadors', 'Essayage dans notre showroom de Guéliz — offert\nRetouches — 120 MAD\nLivraison au riad ou à la salle de fête — 80 MAD\nAmaria avec porteurs et lanternes', 'Réservez au moins 3 semaines avant un mariage\nTenues pour toute la famille : mariée, hommes et enfants'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40);
+
+UPDATE rental_items SET fabric = CASE
+    WHEN name LIKE '%velours%' THEN 'Velours de soie, broderie sfifa et aakad faite main'
+    WHEN name LIKE '%brocart%' THEN 'Brocart tissé, galons dorés et boutons aakad'
+    WHEN name LIKE '%satin%' THEN 'Satin duchesse, broderie ton sur ton'
+    WHEN name LIKE '%mousseline%' THEN 'Mousseline doublée, broderie perlée'
+    WHEN name LIKE '%dentelle%' THEN 'Dentelle et tulle, perles cousues main'
+    WHEN name LIKE '%crêpe%' THEN 'Crêpe fluide, broderie au fil d’or'
+    WHEN name LIKE '%organza%' THEN 'Organza brodé, doublure en satin'
+    WHEN name LIKE '%tulle%' THEN 'Tulle brodé de strass sur fond satin'
+    WHEN name LIKE '%perle%' OR name LIKE '%crista%' THEN 'Soie sauvage, broderie de perles et cristaux'
+    WHEN kind = 'jabador' THEN 'Mlifa légère, sfifa et boutons faits main'
+    WHEN kind = 'djellaba' THEN 'Laine fine ou coton, finitions sfifa'
+    WHEN name LIKE '% d’or%' OR name LIKE '% et or%' OR name LIKE '%doré%' THEN 'Soie et fil d’or, broderie mâalem'
+    WHEN kind = 'takchita' THEN 'Deux pièces : dfina brodée sur un caftan de soie'
+    ELSE 'Tissu de soirée, broderie traditionnelle faite main' END
+WHERE fabric IS NULL AND kind IN ('caftan','takchita','djellaba','jabador')
+  AND business_id IN (SELECT b.id FROM businesses b JOIN business_types t ON t.id = b.business_type_id WHERE t.type_key = 'outfit_rental');
+
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 8, 'Jabador de garçon blanc et or', 'jabador', 'Jabador trois pièces pour garçon : tunique, pantalon et gilet brodé, avec babouches et tarbouche.', 'Enfant 4-10 ans', 'Blanc et or', 4, 150, 400, 'MAD', 1, 0, 1, 'Mlifa légère, sfifa dorée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 8 AND name = 'Jabador de garçon blanc et or');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 8, 'Caftan de fillette rose poudré', 'caftan', 'Petit caftan avec ceinture assortie, pour les fiançailles et les mariages.', 'Enfant 3-8 ans', 'Rose poudré', 3, 150, 400, 'MAD', 1, 0, 1, 'Satin, broderie perlée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 8 AND name = 'Caftan de fillette rose poudré');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Jabador fassi pour homme', 'jabador', 'Jabador trois pièces brodé à Fès, pour le marié ou les invités.', 'M à XXL', 'Bleu nuit', 3, 300, 800, 'MAD', 1, 0, 1, 'Drap de laine fine, sfifa et aakad' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Jabador fassi pour homme');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Jabador de garçon vert émeraude', 'jabador', 'Le même jabador en petite taille, pour accompagner les mariés.', 'Enfant 4-10 ans', 'Vert émeraude', 3, 150, 400, 'MAD', 1, 0, 1, 'Mlifa, sfifa dorée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Jabador de garçon vert émeraude');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Caftan de fillette fassi', 'caftan', 'Petit caftan blanc et or, comme celui de maman.', 'Enfant 3-8 ans', 'Blanc et or', 3, 160, 400, 'MAD', 1, 0, 1, 'Brocart léger, galons dorés' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Caftan de fillette fassi');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 37, 'Djellaba de garçon blanche', 'djellaba', 'Djellaba à capuche pour garçon, avec babouches, pour l’Aïd et les fêtes.', 'Enfant 4-12 ans', 'Blanc', 4, 100, 300, 'MAD', 1, 0, 1, 'Coton fin, finitions sfifa' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 37 AND name = 'Djellaba de garçon blanche');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 38, 'Tenue rifaine de fillette', 'caftan', 'Robe blanche, foulard à pompons et petite ceinture, comme les tenues des mariées du Rif.', 'Enfant 3-10 ans', 'Blanc et multicolore', 3, 120, 300, 'MAD', 1, 0, 1, 'Coton brodé, pompons de laine' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 38) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 38 AND name = 'Tenue rifaine de fillette');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 39, 'Jabador homme beige brodé', 'jabador', 'Jabador trois pièces pour le marié, les pères et les frères.', 'M à XXL', 'Beige', 4, 280, 700, 'MAD', 1, 0, 1, 'Mlifa, broderie ton sur ton' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 39) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 39 AND name = 'Jabador homme beige brodé');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 39, 'Jabador de garçon beige', 'jabador', 'Assorti au jabador homme : père et fils habillés pareil.', 'Enfant 4-10 ans', 'Beige', 4, 140, 400, 'MAD', 1, 0, 1, 'Mlifa, broderie ton sur ton' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 39) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 39 AND name = 'Jabador de garçon beige');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Jabador de garçon vert et or', 'jabador', 'Le petit frère du jabador vert et or, avec babouches.', 'Enfant 4-10 ans', 'Vert et or', 3, 150, 400, 'MAD', 1, 0, 1, 'Mlifa, sfifa dorée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Jabador de garçon vert et or');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Caftan de fillette bleu nuit', 'caftan', 'Petit caftan brodé de cristaux, assorti au caftan bleu nuit.', 'Enfant 3-8 ans', 'Bleu nuit', 3, 160, 400, 'MAD', 1, 0, 1, 'Velours, broderie de cristaux' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Caftan de fillette bleu nuit');

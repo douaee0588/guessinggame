@@ -88,6 +88,21 @@ $chosen = null;
 foreach ($items as $item) if ($item['public_id'] === strtolower((string)$values['item'])) $chosen = $item;
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 $query = ['shop' => $business['public_id'], 'start_date' => $value('start_date'), 'end_date' => $value('end_date')];
+$shopInfo = rental_shop_info($db, $business['id']);
+$infoTitles = $outfit
+    ? ['included' => 'Compris dans la location', 'services' => 'Essayage, retouches et services', 'routes' => 'Bon à savoir']
+    : ['included' => 'Inclus avec chaque location', 'services' => 'Services en plus', 'routes' => 'Circuits conseillés'];
+$infoIcons = ['included' => 'check', 'services' => 'sparkle', 'routes' => $outfit ? 'heart' : 'compass'];
+$itemSpecs = static function (array $item) use ($outfit): string {
+    $li = '';
+    if (!empty($item['fabric'])) $li .= '<li>' . module_icon('sparkle') . module_h((string)$item['fabric']) . '</li>';
+    if (!empty($item['range_km'])) $li .= '<li>' . module_icon('bolt') . 'Autonomie ' . (int)$item['range_km'] . ' km</li>';
+    if ((int)$item['needs_license'] === 1) $li .= '<li>' . module_icon('key') . 'Permis demandé</li>';
+    if (!empty($item['hourly_price'])) $li .= '<li>' . module_icon('clock') . 'À l’heure : ' . module_h(module_format_money((string)$item['hourly_price'], (string)$item['currency'])) . ' (sur place)</li>';
+    if (!empty($item['weekly_price'])) $li .= '<li>' . module_icon('calendar') . 'La semaine : ' . module_h(module_format_money((string)$item['weekly_price'], (string)$item['currency'])) . '</li>';
+    if ((float)$item['deposit'] > 0) $li .= '<li>' . module_icon('tag') . 'Caution ' . module_h(module_format_money((string)$item['deposit'], (string)$item['currency'])) . '</li>';
+    return $li === '' ? '' : '<ul class="module-specs module-rental-specs">' . $li . '</ul>';
+};
 
 module_page_start($business['display_name'], ['area' => 'client', 'icon' => $outfit ? 'dress' : 'bike', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $outfit ? 'Choisissez vos dates : retrait la veille ou le jour même, retour le lendemain de la fête.' : 'Choisissez vos dates : le prix se compte par jour, retrait et retour compris.',
@@ -105,6 +120,14 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
       <span class="module-meta"><?= $days > 0 ? $days . ' jour(s)' : '' ?></span>
     </form>
   </section>
+  <?php if (array_filter($shopInfo) !== []): ?>
+  <section class="module-card module-rental-info">
+    <?php foreach ($shopInfo as $key => $lines): if ($lines === []) continue; ?>
+      <div><h3><?= module_icon($infoIcons[$key]) ?><?= module_h($infoTitles[$key]) ?></h3>
+        <ul><?php foreach ($lines as $line): ?><li><?= module_h($line) ?></li><?php endforeach; ?></ul></div>
+    <?php endforeach; ?>
+  </section>
+  <?php endif; ?>
   <?php if ($items === []): ?>
     <section class="module-card"><?= module_empty_state($outfit ? 'dress' : 'bike', 'Rien à louer pour l’instant', 'Cette boutique prépare sa collection.') ?></section>
   <?php else: ?>
@@ -121,8 +144,9 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
             <div class="module-spread"><h2><?= module_h($item['name']) ?></h2><?= $start !== null ? ($free > 0 ? module_status($free . ' libre(s)', 'ok') : module_status('Déjà loué', 'off')) : '' ?></div>
             <?php if ($item['description']): ?><p class="module-meta"><?= module_h($item['description']) ?></p><?php endif; ?>
             <ul class="module-specs"><?php if ($item['size']): ?><li>Taille <?= module_h($item['size']) ?></li><?php endif; ?><?php if ($item['color']): ?><li><?= module_h($item['color']) ?></li><?php endif; ?><?php if ((int)$item['min_days'] > 1): ?><li><?= (int)$item['min_days'] ?> jours min.</li><?php endif; ?></ul>
+            <?= $itemSpecs($item) ?>
             <?= offer_badge_html($item) ?>
-            <p class="module-favorite-price"><?= offer_old_price_html($item, (string)$item['currency']) ?><?= module_h(module_format_money((string)$item['daily_price'], (string)$item['currency'])) ?> <span class="module-meta"><?= $item['kind'] === 'neggafa' ? '/ soirée' : '/ jour' ?><?= $days > 0 && $item['kind'] !== 'neggafa' ? ' · ' . module_h(module_format_money(module_from_cents($days * module_cents($item['daily_price'])), (string)$item['currency'])) . ' au total' : '' ?></span></p>
+            <p class="module-favorite-price"><?= offer_old_price_html($item, (string)$item['currency']) ?><?= module_h(module_format_money((string)$item['daily_price'], (string)$item['currency'])) ?> <span class="module-meta"><?= $item['kind'] === 'neggafa' ? '/ soirée' : '/ jour' ?><?= $days > 0 && $item['kind'] !== 'neggafa' ? ' · ' . module_h(module_format_money(module_from_cents(rental_total_cents($item, $days)), (string)$item['currency'])) . ' au total' : '' ?></span></p>
             <?php if ($free > 0 && $start !== null): ?><a class="module-button module-button-small" href="browse.php?<?= module_h(http_build_query($query + ['item' => $item['public_id']])) ?>">Réserver<?= module_icon('arrow-right') ?></a><?php endif; ?>
           </div>
         </article>
@@ -141,6 +165,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
       <?php if ($chosenPhoto): ?><img class="module-outfit-photo<?= $outfit ? '' : ' is-wide' ?> is-<?= module_h($chosenPhoto[1]) ?>" src="<?= module_h(module_url($chosenPhoto[0])) ?>" alt="<?= module_h($chosen['name']) ?>"><?php endif; ?>
       <?php if ($chosen['description']): ?><p><?= module_h($chosen['description']) ?></p><?php endif; ?>
       <?php if ($chosenInfo !== null): ?><p class="module-meta"><?= module_h($chosenInfo) ?></p><?php endif; ?>
+      <?= $itemSpecs($chosen) ?>
       <div class="module-row module-form-spaced">
         <div><label for="start_date">Retrait</label><input id="start_date" name="start_date" type="date" required value="<?= module_h($value('start_date')) ?>"></div>
         <div><label for="end_date">Retour</label><input id="end_date" name="end_date" type="date" required value="<?= module_h($value('end_date')) ?>"></div>
@@ -159,12 +184,19 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
         <dl class="module-summary">
           <div><dt>Prix par jour</dt><dd><?= module_h(module_format_money((string)$chosen['daily_price'], (string)$chosen['currency'])) ?></dd></div>
           <div><dt>Durée</dt><dd><?= $days > 0 ? $days . ' jour(s)' : '—' ?></dd></div>
-          <div class="is-total"><dt>Total (1 exemplaire)</dt><dd><?= module_h(module_format_money(module_from_cents(max(1, $days) * module_cents($chosen['daily_price'])), (string)$chosen['currency'])) ?></dd></div>
+          <?php if (!empty($chosen['weekly_price']) && $days >= 7): ?><div><dt>Prix semaine appliqué</dt><dd><?= module_h(module_format_money((string)$chosen['weekly_price'], (string)$chosen['currency'])) ?> / 7 jours</dd></div><?php endif; ?>
+          <div class="is-total"><dt>Total (1 exemplaire)</dt><dd><?= module_h(module_format_money(module_from_cents(rental_total_cents($chosen, $days)), (string)$chosen['currency'])) ?></dd></div>
         </dl>
         <ul class="module-specs"><li>Caution : <?= module_h(module_format_money((string)$chosen['deposit'], (string)$chosen['currency'])) ?> par exemplaire</li><li><?= (int)$chosen['free'] ?> libre(s) sur ces dates</li></ul>
         <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('send') ?>Envoyer la demande</button></div>
         <p class="module-hint">La boutique confirme puis vous attend au retrait. Paiement et caution sur place.</p>
       </section>
+      <?php foreach (['included', 'services'] as $key): if ($shopInfo[$key] === []) continue; ?>
+      <section class="module-card module-rental-info is-aside">
+        <div><h3><?= module_icon($infoIcons[$key]) ?><?= module_h($infoTitles[$key]) ?></h3>
+          <ul><?php foreach ($shopInfo[$key] as $line): ?><li><?= module_h($line) ?></li><?php endforeach; ?></ul></div>
+      </section>
+      <?php endforeach; ?>
     </aside>
   </form>
 <?php endif;
