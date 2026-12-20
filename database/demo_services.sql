@@ -1606,3 +1606,8 @@ WHERE (d.business_id = 6 AND d.name = 'Couscous royal') OR (d.business_id = 34 A
 INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
 SELECT UUID(), d.business_id, 'food_dish', d.id, 'ramadan', 20, '2027-02-08', '2027-03-09' FROM food_dishes d
 WHERE (d.business_id = 6 AND d.name = 'Harira') OR (d.business_id = 16 AND d.name = 'Chebakia (500 g)');
+
+-- Plat ajouté à Dar Bahr (Agadir) pour la photo de crevettes à la tomate.
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT UUID(), 29, 'Tajine de crevettes à la tomate', 'Crevettes d''Agadir mijotées en tajine dans une sauce tomate à l''ail, au paprika et au citron.', 'tajine', 'Agadir', 130.00, 2, 0, 0, 2, 1, 128, UTC_TIMESTAMP(), 'Pour 2 : crevettes décortiquées 500 g, tomates 400 g, ail 4 gousses, paprika, cumin, piment, persil, citron 1, huile d''olive 4 c. à soupe ; pain 1 (farine de blé)', 'crustaceans,gluten', 'seafood,spicy,salt'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 29) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 29 AND name = 'Tajine de crevettes à la tomate');

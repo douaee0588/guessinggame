@@ -15,6 +15,15 @@ const FOOD_PHOTOS = [
     'tajine-poulet-citron' => 'Tajine de poulet au citron confit', 'tajine-kefta' => 'Tajine de kefta aux œufs',
     'sellou' => 'Sellou', 'ghriba-amandes' => 'Ghriba aux amandes', 'mhencha' => 'M\'hencha',
     'taktouka' => 'Taktouka', 'fekkas' => 'Fekkas aux amandes et raisins', 'plateau-patisseries' => 'Plateau de pâtisseries marocaines', 'bissara' => 'Bissara', 'couscous-tfaya' => 'Couscous tfaya', 'mechoui' => 'Méchoui d\'épaule d\'agneau',
+    // Nouveaux plats (photos envoyées en décembre 2026)
+    'couscous-royal' => 'Couscous royal', 'tajine-agneau-coings' => 'Tajine d\'agneau aux coings',
+    'tajine-boeuf-petits-pois' => 'Tajine de bœuf aux petits pois et artichauts', 'cigares-viande' => 'Cigares à la viande',
+    'tajine-calamars' => 'Tajine de calamars à la tomate', 'tajine-crevettes-tomate' => 'Tajine de crevettes à la tomate',
+    'harira-place' => 'Harira de la place', 'tajine-berbere-legumes' => 'Tajine berbère aux légumes', 'cigares-poulet' => 'Cigares au poulet',
+    'krichlat-sesame' => 'Krichlat au sésame', 'ghriba-bahla' => 'Ghriba bahla',
+    'sellou-fassi' => 'Sellou fassi', 'chebakia-fassia' => 'Chebakia fassia', 'fekkas-chocolat' => 'Fekkas au chocolat et noisettes',
+    'pastilla-poulet-fete' => 'Pastilla au poulet de fête', 'harira-fete' => 'Harira de fête',
+    'tajine-agneau-artichauts' => 'Tajine d\'agneau aux artichauts et petits pois', 'cigares-briouates-assortis' => 'Cigares et briouates assortis',
     // Poissons d'Agadir (Dar Bahr)
     'tajine-poisson' => 'Tajine de poisson au citron', 'marmite-mer' => 'Marmite de la mer', 'sardines-grillees' => 'Sardines grillées',
     'pastilla-fruits-mer' => 'Pastilla aux fruits de mer', 'crevettes-pil-pil' => 'Crevettes pil-pil', 'calamars-frits' => 'Calamars frits',
