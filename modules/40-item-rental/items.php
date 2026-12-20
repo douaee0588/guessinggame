@@ -37,7 +37,7 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 }
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
-$kinds = array_filter(RENTAL_KINDS, static fn($k) => $outfit ? !in_array($k, ['bike', 'ebike', 'scooter'], true) : in_array($k, ['bike', 'ebike', 'scooter', 'accessory', 'other'], true), ARRAY_FILTER_USE_KEY);
+$kinds = array_filter(rental_kinds($outfit), static fn($k) => $outfit ? !in_array($k, ['bike', 'ebike', 'scooter'], true) : in_array($k, ['bike', 'ebike', 'scooter', 'accessory', 'other'], true), ARRAY_FILTER_USE_KEY);
 
 module_page_start($outfit ? 'Ma collection' : 'Mes vélos et scooters', ['business' => $business, 'businesses' => $businesses, 'icon' => $outfit ? 'dress' : 'bike',
     'subtitle' => $outfit ? 'Caftans, takchitas et tenues à louer pour les grands jours.' : 'Votre parc, vos prix et le nombre d’exemplaires disponibles.',
@@ -52,7 +52,7 @@ if (!$business): ?>
       <?= module_empty_state($outfit ? 'dress' : 'bike', 'Aucun article', 'Ajoutez votre premier article avec sa taille, son prix et son stock.', ['Ajouter un article', '#ajouter']) ?>
     <?php else: ?>
       <div class="module-favorites">
-        <?php foreach ($items as $i => $item): $on = (int)$item['is_active'] === 1; [$kindLabel, $kindIcon] = RENTAL_KINDS[$item['kind']]; ?>
+        <?php foreach ($items as $i => $item): $on = (int)$item['is_active'] === 1; [$kindLabel, $kindIcon] = rental_kinds($outfit)[$item['kind']]; ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?><?= $on ? '' : ' is-off' ?>" data-reveal>
             <div class="module-favorite-art" aria-hidden="true"><?= module_icon($kindIcon) ?><span class="module-art-label"><?= module_h($kindLabel) ?></span><i></i><i></i></div>
             <div class="module-favorite-body">

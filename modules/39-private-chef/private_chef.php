@@ -156,6 +156,20 @@ const CHEF_PHOTOS = [
 ];
 const CHEF_PHOTO_DEFAULT = 'assets/chef/photos/service.webp';
 
+/** Photos propres à un chef (clé : public_id) : sa photo de carte et celle de chaque menu, d'après son nom. */
+const CHEF_BUSINESS_PHOTOS = [
+    'eeeeeeee-0032-4eee-8eee-eeeeeeeeeeee' => [ // Chef Yassir, Tanger
+        'cover' => 'assets/chef/photos/tanger-chef.webp',
+        'menus' => [
+            ['assets/chef/photos/tanger-bissara.webp', '/bissara/iu'],
+            ['assets/chef/photos/tanger-poisson.webp', '/poisson/iu'],
+            ['assets/chef/photos/tanger-kefta.webp', '/kefta/iu'],
+            ['assets/chef/photos/tanger-salade.webp', '/salade/iu'],
+            ['assets/chef/photos/tanger-table.webp', '/d[îi]ner/iu'],
+        ],
+    ],
+];
+
 /** Les occasions présentées en photos sur la page des chefs. */
 const CHEF_OCCASION_PHOTOS = [
     ['assets/chef/photos/diner-2.webp', 'Dîner à la maison', 'Une belle table pour vos invités, le chef s’occupe de tout.'],
@@ -165,8 +179,13 @@ const CHEF_OCCASION_PHOTOS = [
 ];
 
 /** Photo d'un menu d'après son nom et sa description. */
-function chef_menu_photo(string $title, string $description = ''): string
+function chef_menu_photo(string $title, string $description = '', ?string $businessId = null): string
 {
+    $own = $businessId !== null ? (CHEF_BUSINESS_PHOTOS[$businessId] ?? null) : null;
+    if ($own !== null) {
+        foreach ($own['menus'] as [$photo, $pattern]) if (preg_match($pattern, $title) && is_file(__DIR__ . '/../../' . $photo)) return $photo;
+        return $own['cover'];
+    }
     foreach (CHEF_PHOTOS as [$photo, $pattern]) if (preg_match($pattern, $title . ' ' . $description)) return $photo;
     return CHEF_PHOTO_DEFAULT;
 }

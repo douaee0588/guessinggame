@@ -15,6 +15,41 @@ const FOOD_PHOTOS = [
     'tajine-poulet-citron' => 'Tajine de poulet au citron confit', 'tajine-kefta' => 'Tajine de kefta aux œufs',
     'sellou' => 'Sellou', 'ghriba-amandes' => 'Ghriba aux amandes', 'mhencha' => 'M\'hencha',
     'taktouka' => 'Taktouka', 'fekkas' => 'Fekkas aux amandes et raisins', 'plateau-patisseries' => 'Plateau de pâtisseries marocaines', 'bissara' => 'Bissara', 'couscous-tfaya' => 'Couscous tfaya', 'mechoui' => 'Méchoui d\'épaule d\'agneau',
+    // Poissons d'Agadir (Dar Bahr)
+    'tajine-poisson' => 'Tajine de poisson au citron', 'marmite-mer' => 'Marmite de la mer', 'sardines-grillees' => 'Sardines grillées',
+    'pastilla-fruits-mer' => 'Pastilla aux fruits de mer', 'crevettes-pil-pil' => 'Crevettes pil-pil', 'calamars-frits' => 'Calamars frits',
+    'soupe-poisson' => 'Soupe de poisson', 'plateau-fruits-mer' => 'Plateau de fruits de mer',
+    // Pâtisserie fassie (Halwa Fassia)
+    'cornes-gazelle-fassies' => 'Cornes de gazelle fassies', 'briouates-fassies' => 'Briouates fassies au miel', 'makrout' => 'Makrout aux dattes',
+    'ghriba-sesame' => 'Ghriba au sésame', 'fekkas-fassi' => 'Fekkas fassi', 'mhencha-fassie' => 'M\'hencha fassie', 'plateau-mariage-fassi' => 'Plateau de mariage fassi',
+    // Traiteur de mariage (Lila Traiteur, Marrakech)
+    'traiteur-buffet' => 'Buffet de mariage', 'mechoui-mariage' => 'Méchoui de mariage', 'pastilla-royale' => 'Pastilla royale au poulet',
+    'plateau-fruits-fete' => 'Plateau de fruits de fête', 'gateau-mariage' => 'Gâteau de mariage', 'service-the' => 'Service du thé à la marocaine',
+    // Street food de Marrakech (Dar Mima)
+    'mima-brochettes' => 'Brochettes grillées de Jemaa el-Fna', 'mima-harcha' => 'Harcha', 'mima-sfenj' => 'Sfenj',
+    'mima-babbouche' => 'Babbouche', 'mima-tanjia' => 'Tanjia de la place', 'mima-sandwich-kefta' => 'Sandwich kefta',
+    'mima-jus-orange' => 'Jus d\'orange de la place',
+    // Pâtisserie moderne (Les Gazelles, Casablanca)
+    'gazelles-cornes-chocolat' => 'Cornes de gazelle au chocolat', 'gazelles-tartelettes-amandes' => 'Tartelettes aux amandes',
+    'gazelles-mini-gateau' => 'Mini-gâteau personnalisé', 'gazelles-mignardises' => 'Plateau de mignardises',
+    'gazelles-macarons' => 'Macarons', 'gazelles-boite-cadeau' => 'Boîte cadeau de macarons',
+    'gazelles-plateau-fiancailles' => 'Plateau de fiançailles', 'mima-maakouda' => 'Maakouda', 'mima-msemen-farci' => 'Msemen farci',
+    // Dar Bahr : sucré et boissons
+    'bahr-salade-oranges' => 'Salade d\'oranges à la cannelle', 'bahr-pastilla-lait' => 'Pastilla au lait', 'bahr-glace' => 'Glaces maison',
+    'bahr-jus-orange' => 'Jus d\'orange pressé', 'bahr-jus-avocat' => 'Jus d\'avocat', 'bahr-limonade' => 'Limonade à la menthe',
+    // Traiteur Al Farah (Casablanca)
+    'farah-poulet-mhamer' => 'Poulet m\'hamer aux olives', 'farah-couscous-royal' => 'Couscous royal de fête', 'farah-tajine-veau' => 'Tajine de veau aux pruneaux et amandes',
+    'farah-briouates' => 'Plateau de briouates salées', 'farah-fruits-secs' => 'Plateau de fruits secs', 'farah-jus' => 'Jus de fruits pour la fête',
+];
+
+/** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */
+const FOOD_KITCHEN_COVERS = [
+    'eeeeeeee-0029-4eee-8eee-eeeeeeeeeeee' => 'agadir-restaurant',
+    'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee' => 'fes-patisserie-vitrine',
+    'eeeeeeee-0031-4eee-8eee-eeeeeeeeeeee' => 'lila-traiteur-buffet-salle',
+    'eeeeeeee-0033-4eee-8eee-eeeeeeeeeeee' => 'marrakech-dar-mima',
+    'eeeeeeee-0034-4eee-8eee-eeeeeeeeeeee' => 'gazelles-vitrine',
+    'eeeeeeee-0015-4eee-8eee-eeeeeeeeeeee' => 'farah-table',
 ];
 
 /** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */

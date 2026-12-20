@@ -22,7 +22,7 @@ require_once __DIR__ . '/dish_photos.php';
 const FOOD_CATEGORIES = [
     'soup' => 'Soupes', 'salad' => 'Salades marocaines', 'starter' => 'Entrées', 'tajine' => 'Tajines',
     'couscous' => 'Couscous et rfissa', 'grill' => 'Grillades, tanjia et méchoui', 'pastilla' => 'Pastillas',
-    'bread' => 'Msemen, baghrir et pains', 'pastry' => 'Pâtisseries', 'drink' => 'Boissons', 'platter' => 'Plateaux et réceptions',
+    'bread' => 'Msemen, baghrir et pains', 'pastry' => 'Pâtisseries et desserts', 'drink' => 'Boissons', 'platter' => 'Plateaux et réceptions',
 ];
 const FOOD_FULFILLMENT = [
     'delivery' => ['Livraison', 'truck'],
@@ -181,7 +181,7 @@ function food_taste(array $dish): string
     $category = (string)($dish['category'] ?? '');
     if ($category === 'drink') return 'drink';
     if ($category === 'pastry') return 'sweet';
-    if ($category === 'platter' && preg_match('/p[âa]tisser|buffet th[ée]|\bth[ée]\b/iu', (string)($dish['name'] ?? ''))) return 'sweet';
+    if ($category === 'platter' && preg_match('/p[âa]tisser|buffet th[ée]|\bth[ée]\b|fruits de f[êe]te/iu', (string)($dish['name'] ?? ''))) return 'sweet';
     return 'savory';
 }
 
@@ -226,8 +226,10 @@ function food_kitchens(PDO $db, string $city = ''): array
 }
 
 /** Photo de couverture d'une cuisine : la photo du premier plat de sa carte qui en a une. */
-function food_kitchen_photo(string $highlights): ?string
+function food_kitchen_photo(string $highlights, ?string $businessId = null): ?string
 {
+    $cover = $businessId !== null ? (FOOD_KITCHEN_COVERS[$businessId] ?? null) : null;
+    if ($cover !== null && is_file(__DIR__ . '/../../assets/food/photos/' . $cover . '.webp')) return 'assets/food/photos/' . $cover . '.webp';
     foreach (explode('|', $highlights) as $name) if (($photo = food_dish_photo($name)) !== null) return $photo;
     return null;
 }

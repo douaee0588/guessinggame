@@ -37,7 +37,7 @@ const SERVICES_PHOTOS = [
 
 /** [catégorie, titre, description, icône, chemin depuis la racine, types d'entreprises (pour le compteur)] */
 const SERVICES_CLIENT = [
-    ['book', 'Salles et coworking', 'Réservez un bureau, une salle de réunion ou un poste de coworking à l’heure.', 'building', 'coworking.php', ['coworking']],
+    ['book', 'Salles et coworking', 'Réservez un bureau, une salle de réunion ou un poste de coworking à l’heure.', 'building', 'modules/43-rooms/browse.php', ['coworking']],
     ['book', 'Location de voitures', 'Voitures récentes ou anciennes de collection, présentées par agence et par marque.', 'car', 'modules/37-car-rental/agencies.php?kind=car', ['car_rental']],
     ['book', 'Location de motos et scooters', 'Scooters pour la ville, motos pour la route, et motos anciennes de collection.', 'bike', 'modules/37-car-rental/agencies.php?kind=moto', ['car_rental']],
     ['book', 'Location de quads', 'Quads pour le désert, la palmeraie et la montagne, présentés par agence et par marque.', 'compass', 'modules/37-car-rental/agencies.php?kind=quad', ['car_rental']],

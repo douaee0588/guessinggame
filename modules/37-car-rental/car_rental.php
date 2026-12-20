@@ -396,6 +396,11 @@ function car_agencies(PDO $db, string $city = '', string $age = '', string $kind
     return array_values($agencies);
 }
 
+/** Photo de l'agence elle-même (clé : public_id), montrée sur sa carte à la place de la photo d'une voiture. */
+const CAR_AGENCY_COVERS = [
+    'eeeeeeee-0036-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-tanger.webp',
+];
+
 /** Agence de location publique (approuvée, active) ; null si introuvable. */
 function car_public_agency(PDO $db, string $publicId): ?array
 {

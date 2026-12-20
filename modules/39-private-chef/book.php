@@ -39,7 +39,7 @@ if ($chefId === '') {
       <div class="module-favorites">
         <?php foreach ($chefs as $i => $c): $open = (int)$c['is_accepting'] === 1; ?>
           <article class="module-favorite module-tone-<?= ($i + 2) % 4 ?><?= $open ? '' : ' is-off' ?>" data-reveal>
-            <div class="module-favorite-art has-photo" aria-hidden="true"><img src="<?= module_h(module_url(chef_menu_photo((string)$c['first_menu'], (string)$c['headline']))) ?>" alt="" loading="lazy"><span class="module-art-label"><?= (int)$c['menus'] ?> menu(s)</span></div>
+            <div class="module-favorite-art has-photo" aria-hidden="true"><img src="<?= module_h(module_url((CHEF_BUSINESS_PHOTOS[(string)$c['public_id']]['cover'] ?? chef_menu_photo((string)$c['first_menu'], (string)$c['headline'])))) ?>" alt="" loading="lazy"><span class="module-art-label"><?= (int)$c['menus'] ?> menu(s)</span></div>
             <div class="module-favorite-body">
               <div class="module-spread"><h2><?= module_h($c['display_name']) ?></h2><?= $open ? '' : module_status('Complet', 'off') ?></div>
               <?php if ($c['headline']): ?><p><?= module_h($c['headline']) ?></p><?php endif; ?>
@@ -117,7 +117,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
               <?php if ($menu['description']): ?><br><span class="module-meta"><?= module_h($menu['description']) ?></span><?php endif; ?></span></label>
           <span class="module-dish-price"><?= module_h(module_format_money((string)$menu['price_per_guest'], $currency)) ?> <span class="module-meta">/ invité</span></span>
           <div class="module-dish-wide">
-            <img class="module-chef-menu-photo" src="<?= module_h(module_url(chef_menu_photo((string)$menu['title'], (string)$menu['description']))) ?>" alt="" loading="lazy">
+            <img class="module-chef-menu-photo" src="<?= module_h(module_url(chef_menu_photo((string)$menu['title'], (string)$menu['description'], (string)$business['public_id']))) ?>" alt="" loading="lazy">
             <ol class="module-courses"><?php foreach (explode("\n", (string)$menu['courses']) as $course): ?><li><?= module_h($course) ?></li><?php endforeach; ?></ol>
             <ul class="module-specs">
               <?php if ((int)$menu['includes_groceries'] === 1): ?><li><?= module_icon('cart') ?>Courses comprises</li><?php endif; ?>

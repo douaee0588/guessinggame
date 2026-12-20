@@ -141,16 +141,16 @@ function business_operational_readiness(PDO $db, array $business, string $source
 
     $approved = ($business['verification_status'] ?? '') === 'approved';
     $items = [
-        'approval' => ['label' => 'SYNKRA approval', 'required' => true, 'complete' => $approved,
-            'detail' => $approved ? 'Your business application was approved.' : 'Submit your business application and wait for approval.'],
-        'business_information' => ['label' => 'Business information', 'required' => true, 'complete' => $hasInfo,
-            'detail' => $hasInfo ? 'Name, city and contact details are complete.' : 'Add the business name, city and a contact email or phone.'],
-        'configuration' => ['label' => 'Website design', 'required' => true, 'complete' => $configured,
-            'detail' => $configured ? 'A website design is saved.' : 'Open the website studio and save your design.'],
-        'opening_hours' => ['label' => 'Opening hours', 'required' => true, 'complete' => $openDays > 0,
-            'detail' => $openDays > 0 ? $openDays . ' open day' . ($openDays > 1 ? 's' : '') . ' per week.' : 'Add at least one open day.'],
-        'resources' => ['label' => 'Bookable spaces', 'required' => true, 'complete' => $activeResources > 0,
-            'detail' => $activeResources > 0 ? $activeResources . ' active space' . ($activeResources > 1 ? 's' : '') . ' can be booked.' : 'Create a space and set it to active.'],
+        'approval' => ['label' => 'Approbation SYNKRA', 'required' => true, 'complete' => $approved,
+            'detail' => $approved ? 'Votre entreprise a été approuvée.' : 'Envoyez votre dossier et attendez l’approbation.'],
+        'business_information' => ['label' => 'Informations de l’entreprise', 'required' => true, 'complete' => $hasInfo,
+            'detail' => $hasInfo ? 'Nom, ville et contact sont complets.' : 'Ajoutez le nom, la ville et un e-mail ou un téléphone.'],
+        'configuration' => ['label' => 'Design de la page', 'required' => true, 'complete' => $configured,
+            'detail' => $configured ? 'Un design est enregistré.' : 'Ouvrez le studio et enregistrez votre design.'],
+        'opening_hours' => ['label' => 'Horaires d’ouverture', 'required' => true, 'complete' => $openDays > 0,
+            'detail' => $openDays > 0 ? $openDays . ' jour' . ($openDays > 1 ? 's' : '') . ' ouvert' . ($openDays > 1 ? 's' : '') . ' par semaine.' : 'Ajoutez au moins un jour ouvert.'],
+        'resources' => ['label' => 'Prestations réservables', 'required' => true, 'complete' => $activeResources > 0,
+            'detail' => $activeResources > 0 ? $activeResources . ' prestation' . ($activeResources > 1 ? 's' : '') . ' réservable' . ($activeResources > 1 ? 's' : '') . '.' : 'Créez une prestation et rendez-la active.'],
     ];
     $canPublish = true;
     foreach ($items as $item) if ($item['required'] && !$item['complete']) $canPublish = false;

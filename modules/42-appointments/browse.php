@@ -37,7 +37,7 @@ if ($placeId === '') {
       <section class="module-card"><?= module_empty_state($category['icon'], $category['empty'], 'Essayez une autre ville.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
-        <?php foreach ($places as $i => $p): $vocab = appt_vocab((string)$p['type_key']); $placePhoto = appt_place_photo((string)$p['type_key']); ?>
+        <?php foreach ($places as $i => $p): $vocab = appt_vocab((string)$p['type_key']); $placePhoto = appt_place_photo((string)$p['type_key'], (string)$p['public_id']); ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
             <div class="module-favorite-art<?= $placePhoto ? ' has-photo is-cover' : '' ?>" aria-hidden="true"><?php if ($placePhoto): ?><img src="<?= module_h(module_url($placePhoto)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($vocab['icon']) ?><?php endif; ?><span class="module-art-label"><?= (int)$p['services'] ?> prestation(s)</span></div>
             <div class="module-favorite-body">
@@ -104,7 +104,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $voc
   <?php else: ?>
     <section class="module-card">
       <ul class="module-list">
-        <?php foreach ($services as $i => $s): $photo = appt_service_photo($typeKey, $s); ?>
+        <?php foreach ($services as $i => $s): $photo = appt_service_photo($typeKey, $s, $business['public_id']); ?>
           <li class="module-list-item">
             <?php if ($photo): ?><img class="module-spa-photo" src="<?= module_h(module_url($photo)) ?>" alt="" loading="lazy">
             <?php else: ?><span class="module-avatar module-avatar-square module-tone-<?= $i % 4 ?>" aria-hidden="true"><?= module_icon($vocab['icon']) ?></span><?php endif; ?>
@@ -118,12 +118,12 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $voc
         <?php endforeach; ?>
       </ul>
     </section>
-    <?= appt_galleries($typeKey) ?>
+    <?= appt_galleries($typeKey, $business['public_id']) ?>
   <?php endif; ?>
 
 <?php elseif (!$chosen): ?>
   <section class="module-card">
-    <?php $servicePhoto = appt_service_photo($typeKey, $service); if ($servicePhoto): ?><img class="module-spa-cover" src="<?= module_h(module_url($servicePhoto)) ?>" alt=""><?php endif; ?>
+    <?php $servicePhoto = appt_service_photo($typeKey, $service, $business['public_id']); if ($servicePhoto): ?><img class="module-spa-cover" src="<?= module_h(module_url($servicePhoto)) ?>" alt=""><?php endif; ?>
     <div class="module-card-head"><h2><?= module_icon($vocab['icon']) ?><?= module_h($service['name']) ?></h2><span class="module-meta"><?= (int)$service['duration_minutes'] ?> min · <?= module_h(module_format_money((string)$service['price'], (string)$service['currency'])) ?></span></div>
     <nav class="module-day-tabs" aria-label="Choisir le jour">
       <?php foreach ($days as $d): $dt = new DateTimeImmutable($d); ?>

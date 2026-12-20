@@ -36,7 +36,7 @@ if ($hostId === '') {
       <section class="module-card"><?= module_empty_state($category['icon'], $category['empty'], 'Essayez une autre ville ou revenez bientôt.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
-        <?php foreach ($hosts as $i => $h): $tour = exp_is_tour((string)$h['type_key']); $hostPhoto = exp_place_photo((string)$h['type_key']); ?>
+        <?php foreach ($hosts as $i => $h): $tour = exp_is_tour((string)$h['type_key']); $hostPhoto = exp_place_photo((string)$h['type_key'], (string)$h['public_id']); ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
             <div class="module-favorite-art<?= $hostPhoto ? ' has-photo is-cover' : '' ?>" aria-hidden="true"><?php if ($hostPhoto): ?><img src="<?= module_h(module_url($hostPhoto)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($tour ? 'compass' : 'tajine') ?><?php endif; ?><span class="module-art-label"><?= (int)$h['experiences'] ?> activité(s)</span></div>
             <div class="module-favorite-body">
@@ -95,7 +95,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
     <section class="module-card"><?= module_empty_state('calendar', 'Pas de séance à venir', 'Revenez bientôt : de nouvelles dates arrivent.') ?></section>
   <?php else: foreach ($catalog as $i => $e): [$kindLabel, $kindIcon] = EXP_KINDS[$e['kind']]; ?>
     <section class="module-card" data-reveal>
-      <?php if ($activityPhoto = exp_activity_photo($hostType, $e)): ?><img class="module-exp-photo" src="<?= module_h(module_url($activityPhoto)) ?>" alt="" loading="lazy"><?php endif; ?>
+      <?php if ($activityPhoto = exp_activity_photo($hostType, $e, (string)$business['public_id'])): ?><img class="module-exp-photo" src="<?= module_h(module_url($activityPhoto)) ?>" alt="" loading="lazy"><?php endif; ?>
       <div class="module-card-head"><h2><?= module_icon($kindIcon) ?><?= module_h($e['title']) ?></h2>
         <span class="module-favorite-price"><?= module_h(module_format_money((string)$e['price_per_person'], (string)$e['currency'])) ?> <span class="module-meta">/ pers.</span></span></div>
       <?php if ($e['description']): ?><p><?= module_h($e['description']) ?></p><?php endif; ?>
@@ -118,7 +118,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
       </div>
     </section>
   <?php endforeach; endif; ?>
-  <?= exp_galleries($hostType) ?>
+  <?= exp_galleries($hostType, (string)$business['public_id']) ?>
 
 <?php else: $price = (string)$chosenExperience['price_per_person']; $cur = (string)$chosenExperience['currency']; ?>
   <form method="post" class="module-checkout" data-quote="experience" data-price="<?= module_h($price) ?>" data-currency="<?= module_h($cur) ?>">
