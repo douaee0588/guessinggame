@@ -2447,3 +2447,21 @@ INSERT INTO rental_items (public_id, business_id, name, kind, description, size,
 INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 39, 'Neggafa : 4 tenues pour le henné et la soirée', 'neggafa', 'Une formule simple : 4 tenues (henné et soirée), bijoux, coiffure et maquillage retouchés, une assistante.', NULL, NULL, 1, 5500, 1500, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 39) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 39 AND name = 'Neggafa : 4 tenues pour le henné et la soirée');
 INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 40, 'Neggafa marrakchia : 6 tenues, amaria et mise en beauté', 'neggafa', '6 tenues, parures, coiffure et maquillage, deux assistantes, l''amaria et ses porteurs, et les lanternes pour l''entrée de la mariée.', NULL, NULL, 1, 8500, 2500, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Neggafa marrakchia : 6 tenues, amaria et mise en beauté');
 INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 40, 'Neggafa pour la soirée du henné', 'neggafa', 'Pour le henné : 2 tenues, bijoux, coiffure et le siège du henné décoré.', NULL, NULL, 1, 2800, 1000, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Neggafa pour la soirée du henné');
+
+-- ---------------------------------------------------------------------
+-- Coworking : équipements de chaque espace et abonnement au mois
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO resource_amenities (resource_id, amenity_id)
+SELECT r.id, a.id FROM resources r INNER JOIN amenities a
+WHERE (a.amenity_key IN ('wifi','wifi_fast','air_conditioning','coffee','tea'))
+   OR (r.resource_type IN ('coworking','desk','office') AND a.amenity_key IN ('printer','lockers','phone_booth','kitchen'))
+   OR (r.resource_type = 'desk' AND a.amenity_key = 'quiet_zone')
+   OR (r.resource_type = 'office' AND a.amenity_key IN ('domiciliation','whiteboard','access_24_7'))
+   OR (r.resource_type = 'meeting' AND a.amenity_key IN ('projector','screen','whiteboard','wheelchair'))
+   OR (r.name LIKE '%terrasse%' AND a.amenity_key = 'terrace')
+   OR (r.name LIKE '%patio%' AND a.amenity_key = 'terrace');
+
+UPDATE resources SET month_price = ROUND(price * 18 / 50) * 50
+WHERE month_price IS NULL AND pricing_unit = 'day' AND resource_type IN ('coworking','desk');
+UPDATE resources SET month_price = ROUND(price * 20 / 100) * 100
+WHERE month_price IS NULL AND pricing_unit = 'day' AND resource_type = 'office';
