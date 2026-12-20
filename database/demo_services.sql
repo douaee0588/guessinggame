@@ -1687,3 +1687,206 @@ FROM (SELECT s.id AS session_id, e.business_id, e.price_per_person, e.currency, 
             SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 21, 12)) COLLATE utf8mb4_unicode_ci) x
 WHERE @demo_client IS NOT NULL;
 DROP TEMPORARY TABLE demo_k;
+
+-- Activités : programme heure par heure, restaurant partenaire pour le repas, guide.
+UPDATE experiences SET program = '09:00 — Rendez-vous place Jemaa el-Fna, thé à la menthe
+09:20 — Visite du souk aux épices avec la cheffe : ras el-hanout, safran, cumin
+10:15 — Achat des légumes et de la viande au marché
+10:45 — Arrivée au riad, lavage des mains et tablier
+11:00 — Préparation de la marinade et montage du tajine
+11:45 — Cuisson lente au charbon, pendant ce temps : salades marocaines
+12:45 — Repas tous ensemble sur la terrasse
+13:00 — Remise des recettes, fin de l''atelier', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais' WHERE business_id = 10 AND title = 'Tajine et souk aux épices' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil au riad, thé à la menthe et msemen
+10:20 — Découverte des épices et du citron confit
+10:40 — Préparation du poulet, des oignons et de la chermoula
+11:20 — Cuisson du tajine sur la terrasse
+12:00 — Préparation d''une salade marocaine et du pain
+12:30 — Repas sur la terrasse, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais' WHERE business_id = 10 AND title = 'Tajine de poulet sur la terrasse' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil au riad, thé à la menthe
+10:15 — Roulage de la semoule à la main dans la gasaâ
+11:00 — Préparation du bouillon aux sept légumes
+11:30 — Trois cuissons à la vapeur dans le couscoussier
+12:45 — Présentation du couscous et de la tfaya
+13:15 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais' WHERE business_id = 10 AND title = 'Couscous roulé à la main' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil au riad, histoire de la tanjia des artisans
+10:20 — Préparation de la jarre : viande, citron confit, ail, cumin, safran
+11:00 — Visite du four du hammam (farnatchi) où cuit la tanjia
+11:45 — Retour au riad et dégustation d''une tanjia déjà cuite
+12:30 — Recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais' WHERE business_id = 10 AND title = 'Tanjia marrakchia' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil au riad, thé à la menthe
+10:15 — Pétrissage du khobz et de la pâte à msemen
+10:45 — Repos de la pâte : préparation du beurre et du miel
+11:15 — Cuisson au four en terre
+11:45 — Dégustation des pains chauds, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais' WHERE business_id = 10 AND title = 'Pain au four en terre' AND program IS NULL;
+UPDATE experiences SET program = '16:00 — Accueil à l''auberge kasbah, thé à la menthe
+16:45 — Départ à dos de dromadaire vers les dunes de l''Erg Chebbi
+18:15 — Coucher du soleil depuis le sommet d''une dune
+19:00 — Installation au bivouac, tente berbère privée
+20:00 — Dîner : harira, tajine et fruits, au restaurant du camp
+21:30 — Musique gnaoua autour du feu, observation des étoiles
+06:30 — Lever du soleil sur les dunes
+07:30 — Petit-déjeuner au camp, retour à l''auberge', partner_restaurant = 'Restaurant du camp berbère partenaire, sous la grande tente', guide_info = 'Guide nomade de Merzouga, parle français, anglais et amazigh' WHERE business_id = 11 AND title = 'Nuit au désert de Merzouga' AND program IS NULL;
+UPDATE experiences SET program = '16:00 — Accueil au camp, casque et consignes de sécurité
+16:15 — Essai du quad sur piste plate
+16:25 — Circuit dans les dunes de l''Erg Chebbi avec le guide
+16:55 — Pause photo au sommet d''une dune, retour au camp', partner_restaurant = NULL, guide_info = 'Guide pilote du camp, parle français et anglais' WHERE business_id = 11 AND title = 'Balade en quad dans les dunes' AND program IS NULL;
+UPDATE experiences SET program = '18:30 — Accueil au camp, verre de jus frais
+19:00 — Montée sur la dune, coucher du soleil
+19:30 — Dîner aux bougies : salades, tajine d''agneau, fruits de saison
+20:45 — Thé à la menthe et pâtisseries sous les étoiles
+21:00 — Retour au camp', partner_restaurant = 'Restaurant du camp berbère partenaire, service sur la dune', guide_info = 'Hôte du camp, parle français et anglais' WHERE business_id = 11 AND title = 'Dîner romantique sur les dunes' AND program IS NULL;
+UPDATE experiences SET program = '17:00 — Accueil à l''auberge, chèche offert
+17:15 — Départ de la caravane vers les dunes
+18:15 — Coucher du soleil, thé à la menthe sur la dune
+18:45 — Retour à dos de dromadaire
+19:15 — Arrivée à l''auberge', partner_restaurant = NULL, guide_info = 'Chamelier guide de Merzouga, parle français et anglais' WHERE business_id = 11 AND title = 'Caravane à dromadaire au coucher du soleil' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Rendez-vous au Grand Socco, thé à la menthe
+10:20 — Marché au poisson avec la cheffe : choix du poisson du jour
+11:00 — Arrivée à l''atelier, préparation de la chermoula
+11:30 — Montage du tajine de poisson aux légumes
+12:00 — Pliage d''une pastilla aux fruits de mer
+13:00 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière tangéroise, parle français, espagnol et anglais' WHERE business_id = 22 AND title = 'Tajine de poisson et pastilla du Nord' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil à la Kasbah, thé à la menthe
+10:15 — Pâte à msemen : pétrissage et pliage
+11:00 — Cuisson à la plaque, préparation du beurre au miel
+11:45 — Cérémonie du thé : comment servir de haut
+12:15 — Dégustation, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière tangéroise, parle français, espagnol et anglais' WHERE business_id = 22 AND title = 'Pains, msemen et thé à la menthe' AND program IS NULL;
+UPDATE experiences SET program = '17:00 — Accueil à l''atelier, jus d''orange frais
+17:15 — Préparation des crevettes, de l''ail et du piment
+17:45 — Cuisson en cassolette de terre
+18:15 — Dégustation avec pain chaud, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière tangéroise, parle français, espagnol et anglais' WHERE business_id = 22 AND title = 'Crevettes pil-pil du port' AND program IS NULL;
+UPDATE experiences SET program = '09:30 — Rendez-vous au Grand Socco
+09:45 — Marché au poisson et aux légumes avec la cheffe
+10:45 — Arrivée à l''atelier, préparation de la chermoula
+11:15 — Poisson farci au four et salades du Nord
+12:45 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière tangéroise, parle français, espagnol et anglais' WHERE business_id = 22 AND title = 'Marché au poisson et chermoula' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Rendez-vous place Outa el Hammam
+10:15 — Kasbah de Chefchaouen et son jardin
+11:00 — Ruelles bleues, fontaines et ateliers de tissage
+12:00 — Ras el-Ma, la source au pied de la médina
+12:45 — Thé à la menthe sur une terrasse avec vue, fin de la visite', partner_restaurant = NULL, guide_info = 'Guide local agréé de Chefchaouen, parle français, espagnol et anglais' WHERE business_id = 24 AND title = 'Visite de la médina bleue' AND program IS NULL;
+UPDATE experiences SET program = '08:30 — Départ de la place Outa el Hammam en minibus
+09:30 — Arrivée à Akchour, début de la randonnée le long de la rivière
+11:00 — Petite cascade et bassins naturels, baignade possible
+12:30 — Déjeuner : tajine et salade au bord de la rivière
+13:30 — Retour à pied vers le parking
+15:30 — Retour à Chefchaouen', partner_restaurant = 'Restaurant partenaire au bord de la rivière d''Akchour, cuisine familiale', guide_info = 'Guide de montagne agréé du Rif, parle français, espagnol et anglais' WHERE business_id = 24 AND title = 'Cascades d''Akchour' AND program IS NULL;
+UPDATE experiences SET program = '08:30 — Départ de Chefchaouen en minibus
+09:30 — Arrivée à Akchour, marche dans les gorges
+11:00 — Arrivée au Pont de Dieu, arche naturelle au-dessus de la rivière
+12:00 — Pique-nique à l''ombre : pain, fromage de chèvre, olives, fruits
+13:00 — Descente vers la rivière
+14:30 — Retour à Chefchaouen', partner_restaurant = 'Pique-nique préparé par une maison d''hôtes partenaire de Chefchaouen', guide_info = 'Guide de montagne agréé du Rif, parle français et espagnol' WHERE business_id = 24 AND title = 'Le Pont de Dieu' AND program IS NULL;
+UPDATE experiences SET program = '08:00 — Départ de Chefchaouen en 4x4
+09:00 — Début de la randonnée dans la forêt de sapins et de cèdres
+11:00 — Village berbère du parc, thé chez l''habitant
+12:30 — Déjeuner : tajine et pain du four au village
+14:00 — Retour par les crêtes, vue sur le Rif
+16:00 — Retour à Chefchaouen', partner_restaurant = 'Maison d''hôtes partenaire dans un village du parc, cuisine du Rif', guide_info = 'Guide de montagne agréé, spécialiste du parc de Talassemtane, parle français et anglais' WHERE business_id = 24 AND title = 'Randonnée dans le Talassemtane' AND program IS NULL;
+UPDATE experiences SET program = '05:30 — Prise en charge à votre hôtel
+06:15 — Arrivée sur le site d''envol, thé et msemen pendant le gonflage
+07:00 — Vol d''une heure au lever du soleil au-dessus des villages berbères
+08:00 — Atterrissage et remise du certificat de vol
+08:30 — Petit-déjeuner berbère sous une tente
+09:30 — Retour à votre hôtel', partner_restaurant = 'Petit-déjeuner berbère servi sous la tente d''un camp partenaire', guide_info = 'Pilote de montgolfière certifié, parle français et anglais' WHERE business_id = 43 AND title = 'Vol en montgolfière au lever du soleil' AND program IS NULL;
+UPDATE experiences SET program = '14:30 — Prise en charge à votre hôtel
+15:30 — Arrivée dans le désert d''Agafay, chèche offert
+15:45 — Balade à dos de dromadaire dans les collines de pierre
+17:00 — Thé à la menthe et pâtisseries au camp
+17:45 — Coucher du soleil sur l''Atlas
+18:30 — Retour à votre hôtel', partner_restaurant = 'Camp partenaire du désert d''Agafay (thé et pâtisseries)', guide_info = 'Chamelier guide d''Agafay, parle français et anglais' WHERE business_id = 43 AND title = 'Désert d''Agafay à dos de dromadaire' AND program IS NULL;
+UPDATE experiences SET program = '09:00 — Accueil à la palmeraie, casque et consignes
+09:15 — Essai du quad
+09:30 — Circuit dans la palmeraie et les villages
+10:30 — Pause thé à la menthe chez une famille berbère
+11:00 — Retour au point de départ', partner_restaurant = NULL, guide_info = 'Guide pilote de la palmeraie, parle français et anglais' WHERE business_id = 43 AND title = 'Quad dans la palmeraie' AND program IS NULL;
+UPDATE experiences SET program = '08:30 — Prise en charge à votre hôtel
+09:30 — Arrêt dans une coopérative d''huile d''argan
+10:30 — Maison berbère traditionnelle, thé à la menthe
+11:30 — Setti Fatma : randonnée vers les cascades
+13:30 — Déjeuner au bord de la rivière : tajine et salade
+15:00 — Temps libre au village
+16:30 — Retour à votre hôtel', partner_restaurant = 'Restaurant berbère partenaire au bord de la rivière, à Setti Fatma', guide_info = 'Guide local agréé de l''Ourika, parle français, anglais et amazigh' WHERE business_id = 43 AND title = 'Vallée de l''Ourika' AND program IS NULL;
+UPDATE experiences SET program = '08:00 — Prise en charge à votre hôtel
+10:30 — Arrivée à Ouzoud, descente vers le pied des cascades
+11:30 — Traversée en barque au pied des chutes
+12:30 — Rencontre avec les singes magots sur le sentier
+13:00 — Déjeuner avec vue sur les cascades
+14:30 — Remontée par les oliviers
+15:30 — Départ, retour à votre hôtel vers 18:00', partner_restaurant = 'Restaurant partenaire avec vue sur les cascades d''Ouzoud', guide_info = 'Guide local agréé d''Azilal, parle français et anglais' WHERE business_id = 43 AND title = 'Cascades d''Ouzoud' AND program IS NULL;
+UPDATE experiences SET program = '09:00 — Rendez-vous à l''entrée du jardin Majorelle
+09:10 — Visite du jardin et de la villa bleue
+10:15 — Trajet vers la médina
+10:30 — Palais de la Bahia
+11:15 — Souks : teinturiers, babouches, épices
+12:00 — Thé à la menthe sur une terrasse, fin de la visite', partner_restaurant = NULL, guide_info = 'Guide officiel de Marrakech, parle français, anglais et espagnol' WHERE business_id = 43 AND title = 'Jardin Majorelle et médina' AND program IS NULL;
+UPDATE experiences SET program = '09:00 — Prise en charge à votre hôtel
+10:15 — Route des palmiers et arrêt dans une coopérative d''argan
+11:00 — Marche dans la vallée jusqu''aux bassins
+11:30 — Baignade dans les bassins naturels
+13:00 — Déjeuner : tajine berbère sous les palmiers
+15:00 — Retour à votre hôtel', partner_restaurant = 'Restaurant berbère partenaire dans la vallée', guide_info = 'Guide local agréé d''Agadir, parle français et anglais' WHERE business_id = 44 AND title = 'Paradise Valley' AND program IS NULL;
+UPDATE experiences SET program = '09:00 — Départ d''Agadir en minibus
+09:30 — Arrivée à Taghazout, combinaison et planche
+09:45 — Échauffement et cours sur le sable
+10:15 — Pratique dans les vagues avec le moniteur
+11:45 — Thé à la menthe sur la plage, retour à Agadir', partner_restaurant = NULL, guide_info = 'Moniteur de surf diplômé, parle français et anglais' WHERE business_id = 44 AND title = 'Cours de surf à Taghazout' AND program IS NULL;
+UPDATE experiences SET program = '16:30 — Rendez-vous côté Anza
+16:45 — Balade à dos de dromadaire le long de la plage
+17:45 — Thé à la menthe face à l''océan
+18:00 — Retour au point de départ', partner_restaurant = NULL, guide_info = 'Chamelier guide d''Agadir, parle français et anglais' WHERE business_id = 44 AND title = 'Dromadaires sur la plage' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Rendez-vous à Bab El Had
+10:15 — Allée des épices et des olives
+10:45 — Fruits, dattes et amandes
+11:15 — Dégustation d''huile d''argan et d''amlou
+11:45 — Artisanat : poteries et babouches, fin de la visite', partner_restaurant = NULL, guide_info = 'Guide local agréé d''Agadir, parle français et anglais' WHERE business_id = 44 AND title = 'Souk El Had' AND program IS NULL;
+UPDATE experiences SET program = '16:00 — Prise en charge à votre hôtel
+16:20 — Montée vers la kasbah
+16:30 — Visite des remparts et histoire du séisme de 1960
+17:30 — Vue sur la baie au coucher du soleil
+18:00 — Retour à votre hôtel', partner_restaurant = NULL, guide_info = 'Guide local agréé d''Agadir, parle français et anglais' WHERE business_id = 44 AND title = 'Kasbah d''Agadir Oufella' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Rendez-vous à Bab Boujloud, thé à la menthe
+10:20 — Souk : épices, amandes, feuilles de warqa
+11:00 — Arrivée à l''atelier, cuisson du poulet aux épices
+11:45 — Préparation des œufs, des amandes et du sucre à la cannelle
+12:30 — Montage et cuisson de la pastilla
+13:45 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais' WHERE business_id = 47 AND title = 'Pastilla fassie au poulet' AND program IS NULL;
+UPDATE experiences SET program = '15:00 — Accueil à l''atelier, thé à la menthe
+15:15 — Pâte d''amande à la fleur d''oranger
+16:00 — Pâte fine, façonnage des cornes
+17:00 — Cuisson, puis boîte de gâteaux à emporter
+18:00 — Recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais' WHERE business_id = 47 AND title = 'Cornes de gazelle' AND program IS NULL;
+UPDATE experiences SET program = '15:00 — Accueil à l''atelier, thé à la menthe
+15:15 — Pâte au sésame et aux épices
+16:00 — Découpe et pliage des fleurs
+16:45 — Friture et bain de miel, sésame
+17:45 — Boîte de chebakia à emporter, recettes', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais' WHERE business_id = 47 AND title = 'Chebakia au miel' AND program IS NULL;
+UPDATE experiences SET program = '16:00 — Accueil à l''atelier
+16:15 — Ghriba et fekkas : préparation et cuisson
+17:15 — Cérémonie du thé à la menthe
+17:45 — Dégustation du plateau, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais' WHERE business_id = 47 AND title = 'Plateau de gâteaux et thé' AND program IS NULL;
+UPDATE experiences SET program = '09:30 — Rendez-vous à Bab Boujloud
+09:45 — Souk de la médina : légumes, épices, khlii
+10:45 — Arrivée à l''atelier, choix du plat du jour
+11:00 — Préparation du tajine et des salades fassies
+12:30 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais' WHERE business_id = 47 AND title = 'Souk de la médina et cuisine du jour' AND program IS NULL;
+UPDATE experiences SET program = '11:00 — Rendez-vous au port, devant la skala
+11:15 — Choix du poisson au retour des barques
+11:45 — Arrivée à l''atelier, chermoula et marinade
+12:15 — Grillade au charbon et salade de tomates
+13:00 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Chef de l''atelier, cuisinier souiri, parle français et anglais' WHERE business_id = 48 AND title = 'Poisson du port grillé' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil à l''atelier, thé à la menthe
+10:15 — Roulage de la semoule
+11:00 — Bouillon de poisson aux légumes et au safran
+12:00 — Cuisson à la vapeur et présentation
+13:00 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Chef de l''atelier, cuisinier souiri, parle français et anglais' WHERE business_id = 48 AND title = 'Couscous au poisson de Mogador' AND program IS NULL;
+UPDATE experiences SET program = '15:00 — Accueil à l''atelier
+15:15 — Histoire de l''arganier et des coopératives de femmes
+15:45 — Torréfaction des amandes, mouture de l''amlou
+16:30 — Dégustation avec pain et miel, pot d''amlou à emporter', partner_restaurant = NULL, guide_info = 'Chef de l''atelier, cuisinier souiri, parle français et anglais' WHERE business_id = 48 AND title = 'Amlou et huile d''argan' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Rendez-vous au marché au poisson
+10:30 — Marché aux légumes et aux épices
+11:00 — Arrivée à l''atelier, préparation du tajine de poisson
+12:15 — Cuisson sur la terrasse, vue sur les remparts
+13:30 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Chef de l''atelier, cuisinier souiri, parle français et anglais' WHERE business_id = 48 AND title = 'Marché au poisson et tajine sur la terrasse' AND program IS NULL;

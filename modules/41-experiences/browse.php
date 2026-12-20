@@ -106,7 +106,22 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
         <?php if ($e['languages']): ?><li><?= module_h($e['languages']) ?></li><?php endif; ?>
         <?php if ($e['meeting_point']): ?><li><?= module_icon('location') ?><?= module_h($e['meeting_point']) ?></li><?php endif; ?>
       </ul>
-      <?php if ($e['includes']): ?><p class="module-meta"><?= module_icon('check') ?> Inclus : <?= module_h($e['includes']) ?></p><?php endif; ?>
+      <?php if (($included = exp_includes($e['includes'])) !== []): ?>
+        <p class="module-exp-label">Inclus</p>
+        <ul class="module-specs module-exp-included"><?php foreach ($included as $thing): ?><li><?= module_icon('check') ?><?= module_h($thing) ?></li><?php endforeach; ?></ul>
+      <?php endif; ?>
+      <?php if (!empty($e['partner_restaurant']) || !empty($e['guide_info'])): ?>
+        <ul class="module-exp-extras">
+          <?php if (!empty($e['partner_restaurant'])): ?><li><?= module_icon('utensils') ?><span><strong>Repas</strong> <?= module_h($e['partner_restaurant']) ?></span></li><?php endif; ?>
+          <?php if (!empty($e['guide_info'])): ?><li><?= module_icon('user') ?><span><strong>Guide</strong> <?= module_h($e['guide_info']) ?></span></li><?php endif; ?>
+        </ul>
+      <?php endif; ?>
+      <?php if (($steps = exp_program($e['program'] ?? null)) !== []): ?>
+        <details class="module-exp-program"<?= $i === 0 ? ' open' : '' ?>>
+          <summary><?= module_icon('clock') ?>Programme heure par heure</summary>
+          <ol><?php foreach ($steps as [$time, $text]): ?><li><?php if ($time !== ''): ?><time><?= module_h($time) ?></time><?php endif; ?><span><?= module_h($text) ?></span></li><?php endforeach; ?></ol>
+        </details>
+      <?php endif; ?>
       <h3>Prochaines dates</h3>
       <div class="module-slots">
         <?php foreach ($e['sessions'] as $s): $left = (int)$s['seats_left']; ?>

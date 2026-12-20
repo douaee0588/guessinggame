@@ -921,3 +921,18 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-popular-badge { display: inline-flex; align-items: center; gap: 5px; width: max-content; max-width: 100%; margin: 0 0 4px; padding: 2px 10px; border-radius: 999px; background: #fdf3dc; border: 1px solid #e9c46a; color: #7a4f00; font-size: .76rem; font-weight: 700; letter-spacing: .01em; }
 .module-popular-badge svg { width: 13px; height: 13px; }
 .module-offer-old { color: #7a8594; font-weight: 400; font-size: .9em; margin-right: 2px; }
+
+/* Excursions et cours : inclus, repas, guide, programme heure par heure */
+.module-exp-label { margin: 10px 0 4px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #5b6573; }
+.module-exp-included li svg { color: #2f7d4f; }
+.module-exp-extras { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.module-exp-extras li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 10px; background: #f6f2ea; font-size: .92rem; }
+.module-exp-extras li svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: #9a5b2c; }
+.module-exp-extras strong { margin-right: 6px; }
+.module-exp-program { margin: 12px 0 4px; border: 1px solid #e5e1d8; border-radius: 12px; padding: 8px 14px; background: #fff; }
+.module-exp-program summary { cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 700; color: #1f4e79; }
+.module-exp-program summary svg { width: 17px; height: 17px; }
+.module-exp-program ol { list-style: none; margin: 10px 0 4px; padding: 0 0 0 4px; border-left: 2px solid #e9c46a; }
+.module-exp-program li { position: relative; display: flex; gap: 12px; padding: 5px 0 5px 14px; font-size: .93rem; }
+.module-exp-program li::before { content: ""; position: absolute; left: -6px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: #e9c46a; }
+.module-exp-program time { flex: none; min-width: 52px; font-weight: 700; color: #7a4f00; font-variant-numeric: tabular-nums; }
