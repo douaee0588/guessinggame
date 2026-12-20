@@ -2760,3 +2760,4 @@ Lben bien frais
 Plateau de fruits
 Thé à la menthe' WHERE business_id = 55 AND title = 'Rfissa de fête' AND courses LIKE 'Salades marocaines%';
 UPDATE chef_menus SET courses = REPLACE(courses, 'Briouates à la viande et au fromage', 'Briouates variées : viande, fromage, poulet, thon et fruits de mer') WHERE business_id = 7 AND title = 'Menu des fiançailles' AND courses LIKE '%Briouates à la viande et au fromage%';
+UPDATE chef_menus SET courses = REPLACE(courses, 'Rfissa au poulet beldi, lentilles et fenugrec\n', 'Rfissa au poulet beldi, lentilles et fenugrec\nMini plat de kefta\n') WHERE business_id = 55 AND title = 'Rfissa de fête' AND courses NOT LIKE '%kefta%';
