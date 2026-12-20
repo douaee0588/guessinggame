@@ -2830,3 +2830,32 @@ INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_yea
 SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
 FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
 DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Nouvelle agence de location à Tétouan : Tétouan Rif Cars (citadines, électriques, SUV 7 places, 4×4, monospace). Compte pro58@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (58, '00000058-0000-4000-8000-000000000058', 'Anas', 'Bennani', 'pro58@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (58, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (58, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 58, 'eeeeeeee-0058-4eee-8eee-eeeeeeeeeeee', 58, bt.id, 'Tétouan Rif Cars', 'Tétouan Rif Cars', 'sarl', 'RC-DEMO-000058',
+    'Citadines, voitures électriques, SUV 7 places, 4×4 pour les pistes du Rif et monospace, remis en ville, à Martil ou à l’aéroport Saniat R’mel.', 'MA', 'Tétouan', '', NULL, 'pro58@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 58, 'Renault', 'Twingo', 2021, 'renault-twingo', 'mini', 'Orange Valencia', '#e08a1e', 'city', 'manual', 'petrol', 4, 1, 'T-5801', 0, 250.00, 3000.00, 'MAD', NULL, 21, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Renault', 'Clio', 2019, 'renault-clio', 'hatch', 'Gris Cassiopée', '#a59f97', 'city', 'manual', 'diesel', 5, 1, 'T-5802', 0, 280.00, 3000.00, 'MAD', NULL, 21, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Renault', 'Clio', 2023, 'renault-clio', 'hatch', 'Bleu Céladon', '#5fb3c6', 'city', 'manual', 'petrol', 5, 1, 'T-5803', 0, 320.00, 3500.00, 'MAD', NULL, 21, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Renault', '5 E-Tech électrique', 2025, 'renault-5-e-tech', 'hatch', 'Jaune Pop', '#f2c418', 'city', 'automatic', 'electric', 5, 1, 'T-5804', 0, 450.00, 5000.00, 'MAD', NULL, 21, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Citroën', 'ë-C3 électrique', 2025, 'citroen-e-c3', 'suv', 'Bleu Calvi, toit Blanc', '#8fb3cf', 'city', 'automatic', 'electric', 5, 1, 'T-5805', 0, 400.00, 4500.00, 'MAD', NULL, 21, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Renault', 'Espace', 2024, 'renault-espace', 'suv', 'Bleu Nocturne', '#1e2a5e', 'suv', 'automatic', 'hybrid', 7, 1, 'T-5806', 0, 950.00, 10000.00, 'MAD', NULL, 23, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Kia', 'EV9', 2025, 'kia-ev9', 'suv', 'Pebble Gray', '#b9b8b2', 'suv', 'automatic', 'electric', 7, 1, 'T-5807', 0, 1400.00, 15000.00, 'MAD', NULL, 23, 3, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Jeep', 'Wrangler Rubicon', 2022, 'jeep-wrangler-rubicon', 'offroad', 'Sting-Gray', '#5d6062', '4x4', 'automatic', 'petrol', 5, 1, 'T-5808', 0, 1300.00, 15000.00, 'MAD', NULL, 25, 3, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Citroën', 'SpaceTourer', 2021, 'citroen-spacetourer', 'minibus', 'Gris Acier', '#8a8985', 'van', 'automatic', 'diesel', 8, 1, 'T-5809', 0, 950.00, 10000.00, 'MAD', NULL, 23, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;

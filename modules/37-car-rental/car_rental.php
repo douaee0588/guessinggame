@@ -401,6 +401,8 @@ function car_agencies(PDO $db, string $city = '', string $age = '', string $kind
 const CAR_AGENCY_COVERS = [
     'eeeeeeee-0036-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-tanger.webp',
     'eeeeeeee-0057-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-fes.webp',
+    'eeeeeeee-0058-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-tetouan.webp',
+    'dddddddd-0005-4ddd-8ddd-dddddddddddd' => 'assets/cars/agence-marrakech.webp',
 ];
 
 /** Agence de location publique (approuvée, active) ; null si introuvable. */
