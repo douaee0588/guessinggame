@@ -1458,3 +1458,83 @@ INSERT INTO food_dishes (public_id, business_id, name, description, category, re
 SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at, n.ingredients, n.allergens, n.health_flags
 FROM demo_new_dishes n WHERE NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
 DROP TEMPORARY TABLE demo_new_dishes;
+
+-- Menus des chefs à domicile : plus de plats, avec la composition de chacun.
+UPDATE chef_menus SET courses = 'Assortiment de 7 salades marocaines : zaalouk, taktouka, carottes au cumin, betteraves, courgettes, poivrons grillés, bakoula
+Briouates à la viande hachée et au fromage (2 par personne)
+Pastilla au pigeon : warqa, pigeon, oignons, œufs, amandes, cannelle, sucre glace
+Pastilla aux fruits de mer : crevettes, calamars, poisson blanc, vermicelles, chermoula
+Tajine d''agneau aux pruneaux, amandes grillées et sésame
+Tajine de poulet au citron confit et olives violettes
+Tajine d''agneau aux coings caramélisés
+Couscous fassi aux sept légumes et tfaya (oignons, raisins secs, cannelle)
+Pain maison et khobz au cumin
+Oranges à la cannelle et à la fleur d''oranger
+Pastilla au lait et aux amandes
+Assiette de pâtisseries fassies : cornes de gazelle, briouates au miel, ghriba
+Thé à la menthe servi à la théière' WHERE business_id = 7 AND title = 'Dîner fassi';
+UPDATE chef_menus SET courses = 'Harira : tomates, lentilles, pois chiches, agneau, céleri, coriandre, vermicelles
+Dattes medjool et lait frais
+Chebakia au miel et sésame
+Sellou aux amandes et sésame
+Œufs durs au cumin et sel
+Msemen nature et msemen farci à la viande
+Baghrir au beurre et au miel
+Harcha et pain maison
+Briouates au poulet et cigares à la viande hachée
+Batbout farci (thon, œuf, olives)
+Tajine de poulet au citron confit et olives
+Jben (fromage frais), olives et huile d''olive
+Jus d''orange pressé et jus d''avocat aux dattes
+Thé à la menthe et café au lait' WHERE business_id = 7 AND title = 'Ftour royal';
+UPDATE chef_menus SET courses = 'Bissara : fèves sèches, ail, huile d''olive, cumin, paprika
+Pain chaud du four du quartier et pain d''orge
+Msemen et beghrir au beurre et au miel
+Œufs au khlii (viande séchée)
+Jben, olives noires et huile d''olive de Chefchaouen
+Amlou : amandes, huile d''argan, miel
+Oranges pressées
+Thé à la menthe' WHERE business_id = 32 AND title = 'Bissara et pain du matin';
+UPDATE chef_menus SET courses = 'Salade marocaine : tomates, concombre, oignon, persil, citron
+Zaalouk et taktouka
+Soupe de poisson au safran
+Calamars frits et citron
+Briouates aux crevettes
+Poisson au four (dorade ou pageot) à la chermoula, pommes de terre, tomates, poivrons et olives
+Tajine de sardines kefta à la sauce tomate
+Riz aux fruits de mer
+Pain maison
+Oranges à la cannelle
+Thé à la menthe' WHERE business_id = 32 AND title = 'Poisson de Tanger au four';
+UPDATE chef_menus SET courses = 'Salade marocaine
+Zaalouk aux aubergines
+Maakouda (beignets de pommes de terre)
+Tajine de kefta aux œufs : bœuf haché, tomates, oignon, cumin, persil
+Tajine de poulet aux olives et frites maison
+Brochettes de kefta grillées
+Pain maison
+Fruits de saison
+Thé à la menthe' WHERE business_id = 32 AND title = 'Tajine de kefta en famille';
+UPDATE chef_menus SET courses = 'Salade marocaine : tomates, concombre, oignon, persil
+Zaalouk : aubergines grillées, tomates, ail, cumin
+Taktouka : poivrons grillés et tomates
+Carottes au cumin et à la coriandre
+Betteraves à la fleur d''oranger
+Courgettes chermoula
+Bakoula : mauve, olives, citron confit
+Salade de lentilles et de pois chiches
+Salade d''oranges et olives noires
+Pain maison et pain d''orge
+Thé à la menthe' WHERE business_id = 32 AND title = 'Déjeuner de salades marocaines';
+UPDATE chef_menus SET courses = 'Bissara à l''huile d''olive
+Assortiment de salades marocaines
+Briouates au fromage et cigares à la viande
+Pastilla aux fruits de mer
+Poisson au four à la chermoula
+Tajine de kefta aux œufs
+Tajine d''agneau aux artichauts et petits pois
+Couscous aux sept légumes
+Pain maison
+Pâtisseries du Nord : krichlat, ghriba, cornes de gazelle
+Oranges à la cannelle
+Thé à la menthe' WHERE business_id = 32 AND title = 'Dîner du Nord';
