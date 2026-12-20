@@ -32,6 +32,7 @@ const RENTAL_PHOTOS = [
     'outfits/djellaba-creme' => ['djellaba', '/^(?!.*\bhomme\b).*\b(creme|beige|ivoire)\b/', 'contain'],
     'outfits/djellaba-gris-bleu' => ['djellaba', '/^(?!.*\bhomme\b).*\b(gris|bleu)\b/', 'contain'],
     'outfits/parure-doree' => ['jewelry', '/\b(doree?|or|corail)\b/', 'contain'],
+    'outfits/rabat-neggafa' => ['neggafa', '/rbatia/', 'contain'],
     'bikes/velos-plage' => ['bike', '/./', 'contain'],
     'bikes/velo-retro' => ['ebike', '/retro|marron|cuir/', 'contain'],
     'bikes/velo-grosses-roues' => ['ebike', '/grosses roues|moto|cross/', 'contain'],
@@ -52,6 +53,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
         'Lebsa fassia au izar violet' => 'outfits/fes-lebsa-izar-violet',
         'Mariée fassia en rouge' => 'outfits/fes-mariee-rouge',
+        'Neggafa fassia : 7 tenues, bijoux et amaria' => 'outfits/fes-neggafa',
         'Mariée fassia en vert émeraude' => 'outfits/fes-mariee-vert',
         'Lebsa fassia brodée de perles' => 'outfits/fes-lebsa-perles',
         'Takchita en crêpe blanc' => 'outfits/fes-takchita-blanche',
@@ -93,6 +95,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Maison Lina Témara (Témara).
     'eeeeeeee-0039-4eee-8eee-eeeeeeeeeeee' => [
+        'Neggafa : 4 tenues pour le henné et la soirée' => 'outfits/temara-neggafa',
         'Caftan vert sauge brodé' => 'outfits/temara-caftan-vert-sauge',
         'Takchita bordeaux en brocart' => 'outfits/temara-takchita-bordeaux',
         'Caftan de fiançailles en tulle mauve' => 'outfits/temara-caftan-tulle-mauve',
@@ -120,6 +123,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Amaria Marrakech (Marrakech).
     'eeeeeeee-0040-4eee-8eee-eeeeeeeeeeee' => [
+        'Neggafa marrakchia : 6 tenues, amaria et mise en beauté' => 'outfits/marrakech-neggafa',
         'Caftan brodé aux perles vertes' => 'outfits/marrakech-caftan-perles-vertes',
         'Takchita au manteau de velours' => 'outfits/marrakech-manteau-velours',
         'Caftan bleu nuit brodé de cristaux' => 'outfits/marrakech-caftan-nuit',
