@@ -33,6 +33,8 @@ const RENTAL_PHOTOS = [
     'outfits/djellaba-gris-bleu' => ['djellaba', '/^(?!.*\bhomme\b).*\b(gris|bleu)\b/', 'contain'],
     'outfits/parure-doree' => ['jewelry', '/\b(doree?|or|corail)\b/', 'contain'],
     'outfits/rabat-neggafa' => ['neggafa', '/rbatia/', 'contain'],
+    'outfits/rabat-escarpins-cristal' => ['accessory', '/escarpins de cristal/', 'contain'],
+    'outfits/rabat-escarpins-noeud-strass' => ['accessory', '/escarpins pailletes a noeud de strass/', 'contain'],
     'bikes/velos-plage' => ['bike', '/./', 'contain'],
     'bikes/velo-retro' => ['ebike', '/retro|marron|cuir/', 'contain'],
     'bikes/velo-grosses-roues' => ['ebike', '/grosses roues|moto|cross/', 'contain'],
@@ -51,7 +53,6 @@ const RENTAL_PHOTOS = [
 const RENTAL_BUSINESS_PHOTOS = [
     // Dar Caftan Fès : style fassi traditionnel.
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
-        'Escarpins de cristal' => 'outfits/fes-escarpins-cristal',
         'Escarpins blancs au talon feuilles d’or' => 'outfits/fes-escarpins-feuilles-or',
         'Caftan de fillette bleu ciel et pêche' => 'outfits/fes-fillette-bleu-peche',
         'Boucles d’oreilles anciennes émail et émeraude' => 'outfits/fes-boucles-anciennes',
@@ -75,7 +76,6 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Lebsa Tétouan (Tétouan).
     'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => [
-        'Escarpins pailletés à nœud de strass' => 'outfits/tetouan-escarpins-noeud-strass',
         'Escarpins ivoire à nœud de perles' => 'outfits/tetouan-escarpins-noeud-perles',
         'Caftan de fillette en organza rose' => 'outfits/tetouan-fillette-organza-rose',
         'Broche et mdama émeraude et rubis' => 'outfits/tetouan-broche-mdama-emeraude',
