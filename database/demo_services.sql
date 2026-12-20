@@ -2548,3 +2548,53 @@ INSERT INTO rental_items (public_id, business_id, name, kind, description, size,
 INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 39, 'Jabador de garçon beige', 'jabador', 'Assorti au jabador homme : père et fils habillés pareil.', 'Enfant 4-10 ans', 'Beige', 4, 140, 400, 'MAD', 1, 0, 1, 'Mlifa, broderie ton sur ton' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 39) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 39 AND name = 'Jabador de garçon beige');
 INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Jabador de garçon vert et or', 'jabador', 'Le petit frère du jabador vert et or, avec babouches.', 'Enfant 4-10 ans', 'Vert et or', 3, 150, 400, 'MAD', 1, 0, 1, 'Mlifa, sfifa dorée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Jabador de garçon vert et or');
 INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Caftan de fillette bleu nuit', 'caftan', 'Petit caftan brodé de cristaux, assorti au caftan bleu nuit.', 'Enfant 3-8 ans', 'Bleu nuit', 3, 160, 400, 'MAD', 1, 0, 1, 'Velours, broderie de cristaux' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Caftan de fillette bleu nuit');
+
+-- ---------------------------------------------------------------------
+-- Chef à domicile : régimes, dégustation, menus de l’aqiqa et d’anniversaire
+-- ---------------------------------------------------------------------
+UPDATE chef_profiles SET diets = 'Végétarien, sans gluten, spécial diabétique, sans lactose' WHERE business_id = 7 AND diets IS NULL;
+UPDATE chef_profiles SET tasting = 'Avant un mariage ou des fiançailles : dégustation pour 2 personnes — 500 MAD, déduits du prix' WHERE business_id = 7 AND tasting IS NULL;
+UPDATE chef_profiles SET diets = 'Végétarien, pescétarien, sans gluten' WHERE business_id = 32 AND diets IS NULL;
+UPDATE chef_profiles SET tasting = 'Avant un grand événement : dégustation pour 2 — 400 MAD, déduits du prix' WHERE business_id = 32 AND tasting IS NULL;
+UPDATE chef_profiles SET diets = 'Végétarien, sans gluten, spécial diabétique, sans sel ajouté' WHERE business_id = 54 AND diets IS NULL;
+UPDATE chef_profiles SET tasting = 'Avant un mariage, des fiançailles ou une aqiqa : dégustation chez vous pour 2 — 350 MAD, déduits' WHERE business_id = 54 AND tasting IS NULL;
+UPDATE chef_profiles SET diets = 'Végétarien, spécial diabétique, sans gluten, menu enfants' WHERE business_id = 55 AND diets IS NULL;
+UPDATE chef_profiles SET tasting = 'Dégustation pour 2 avant un grand événement — 300 MAD, offerte si vous réservez' WHERE business_id = 55 AND tasting IS NULL;
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Menu de l’aqiqa (sbou’)', 'moroccan', 'Pour le septième jour du bébé : le repas des invités, le matin et le soir.', 'Harcha, msemen et baghrir du matin
+Thé à la menthe et café
+Mrouzia d’agneau aux amandes et raisins secs
+Tajine de viande aux pruneaux
+Salade de fruits de saison
+Plateau de cornes de gazelle et ghriba', 280, 10, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Menu de l’aqiqa (sbou’)');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Menu de l’aqiqa rbati', 'moroccan', 'La fête du nouveau-né à la manière de Rabat, avec le sellou pour la maman.', 'Salades marocaines variées
+Pastilla au poulet
+Tajine d’agneau aux coings
+Sellou pour la maman et les invités
+Fruits et pâtisseries
+Thé à la menthe', 260, 10, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Menu de l’aqiqa rbati');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 7, 'Menu de l’aqiqa fassi', 'moroccan', 'Le repas du sbou’ à la fassie, pour la famille et les voisins.', 'Harira et chebakia
+Pastilla au pigeon
+Méchoui d’agneau et cumin
+Couscous aux sept légumes
+Pâtisseries fassies
+Thé à la menthe', 320, 12, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 7) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 7 AND title = 'Menu de l’aqiqa fassi');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Menu d’anniversaire marocain', 'moroccan', 'Un anniversaire à la maison : entrées à partager, plat de fête et gâteau.', 'Briouates et salades à partager
+Tajine de poulet au citron confit et olives
+Brochettes de kefta
+Gâteau d’anniversaire aux amandes et à la fleur d’oranger
+Jus frais et thé à la menthe', 220, 6, 1, 0, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Menu d’anniversaire marocain');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Menu d’anniversaire des enfants', 'moroccan', 'Pour les petits : des plats qu’ils aiment, sans épices, et un gâteau maison.', 'Mini pastillas au poulet
+Brochettes de poulet et frites maison
+Mini msemen au fromage
+Gâteau d’anniversaire au chocolat
+Jus d’orange pressé', 150, 8, 1, 0, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Menu d’anniversaire des enfants');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 32, 'Menu d’anniversaire du Nord', 'moroccan', 'Un anniversaire autour des saveurs de Tétouan et de la mer.', 'Salade de poulpe et salade tétouanaise
+Pastilla aux fruits de mer
+Poisson au four à la chermoula
+Gâteau d’anniversaire aux fruits
+Thé à la menthe et pâtisseries', 260, 6, 1, 0, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 32 AND title = 'Menu d’anniversaire du Nord');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Menu végétarien du marché', 'vegetarian', 'Sans viande ni poisson, avec les légumes du marché : idéal aussi pour un régime léger.', 'Zaalouk et taktouka
+Briouates aux légumes et fromage frais
+Tajine berbère aux légumes
+Couscous aux sept légumes et pois chiches
+Salade d’oranges à la cannelle', 200, 4, 1, 0, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Menu végétarien du marché');

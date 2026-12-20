@@ -2327,6 +2327,10 @@ CREATE TABLE IF NOT EXISTS chef_menus (
 -- Options du chef (serveurs, vaisselle, décoration…) et rangement compris dans un menu.
 ALTER TABLE chef_profiles
   ADD COLUMN IF NOT EXISTS extras TEXT NULL COMMENT 'Une option par ligne : « Serveur en tenue traditionnelle — 300 MAD »';
+-- Régimes acceptés (végétarien, sans gluten, diabétique…) et dégustation avant un grand événement.
+ALTER TABLE chef_profiles
+  ADD COLUMN IF NOT EXISTS diets   VARCHAR(255) NULL COMMENT 'Régimes acceptés, séparés par des virgules',
+  ADD COLUMN IF NOT EXISTS tasting VARCHAR(255) NULL COMMENT 'Dégustation avant un mariage, des fiançailles…';
 ALTER TABLE chef_menus
   ADD COLUMN IF NOT EXISTS includes_cleanup TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Rangement et vaisselle après le repas';
 

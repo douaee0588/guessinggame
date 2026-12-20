@@ -26,7 +26,7 @@ function chef_profile(PDO $db, int $businessId, bool $lock = false): array
     $query = $db->prepare('SELECT * FROM chef_profiles WHERE business_id = ?' . ($lock ? ' FOR UPDATE' : ''));
     $query->execute([$businessId]);
     return $query->fetch(PDO::FETCH_ASSOC) ?: [
-        'business_id' => $businessId, 'headline' => null, 'bio' => null, 'specialties' => null, 'cities_served' => null, 'extras' => null,
+        'business_id' => $businessId, 'headline' => null, 'bio' => null, 'specialties' => null, 'cities_served' => null, 'extras' => null, 'diets' => null, 'tasting' => null,
         'min_guests' => 2, 'max_guests' => 30, 'travel_fee' => '0.00', 'currency' => 'MAD',
         'min_notice_days' => 3, 'max_events_per_day' => 1, 'is_accepting' => 1,
     ];
@@ -48,6 +48,8 @@ function chef_save_profile(PDO $db, int $businessId, array $input): void
     $notice = module_int($input, 'min_notice_days', 'Délai de réservation', 0, 60, true, $errors);
     $perDay = module_int($input, 'max_events_per_day', 'Prestations par jour', 1, 5, true, $errors);
     $accepting = ($input['is_accepting'] ?? '') === '1' ? 1 : 0;
+    $diets = module_text($input, 'diets', 'Régimes', 255, false, $errors);
+    $tasting = module_text($input, 'tasting', 'Dégustation', 255, false, $errors);
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
     $db->prepare('INSERT INTO chef_profiles (business_id, headline, bio, specialties, cities_served, min_guests, max_guests,
@@ -58,6 +60,11 @@ function chef_save_profile(PDO $db, int $businessId, array $input): void
             max_events_per_day = VALUES(max_events_per_day), is_accepting = VALUES(is_accepting), extras = VALUES(extras)')
         ->execute([$businessId, $headline ?: null, $bio ?: null, $specialties ?: null, $cities ?: null, $min, $max, $fee,
             $notice, $perDay, $accepting, $extras ?: null]);
+    try {
+        $db->prepare('UPDATE chef_profiles SET diets = ?, tasting = ? WHERE business_id = ?')->execute([$diets ?: null, $tasting ?: null, $businessId]);
+    } catch (PDOException) {
+        // Base sans ces colonnes : le profil est enregistré sans elles.
+    }
 }
 
 /** Options du chef : [[nom, prix ou ''], …]. « Serveur — 300 MAD » donne ['Serveur', '300 MAD']. */

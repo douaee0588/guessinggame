@@ -92,7 +92,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
 <?php if (!$open): ?><p class="module-flash module-flash-error" role="status"><?= module_icon('clock') ?>Ce chef est complet pour le moment.</p><?php endif; ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
 
-<?php if ($profile['bio'] || $profile['specialties'] || !empty($profile['extras'])): ?>
+<?php if ($profile['bio'] || $profile['specialties'] || !empty($profile['extras']) || !empty($profile['diets'])): ?>
 <section class="module-card">
   <?php if ($profile['bio']): ?><p><?= nl2br(module_h((string)$profile['bio'])) ?></p><?php endif; ?>
   <dl class="module-facts">
@@ -101,6 +101,11 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
     <div><dt>Invités</dt><dd><?= (int)$profile['min_guests'] ?> à <?= (int)$profile['max_guests'] ?></dd></div>
     <div><dt>Réserver</dt><dd><?= (int)$profile['min_notice_days'] ?> jour(s) avant</dd></div>
   </dl>
+  <?php if (!empty($profile['tasting'])): ?><p class="module-chef-tasting"><?= module_icon('utensils') ?><span><strong>Dégustation</strong> <?= module_h((string)$profile['tasting']) ?></span></p><?php endif; ?>
+  <?php if (!empty($profile['diets'])): ?>
+    <h3 class="module-exp-label">Régimes acceptés</h3>
+    <ul class="module-room-amenities"><?php foreach (array_filter(array_map('trim', explode(',', (string)$profile['diets'])), 'strlen') as $diet): ?><li><?= module_icon('leaf') ?><?= module_h(mb_strtoupper(mb_substr($diet, 0, 1)) . mb_substr($diet, 1)) ?></li><?php endforeach; ?></ul>
+  <?php endif; ?>
   <?php if (($extras = chef_extras($profile['extras'] ?? null)) !== []): ?>
     <h3 class="module-exp-label">Options en plus (à demander dans « Remarques et options »)</h3>
     <ul class="module-exp-extras"><?php foreach ($extras as [$extraName, $extraPrice]): ?><li><?= module_icon('plus') ?><span><strong><?= module_h($extraName) ?></strong><?= $extraPrice !== '' ? ' ' . module_h($extraPrice) : '' ?></span></li><?php endforeach; ?></ul>

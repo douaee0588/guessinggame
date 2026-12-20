@@ -131,6 +131,10 @@ if (!$business): ?>
           <div><label for="specialties">Spécialités</label><input id="specialties" name="specialties" maxlength="255" value="<?= module_h((string)$profile['specialties']) ?>" placeholder="Pastilla, méchoui, pâtisserie fine"></div>
           <div><label for="cities_served">Villes</label><input id="cities_served" name="cities_served" maxlength="255" value="<?= module_h((string)$profile['cities_served']) ?>" placeholder="Casablanca, Rabat, Mohammedia"></div>
         </div>
+        <div class="module-row">
+          <div><label for="diets">Régimes acceptés <span class="module-optional">(séparés par des virgules)</span></label><input id="diets" name="diets" maxlength="255" value="<?= module_h((string)($profile['diets'] ?? '')) ?>" placeholder="Végétarien, sans gluten, spécial diabétique"></div>
+          <div><label for="tasting">Dégustation <span class="module-optional">(facultatif)</span></label><input id="tasting" name="tasting" maxlength="255" value="<?= module_h((string)($profile['tasting'] ?? '')) ?>" placeholder="Avant un mariage : dégustation pour 2 — 400 MAD, déduite"></div>
+        </div>
         <label for="extras">Options en plus <span class="module-optional">(une par ligne, avec le prix)</span></label>
         <textarea id="extras" name="extras" rows="4" maxlength="1500" placeholder="Serveur en tenue traditionnelle — 300 MAD&#10;Vaisselle traditionnelle — 400 MAD&#10;Décoration de la table — 500 MAD"><?= module_h((string)($profile['extras'] ?? '')) ?></textarea>
         <div class="module-row">
