@@ -53,6 +53,15 @@ const FOOD_PHOTOS = [
 ];
 
 /** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */
+/** Photo de la salle ou de la terrasse de chaque maison, montrée en haut de sa carte. */
+const FOOD_KITCHEN_ROOMS = [
+    'dddddddd-0006-4ddd-8ddd-dddddddddddd' => 'salle-dar-lalla-fatima',
+    'eeeeeeee-0029-4eee-8eee-eeeeeeeeeeee' => 'salle-dar-bahr',
+    'eeeeeeee-0033-4eee-8eee-eeeeeeeeeeee' => 'salle-dar-mima-terrasse',
+    'eeeeeeee-0031-4eee-8eee-eeeeeeeeeeee' => 'salle-lila-terrasse',
+    'eeeeeeee-0015-4eee-8eee-eeeeeeeeeeee' => 'salle-al-farah',
+];
+
 const FOOD_KITCHEN_COVERS = [
     'eeeeeeee-0029-4eee-8eee-eeeeeeeeeeee' => 'agadir-restaurant',
     'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee' => 'fes-patisserie-vitrine',

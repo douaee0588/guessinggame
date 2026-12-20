@@ -100,6 +100,10 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
       data-delivery-fee="<?= module_h((string)$settings['delivery_fee']) ?>" data-free-from="<?= module_h((string)($settings['free_delivery_from'] ?? '0')) ?>">
   <section class="module-card">
     <?= module_form_tokens() ?><input type="hidden" name="kitchen" value="<?= module_h($business['public_id']) ?>">
+    <?php $room = FOOD_KITCHEN_ROOMS[$business['public_id']] ?? null; ?>
+    <?php if ($room !== null && is_file(__DIR__ . '/../../assets/food/photos/' . $room . '.webp')): ?>
+      <figure class="module-food-room"><img src="<?= module_h(module_url('assets/food/photos/' . $room . '.webp')) ?>" alt="La salle de <?= module_h($business['display_name']) ?>" loading="lazy"><figcaption><?= module_icon('home') ?>Notre salle</figcaption></figure>
+    <?php endif; ?>
     <h2><?= module_icon('utensils') ?>La carte</h2>
     <ul class="module-food-times">
       <li><?= module_icon('clock') ?>Préparation : environ <?= (int)$settings['prep_minutes'] ?> min</li>

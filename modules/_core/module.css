@@ -1000,3 +1000,8 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-rental-extras img, .module-rental-extra-icon { flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #f3f3f1; display: grid; place-items: center; }
 .module-rental-extras label > span:last-child { display: flex; flex-direction: column; gap: .15rem; font-size: .9rem; }
 .module-rental-extras .module-meta { font-size: .8rem; }
+
+/* Photo de la salle d'une cuisine, en haut de sa carte. */
+.module-food-room { position: relative; margin: 0 0 1rem; border-radius: 14px; overflow: hidden; }
+.module-food-room img { display: block; width: 100%; height: clamp(180px, 32vw, 320px); object-fit: cover; }
+.module-food-room figcaption { position: absolute; left: .7rem; bottom: .7rem; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 999px; background: rgba(255,255,255,.92); font-size: .85rem; font-weight: 700; }
