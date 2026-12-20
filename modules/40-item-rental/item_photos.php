@@ -51,6 +51,7 @@ const RENTAL_PHOTOS = [
 const RENTAL_BUSINESS_PHOTOS = [
     // Dar Caftan Fès : style fassi traditionnel.
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan en velours moutarde brodé' => 'outfits/fes-caftan-velours-moutarde',
         'Caftan rouge lamé or' => 'outfits/fes-caftan-rouge-lame',
         'Lebsa fassia au izar violet' => 'outfits/fes-lebsa-izar-violet',
         'Mariée fassia en rouge' => 'outfits/fes-mariee-rouge',
@@ -68,6 +69,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Lebsa Tétouan (Tétouan).
     'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan en velours aubergine et satin blanc' => 'outfits/tetouan-caftan-velours-aubergine',
         'Caftan vert sapin à sfifa bordeaux' => 'outfits/tetouan-caftan-vert-sapin',
         'Neggafa tétouanaise : 5 tenues et l\'amaria' => 'outfits/tetouan-neggafa',
         'Keswa el kbira' => 'outfits/tetouan-keswa-kbira',
@@ -84,6 +86,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Tadart Rif (Al Hoceima).
     'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan blanc en satin brodé' => 'outfits/alhoceima-caftan-satin-blanc',
         'Caftan noir brodé d’or et corail' => 'outfits/alhoceima-caftan-noir-or',
         'Neggafa rifaine : tenues amazighes et bijoux en argent' => 'outfits/alhoceima-neggafa',
         'Mariée rifaine au bendir' => 'outfits/alhoceima-mariee-bendir',
@@ -130,6 +133,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Amaria Marrakech (Marrakech).
     'eeeeeeee-0040-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan en tulle brodé violet et argent' => 'outfits/marrakech-caftan-tulle-violet',
         'Caftan en velours prune brodé d’or' => 'outfits/marrakech-caftan-velours-prune',
         'Caftan lamé bronze à ceinture orange' => 'outfits/marrakech-caftan-lame-bronze',
         'Neggafa marrakchia : 6 tenues, amaria et mise en beauté' => 'outfits/marrakech-neggafa',

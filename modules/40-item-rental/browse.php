@@ -171,6 +171,25 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
         <div><label for="end_date">Retour</label><input id="end_date" name="end_date" type="date" required value="<?= module_h($value('end_date')) ?>"></div>
         <div><label for="quantity">Quantité</label><input id="quantity" name="quantity" type="number" min="1" max="<?= max(1, (int)$chosen['free']) ?>" required value="<?= module_h($value('quantity')) ?>"></div>
       </div>
+      <?php $extraItems = $outfit && !in_array($chosen['kind'], RENTAL_EXTRA_KINDS, true)
+          ? array_values(array_filter($items, static fn(array $i): bool => in_array($i['kind'], RENTAL_EXTRA_KINDS, true) && (int)$i['free'] > 0)) : [];
+        $picked = is_array($_POST['extras'] ?? null) ? array_filter($_POST['extras'], 'is_string') : []; ?>
+      <?php if ($extraItems !== []): ?>
+      <fieldset class="module-rental-extras">
+        <legend><?= module_icon('sparkle') ?>Complétez votre tenue <span class="module-optional">(facultatif)</span></legend>
+        <p class="module-meta">Bijoux, chaussures et sacs de la boutique, loués aux mêmes dates.</p>
+        <ul>
+          <?php foreach ($extraItems as $extra): $extraPhoto = rental_item_photo($extra, (string)$business['public_id']); ?>
+          <li><label>
+            <input type="checkbox" name="extras[]" value="<?= module_h($extra['public_id']) ?>"<?= in_array($extra['public_id'], $picked, true) ? ' checked' : '' ?>>
+            <?php if ($extraPhoto): ?><img src="<?= module_h(module_url($extraPhoto[0])) ?>" alt="" loading="lazy"><?php else: ?><span class="module-rental-extra-icon"><?= module_icon(rental_kinds(true)[$extra['kind']][1]) ?></span><?php endif; ?>
+            <span><strong><?= module_h($extra['name']) ?></strong>
+              <span class="module-meta"><?= module_h(module_format_money((string)$extra['daily_price'], (string)$extra['currency'])) ?> / jour<?= (float)$extra['deposit'] > 0 ? ' · caution ' . module_h(module_format_money((string)$extra['deposit'], (string)$extra['currency'])) : '' ?></span></span>
+          </label></li>
+          <?php endforeach; ?>
+        </ul>
+      </fieldset>
+      <?php endif; ?>
       <div class="module-form module-form-spaced">
         <label for="contact_phone">Téléphone</label><input id="contact_phone" name="contact_phone" type="tel" maxlength="30" required autocomplete="tel" value="<?= module_h($value('contact_phone')) ?>">
         <?php if ((int)$chosen['needs_license'] === 1): ?><label for="license_number">Numéro de permis</label><input id="license_number" class="module-upper" name="license_number" maxlength="40" required value="<?= module_h($value('license_number')) ?>"><?php endif; ?>
@@ -187,7 +206,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
           <?php if (!empty($chosen['weekly_price']) && $days >= 7): ?><div><dt>Prix semaine appliqué</dt><dd><?= module_h(module_format_money((string)$chosen['weekly_price'], (string)$chosen['currency'])) ?> / 7 jours</dd></div><?php endif; ?>
           <div class="is-total"><dt>Total (1 exemplaire)</dt><dd><?= module_h(module_format_money(module_from_cents(rental_total_cents($chosen, $days)), (string)$chosen['currency'])) ?></dd></div>
         </dl>
-        <ul class="module-specs"><li>Caution : <?= module_h(module_format_money((string)$chosen['deposit'], (string)$chosen['currency'])) ?> par exemplaire</li><li><?= (int)$chosen['free'] ?> libre(s) sur ces dates</li></ul>
+        <ul class="module-specs"><li>Caution : <?= module_h(module_format_money((string)$chosen['deposit'], (string)$chosen['currency'])) ?> par exemplaire</li><?php if ($extraItems !== []): ?><li>Accessoires cochés : en plus, au prix affiché</li><?php endif; ?><li><?= (int)$chosen['free'] ?> libre(s) sur ces dates</li></ul>
         <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('send') ?>Envoyer la demande</button></div>
         <p class="module-hint">La boutique confirme puis vous attend au retrait. Paiement et caution sur place.</p>
       </section>
