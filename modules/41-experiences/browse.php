@@ -118,7 +118,9 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
       <?php endif; ?>
       <?php if (!empty($e['partner_restaurant']) || !empty($e['guide_info'])): ?>
         <ul class="module-exp-extras">
-          <?php if (!empty($e['partner_restaurant'])): ?><li><?= module_icon('utensils') ?><span><strong>Repas</strong> <?= module_h($e['partner_restaurant']) ?></span></li><?php endif; ?>
+          <?php if (!empty($e['partner_restaurant'])): ?><li><?= module_icon('utensils') ?><span><strong>Repas</strong> <?= module_h($e['partner_restaurant']) ?></span></li>
+            <?php if (($mealPhotos = exp_meal_photos($e)) !== []): ?><li class="module-exp-meal-photos"><?php foreach ($mealPhotos as $mealPhoto): ?><img src="<?= module_h(module_url($mealPhoto)) ?>" alt="Le repas : <?= module_h($e['partner_restaurant']) ?>" loading="lazy"><?php endforeach; ?></li><?php endif; ?>
+          <?php endif; ?>
           <?php if (!empty($e['guide_info'])): ?><li><?= module_icon('user') ?><span><strong><?= $e['kind'] !== 'cooking_class' ? 'Guide' : (str_starts_with((string)$e['guide_info'], 'Cheffe') ? 'Cheffe' : 'Chef') ?></strong> <?= module_h($e['guide_info']) ?></span></li><?php endif; ?>
         </ul>
       <?php endif; ?>

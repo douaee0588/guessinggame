@@ -1005,3 +1005,7 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-food-room { position: relative; margin: 0 0 1rem; border-radius: 14px; overflow: hidden; }
 .module-food-room img { display: block; width: 100%; height: clamp(180px, 32vw, 320px); object-fit: cover; }
 .module-food-room figcaption { position: absolute; left: .7rem; bottom: .7rem; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 999px; background: rgba(255,255,255,.92); font-size: .85rem; font-weight: 700; }
+
+/* Photos du repas chez le partenaire d'une excursion. */
+.module-exp-extras li.module-exp-meal-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+.module-exp-meal-photos img { display: block; width: 100%; height: 130px; object-fit: cover; border-radius: 10px; }

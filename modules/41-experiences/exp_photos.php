@@ -268,6 +268,25 @@ const EXP_BUSINESS_PHOTOS = [
     ],
 ];
 
+/** Photos du repas chez le partenaire, d'après le titre de l'excursion. */
+const EXP_MEAL_PHOTOS = [
+    'Randonnée dans le Talassemtane' => ['repas-talassemtane-maison'],
+    'Le Pont de Dieu' => ['repas-chaouen-terrasse', 'repas-chaouen-maison-hotes', 'repas-chaouen-buffet'],
+    'Cascades d\'Akchour' => ['repas-akchour-tajine', 'repas-akchour-table', 'repas-akchour-cascade'],
+    'Cascades d\'Ouzoud' => ['repas-ouzoud-terrasse', 'repas-ouzoud-barques'],
+    'Vallée de l\'Ourika' => ['repas-ourika-restaurant'],
+    'Désert d\'Agafay à dos de dromadaire' => ['repas-agafay-camp', 'repas-agafay-diner'],
+    'Paradise Valley' => ['repas-paradise-valley'],
+    'Dîner romantique sur les dunes' => ['repas-dunes-coeur'],
+    'Nuit au désert de Merzouga' => ['repas-merzouga-tente'],
+];
+
+/** Chemins des photos du repas d'une excursion (vide s'il n'y en a pas). */
+function exp_meal_photos(array $experience): array
+{
+    return array_values(array_filter(array_map('exp_photo_path', EXP_MEAL_PHOTOS[(string)$experience['title']] ?? [])));
+}
+
 /** Les photos à utiliser : celles de l'entreprise si elle en a, sinon celles du type. */
 function exp_photo_set(string $typeKey, ?string $businessId = null): ?array
 {
