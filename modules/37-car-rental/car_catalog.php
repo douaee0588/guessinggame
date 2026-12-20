@@ -315,6 +315,85 @@ function car_model_info(array $vehicle): string
     return CAR_MODEL_INFO[(string)($vehicle['catalog_key'] ?? '')] ?? '';
 }
 
+/** Fiche technique du modèle : [vitesse max (km/h), puissance (ch), portes, valises]. 0 = sans objet (moto, quad, scooter). */
+const CAR_MODEL_SPECS = [
+    'dacia-sandero' => [175, 90, 5, 2],
+    'dacia-sandero-stepway' => [170, 90, 5, 2],
+    'dacia-logan' => [175, 90, 4, 3],
+    'dacia-duster' => [180, 130, 5, 3],
+    'dacia-jogger' => [183, 110, 5, 3],
+    'renault-clio' => [187, 100, 5, 2],
+    'renault-kangoo-van' => [170, 95, 4, 4],
+    'peugeot-208' => [188, 100, 5, 2],
+    'peugeot-2008' => [190, 130, 5, 3],
+    'hyundai-i10' => [156, 67, 5, 1],
+    'hyundai-accent' => [180, 100, 4, 3],
+    'hyundai-tucson' => [190, 150, 5, 4],
+    'kia-picanto' => [161, 67, 5, 1],
+    'volkswagen-polo' => [187, 95, 5, 2],
+    'ford-puma' => [191, 125, 5, 3],
+    'ford-ranger' => [180, 170, 4, 4],
+    'toyota-hilux' => [170, 150, 4, 4],
+    'toyota-land-cruiser-prado' => [175, 204, 5, 4],
+    'toyota-yaris-cross' => [170, 116, 5, 2],
+    'ford-bronco' => [180, 330, 4, 3],
+    'land-rover-range-rover-evoque' => [213, 200, 5, 3],
+    'land-rover-range-rover' => [234, 350, 5, 4],
+    'tesla-model-3' => [201, 283, 4, 3],
+    'tesla-model-y' => [217, 299, 5, 4],
+    'mercedes-classe-c' => [240, 204, 4, 3],
+    'renault-4l' => [115, 34, 5, 1],
+    'citroen-2cv' => [115, 29, 4, 1],
+    'volkswagen-coccinelle' => [125, 44, 2, 1],
+    'mercedes-240d' => [130, 72, 4, 2],
+    'mercedes-280sl' => [200, 170, 2, 1],
+    'mercedes-300sl' => [250, 215, 2, 1],
+    'peugeot-404' => [145, 72, 4, 2],
+    'peugeot-404-coupe' => [160, 88, 2, 1],
+    'yamaha-nmax-125' => [110, 12, 0, 0],
+    'honda-pcx-125' => [110, 12, 0, 0],
+    'yamaha-tmax' => [160, 47, 0, 0],
+    'yamaha-mt-07' => [210, 73, 0, 0],
+    'honda-africa-twin' => [200, 102, 0, 0],
+    'bmw-r-1250-gs' => [220, 136, 0, 0],
+    'vespa-150-classic' => [85, 6, 0, 0],
+    'honda-cb750-four' => [200, 67, 0, 0],
+    'bmw-r-75-5' => [175, 50, 0, 0],
+    'cfmoto-cforce-1000-touring' => [120, 82, 0, 0],
+    'chaouen-sport-250' => [75, 18, 0, 0],
+    'chaouen-kids-quad-49' => [25, 3, 0, 0],
+    'chaouen-kids-cross-50' => [30, 4, 0, 0],
+    'kerox-mini-quad' => [20, 2, 0, 0],
+    'yamaha-grizzly-700' => [100, 46, 0, 0],
+    'polaris-sportsman-570' => [95, 44, 0, 0],
+    'can-am-outlander-570' => [105, 48, 0, 0],
+    'nissan-patrol' => [200, 400, 5, 4],
+    'isuzu-d-max' => [180, 164, 4, 4],
+    'fiat-ducato-amenage' => [150, 140, 3, 4],
+    'toyota-proace-verso' => [170, 150, 4, 5],
+    'mazda-mx-5' => [204, 132, 2, 1],
+    'cfmoto-zforce-1000' => [110, 80, 0, 0],
+    'kia-carnival' => [200, 200, 5, 5],
+    'skoda-octavia' => [220, 150, 5, 4],
+    'volkswagen-golf' => [210, 130, 5, 2],
+    'peugeot-3008' => [200, 130, 5, 3],
+    'fiat-doblo' => [170, 100, 5, 4],
+    'cadillac-eldorado' => [190, 365, 2, 3],
+    'land-rover-series-iii' => [105, 70, 3, 2],
+];
+
+/** Caractéristiques en plus : [[icône, texte], …] d'après le modèle exact. */
+function car_model_specs(array $vehicle): array
+{
+    $spec = CAR_MODEL_SPECS[(string)($vehicle['catalog_key'] ?? '')] ?? null;
+    if ($spec === null) return [];
+    [$speed, $power, $doors, $bags] = $spec;
+    $out = [['speed', 'Vitesse max ' . $speed . ' km/h'], ['bolt', $power . ' ch']];
+    if ($doors > 0) $out[] = ['car', $doors . ' portes'];
+    if ($bags > 0) $out[] = ['bag', $bags . ' valise' . ($bags > 1 ? 's' : '')];
+    return $out;
+}
+
 /** Modèle du catalogue sous forme lisible, ou null. */
 function car_catalog_model(?string $key): ?array
 {

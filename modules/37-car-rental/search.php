@@ -72,6 +72,7 @@ module_page_start('Louer une voiture', ['area' => 'client', 'icon' => 'car', 'st
             <li><?= module_icon('flame') ?><?= module_h(CAR_FUELS[$car['fuel']]) ?></li>
             <?php if ((int)$car['has_air_conditioning'] === 1): ?><li>Clim</li><?php endif; ?>
             <li><?= $car['included_km_per_day'] === null ? 'Km illimités' : (int)$car['included_km_per_day'] . ' km/jour' ?></li>
+            <?php foreach (car_model_specs($car) as [$specIcon, $specText]): ?><li><?= module_icon($specIcon) ?><?= module_h($specText) ?></li><?php endforeach; ?>
           </ul>
           <p class="module-favorite-price"><?= module_h(module_format_money($total, (string)$car['currency'])) ?>
             <span class="module-meta">· <?= offer_old_price_html($car, (string)$car['currency']) ?><?= module_h(module_format_money((string)$car['daily_price'], (string)$car['currency'])) ?> / jour</span></p>

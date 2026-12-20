@@ -86,6 +86,7 @@ module_page_start($brand === '' ? (string)$agency['display_name'] : $brand . ' c
           <li><?= module_icon('flame') ?><?= module_h(CAR_FUELS[$car['fuel']]) ?></li>
           <?php if (car_kind($car) === 'car' && (int)$car['has_air_conditioning'] === 1): ?><li>Clim</li><?php endif; ?>
           <li><?= $car['included_km_per_day'] === null ? 'Km illimités' : (int)$car['included_km_per_day'] . ' km/jour' ?></li>
+          <?php foreach (car_model_specs($car) as [$specIcon, $specText]): ?><li><?= module_icon($specIcon) ?><?= module_h($specText) ?></li><?php endforeach; ?>
           <li><?= car_kind($car) === 'kids' ? 'À partir de ' . (int)$car['min_driver_age'] . ' ans' : 'Conducteur ' . (int)$car['min_driver_age'] . ' ans min.' . ((int)$car['min_license_years'] > 0 ? ', permis ' . (int)$car['min_license_years'] . ' an(s)' : '') ?></li>
         </ul>
         <?= offer_badge_html($car) ?>
