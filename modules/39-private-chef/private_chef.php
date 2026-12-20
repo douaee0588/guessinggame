@@ -194,7 +194,7 @@ const CHEF_BUSINESS_PHOTOS = [
             ['assets/chef/photos/tanger-poisson.webp', '/poisson/iu'],
             ['assets/chef/photos/tanger-kefta.webp', '/kefta/iu'],
             ['assets/chef/photos/tanger-salade.webp', '/salade/iu'],
-            ['assets/chef/photos/tanger-table.webp', '/du nord/iu'],
+            ['assets/chef/photos/tanger-table.webp', '/^d[îi]ner du nord/iu'],
             ['assets/chef/photos/table-aid.webp', '/a[ïi]d/iu'],
             ['assets/chef/dishes/couscous-sept-legumes.webp', '/traditionnelle/iu'],
         ],
@@ -202,8 +202,8 @@ const CHEF_BUSINESS_PHOTOS = [
     'eeeeeeee-0054-4eee-8eee-eeeeeeeeeeee' => [ // Cheffe Nadia, Marrakech
         'cover' => 'assets/chef/photos/cheffe-nadia.webp',
         'menus' => [
-            ['assets/chef/photos/table-creative.webp', '/cr[ée]ati/iu'],
             ['assets/chef/dishes/linguine-fruits-de-mer.webp', '/partager/iu'],
+            ['assets/chef/photos/table-creative.webp', '/cr[ée]ati/iu'],
         ],
     ],
     'eeeeeeee-0055-4eee-8eee-eeeeeeeeeeee' => [ // Cheffe Khadija, Rabat
