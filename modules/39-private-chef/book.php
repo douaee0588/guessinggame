@@ -113,7 +113,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
 </section>
 <?php endif; ?>
 
-<?php $chefDishes = chef_dishes($db, $business['id']); ?>
+<?php $chefDishes = chef_dishes($db, $business['id']); $menuPhotos = chef_menu_photo_map($db); ?>
 <?php if ($chefDishes !== []): ?>
 <section class="module-card">
   <h2><?= module_icon('utensils') ?>Les plats du chef</h2>
@@ -140,7 +140,8 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
               <?php if ($menu['description']): ?><br><span class="module-meta"><?= module_h($menu['description']) ?></span><?php endif; ?></span></label>
           <span class="module-dish-price"><?= module_h(module_format_money((string)((float)$menu['price_per_guest'] * (int)$menu['min_guests']), $currency)) ?> <span class="module-meta">la table de <?= (int)$menu['min_guests'] ?></span><br><span class="module-meta"><?= module_h(module_format_money((string)$menu['price_per_guest'], $currency)) ?> / invité</span></span>
           <div class="module-dish-wide">
-            <img class="module-chef-menu-photo" src="<?= module_h(module_url(chef_menu_photo((string)$menu['title'], (string)$menu['description'], (string)$business['public_id']))) ?>" alt="" loading="lazy">
+            <?php $menuPhoto = $menuPhotos[$menu['public_id']] ?? null; ?>
+            <?php if ($menuPhoto !== null): ?><img class="module-chef-menu-photo" src="<?= module_h(module_url($menuPhoto)) ?>" alt="" loading="lazy"><?php endif; ?>
             <ol class="module-courses"><?php foreach (explode("\n", (string)$menu['courses']) as $course): $courseDish = chef_course_dish($course, $chefDishes); ?><li<?= $courseDish && $courseDish['photo_path'] ? ' class="has-photo"' : '' ?>><span class="module-course-row"><?php if ($courseDish && $courseDish['photo_path']): ?><img src="<?= module_h(module_url((string)$courseDish['photo_path'])) ?>" alt="" loading="lazy"><?php endif; ?><span><?= module_h($course) ?><?php if ($courseDish && $courseDish['composition']): ?><small><?= module_h((string)$courseDish['composition']) ?></small><?php endif; ?></span></span></li><?php endforeach; ?></ol>
             <ul class="module-specs">
               <?php if ((int)$menu['includes_groceries'] === 1): ?><li><?= module_icon('cart') ?>Courses comprises</li><?php endif; ?>

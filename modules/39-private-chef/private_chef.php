@@ -293,6 +293,36 @@ function chef_menu_photo(string $title, string $description = '', ?string $busin
     return $own['cover'] ?? CHEF_PHOTO_DEFAULT;
 }
 
+/**
+ * Photo de chaque menu actif de tous les chefs (public_id du menu => chemin, ou null) :
+ * une photo ne sert qu'une fois sur tout le site. Les photos propres à un chef passent d'abord,
+ * les photos d'occasion vont au premier menu qui les demande, les autres menus restent sans photo.
+ */
+function chef_menu_photo_map(PDO $db): array
+{
+    static $map = null;
+    if ($map !== null) return $map;
+    $rows = $db->query('SELECT m.public_id, m.title, m.description, b.public_id AS business
+        FROM chef_menus m JOIN businesses b ON b.id = m.business_id WHERE m.is_active = 1 ORDER BY m.business_id, m.price_per_guest, m.id')->fetchAll(PDO::FETCH_ASSOC);
+    $used = array_values(array_filter(array_map(static fn(array $c): ?string => $c['cover'] ?? null, CHEF_BUSINESS_PHOTOS)));
+    $wanted = [];
+    $map = [];
+    foreach ($rows as $row) {
+        $photo = chef_menu_photo((string)$row['title'], (string)$row['description'], (string)$row['business']);
+        $own = in_array($photo, array_column(CHEF_BUSINESS_PHOTOS[(string)$row['business']]['menus'] ?? [], 0), true);
+        $wanted[$row['public_id']] = [$photo, $own];
+        $map[$row['public_id']] = null;
+    }
+    foreach ([true, false] as $pass) {
+        foreach ($wanted as $id => [$photo, $own]) {
+            if ($own !== $pass || $map[$id] !== null || in_array($photo, $used, true)) continue;
+            $map[$id] = $photo;
+            $used[] = $photo;
+        }
+    }
+    return $map;
+}
+
 /** Réserve un chef. Renvoie le public_id de la réservation. */
 function chef_book(PDO $db, int $userId, array $business, array $input): string
 {
