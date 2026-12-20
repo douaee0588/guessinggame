@@ -87,7 +87,8 @@ module_page_start($brand === '' ? (string)$agency['display_name'] : $brand . ' c
           <li><?= $car['included_km_per_day'] === null ? 'Km illimités' : (int)$car['included_km_per_day'] . ' km/jour' ?></li>
           <li><?= car_kind($car) === 'kids' ? 'À partir de ' . (int)$car['min_driver_age'] . ' ans' : 'Conducteur ' . (int)$car['min_driver_age'] . ' ans min.' . ((int)$car['min_license_years'] > 0 ? ', permis ' . (int)$car['min_license_years'] . ' an(s)' : '') ?></li>
         </ul>
-        <p class="module-favorite-price"><?= module_h(module_format_money((string)$car['daily_price'], (string)$car['currency'])) ?> <span class="module-meta">/ jour</span></p>
+        <?= offer_badge_html($car) ?>
+        <p class="module-favorite-price"><?= offer_old_price_html($car, (string)$car['currency']) ?><?= module_h(module_format_money((string)$car['daily_price'], (string)$car['currency'])) ?> <span class="module-meta">/ jour</span></p>
         <div class="module-spread"><span class="module-meta">Caution <?= module_h(module_format_money((string)$car['deposit_amount'], (string)$car['currency'])) ?></span>
           <a class="module-button module-button-small" href="<?= module_h($link) ?>">Choisir les dates<?= module_icon('arrow-right') ?></a></div>
       </div>

@@ -12,6 +12,8 @@ declare(strict_types=1);
  * l'article verrouillé (FOR UPDATE).
  */
 
+require_once __DIR__ . '/../44-special-offers/special_offers.php';
+
 const RENTAL_KINDS = [
     'caftan' => ['Caftan', 'dress'], 'takchita' => ['Takchita', 'dress'], 'djellaba' => ['Djellaba', 'dress'],
     'jabador' => ['Jabador (homme)', 'dress'], 'jewelry' => ['Parure et bijoux', 'sparkle'],
@@ -113,7 +115,8 @@ function rental_items(PDO $db, int $businessId, bool $onlyActive): array
         FROM rental_items i WHERE i.business_id = ?" . ($onlyActive ? ' AND i.is_active = 1' : '') . '
         ORDER BY i.is_active DESC, i.kind, i.name');
     $query->execute([$businessId]);
-    return $query->fetchAll(PDO::FETCH_ASSOC);
+    $items = $query->fetchAll(PDO::FETCH_ASSOC);
+    return $onlyActive ? offers_apply($db, 'rental_item', $items, 'daily_price') : $items;
 }
 
 /* ---------------------------------------------------------------------
@@ -193,7 +196,7 @@ function rental_book(PDO $db, int $userId, array $business, array $input): strin
         if (module_is_uuid($itemId)) {
             $query = $db->prepare('SELECT * FROM rental_items WHERE public_id = ? AND business_id = ? AND is_active = 1 FOR UPDATE');
             $query->execute([strtolower($itemId), $business['id']]);
-            $item = $query->fetch(PDO::FETCH_ASSOC) ?: null;
+            $item = offers_apply_one($db, 'rental_item', $query->fetch(PDO::FETCH_ASSOC) ?: null, 'daily_price');
         }
         if (!$item) throw new ModuleException('Cet article n’est plus proposé.', 404);
         [$start, $end, $days] = rental_read_period($input, (string)$business['time_zone'], $errors);

@@ -14,6 +14,8 @@ declare(strict_types=1);
  * ne peuvent pas prendre la dernière cabine au même moment.
  */
 
+require_once __DIR__ . '/../44-special-offers/special_offers.php';
+
 const APPT_STATUS = [
     'pending' => ['En attente', 'warn'], 'confirmed' => ['Confirmé', 'ok'], 'completed' => ['Terminé', 'info'],
     'cancelled' => ['Annulé', 'off'], 'refused' => ['Refusé', 'off'], 'no_show' => ['Absent', 'off'],
@@ -128,7 +130,8 @@ function appt_services(PDO $db, int $businessId, bool $onlyActive): array
             AND a.starts_at > UTC_TIMESTAMP()) AS upcoming
         FROM appointment_services s WHERE s.business_id = ?" . ($onlyActive ? ' AND s.is_active = 1' : '') . ' ORDER BY s.is_active DESC, s.price');
     $query->execute([$businessId]);
-    return $query->fetchAll(PDO::FETCH_ASSOC);
+    $services = $query->fetchAll(PDO::FETCH_ASSOC);
+    return $onlyActive ? offers_apply($db, 'appointment_service', $services, 'price') : $services;
 }
 
 /* ---------------------------------------------------------------------
@@ -219,7 +222,7 @@ function appt_book(PDO $db, int $userId, array $business, array $input): array
         if ($settings && module_is_uuid($serviceId)) {
             $query = $db->prepare('SELECT * FROM appointment_services WHERE public_id = ? AND business_id = ? AND is_active = 1');
             $query->execute([strtolower($serviceId), $business['id']]);
-            $service = $query->fetch(PDO::FETCH_ASSOC) ?: null;
+            $service = offers_apply_one($db, 'appointment_service', $query->fetch(PDO::FETCH_ASSOC) ?: null, 'price');
         }
         if (!$service) throw new ModuleException('Cette prestation n’est plus proposée.', 404);
 

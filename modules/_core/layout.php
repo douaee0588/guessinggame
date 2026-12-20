@@ -76,7 +76,7 @@ function module_page_start(string $title, array $options = []): void
   <meta name="theme-color" content="#1a4268">
   <title><?= module_h($title) ?> · SYNKRA</title>
   <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/logo-3d-128.png')) ?>">
-  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=net10')) ?>">
+  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=offers2')) ?>">
   <?php foreach ($options['styles'] ?? [] as $style): ?><link rel="stylesheet" href="<?= module_h(module_url($style)) ?>"><?php endforeach; ?>
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
   <script defer src="<?= module_h(module_url('modules/_core/module.js')) ?>"></script>
@@ -249,6 +249,9 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('21-crm', 'customers.php', 'Clients', 'users', $query, ['customer.php']),
                 $item('14-reviews', 'manage.php', 'Avis', 'star', $query),
                 $item('12-promo-codes', 'manage.php', 'Codes promo', 'tag', $query),
+                ...(in_array($type, ['car_rental', 'outfit_rental', 'bike_scooter', 'hammam_spa', 'photo_studio', 'driver_service', 'moroccan_kitchen', 'wedding_caterer', 'pastry_orders'], true) ? [
+                    $item('44-special-offers', 'manage.php', 'Offres spéciales', 'sparkle', $query),
+                ] : []),
             ],
             'Activité' => [
                 ...($type === 'car_rental' ? [

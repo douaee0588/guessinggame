@@ -120,7 +120,7 @@ module_page_start(car_label($vehicle), ['area' => 'client', 'icon' => 'car', 'ey
       <h2><?= module_icon('tag') ?>Votre prix</h2>
       <dl class="module-summary">
         <div><dt>Durée</dt><dd data-out="days"><?= $days > 0 ? $days . ($days > 1 ? ' jours' : ' jour') : '—' ?></dd></div>
-        <div><dt>Location (<?= module_h(module_format_money((string)$vehicle['daily_price'], $currency)) ?> / jour)</dt><dd data-out="rent"><?= module_h(module_format_money($quote['rent'], $currency)) ?></dd></div>
+        <div><dt>Location (<?= offer_old_price_html($vehicle, $currency) ?><?= module_h(module_format_money((string)$vehicle['daily_price'], $currency)) ?> / jour)<?= offer_badge_html($vehicle) ?></dt><dd data-out="rent"><?= module_h(module_format_money($quote['rent'], $currency)) ?></dd></div>
         <div><dt>Options et livraison</dt><dd data-out="extras"><?= module_h(module_format_money($quote['extras'], $currency)) ?></dd></div>
         <div class="is-total"><dt>Total</dt><dd data-out="total"><?= module_h(module_format_money($quote['total'], $currency)) ?></dd></div>
       </dl>

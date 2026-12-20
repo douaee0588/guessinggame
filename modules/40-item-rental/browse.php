@@ -120,7 +120,8 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $out
             <div class="module-spread"><h2><?= module_h($item['name']) ?></h2><?= $start !== null ? ($free > 0 ? module_status($free . ' libre(s)', 'ok') : module_status('Déjà loué', 'off')) : '' ?></div>
             <?php if ($item['description']): ?><p class="module-meta"><?= module_h($item['description']) ?></p><?php endif; ?>
             <ul class="module-specs"><?php if ($item['size']): ?><li>Taille <?= module_h($item['size']) ?></li><?php endif; ?><?php if ($item['color']): ?><li><?= module_h($item['color']) ?></li><?php endif; ?><?php if ((int)$item['min_days'] > 1): ?><li><?= (int)$item['min_days'] ?> jours min.</li><?php endif; ?></ul>
-            <p class="module-favorite-price"><?= module_h(module_format_money((string)$item['daily_price'], (string)$item['currency'])) ?> <span class="module-meta">/ jour<?= $days > 0 ? ' · ' . module_h(module_format_money(module_from_cents($days * module_cents($item['daily_price'])), (string)$item['currency'])) . ' au total' : '' ?></span></p>
+            <?= offer_badge_html($item) ?>
+            <p class="module-favorite-price"><?= offer_old_price_html($item, (string)$item['currency']) ?><?= module_h(module_format_money((string)$item['daily_price'], (string)$item['currency'])) ?> <span class="module-meta">/ jour<?= $days > 0 ? ' · ' . module_h(module_format_money(module_from_cents($days * module_cents($item['daily_price'])), (string)$item['currency'])) . ' au total' : '' ?></span></p>
             <?php if ($free > 0 && $start !== null): ?><a class="module-button module-button-small" href="browse.php?<?= module_h(http_build_query($query + ['item' => $item['public_id']])) ?>">Réserver<?= module_icon('arrow-right') ?></a><?php endif; ?>
           </div>
         </article>

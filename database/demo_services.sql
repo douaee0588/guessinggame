@@ -1586,3 +1586,23 @@ UPDATE chef_menus SET price_per_guest = CASE title
   WHEN 'Bissara et pain du matin' THEN 250.00
   ELSE price_per_guest END
 WHERE business_id IN (7, 32);
+
+-- ---------------------------------------------------------------------
+-- Offres spéciales (module 44) : quelques articles seulement, pas tout.
+-- Nouvel an 2027 (en cours), puis Ramadan et Aïd el-Fitr 2027 (à venir).
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), v.business_id, 'vehicle', v.id, 'new_year', 15, '2026-12-20', '2027-01-10' FROM car_rental_vehicles v WHERE v.id IN (26, 12);
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), i.business_id, 'rental_item', i.id, 'new_year', 20, '2026-12-20', '2027-01-10' FROM rental_items i WHERE i.id IN (7, 57, 69, 226);
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), i.business_id, 'rental_item', i.id, 'eid_fitr', 25, '2027-03-05', '2027-03-12' FROM rental_items i WHERE i.id IN (2, 61);
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), s.business_id, 'appointment_service', s.id, 'new_year', 15, '2026-12-20', '2027-01-10'
+FROM appointment_services s WHERE s.id IN (SELECT MIN(x.id) FROM appointment_services x WHERE x.business_id IN (25, 26, 45, 27) AND x.is_active = 1 GROUP BY x.business_id);
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), d.business_id, 'food_dish', d.id, 'new_year', 10, '2026-12-20', '2027-01-10' FROM food_dishes d
+WHERE (d.business_id = 6 AND d.name = 'Couscous royal') OR (d.business_id = 34 AND d.name = 'Macarons') OR (d.business_id = 15 AND d.name = 'Plateau de briouates salées');
+INSERT IGNORE INTO special_offers (public_id, business_id, item_type, item_id, occasion, percent_off, starts_on, ends_on)
+SELECT UUID(), d.business_id, 'food_dish', d.id, 'ramadan', 20, '2027-02-08', '2027-03-09' FROM food_dishes d
+WHERE (d.business_id = 6 AND d.name = 'Harira') OR (d.business_id = 16 AND d.name = 'Chebakia (500 g)');
