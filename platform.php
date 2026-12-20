@@ -23,7 +23,7 @@ $families = [
         ['Pâtisserie marocaine', 'Cornes de gazelle, chebakia, ghriba et plateaux sur commande.', 'assets/food/photos/chebakia.webp', 'cover', 'modules/38-moroccan-food/order.php'],
     ]],
     ['Louer', 'pour un grand jour ou une balade', [
-        ['Caftans et tenues', 'Caftan, takchita, djellaba et parures pour les grands jours.', 'assets/outfits/photos/fes-caftan-brocart-vert.webp', 'cover', 'modules/40-item-rental/browse.php?type=outfit_rental'],
+        ['Caftans et tenues', 'Caftan, takchita, djellaba et parures pour les grands jours.', 'assets/outfits/photos/temara-caftan-vert-sauge.webp', 'cover', 'modules/40-item-rental/browse.php?type=outfit_rental'],
         ['Vélos et scooters', 'Vélo de ville ou électrique, à la journée, le long de la mer.', 'assets/bikes/photos/velos-plage.webp', 'cover', 'modules/40-item-rental/browse.php?type=bike_scooter'],
     ]],
     ['Vivre', 'apprendre, explorer, prendre soin de soi', [
