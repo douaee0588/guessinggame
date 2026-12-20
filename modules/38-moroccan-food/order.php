@@ -118,6 +118,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
             <li class="module-dish<?= $photo ? ' has-photo' : '' ?>" data-dish>
               <?php if ($photo): ?><img class="module-dish-photo" src="<?= module_h(module_url($photo)) ?>" alt="<?= module_h($dish['name']) ?>" loading="lazy" width="96" height="96"><?php endif; ?>
               <div>
+                <?php if (!empty($dish['popular'])): ?><span class="module-popular-badge"><?= module_icon('star') ?>Plat le plus commandé</span><?php endif; ?>
                 <h4><label for="<?= module_h($field) ?>"><?= module_h($dish['name']) ?></label></h4>
                 <?php if ($dish['description']): ?><p class="module-meta"><?= module_h($dish['description']) ?></p><?php endif; ?>
                 <?= food_badges($dish) ?>

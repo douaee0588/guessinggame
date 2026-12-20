@@ -1611,3 +1611,28 @@ WHERE (d.business_id = 6 AND d.name = 'Harira') OR (d.business_id = 16 AND d.nam
 INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
 SELECT UUID(), 29, 'Tajine de crevettes à la tomate', 'Crevettes d''Agadir mijotées en tajine dans une sauce tomate à l''ail, au paprika et au citron.', 'tajine', 'Agadir', 130.00, 2, 0, 0, 2, 1, 128, UTC_TIMESTAMP(), 'Pour 2 : crevettes décortiquées 500 g, tomates 400 g, ail 4 gousses, paprika, cumin, piment, persil, citron 1, huile d''olive 4 c. à soupe ; pain 1 (farine de blé)', 'crustaceans,gluten', 'seafood,spicy,salt'
 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 29) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 29 AND name = 'Tajine de crevettes à la tomate');
+
+-- Plats les plus commandés : commandes livrées de démonstration (3 par plat, il y a 1 à 3 semaines).
+-- L'étiquette « Plat le plus commandé » vient des vraies commandes livrées (environ 5 % de la carte).
+CREATE TEMPORARY TABLE demo_popular (business_id INT UNSIGNED, dish_name VARCHAR(120), qty SMALLINT UNSIGNED) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+INSERT INTO demo_popular VALUES
+  (6, 'Pastilla au poulet et amandes', 1), (15, 'Poulet m''hamer aux olives', 1), (16, 'Chebakia (500 g)', 2),
+  (29, 'Crevettes pil-pil', 1), (30, 'Cornes de gazelle fassies', 1), (31, 'Pastilla royale au poulet', 1),
+  (33, 'Brochettes grillées de Jemaa el-Fna', 2), (34, 'Macarons', 1);
+CREATE TEMPORARY TABLE demo_popular_orders AS
+SELECT x.*, CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)) AS public_id
+FROM (SELECT d.id AS dish_id, d.business_id, d.name, d.price, p.qty, k.n,
+             MD5(CONCAT('synkra-popular-', p.business_id, '-', p.dish_name, '-', k.n)) AS h
+      FROM demo_popular p
+      JOIN food_dishes d ON d.business_id = p.business_id AND d.name = p.dish_name
+      JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3) k) x;
+INSERT IGNORE INTO food_orders (public_id, business_id, client_user_id, fulfillment, requested_for, contact_phone, subtotal, delivery_fee, total, currency, status, status_changed_at, created_at)
+SELECT o.public_id, o.business_id, u.id, 'pickup', UTC_TIMESTAMP() - INTERVAL (o.n * 7) DAY, '0600000000',
+       o.price * o.qty, 0, o.price * o.qty, 'MAD', 'completed', UTC_TIMESTAMP() - INTERVAL (o.n * 7) DAY, UTC_TIMESTAMP() - INTERVAL (o.n * 7 + 1) DAY
+FROM demo_popular_orders o JOIN users u ON u.email = 'client@synkra.test';
+INSERT INTO food_order_items (order_id, dish_id, dish_name, unit_price, quantity, line_total)
+SELECT f.id, o.dish_id, o.name, o.price, o.qty, o.price * o.qty
+FROM demo_popular_orders o JOIN food_orders f ON f.public_id = o.public_id COLLATE utf8mb4_unicode_ci
+WHERE NOT EXISTS (SELECT 1 FROM food_order_items i WHERE i.order_id = f.id);
+DROP TEMPORARY TABLE demo_popular_orders;
+DROP TEMPORARY TABLE demo_popular;

@@ -918,4 +918,6 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 
 /* Module 44 — Offres spéciales : badge et ancien prix barré */
 .module-offer-badge { display: inline-block; width: max-content; max-width: 100%; align-self: flex-start; margin: 4px 0; padding: 3px 10px; border-radius: 999px; background: #b4432a; color: #fff; font-size: .78rem; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+.module-popular-badge { display: inline-flex; align-items: center; gap: 5px; width: max-content; max-width: 100%; margin: 0 0 4px; padding: 2px 10px; border-radius: 999px; background: #fdf3dc; border: 1px solid #e9c46a; color: #7a4f00; font-size: .76rem; font-weight: 700; letter-spacing: .01em; }
+.module-popular-badge svg { width: 13px; height: 13px; }
 .module-offer-old { color: #7a8594; font-weight: 400; font-size: .9em; margin-right: 2px; }
