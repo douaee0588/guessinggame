@@ -26,6 +26,8 @@ return [
     'Caftan, takchita, djellaba et parures pour les grands jours.' => 'Caftan, takchita, djellaba and jewellery for the big days.',
     'Caftans et tenues' => 'Caftans and outfits',
     'Caftans' => 'Caftans',
+    'Caftan brodé dans un salon marocain' => 'Embroidered caftan in a Moroccan salon',
+    'Caravane de dromadaires dans les dunes' => 'Camel caravan in the dunes',
     'Camp dans le désert sous les étoiles' => 'Desert camp under the stars',
     'Carrées' => 'Square',
     'Catalogue par catégorie' => 'Catalogue by category',

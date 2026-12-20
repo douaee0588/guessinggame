@@ -26,6 +26,8 @@ return [
     'Caftan, takchita, djellaba et parures pour les grands jours.' => 'قفطان، تكشيطة، جلابة وحُليّ للمناسبات الكبرى.',
     'Caftans et tenues' => 'القفاطين والأزياء',
     'Caftans' => 'القفاطين',
+    'Caftan brodé dans un salon marocain' => 'قفطان مطرّز في صالون مغربي',
+    'Caravane de dromadaires dans les dunes' => 'قافلة جمال في الكثبان',
     'Camp dans le désert sous les étoiles' => 'مخيّم في الصحراء تحت النجوم',
     'Carrées' => 'مربّعة',
     'Catalogue par catégorie' => 'كتالوج حسب الفئة',
