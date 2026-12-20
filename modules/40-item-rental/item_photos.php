@@ -51,6 +51,8 @@ const RENTAL_PHOTOS = [
 const RENTAL_BUSINESS_PHOTOS = [
     // Dar Caftan Fès : style fassi traditionnel.
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
+        'Escarpins de cristal' => 'outfits/fes-escarpins-cristal',
+        'Escarpins blancs au talon feuilles d’or' => 'outfits/fes-escarpins-feuilles-or',
         'Caftan de fillette bleu ciel et pêche' => 'outfits/fes-fillette-bleu-peche',
         'Boucles d’oreilles anciennes émail et émeraude' => 'outfits/fes-boucles-anciennes',
         'Parure complète fassia aux pierres vertes' => 'outfits/fes-parure-complete-emeraude',
@@ -73,6 +75,8 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Lebsa Tétouan (Tétouan).
     'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => [
+        'Escarpins pailletés à nœud de strass' => 'outfits/tetouan-escarpins-noeud-strass',
+        'Escarpins ivoire à nœud de perles' => 'outfits/tetouan-escarpins-noeud-perles',
         'Caftan de fillette en organza rose' => 'outfits/tetouan-fillette-organza-rose',
         'Broche et mdama émeraude et rubis' => 'outfits/tetouan-broche-mdama-emeraude',
         'Sac de soirée rose scintillant' => 'outfits/tetouan-sac-soiree-rose',
@@ -93,6 +97,7 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Tadart Rif (Al Hoceima).
     'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee' => [
+        'Sandales blanches en dentelle fleurie' => 'outfits/alhoceima-sandales-dentelle',
         'Caftan de fillette rose et argent' => 'outfits/alhoceima-fillette-rose-argent',
         'Caftan blanc en satin brodé' => 'outfits/alhoceima-caftan-satin-blanc',
         'Caftan noir brodé d’or et corail' => 'outfits/alhoceima-caftan-noir-or',
@@ -141,6 +146,8 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Amaria Marrakech (Marrakech).
     'eeeeeeee-0040-4eee-8eee-eeeeeeeeeeee' => [
+        'Sandales à nœud de strass et perles' => 'outfits/marrakech-sandales-noeud-perles',
+        'Escarpins dorés au talon fleuri' => 'outfits/marrakech-escarpins-talon-fleuri',
         'Boucles d’oreilles pendantes vertes' => 'outfits/marrakech-boucles-vertes',
         'Parure mdama aux pierres rouges et vertes' => 'outfits/marrakech-parure-mdama-rubis',
         'Sac de soirée doré scintillant' => 'outfits/marrakech-sac-soiree-dore',
