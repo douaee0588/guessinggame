@@ -1574,3 +1574,15 @@ UPDATE chef_menus SET price_per_guest = CASE title
   WHEN 'Bissara et pain du matin' THEN 220.00
   ELSE price_per_guest END
 WHERE business_id IN (7, 32);
+
+-- Prix des menus des chefs : entre 1000 et 2000 MAD pour toute la table (prix par invité × invités minimum).
+UPDATE chef_menus SET price_per_guest = CASE title
+  WHEN 'Dîner fassi' THEN 500.00
+  WHEN 'Ftour royal' THEN 330.00
+  WHEN 'Dîner du Nord' THEN 300.00
+  WHEN 'Poisson de Tanger au four' THEN 400.00
+  WHEN 'Tajine de kefta en famille' THEN 300.00
+  WHEN 'Déjeuner de salades marocaines' THEN 250.00
+  WHEN 'Bissara et pain du matin' THEN 250.00
+  ELSE price_per_guest END
+WHERE business_id IN (7, 32);
