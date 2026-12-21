@@ -50,6 +50,8 @@ const FOOD_PHOTOS = [
     // Traiteur Al Farah (Casablanca)
     'farah-poulet-mhamer' => 'Poulet m\'hamer aux olives', 'farah-couscous-royal' => 'Couscous royal de fête', 'farah-tajine-veau' => 'Tajine de veau aux pruneaux et amandes',
     'farah-briouates' => 'Plateau de briouates salées', 'farah-fruits-secs' => 'Plateau de fruits secs', 'farah-jus' => 'Jus de fruits pour la fête',
+    // Traiteur Nour Saïss (Fès)
+    'nour-buffet-jardin' => 'Buffet de fête en plein air', 'nour-pastilla-or' => 'Pastilla de fête aux feuilles d’or', 'nour-epaule-paprika' => 'Épaule d’agneau rôtie au paprika', 'nour-gigot-romarin' => 'Gigot d’agneau rôti au romarin', 'nour-poulet-pruneaux' => 'Poulet aux pruneaux et amandes', 'nour-tajine-agneau-pruneaux' => 'Tajine d’agneau aux pruneaux et sésame', 'nour-poulet-citron-olives' => 'Poulet au citron confit et olives', 'nour-salade-crevettes' => 'Grande salade composée aux crevettes', 'nour-salade-riz' => 'Salade de fête au riz, crevettes et surimi', 'nour-fruits-exotiques' => 'Plateau de fruits exotiques', 'nour-fruits-fleuri' => 'Plateau de fruits fleuri', 'nour-petits-fours' => 'Boîte de petits fours au chocolat', 'nour-the-cuivre' => 'Service du thé en théière de cuivre',
 ];
 
 /** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */
@@ -69,6 +71,7 @@ const FOOD_KITCHEN_COVERS = [
     'eeeeeeee-0033-4eee-8eee-eeeeeeeeeeee' => 'marrakech-dar-mima',
     'eeeeeeee-0034-4eee-8eee-eeeeeeeeeeee' => 'gazelles-vitrine',
     'eeeeeeee-0015-4eee-8eee-eeeeeeeeeeee' => 'farah-table',
+    'eeeeeeee-0061-4eee-8eee-eeeeeeeeeeee' => 'nour-buffet-jardin',
 ];
 
 /** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */
