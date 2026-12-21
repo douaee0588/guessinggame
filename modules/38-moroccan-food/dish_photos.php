@@ -131,6 +131,7 @@ const FOOD_PHOTOS = [
     'farah-formule-famille' => 'Formule famille pour 4 : salades, pastilla, couscous royal, fruits et thé',
     'lalla-fatima-formule-fassia' => 'Formule fassia : harira, tajine, dessert et thé',
     'lila-formule-dejeuner' => 'Formule déjeuner : salades, tajine, pâtisseries et thé',
+    'mima-formule-place' => 'Formule de la place : harira, tanjia, dessert et thé',
 ];
 
 /** Photo de la cuisine (les cuisiniers au travail), montrée sous la photo de la salle. */
