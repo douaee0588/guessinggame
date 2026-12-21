@@ -2895,3 +2895,31 @@ INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_yea
 SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
 FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
 DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Nouvelle agence de location à Dakhla : Dakhla Lagune Cars (4×4 et pick-up pour la plage, vans aménagés pour les séjours kitesurf). Compte pro60@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (60, '00000060-0000-4000-8000-000000000060', 'Salma', 'Ould Ahmed', 'pro60@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (60, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (60, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 60, 'eeeeeeee-0060-4eee-8eee-eeeeeeeeeeee', 60, bt.id, 'Dakhla Lagune Cars', 'Dakhla Lagune Cars', 'sarl', 'RC-DEMO-000060',
+    '4×4 et pick-up pour la plage et les pistes, vans aménagés pour dormir au bord de la lagune pendant un séjour kitesurf, remis en ville ou à l’aéroport de Dakhla.', 'MA', 'Dakhla', '', NULL, 'pro60@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 60, 'Dacia', 'Duster 4×4', 2025, 'dacia-duster-4x4', 'suv', 'Gris Schiste', '#b4afa3', 'suv', 'manual', 'diesel', 5, 1, 'D-6001', 0, 450.00, 5000.00, 'MAD', NULL, 21, 2, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Peugeot', 'Landtrek', 2024, 'peugeot-landtrek', 'pickup', 'Vert Kaki', '#5b5d22', '4x4', 'manual', 'diesel', 5, 1, 'D-6002', 0, 800.00, 8000.00, 'MAD', NULL, 23, 2, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Jeep', 'Wrangler Sahara', 2024, 'jeep-wrangler', 'offroad', 'Sarge Green', '#4b5a3c', '4x4', 'automatic', 'hybrid', 5, 1, 'D-6003', 0, 1400.00, 15000.00, 'MAD', NULL, 25, 3, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Ford', 'Ranger Raptor', 2024, 'ford-ranger-raptor', 'pickup', 'Shadow Black', '#16171a', '4x4', 'automatic', 'petrol', 5, 1, 'D-6004', 0, 1500.00, 15000.00, 'MAD', NULL, 25, 3, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Toyota', 'Hilux préparé raid', 2023, 'toyota-hilux-raid', 'pickup', 'Attitude Black', '#1a1a1b', '4x4', 'automatic', 'diesel', 5, 1, 'D-6005', 0, 1300.00, 15000.00, 'MAD', NULL, 25, 3, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Renault', 'Trafic SpaceNomad', 2023, 'renault-trafic-spacenomad', 'campervan', 'Gris Platine', '#a8aaab', 'van', 'manual', 'diesel', 4, 1, 'D-6006', 0, 1100.00, 10000.00, 'MAD', NULL, 23, 2, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Mercedes-Benz', 'Sprinter aménagé', 2022, 'mercedes-sprinter-amenage', 'campervan', 'Gris Sélénite', '#6e7880', 'van', 'automatic', 'diesel', 4, 1, 'D-6007', 0, 1400.00, 12000.00, 'MAD', NULL, 25, 3, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Fiat', 'Ducato aménagé', 2024, 'fiat-ducato-amenage', 'campervan', 'Gris Artense', '#b9bcbc', 'van', 'manual', 'diesel', 4, 1, 'D-6008', 0, 1100.00, 10000.00, 'MAD', NULL, 23, 2, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;

@@ -407,6 +407,7 @@ const CAR_AGENCY_COVERS = [
     'eeeeeeee-0035-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-agadir.webp',
     'eeeeeeee-0056-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-rabat.webp',
     'eeeeeeee-0059-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-ouarzazate.webp',
+    'eeeeeeee-0060-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-dakhla.webp',
 ];
 
 /** Agence de location publique (approuvée, active) ; null si introuvable. */
