@@ -455,3 +455,35 @@ function module_business_type_name(PDO $db, int $businessId): string
     $query->execute([$businessId]);
     return (string)$query->fetchColumn();
 }
+
+/**
+ * Les plus demandés d'une entreprise : environ 5 % de son catalogue (au moins 1),
+ * et chacun au moins 2 fois. $countedSql renvoie l'id de l'article, filtré par
+ * « business_id = ? » et groupé par article. Renvoie [id => true].
+ */
+function module_popular_ids(PDO $db, string $countedSql, int $businessId, int $itemCount): array
+{
+    if ($itemCount < 1) return [];
+    $limit = max(1, (int)round($itemCount * 0.05));
+    try {
+        $query = $db->prepare($countedSql . ' HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC, 1 LIMIT ' . $limit);
+        $query->execute([$businessId]);
+    } catch (PDOException) {
+        return [];
+    }
+    return array_fill_keys(array_map('intval', $query->fetchAll(PDO::FETCH_COLUMN)), true);
+}
+
+/** Marque « popular » les lignes les plus demandées. */
+function module_popular_mark(PDO $db, array $rows, string $countedSql, int $businessId, string $idKey = 'id'): array
+{
+    $popular = module_popular_ids($db, $countedSql, $businessId, count($rows));
+    foreach ($rows as &$row) $row['popular'] = isset($popular[(int)$row[$idKey]]);
+    return $rows;
+}
+
+/** Petite étiquette dorée « Le plus réservé », ou rien. */
+function module_popular_badge(array $row, string $label = 'Le plus réservé'): string
+{
+    return empty($row['popular']) ? '' : '<span class="module-popular-badge">' . module_icon('star') . module_h($label) . '</span>';
+}

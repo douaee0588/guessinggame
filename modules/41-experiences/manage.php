@@ -98,6 +98,19 @@ if (!$business): ?>
       </div>
       <label for="includes">Inclus <span class="module-optional">(facultatif)</span></label>
       <input id="includes" name="includes" maxlength="500" value="<?= module_h($value('includes')) ?>" placeholder="<?= $tour ? 'Transport, dîner, nuit en tente, petit-déjeuner' : 'Ingrédients, tablier, recettes, repas' ?>">
+      <label for="program">Programme heure par heure <span class="module-optional">(facultatif, une étape par ligne)</span></label>
+      <textarea id="program" name="program" rows="6" maxlength="2000" placeholder="<?= $tour ? "08:00 — Départ de l’hôtel&#10;10:30 — Arrivée et visite avec le guide&#10;13:00 — Déjeuner au restaurant partenaire&#10;17:00 — Retour à l’hôtel" : "10:00 — Accueil et thé à la menthe&#10;10:30 — Courses au souk&#10;11:30 — Cuisine du plat&#10;13:30 — Repas tous ensemble" ?>"><?= module_h($value('program')) ?></textarea>
+      <div class="module-row">
+        <div><label for="partner_restaurant">Repas : restaurant partenaire <span class="module-optional">(facultatif)</span></label><input id="partner_restaurant" name="partner_restaurant" maxlength="200" value="<?= module_h($value('partner_restaurant')) ?>" placeholder="Restaurant berbère au bord de la rivière"></div>
+        <div><label for="guide_info">Guide <span class="module-optional">(facultatif)</span></label><input id="guide_info" name="guide_info" maxlength="200" value="<?= module_h($value('guide_info')) ?>" placeholder="Guide local agréé, parle français et anglais"></div>
+      </div>
+      <?php if (!$tour): ?>
+      <div class="module-row">
+        <div><label for="level">Niveau <span class="module-optional">(facultatif)</span></label><input id="level" name="level" maxlength="40" list="levels" value="<?= module_h($value('level')) ?>" placeholder="Débutant"><datalist id="levels"><option value="Débutant"><option value="Tous niveaux"><option value="Confirmé"><option value="En famille, dès 6 ans"></datalist></div>
+        <div><label for="recipes">Recettes apprises <span class="module-optional">(une par ligne)</span></label><textarea id="recipes" name="recipes" rows="3" maxlength="1000" placeholder="Tajine de poulet au citron&#10;Salade marocaine"><?= module_h($value('recipes')) ?></textarea></div>
+      </div>
+      <label class="module-check"><input type="checkbox" name="vegetarian_option" value="1" <?= $value('vegetarian_option') === '1' ? 'checked' : '' ?>> Une version végétarienne est possible</label>
+      <?php endif; ?>
       <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Créer l’activité</button></div>
     </form>
   </section>

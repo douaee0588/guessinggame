@@ -92,7 +92,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
 <?php if (!$open): ?><p class="module-flash module-flash-error" role="status"><?= module_icon('clock') ?>Ce chef est complet pour le moment.</p><?php endif; ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
 
-<?php if ($profile['bio'] || $profile['specialties']): ?>
+<?php if ($profile['bio'] || $profile['specialties'] || !empty($profile['extras']) || !empty($profile['diets'])): ?>
 <section class="module-card">
   <?php if ($profile['bio']): ?><p><?= nl2br(module_h((string)$profile['bio'])) ?></p><?php endif; ?>
   <dl class="module-facts">
@@ -101,6 +101,29 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
     <div><dt>Invités</dt><dd><?= (int)$profile['min_guests'] ?> à <?= (int)$profile['max_guests'] ?></dd></div>
     <div><dt>Réserver</dt><dd><?= (int)$profile['min_notice_days'] ?> jour(s) avant</dd></div>
   </dl>
+  <?php if (!empty($profile['tasting'])): ?><p class="module-chef-tasting"><?= module_icon('utensils') ?><span><strong>Dégustation</strong> <?= module_h((string)$profile['tasting']) ?></span></p><?php endif; ?>
+  <?php if (!empty($profile['diets'])): ?>
+    <h3 class="module-exp-label">Régimes acceptés</h3>
+    <ul class="module-room-amenities"><?php foreach (array_filter(array_map('trim', explode(',', (string)$profile['diets'])), 'strlen') as $diet): ?><li><?= module_icon('leaf') ?><?= module_h(mb_strtoupper(mb_substr($diet, 0, 1)) . mb_substr($diet, 1)) ?></li><?php endforeach; ?></ul>
+  <?php endif; ?>
+  <?php if (($extras = chef_extras($profile['extras'] ?? null)) !== []): ?>
+    <h3 class="module-exp-label">Options en plus (à demander dans « Remarques et options »)</h3>
+    <ul class="module-exp-extras"><?php foreach ($extras as [$extraName, $extraPrice]): ?><li><?= module_icon('plus') ?><span><strong><?= module_h($extraName) ?></strong><?= $extraPrice !== '' ? ' ' . module_h($extraPrice) : '' ?></span></li><?php endforeach; ?></ul>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
+
+<?php $chefDishes = chef_dishes($db, $business['id']); $menuPhotos = chef_menu_photo_map($db); ?>
+<?php if ($chefDishes !== []): ?>
+<section class="module-card">
+  <h2><?= module_icon('utensils') ?>Les plats du chef</h2>
+  <p class="module-hint">Chaque plat avec sa composition. Les menus ci-dessous les servent en table complète.</p>
+  <ul class="module-chef-dishes">
+    <?php foreach ($chefDishes as $dish): ?>
+      <li><?php if ($dish['photo_path']): ?><img src="<?= module_h(module_url((string)$dish['photo_path'])) ?>" alt="<?= module_h((string)$dish['name']) ?>" loading="lazy"><?php endif; ?>
+        <div><strong><?= module_h((string)$dish['name']) ?></strong><?php if ($dish['composition']): ?><span class="module-meta"><?= module_h((string)$dish['composition']) ?></span><?php endif; ?></div></li>
+    <?php endforeach; ?>
+  </ul>
 </section>
 <?php endif; ?>
 
@@ -117,11 +140,13 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
               <?php if ($menu['description']): ?><br><span class="module-meta"><?= module_h($menu['description']) ?></span><?php endif; ?></span></label>
           <span class="module-dish-price"><?= module_h(module_format_money((string)((float)$menu['price_per_guest'] * (int)$menu['min_guests']), $currency)) ?> <span class="module-meta">la table de <?= (int)$menu['min_guests'] ?></span><br><span class="module-meta"><?= module_h(module_format_money((string)$menu['price_per_guest'], $currency)) ?> / invité</span></span>
           <div class="module-dish-wide">
-            <img class="module-chef-menu-photo" src="<?= module_h(module_url(chef_menu_photo((string)$menu['title'], (string)$menu['description'], (string)$business['public_id']))) ?>" alt="" loading="lazy">
-            <ol class="module-courses"><?php foreach (explode("\n", (string)$menu['courses']) as $course): ?><li><?= module_h($course) ?></li><?php endforeach; ?></ol>
+            <?php $menuPhoto = $menuPhotos[$menu['public_id']] ?? null; ?>
+            <?php if ($menuPhoto !== null): ?><img class="module-chef-menu-photo" src="<?= module_h(module_url($menuPhoto)) ?>" alt="" loading="lazy"><?php endif; ?>
+            <ol class="module-courses"><?php foreach (explode("\n", (string)$menu['courses']) as $course): $courseDish = chef_course_dish($course, $chefDishes); ?><li<?= $courseDish && $courseDish['photo_path'] ? ' class="has-photo"' : '' ?>><span class="module-course-row"><?php if ($courseDish && $courseDish['photo_path']): ?><img src="<?= module_h(module_url((string)$courseDish['photo_path'])) ?>" alt="" loading="lazy"><?php endif; ?><span><?= module_h($course) ?><?php if ($courseDish && $courseDish['composition']): ?><small><?= module_h((string)$courseDish['composition']) ?></small><?php endif; ?></span></span></li><?php endforeach; ?></ol>
             <ul class="module-specs">
               <?php if ((int)$menu['includes_groceries'] === 1): ?><li><?= module_icon('cart') ?>Courses comprises</li><?php endif; ?>
               <?php if ((int)$menu['includes_service'] === 1): ?><li><?= module_icon('sparkle') ?>Service à table et vaisselle</li><?php endif; ?>
+              <?php if ((int)($menu['includes_cleanup'] ?? 0) === 1): ?><li><?= module_icon('check') ?>Rangement compris</li><?php endif; ?>
             </ul>
           </div>
         </li>
@@ -145,7 +170,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'che
           <div><label for="city_field">Ville</label><input id="city_field" name="city" maxlength="100" required value="<?= module_h($value('city')) ?>"></div>
           <div><label for="contact_phone">Téléphone</label><input id="contact_phone" name="contact_phone" type="tel" maxlength="30" required autocomplete="tel" value="<?= module_h($value('contact_phone')) ?>"></div>
         </div>
-        <label for="dietary_notes">Allergies et régimes <span class="module-optional">(facultatif)</span></label>
+        <label for="dietary_notes">Remarques et options : allergies, régime, serveur, décoration… <span class="module-optional">(facultatif)</span></label>
         <textarea id="dietary_notes" name="dietary_notes" rows="2" maxlength="500" placeholder="Une invitée sans gluten, pas de fruits de mer…"><?= module_h($value('dietary_notes')) ?></textarea>
       </div>
       <dl class="module-summary module-form-spaced">

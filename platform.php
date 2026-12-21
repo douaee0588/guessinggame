@@ -13,14 +13,14 @@ $families = [
     ['Réserver', 'une salle, un véhicule, un chef', [
         ['Salles et coworking', 'Un bureau pour la journée, une salle pour votre réunion de demain.', 'assets/images/salle-reunion-lumineuse.jpg', 'cover', 'modules/43-rooms/browse.php'],
         ['Location de voitures', 'Citadines, 4x4 et voitures anciennes de collection, par agence.', 'assets/cars/photos/ford-bronco--hot-pepper-red.webp', 'contain', 'modules/37-car-rental/agencies.php?kind=car'],
-        ['Motos et scooters', 'Le scooter pour la ville, la moto pour la route de l’Atlas.', 'assets/cars/photos/chaouen-sport-250--noir.webp', 'contain', 'modules/37-car-rental/agencies.php?kind=moto'],
+        ['Motos et scooters', 'Le scooter pour la ville, la moto pour la route de l’Atlas.', 'assets/cars/photos/honda-cbr250rr--noir.webp', 'contain', 'modules/37-car-rental/agencies.php?kind=moto'],
         ['Quads', 'Désert, palmeraie, montagne : le quad qu’il vous faut.', 'assets/cars/photos/cfmoto-cforce-1000-touring--noir.webp', 'contain', 'modules/37-car-rental/agencies.php?kind=quad'],
         ['Chef à domicile', 'Un chef cuisine chez vous : dîner, ftour, henné, anniversaire.', 'assets/chef/photos/service.webp', 'cover', 'modules/39-private-chef/book.php'],
     ]],
     ['Commander', 'à table, à emporter, pour la fête', [
         ['Cuisine marocaine', 'Tajines, couscous, pastilla, harira, livrés ou à emporter.', 'assets/food/photos/couscous-7.webp', 'cover', 'modules/38-moroccan-food/order.php'],
-        ['Traiteur de fêtes', 'Méchoui, pastilla géante et buffet thé pour tous vos invités.', 'assets/food/photos/pastilla-poulet.webp', 'cover', 'modules/38-moroccan-food/order.php'],
-        ['Pâtisserie marocaine', 'Cornes de gazelle, chebakia, ghriba et plateaux sur commande.', 'assets/food/photos/chebakia.webp', 'cover', 'modules/38-moroccan-food/order.php'],
+        ['Traiteur et réceptions', 'Mariages, fiançailles, aqiqa : buffets et service pour tous vos invités.', 'assets/food/photos/nour-buffet-jardin.webp', 'cover', 'modules/38-moroccan-food/order.php?type=traiteur'],
+        ['Pâtisserie marocaine', 'Cornes de gazelle, chebakia, ghriba et plateaux sur commande.', 'assets/food/photos/chebakia.webp', 'cover', 'modules/38-moroccan-food/order.php?type=patisserie'],
     ]],
     ['Louer', 'pour un grand jour ou une balade', [
         ['Caftans et tenues', 'Caftan, takchita, djellaba et parures pour les grands jours.', 'assets/outfits/photos/temara-caftan-blanc.webp', 'cover', 'modules/40-item-rental/browse.php?type=outfit_rental'],

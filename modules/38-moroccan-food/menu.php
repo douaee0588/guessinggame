@@ -153,6 +153,10 @@ if (!$business): ?>
           <div><label for="min_notice_hours">À commander à l’avance (heures)</label><input id="min_notice_hours" name="min_notice_hours" type="number" min="0" max="168" value="<?= module_h($value('min_notice_hours')) ?>"></div>
         </div>
         <label class="module-check"><input type="checkbox" name="is_vegetarian" value="1" <?= $value('is_vegetarian') === '1' ? 'checked' : '' ?>> Végétarien</label>
+        <div class="module-row">
+          <div><label for="day_of_week">Plat du jour <span class="module-optional">(facultatif)</span></label><select id="day_of_week" name="day_of_week"><option value="">Tous les jours</option><?php foreach (FOOD_DAYS as $k => $l): ?><option value="<?= $k ?>" <?= $value('day_of_week') === (string)$k ? 'selected' : '' ?>>Le <?= $l ?></option><?php endforeach; ?></select></div>
+        </div>
+        <label class="module-check"><input type="checkbox" name="is_formula" value="1" <?= $value('is_formula') === '1' ? 'checked' : '' ?>> Formule complète (entrée, plat, dessert, boisson : détaillez-la dans la description)</label>
         <?= food_composition_fields_html($values, 'new-') ?>
         <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter</button></div>
       </form>
@@ -174,6 +178,7 @@ if (!$business): ?>
         </div>
         <div class="module-row">
           <div><label for="prep_minutes">Préparation (minutes)</label><input id="prep_minutes" name="prep_minutes" type="number" min="10" max="600" required value="<?= (int)$settings['prep_minutes'] ?>"></div>
+          <div><label for="delivery_minutes">Livraison (minutes, en moyenne)</label><input id="delivery_minutes" name="delivery_minutes" type="number" min="5" max="240" value="<?= module_h((string)($settings['delivery_minutes'] ?? '')) ?>"></div>
           <div><label for="event_min_notice_hours">Événement : délai (heures)</label><input id="event_min_notice_hours" name="event_min_notice_hours" type="number" min="0" max="720" required value="<?= (int)$settings['event_min_notice_hours'] ?>"></div>
           <div><label for="event_min_guests">Événement : invités min.</label><input id="event_min_guests" name="event_min_guests" type="number" min="1" max="2000" required value="<?= (int)$settings['event_min_guests'] ?>"></div>
         </div>

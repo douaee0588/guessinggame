@@ -1611,3 +1611,1639 @@ WHERE (d.business_id = 6 AND d.name = 'Harira') OR (d.business_id = 16 AND d.nam
 INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
 SELECT UUID(), 29, 'Tajine de crevettes à la tomate', 'Crevettes d''Agadir mijotées en tajine dans une sauce tomate à l''ail, au paprika et au citron.', 'tajine', 'Agadir', 130.00, 2, 0, 0, 2, 1, 128, UTC_TIMESTAMP(), 'Pour 2 : crevettes décortiquées 500 g, tomates 400 g, ail 4 gousses, paprika, cumin, piment, persil, citron 1, huile d''olive 4 c. à soupe ; pain 1 (farine de blé)', 'crustaceans,gluten', 'seafood,spicy,salt'
 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 29) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 29 AND name = 'Tajine de crevettes à la tomate');
+
+-- Plats les plus commandés : commandes livrées de démonstration (3 par plat, il y a 1 à 3 semaines).
+-- L'étiquette « Plat le plus commandé » vient des vraies commandes livrées (environ 5 % de la carte).
+CREATE TEMPORARY TABLE demo_popular (business_id INT UNSIGNED, dish_name VARCHAR(120), qty SMALLINT UNSIGNED) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+INSERT INTO demo_popular VALUES
+  (6, 'Pastilla au poulet et amandes', 1), (15, 'Poulet m''hamer aux olives', 1), (16, 'Chebakia (500 g)', 2),
+  (29, 'Crevettes pil-pil', 1), (30, 'Cornes de gazelle fassies', 1), (31, 'Pastilla royale au poulet', 1),
+  (33, 'Brochettes grillées de Jemaa el-Fna', 2), (34, 'Macarons', 1);
+CREATE TEMPORARY TABLE demo_popular_orders AS
+SELECT x.*, CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)) AS public_id
+FROM (SELECT d.id AS dish_id, d.business_id, d.name, d.price, p.qty, k.n,
+             MD5(CONCAT('synkra-popular-', p.business_id, '-', p.dish_name, '-', k.n)) AS h
+      FROM demo_popular p
+      JOIN food_dishes d ON d.business_id = p.business_id AND d.name = p.dish_name
+      JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3) k) x;
+INSERT IGNORE INTO food_orders (public_id, business_id, client_user_id, fulfillment, requested_for, contact_phone, subtotal, delivery_fee, total, currency, status, status_changed_at, created_at)
+SELECT o.public_id, o.business_id, u.id, 'pickup', UTC_TIMESTAMP() - INTERVAL (o.n * 7) DAY, '0600000000',
+       o.price * o.qty, 0, o.price * o.qty, 'MAD', 'completed', UTC_TIMESTAMP() - INTERVAL (o.n * 7) DAY, UTC_TIMESTAMP() - INTERVAL (o.n * 7 + 1) DAY
+FROM demo_popular_orders o JOIN users u ON u.email = 'client@synkra.test';
+INSERT INTO food_order_items (order_id, dish_id, dish_name, unit_price, quantity, line_total)
+SELECT f.id, o.dish_id, o.name, o.price, o.qty, o.price * o.qty
+FROM demo_popular_orders o JOIN food_orders f ON f.public_id = o.public_id COLLATE utf8mb4_unicode_ci
+WHERE NOT EXISTS (SELECT 1 FROM food_order_items i WHERE i.order_id = f.id);
+DROP TEMPORARY TABLE demo_popular_orders;
+DROP TEMPORARY TABLE demo_popular;
+
+-- « Le plus réservé » : 3 réservations passées et terminées pour un article de chaque entreprise
+-- (voitures, caftans, vélos, hammam, studio, chauffeur, excursions). L'étiquette vient des vraies réservations terminées.
+CREATE TEMPORARY TABLE demo_k (n TINYINT UNSIGNED);
+INSERT INTO demo_k VALUES (1), (2), (3);
+SET @demo_client = (SELECT id FROM users WHERE email = 'client@synkra.test');
+
+INSERT IGNORE INTO car_rental_bookings (public_id, business_id, vehicle_id, client_user_id, pickup_at, return_at, rental_days, driver_name, driver_birth_date,
+    license_number, license_issued_on, contact_phone, daily_price, rental_amount, total_price, currency, status)
+SELECT CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)),
+       x.business_id, x.id, @demo_client, UTC_TIMESTAMP() - INTERVAL (x.n * 10 + 2) DAY, UTC_TIMESTAMP() - INTERVAL (x.n * 10) DAY, 2,
+       'Client de démonstration', '1990-01-01', 'DEMO-0000', '2012-01-01', '0600000000', x.daily_price, x.daily_price * 2, x.daily_price * 2, x.currency, 'returned'
+FROM (SELECT v.id, v.business_id, v.daily_price, v.currency, k.n, MD5(CONCAT('synkra-popular-car-', v.id, '-', k.n)) AS h
+      FROM car_rental_vehicles v JOIN demo_k k
+      WHERE v.id = (SELECT MIN(v2.id) FROM car_rental_vehicles v2 WHERE v2.business_id = v.business_id AND v2.status = 'available')) x
+WHERE @demo_client IS NOT NULL;
+
+INSERT IGNORE INTO rental_item_bookings (public_id, business_id, item_id, item_name, client_user_id, start_date, end_date, days, unit_price, total_price, currency, contact_phone, status)
+SELECT CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)),
+       x.business_id, x.id, x.name, @demo_client, CURDATE() - INTERVAL (x.n * 10 + 1) DAY, CURDATE() - INTERVAL (x.n * 10) DAY, 2,
+       x.daily_price, x.daily_price * 2, x.currency, '0600000000', 'returned'
+FROM (SELECT i.id, i.business_id, i.name, i.daily_price, i.currency, k.n, MD5(CONCAT('synkra-popular-item-', i.id, '-', k.n)) AS h
+      FROM rental_items i JOIN demo_k k
+      WHERE i.id = (SELECT MIN(i2.id) FROM rental_items i2 WHERE i2.business_id = i.business_id AND i2.is_active = 1)) x
+WHERE @demo_client IS NOT NULL;
+
+INSERT IGNORE INTO appointments (public_id, business_id, service_id, client_user_id, starts_at, ends_at, service_name, price, currency, contact_phone, status)
+SELECT CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)),
+       x.business_id, x.id, @demo_client, x.starts_at, x.starts_at + INTERVAL x.duration_minutes MINUTE, x.name, x.price, x.currency, '0600000000', 'completed'
+FROM (SELECT s.id, s.business_id, s.name, s.price, s.currency, s.duration_minutes, k.n,
+             TIMESTAMP(CURDATE() - INTERVAL (k.n * 9) DAY, '10:00:00') AS starts_at, MD5(CONCAT('synkra-popular-appt-', s.id, '-', k.n)) AS h
+      FROM appointment_services s JOIN demo_k k
+      WHERE s.id = (SELECT MIN(s2.id) FROM appointment_services s2 WHERE s2.business_id = s.business_id AND s2.is_active = 1)) x
+WHERE @demo_client IS NOT NULL;
+
+INSERT IGNORE INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity)
+SELECT CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)),
+       x.id, x.business_id, TIMESTAMP(CURDATE() - INTERVAL (x.n * 8) DAY, '09:00:00'), x.max_group
+FROM (SELECT e.id, e.business_id, e.max_group, k.n, MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)) AS h
+      FROM experiences e JOIN demo_k k
+      WHERE e.id = (SELECT MIN(e2.id) FROM experiences e2 WHERE e2.business_id = e.business_id AND e2.is_active = 1)) x;
+INSERT IGNORE INTO experience_bookings (public_id, business_id, session_id, client_user_id, participants, price_per_person, total_price, currency, contact_phone, status)
+SELECT CONCAT_WS('-', SUBSTRING(x.h, 1, 8), SUBSTRING(x.h, 9, 4), SUBSTRING(x.h, 13, 4), SUBSTRING(x.h, 17, 4), SUBSTRING(x.h, 21, 12)),
+       x.business_id, x.session_id, @demo_client, 2, x.price_per_person, x.price_per_person * 2, x.currency, '0600000000', 'confirmed'
+FROM (SELECT s.id AS session_id, e.business_id, e.price_per_person, e.currency, MD5(CONCAT('synkra-popular-expbooking-', s.id)) AS h
+      FROM experience_sessions s JOIN experiences e ON e.id = s.experience_id JOIN demo_k k
+      WHERE s.public_id = CONCAT_WS('-', SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 1, 8), SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 9, 4),
+            SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 13, 4), SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 17, 4),
+            SUBSTRING(MD5(CONCAT('synkra-popular-session-', e.id, '-', k.n)), 21, 12)) COLLATE utf8mb4_unicode_ci) x
+WHERE @demo_client IS NOT NULL;
+DROP TEMPORARY TABLE demo_k;
+
+-- Activités : programme heure par heure, restaurant partenaire pour le repas, guide.
+UPDATE experiences SET program = '09:00 — Rendez-vous place Jemaa el-Fna, thé à la menthe
+09:20 — Visite du souk aux épices avec la cheffe : ras el-hanout, safran, cumin
+10:15 — Achat des légumes et de la viande au marché
+10:45 — Arrivée au riad, lavage des mains et tablier
+11:00 — Préparation de la marinade et montage du tajine
+11:45 — Cuisson lente au charbon, pendant ce temps : salades marocaines
+12:45 — Repas tous ensemble sur la terrasse
+13:00 — Remise des recettes, fin de l''atelier', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais' WHERE business_id = 10 AND title = 'Tajine et souk aux épices' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil au riad, thé à la menthe et msemen
+10:20 — Découverte des épices et du citron confit
+10:40 — Préparation du poulet, des oignons et de la chermoula
+11:20 — Cuisson du tajine sur la terrasse
+12:00 — Préparation d''une salade marocaine et du pain
+12:30 — Repas sur la terrasse, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais' WHERE business_id = 10 AND title = 'Tajine de poulet sur la terrasse' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil au riad, thé à la menthe
+10:15 — Roulage de la semoule à la main dans la gasaâ
+11:00 — Préparation du bouillon aux sept légumes
+11:30 — Trois cuissons à la vapeur dans le couscoussier
+12:45 — Présentation du couscous et de la tfaya
+13:15 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais' WHERE business_id = 10 AND title = 'Couscous roulé à la main' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil au riad, histoire de la tanjia des artisans
+10:20 — Préparation de la jarre : viande, citron confit, ail, cumin, safran
+11:00 — Visite du four du hammam (farnatchi) où cuit la tanjia
+11:45 — Retour au riad et dégustation d''une tanjia déjà cuite
+12:30 — Recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais' WHERE business_id = 10 AND title = 'Tanjia marrakchia' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil au riad, thé à la menthe
+10:15 — Pétrissage du khobz et de la pâte à msemen
+10:45 — Repos de la pâte : préparation du beurre et du miel
+11:15 — Cuisson au four en terre
+11:45 — Dégustation des pains chauds, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais' WHERE business_id = 10 AND title = 'Pain au four en terre' AND program IS NULL;
+UPDATE experiences SET program = '16:00 — Accueil à l''auberge kasbah, thé à la menthe
+16:45 — Départ à dos de dromadaire vers les dunes de l''Erg Chebbi
+18:15 — Coucher du soleil depuis le sommet d''une dune
+19:00 — Installation au bivouac, tente berbère privée
+20:00 — Dîner : harira, tajine et fruits, au restaurant du camp
+21:30 — Musique gnaoua autour du feu, observation des étoiles
+06:30 — Lever du soleil sur les dunes
+07:30 — Petit-déjeuner au camp, retour à l''auberge', partner_restaurant = 'Restaurant du camp berbère partenaire, sous la grande tente', guide_info = 'Guide nomade de Merzouga, parle français, anglais et amazigh' WHERE business_id = 11 AND title = 'Nuit au désert de Merzouga' AND program IS NULL;
+UPDATE experiences SET program = '16:00 — Accueil au camp, casque et consignes de sécurité
+16:15 — Essai du quad sur piste plate
+16:25 — Circuit dans les dunes de l''Erg Chebbi avec le guide
+16:55 — Pause photo au sommet d''une dune, retour au camp', partner_restaurant = NULL, guide_info = 'Guide pilote du camp, parle français et anglais' WHERE business_id = 11 AND title = 'Balade en quad dans les dunes' AND program IS NULL;
+UPDATE experiences SET program = '18:30 — Accueil au camp, verre de jus frais
+19:00 — Montée sur la dune, coucher du soleil
+19:30 — Dîner aux bougies : salades, tajine d''agneau, fruits de saison
+20:45 — Thé à la menthe et pâtisseries sous les étoiles
+21:00 — Retour au camp', partner_restaurant = 'Restaurant du camp berbère partenaire, service sur la dune', guide_info = 'Hôte du camp, parle français et anglais' WHERE business_id = 11 AND title = 'Dîner romantique sur les dunes' AND program IS NULL;
+UPDATE experiences SET program = '17:00 — Accueil à l''auberge, chèche offert
+17:15 — Départ de la caravane vers les dunes
+18:15 — Coucher du soleil, thé à la menthe sur la dune
+18:45 — Retour à dos de dromadaire
+19:15 — Arrivée à l''auberge', partner_restaurant = NULL, guide_info = 'Chamelier guide de Merzouga, parle français et anglais' WHERE business_id = 11 AND title = 'Caravane à dromadaire au coucher du soleil' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Rendez-vous au Grand Socco, thé à la menthe
+10:20 — Marché au poisson avec la cheffe : choix du poisson du jour
+11:00 — Arrivée à l''atelier, préparation de la chermoula
+11:30 — Montage du tajine de poisson aux légumes
+12:00 — Pliage d''une pastilla aux fruits de mer
+13:00 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière tangéroise, parle français, espagnol et anglais' WHERE business_id = 22 AND title = 'Tajine de poisson et pastilla du Nord' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil à la Kasbah, thé à la menthe
+10:15 — Pâte à msemen : pétrissage et pliage
+11:00 — Cuisson à la plaque, préparation du beurre au miel
+11:45 — Cérémonie du thé : comment servir de haut
+12:15 — Dégustation, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière tangéroise, parle français, espagnol et anglais' WHERE business_id = 22 AND title = 'Pains, msemen et thé à la menthe' AND program IS NULL;
+UPDATE experiences SET program = '17:00 — Accueil à l''atelier, jus d''orange frais
+17:15 — Préparation des crevettes, de l''ail et du piment
+17:45 — Cuisson en cassolette de terre
+18:15 — Dégustation avec pain chaud, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière tangéroise, parle français, espagnol et anglais' WHERE business_id = 22 AND title = 'Crevettes pil-pil du port' AND program IS NULL;
+UPDATE experiences SET program = '09:30 — Rendez-vous au Grand Socco
+09:45 — Marché au poisson et aux légumes avec la cheffe
+10:45 — Arrivée à l''atelier, préparation de la chermoula
+11:15 — Poisson farci au four et salades du Nord
+12:45 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, cuisinière tangéroise, parle français, espagnol et anglais' WHERE business_id = 22 AND title = 'Marché au poisson et chermoula' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Rendez-vous place Outa el Hammam
+10:15 — Kasbah de Chefchaouen et son jardin
+11:00 — Ruelles bleues, fontaines et ateliers de tissage
+12:00 — Ras el-Ma, la source au pied de la médina
+12:45 — Thé à la menthe sur une terrasse avec vue, fin de la visite', partner_restaurant = NULL, guide_info = 'Guide local agréé de Chefchaouen, parle français, espagnol et anglais' WHERE business_id = 24 AND title = 'Visite de la médina bleue' AND program IS NULL;
+UPDATE experiences SET program = '08:30 — Départ de la place Outa el Hammam en minibus
+09:30 — Arrivée à Akchour, début de la randonnée le long de la rivière
+11:00 — Petite cascade et bassins naturels, baignade possible
+12:30 — Déjeuner : tajine et salade au bord de la rivière
+13:30 — Retour à pied vers le parking
+15:30 — Retour à Chefchaouen', partner_restaurant = 'Restaurant partenaire au bord de la rivière d''Akchour, cuisine familiale', guide_info = 'Guide de montagne agréé du Rif, parle français, espagnol et anglais' WHERE business_id = 24 AND title = 'Cascades d''Akchour' AND program IS NULL;
+UPDATE experiences SET program = '08:30 — Départ de Chefchaouen en minibus
+09:30 — Arrivée à Akchour, marche dans les gorges
+11:00 — Arrivée au Pont de Dieu, arche naturelle au-dessus de la rivière
+12:00 — Pique-nique à l''ombre : pain, fromage de chèvre, olives, fruits
+13:00 — Descente vers la rivière
+14:30 — Retour à Chefchaouen', partner_restaurant = 'Pique-nique préparé par une maison d''hôtes partenaire de Chefchaouen', guide_info = 'Guide de montagne agréé du Rif, parle français et espagnol' WHERE business_id = 24 AND title = 'Le Pont de Dieu' AND program IS NULL;
+UPDATE experiences SET program = '08:00 — Départ de Chefchaouen en 4x4
+09:00 — Début de la randonnée dans la forêt de sapins et de cèdres
+11:00 — Village berbère du parc, thé chez l''habitant
+12:30 — Déjeuner : tajine et pain du four au village
+14:00 — Retour par les crêtes, vue sur le Rif
+16:00 — Retour à Chefchaouen', partner_restaurant = 'Maison d''hôtes partenaire dans un village du parc, cuisine du Rif', guide_info = 'Guide de montagne agréé, spécialiste du parc de Talassemtane, parle français et anglais' WHERE business_id = 24 AND title = 'Randonnée dans le Talassemtane' AND program IS NULL;
+UPDATE experiences SET program = '05:30 — Prise en charge à votre hôtel
+06:15 — Arrivée sur le site d''envol, thé et msemen pendant le gonflage
+07:00 — Vol d''une heure au lever du soleil au-dessus des villages berbères
+08:00 — Atterrissage et remise du certificat de vol
+08:30 — Petit-déjeuner berbère sous une tente
+09:30 — Retour à votre hôtel', partner_restaurant = 'Petit-déjeuner berbère servi sous la tente d''un camp partenaire', guide_info = 'Pilote de montgolfière certifié, parle français et anglais' WHERE business_id = 43 AND title = 'Vol en montgolfière au lever du soleil' AND program IS NULL;
+UPDATE experiences SET program = '14:30 — Prise en charge à votre hôtel
+15:30 — Arrivée dans le désert d''Agafay, chèche offert
+15:45 — Balade à dos de dromadaire dans les collines de pierre
+17:00 — Thé à la menthe et pâtisseries au camp
+17:45 — Coucher du soleil sur l''Atlas
+18:30 — Retour à votre hôtel', partner_restaurant = 'Camp partenaire du désert d''Agafay (thé et pâtisseries)', guide_info = 'Chamelier guide d''Agafay, parle français et anglais' WHERE business_id = 43 AND title = 'Désert d''Agafay à dos de dromadaire' AND program IS NULL;
+UPDATE experiences SET program = '09:00 — Accueil à la palmeraie, casque et consignes
+09:15 — Essai du quad
+09:30 — Circuit dans la palmeraie et les villages
+10:30 — Pause thé à la menthe chez une famille berbère
+11:00 — Retour au point de départ', partner_restaurant = NULL, guide_info = 'Guide pilote de la palmeraie, parle français et anglais' WHERE business_id = 43 AND title = 'Quad dans la palmeraie' AND program IS NULL;
+UPDATE experiences SET program = '08:30 — Prise en charge à votre hôtel
+09:30 — Arrêt dans une coopérative d''huile d''argan
+10:30 — Maison berbère traditionnelle, thé à la menthe
+11:30 — Setti Fatma : randonnée vers les cascades
+13:30 — Déjeuner au bord de la rivière : tajine et salade
+15:00 — Temps libre au village
+16:30 — Retour à votre hôtel', partner_restaurant = 'Restaurant berbère partenaire au bord de la rivière, à Setti Fatma', guide_info = 'Guide local agréé de l''Ourika, parle français, anglais et amazigh' WHERE business_id = 43 AND title = 'Vallée de l''Ourika' AND program IS NULL;
+UPDATE experiences SET program = '08:00 — Prise en charge à votre hôtel
+10:30 — Arrivée à Ouzoud, descente vers le pied des cascades
+11:30 — Traversée en barque au pied des chutes
+12:30 — Rencontre avec les singes magots sur le sentier
+13:00 — Déjeuner avec vue sur les cascades
+14:30 — Remontée par les oliviers
+15:30 — Départ, retour à votre hôtel vers 18:00', partner_restaurant = 'Restaurant partenaire avec vue sur les cascades d''Ouzoud', guide_info = 'Guide local agréé d''Azilal, parle français et anglais' WHERE business_id = 43 AND title = 'Cascades d''Ouzoud' AND program IS NULL;
+UPDATE experiences SET program = '09:00 — Rendez-vous à l''entrée du jardin Majorelle
+09:10 — Visite du jardin et de la villa bleue
+10:15 — Trajet vers la médina
+10:30 — Palais de la Bahia
+11:15 — Souks : teinturiers, babouches, épices
+12:00 — Thé à la menthe sur une terrasse, fin de la visite', partner_restaurant = NULL, guide_info = 'Guide officiel de Marrakech, parle français, anglais et espagnol' WHERE business_id = 43 AND title = 'Jardin Majorelle et médina' AND program IS NULL;
+UPDATE experiences SET program = '09:00 — Prise en charge à votre hôtel
+10:15 — Route des palmiers et arrêt dans une coopérative d''argan
+11:00 — Marche dans la vallée jusqu''aux bassins
+11:30 — Baignade dans les bassins naturels
+13:00 — Déjeuner : tajine berbère sous les palmiers
+15:00 — Retour à votre hôtel', partner_restaurant = 'Restaurant berbère partenaire dans la vallée', guide_info = 'Guide local agréé d''Agadir, parle français et anglais' WHERE business_id = 44 AND title = 'Paradise Valley' AND program IS NULL;
+UPDATE experiences SET program = '09:00 — Départ d''Agadir en minibus
+09:30 — Arrivée à Taghazout, combinaison et planche
+09:45 — Échauffement et cours sur le sable
+10:15 — Pratique dans les vagues avec le moniteur
+11:45 — Thé à la menthe sur la plage, retour à Agadir', partner_restaurant = NULL, guide_info = 'Moniteur de surf diplômé, parle français et anglais' WHERE business_id = 44 AND title = 'Cours de surf à Taghazout' AND program IS NULL;
+UPDATE experiences SET program = '16:30 — Rendez-vous côté Anza
+16:45 — Balade à dos de dromadaire le long de la plage
+17:45 — Thé à la menthe face à l''océan
+18:00 — Retour au point de départ', partner_restaurant = NULL, guide_info = 'Chamelier guide d''Agadir, parle français et anglais' WHERE business_id = 44 AND title = 'Dromadaires sur la plage' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Rendez-vous à Bab El Had
+10:15 — Allée des épices et des olives
+10:45 — Fruits, dattes et amandes
+11:15 — Dégustation d''huile d''argan et d''amlou
+11:45 — Artisanat : poteries et babouches, fin de la visite', partner_restaurant = NULL, guide_info = 'Guide local agréé d''Agadir, parle français et anglais' WHERE business_id = 44 AND title = 'Souk El Had' AND program IS NULL;
+UPDATE experiences SET program = '16:00 — Prise en charge à votre hôtel
+16:20 — Montée vers la kasbah
+16:30 — Visite des remparts et histoire du séisme de 1960
+17:30 — Vue sur la baie au coucher du soleil
+18:00 — Retour à votre hôtel', partner_restaurant = NULL, guide_info = 'Guide local agréé d''Agadir, parle français et anglais' WHERE business_id = 44 AND title = 'Kasbah d''Agadir Oufella' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Rendez-vous à Bab Boujloud, thé à la menthe
+10:20 — Souk : épices, amandes, feuilles de warqa
+11:00 — Arrivée à l''atelier, cuisson du poulet aux épices
+11:45 — Préparation des œufs, des amandes et du sucre à la cannelle
+12:30 — Montage et cuisson de la pastilla
+13:45 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais' WHERE business_id = 47 AND title = 'Pastilla fassie au poulet' AND program IS NULL;
+UPDATE experiences SET program = '15:00 — Accueil à l''atelier, thé à la menthe
+15:15 — Pâte d''amande à la fleur d''oranger
+16:00 — Pâte fine, façonnage des cornes
+17:00 — Cuisson, puis boîte de gâteaux à emporter
+18:00 — Recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais' WHERE business_id = 47 AND title = 'Cornes de gazelle' AND program IS NULL;
+UPDATE experiences SET program = '15:00 — Accueil à l''atelier, thé à la menthe
+15:15 — Pâte au sésame et aux épices
+16:00 — Découpe et pliage des fleurs
+16:45 — Friture et bain de miel, sésame
+17:45 — Boîte de chebakia à emporter, recettes', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais' WHERE business_id = 47 AND title = 'Chebakia au miel' AND program IS NULL;
+UPDATE experiences SET program = '16:00 — Accueil à l''atelier
+16:15 — Ghriba et fekkas : préparation et cuisson
+17:15 — Cérémonie du thé à la menthe
+17:45 — Dégustation du plateau, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais' WHERE business_id = 47 AND title = 'Plateau de gâteaux et thé' AND program IS NULL;
+UPDATE experiences SET program = '09:30 — Rendez-vous à Bab Boujloud
+09:45 — Souk de la médina : légumes, épices, khlii
+10:45 — Arrivée à l''atelier, choix du plat du jour
+11:00 — Préparation du tajine et des salades fassies
+12:30 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais' WHERE business_id = 47 AND title = 'Souk de la médina et cuisine du jour' AND program IS NULL;
+UPDATE experiences SET program = '11:00 — Rendez-vous au port, devant la skala
+11:15 — Choix du poisson au retour des barques
+11:45 — Arrivée à l''atelier, chermoula et marinade
+12:15 — Grillade au charbon et salade de tomates
+13:00 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Chef de l''atelier, cuisinier souiri, parle français et anglais' WHERE business_id = 48 AND title = 'Poisson du port grillé' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Accueil à l''atelier, thé à la menthe
+10:15 — Roulage de la semoule
+11:00 — Bouillon de poisson aux légumes et au safran
+12:00 — Cuisson à la vapeur et présentation
+13:00 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Chef de l''atelier, cuisinier souiri, parle français et anglais' WHERE business_id = 48 AND title = 'Couscous au poisson de Mogador' AND program IS NULL;
+UPDATE experiences SET program = '15:00 — Accueil à l''atelier
+15:15 — Histoire de l''arganier et des coopératives de femmes
+15:45 — Torréfaction des amandes, mouture de l''amlou
+16:30 — Dégustation avec pain et miel, pot d''amlou à emporter', partner_restaurant = NULL, guide_info = 'Chef de l''atelier, cuisinier souiri, parle français et anglais' WHERE business_id = 48 AND title = 'Amlou et huile d''argan' AND program IS NULL;
+UPDATE experiences SET program = '10:00 — Rendez-vous au marché au poisson
+10:30 — Marché aux légumes et aux épices
+11:00 — Arrivée à l''atelier, préparation du tajine de poisson
+12:15 — Cuisson sur la terrasse, vue sur les remparts
+13:30 — Repas tous ensemble, recettes à emporter', partner_restaurant = NULL, guide_info = 'Chef de l''atelier, cuisinier souiri, parle français et anglais' WHERE business_id = 48 AND title = 'Marché au poisson et tajine sur la terrasse' AND program IS NULL;
+
+-- Spa, hammam et studio : ce que comprend chaque prestation, packs, horaires femmes et hommes, photos retouchées et délai.
+UPDATE appointment_services SET includes = 'Vapeur dans la salle chaude (15 min)
+Savon noir à l''eucalyptus
+Gommage au gant kessa par la kessala
+Ghassoul pour les cheveux, rinçage à l''eau tiède
+Thé à la menthe au salon de repos' WHERE business_id = 12 AND name = 'Hammam et gommage au savon noir' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Choix de l''huile : argan nature ou à la fleur d''oranger
+Massage du dos, des jambes et des bras (50 min)
+Massage du crâne
+Thé à la menthe' WHERE business_id = 12 AND name = 'Massage à l''argan' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Hammam et gommage au savon noir
+Masque au ghassoul et à l''eau de rose
+Henné des mains et des pieds par une nqacha
+Massage à l''argan
+Thé et gâteaux pour la mariée' WHERE business_id = 12 AND name = 'Rituel de la mariée' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Vapeur dans la salle chaude
+Savon noir mêlé de nila (indigo)
+Gommage doux
+Lait corporel à la rose' WHERE business_id = 12 AND name = 'Soin éclat au nila' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Vapeur dans la salle chaude
+Ghassoul de l''Atlas à l''eau de rose, corps et cheveux
+Pose de 15 min sous une serviette chaude
+Rinçage et huile d''argan' WHERE business_id = 12 AND name = 'Enveloppement au ghassoul' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Vapeur dans la salle en zellige
+Savon noir à l''olive
+Gommage au gant kessa
+Rinçage au seau de cuivre
+Eau de fleur d''oranger' WHERE business_id = 25 AND name = 'Hammam de riad et gommage au savon noir' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Accueil au patio, jus d''orange frais
+Bain au bassin du patio
+Hammam et gommage au savon noir
+Déjeuner léger marocain
+Repos à l''ombre des orangers
+Thé à la menthe et gâteaux' WHERE business_id = 25 AND name = 'Journée au riad' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Hammam et gommage au savon noir
+Masque au ghassoul
+Henné dessiné à la main par une nqacha
+Thé à la menthe et gâteaux pour la mariée' WHERE business_id = 25 AND name = 'Rituel de la mariée au henné' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Huile d''argan chauffée
+Massage du corps (50 min) à la lumière des bougies
+Massage du visage
+Thé à la menthe' WHERE business_id = 25 AND name = 'Massage à l''huile d''argan' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Vapeur et savon noir
+Gommage au gant kessa
+Repos en peignoir au salon
+Thé à la menthe et gâteaux marocains' WHERE business_id = 25 AND name = 'Hammam et thé au salon' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Bain des mains et des pieds
+Limage et soin des cuticules
+Gommage et crème hydratante
+Vernis au choix' WHERE business_id = 26 AND name = 'Manucure et pédicure' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Choix de l''huile (amande douce, jasmin ou argan)
+Massage du corps (55 min) en cabine
+Tisane au salon' WHERE business_id = 26 AND name = 'Massage relaxant' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Massage du crâne
+Front, tempes et nuque
+Huile légère au jasmin' WHERE business_id = 26 AND name = 'Massage du visage et du crâne' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Peignoir, serviette et chaussons
+Piscine intérieure chauffée
+Jacuzzi
+Tisane et eau citronnée' WHERE business_id = 26 AND name = 'Accès piscine et jacuzzi' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Démaquillage et nettoyage
+Gommage doux
+Masque selon votre peau
+Massage du visage
+Crème hydratante' WHERE business_id = 26 AND name = 'Soin du visage éclat' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Vapeur dans le hammam en marbre
+Savon noir
+Gommage au gant
+Douche et crème hydratante' WHERE business_id = 26 AND name = 'Hammam en marbre et gommage' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Pierres de basalte chaudes posées sur le dos
+Massage aux huiles (60 min)
+Tisane au salon' WHERE business_id = 26 AND name = 'Massage aux pierres chaudes' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Huile d''argan pure du Souss
+Massage du corps (55 min)
+Thé à la menthe sur la terrasse' WHERE business_id = 45 AND name = 'Massage à l''huile d''argan' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Sauna (30 min)
+Massage à l''argan (30 min)
+Thé et amlou sur la terrasse face à la mer' WHERE business_id = 45 AND name = 'Après-midi détente' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Deux tables côte à côte sur la terrasse
+Massage à l''argan (55 min) pour chacun
+Jus frais pour deux' WHERE business_id = 45 AND name = 'Massage en duo face à la mer' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Sauna en bois
+Vapeur du hammam
+Savon noir
+Douche fraîche' WHERE business_id = 45 AND name = 'Sauna et hammam' AND includes IS NULL;
+UPDATE appointment_services SET includes = 'Gommage doux
+Masque au miel et à l''argan sur tout le corps
+Pose sous une couverture chaude
+Douche et huile d''argan' WHERE business_id = 45 AND name = 'Enveloppement argan et miel' AND includes IS NULL;
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 12, 'Pack mariée fassie', 'Le grand jour commence au hammam : la mariée et quatre invitées, avec le henné d''une nqacha.', 300, 2200, 'Hammam réservé pour la mariée et 4 invitées
+Gommage au savon noir par la kessala
+Masque au ghassoul et à l''eau de rose
+Henné des mains et des pieds par une nqacha
+Massage à l''argan pour la mariée
+Thé, jus et gâteaux fassis', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 12) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 12 AND name = 'Pack mariée fassie');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 12, 'Pack mariée fassie avec photographe', 'Le pack mariée, avec une photographe pour garder les souvenirs du hammam et du henné.', 360, 3200, 'Tout le pack mariée fassie
+Une photographe (une femme) pendant le henné et le thé
+30 photos retouchées
+Photos livrées en 7 jours', 1, 30, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 12) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 12 AND name = 'Pack mariée fassie avec photographe');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 12, 'Pack hammam complet', 'Le hammam traditionnel en entier : vapeur, gommage, ghassoul et massage.', 120, 450, 'Hammam et gommage au savon noir
+Enveloppement au ghassoul
+Massage à l''argan (30 min)
+Thé à la menthe', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 12) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 12 AND name = 'Pack hammam complet');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 25, 'Pack mariée au riad', 'Le patio du riad pour la mariée et ses amies : hammam, henné et thé autour du bassin.', 360, 2800, 'Patio et hammam réservés pour la mariée et 6 invitées
+Hammam et gommage au savon noir
+Masque au ghassoul
+Henné dessiné à la main par une nqacha
+Massage à l''argan pour la mariée
+Thé, jus et gâteaux autour du bassin', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 25) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 25 AND name = 'Pack mariée au riad');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 25, 'Pack mariée au riad avec photographe', 'Le pack mariée au riad, avec une photographe dans le patio et pendant le henné.', 420, 3800, 'Tout le pack mariée au riad
+Une photographe (une femme) pendant le henné et le thé
+40 photos retouchées
+Photos livrées en 7 jours', 1, 40, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 25) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 25 AND name = 'Pack mariée au riad avec photographe');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 25, 'Pack duo au riad', 'Pour deux : hammam côte à côte, massage à l''argan et thé au salon.', 120, 950, 'Hammam pour deux
+Gommage au savon noir
+Massage à l''argan (45 min) pour chacun
+Thé à la menthe et gâteaux au salon', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 25) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 25 AND name = 'Pack duo au riad');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 26, 'Pack duo détente', 'Pour deux : hammam en marbre, massage en cabine double et piscine.', 150, 1300, 'Hammam en marbre et gommage pour deux
+Massage relaxant (60 min) en cabine double
+Accès piscine et jacuzzi
+Tisane au salon', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 26) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 26 AND name = 'Pack duo détente');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 26, 'Pack hammam et soin du visage', 'Le hammam en marbre puis un soin du visage éclat.', 120, 600, 'Hammam en marbre et gommage
+Soin du visage éclat
+Tisane au salon', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 26) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 26 AND name = 'Pack hammam et soin du visage');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 45, 'Pack mariée face à la mer', 'Hammam, argan et henné sur la terrasse, face à l''océan.', 300, 2500, 'Hammam et gommage pour la mariée et 4 invitées
+Enveloppement argan et miel
+Henné par une nqacha sur la terrasse
+Massage à l''argan pour la mariée
+Thé et amlou face à la mer', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 45) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 45 AND name = 'Pack mariée face à la mer');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 45, 'Pack mariée face à la mer avec photographe', 'Le pack mariée face à la mer, avec une photographe au coucher du soleil.', 360, 3400, 'Tout le pack mariée face à la mer
+Une photographe (une femme) pendant le henné et le thé
+30 photos retouchées
+Photos livrées en 7 jours', 1, 30, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 45) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 45 AND name = 'Pack mariée face à la mer avec photographe');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 45, 'Pack hammam et argan', 'Sauna, hammam, gommage et massage à l''argan.', 120, 520, 'Sauna et hammam
+Gommage au savon noir
+Massage à l''argan (30 min)
+Thé à la menthe sur la terrasse', 1, NULL, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 45) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 45 AND name = 'Pack hammam et argan');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 13, 'Pack shooting en caftan, tenue fournie', 'Venez comme vous êtes : le caftan, la takchita et les bijoux sont fournis.', 120, 650, 'Caftan ou takchita fourni (choix parmi 15 tenues)
+Bijoux et ceinture
+Maquillage et coiffure légers
+Deux décors marocains', 1, 20, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 13) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 13 AND name = 'Pack shooting en caftan, tenue fournie');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 13, 'Pack famille', 'Toute la famille au studio : photos de groupe, des parents et des enfants.', 90, 700, 'Jusqu''à 8 personnes
+Photos de groupe, de couple et des enfants
+Tirage 30 x 40 cm offert', 1, 25, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 13) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 13 AND name = 'Pack famille');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 27, 'Pack mariée : caftan fourni et album', 'Séance de la mariée en caftan fourni, puis un album imprimé de 20 pages.', 180, 2200, 'Caftan ou takchita fourni
+Maquillage et coiffure
+Séance au studio et dans le jardin
+Album imprimé de 20 pages', 1, 25, 14 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 27) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 27 AND name = 'Pack mariée : caftan fourni et album');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 46, 'Pack famille plage et médina', 'Une séance en deux temps : la médina puis la plage au coucher du soleil.', 150, 900, 'Séance dans la médina (45 min)
+Séance sur la plage au coucher du soleil (45 min)
+Trajet entre les deux avec le photographe', 1, 35, 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 46) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 46 AND name = 'Pack famille plage et médina');
+INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, includes, is_pack, photos_count, delivery_days) SELECT UUID(), 23, 'Pack portraits pour l''équipe', 'Nous venons dans vos locaux : portrait de chaque personne, jusqu''à 10 personnes.', 240, 2200, 'Studio mobile installé dans vos locaux
+Portrait de 10 personnes
+Fond gris ou blanc au choix
+Photo de groupe', 1, 30, 5 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 23) AND NOT EXISTS (SELECT 1 FROM appointment_services WHERE business_id = 23 AND name = 'Pack portraits pour l''équipe');
+UPDATE appointment_services SET photos_count = 3, delivery_days = 2, includes = 'Fond blanc ou gris
+Deux tenues
+Retouche légère de la peau' WHERE business_id = 13 AND name = 'Portrait professionnel' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 12, delivery_days = 10, includes = 'Studio chauffé
+Panier, couvertures et accessoires fournis
+Photos avec les parents' WHERE business_id = 13 AND name = 'Séance nouveau-né' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 15, delivery_days = 7, includes = 'Fonds colorés
+Jouets et accessoires
+Photos seul et ensemble' WHERE business_id = 13 AND name = 'Séance enfants' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 10, delivery_days = 7, includes = 'Décor marocain
+Caftan, takchita ou djellaba (la vôtre)
+Portraits et photos en pied' WHERE business_id = 13 AND name = 'Séance en tenue traditionnelle' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = NULL, delivery_days = 14, includes = 'Choix des photos avec vous
+Mise en page de 30 pages
+Couverture rigide' WHERE business_id = 13 AND name = 'Album photo imprimé' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 15, delivery_days = 7, includes = 'Une heure en studio
+Photos de groupe et par couple' WHERE business_id = 13 AND name = 'Séance photo famille' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 5, delivery_days = 3, includes = 'Lumière travaillée
+Fond noir ou gris' WHERE business_id = 13 AND name = 'Portrait studio' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = NULL, delivery_days = NULL, includes = 'Cabine insonorisée
+Micro et casques
+Ingénieur du son
+Fichier audio nettoyé' WHERE business_id = 13 AND name = 'Enregistrement podcast ou voix off' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 5, delivery_days = 3, includes = 'Plusieurs fonds
+Deux tenues
+Retouche légère' WHERE business_id = 23 AND name = 'Portrait de dirigeant' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 4, delivery_days = 0, includes = 'Aux normes du passeport et des visas
+Tirage papier et fichier' WHERE business_id = 23 AND name = 'Photo d''identité et passeport' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 3, delivery_days = 2, includes = 'Fond gris ou blanc
+Conseils de pose' WHERE business_id = 23 AND name = 'Portrait CV et LinkedIn' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 8, delivery_days = 5, includes = 'Toge et chapeau fournis
+Au studio ou dans un jardin' WHERE business_id = 23 AND name = 'Photo de diplômé' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 30, delivery_days = 7, includes = 'Studio mobile dans vos locaux
+Photo de groupe
+Portrait de chaque personne' WHERE business_id = 23 AND name = 'Photo d''équipe en entreprise' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 15, delivery_days = 10, includes = 'Le couple, les bagues et les mains
+Au studio ou dehors' WHERE business_id = 27 AND name = 'Séance de fiançailles' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = NULL, delivery_days = 21, includes = 'Choix des photos avec vous
+Album imprimé de 40 pages
+Couverture en tissu' WHERE business_id = 27 AND name = 'Album de mariage' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 10, delivery_days = 7, includes = 'Votre caftan ou takchita
+Bijoux
+Décor marocain' WHERE business_id = 27 AND name = 'Séance de la mariée en caftan' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 8, delivery_days = 7, includes = 'Noir et blanc ou couleur
+Fond sombre' WHERE business_id = 27 AND name = 'Portrait de couple au studio' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 300, delivery_days = 30, includes = 'Le photographe suit toute la fête
+La mariée, les tenues, la famille
+Toutes les photos en ligne' WHERE business_id = 27 AND name = 'Reportage de mariage' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 20, delivery_days = 10, includes = 'Une heure et demie dans un riad
+Jardin, patio et terrasse' WHERE business_id = 27 AND name = 'Séance couple dans un riad' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 25, delivery_days = 7, includes = 'Le photographe se cache pendant la demande
+Puis séance du couple face à la mer' WHERE business_id = 46 AND name = 'Demande en mariage au cap Spartel' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 15, delivery_days = 7, includes = 'Ruelles, escaliers et portes de la vieille ville
+Seul ou à deux' WHERE business_id = 46 AND name = 'Séance dans la médina' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 15, delivery_days = 7, includes = 'Au studio ou dehors
+Seule, en couple ou avec l''aîné' WHERE business_id = 46 AND name = 'Séance grossesse' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 20, delivery_days = 7, includes = 'Une heure sur la plage
+En fin de journée, avec les enfants' WHERE business_id = 46 AND name = 'Séance famille à la plage' AND includes IS NULL;
+UPDATE appointment_services SET photos_count = 20, delivery_days = 7, includes = 'Dans un parc ou un jardin de Tanger
+Toute la famille' WHERE business_id = 46 AND name = 'Séance famille en plein air' AND includes IS NULL;
+UPDATE appointment_settings SET women_hours = 'Tous les jours, 9 h – 15 h', men_hours = 'Tous les jours, 15 h 30 – 21 h' WHERE business_id = 12 AND women_hours IS NULL AND men_hours IS NULL;
+UPDATE appointment_settings SET women_hours = 'Tous les jours, 10 h – 16 h', men_hours = 'Tous les jours, 16 h 30 – 20 h' WHERE business_id = 25 AND women_hours IS NULL AND men_hours IS NULL;
+UPDATE appointment_settings SET women_hours = 'Du lundi au samedi, 9 h – 14 h', men_hours = 'Du lundi au samedi, 14 h 30 – 21 h' WHERE business_id = 26 AND women_hours IS NULL AND men_hours IS NULL;
+UPDATE appointment_settings SET women_hours = 'Tous les jours, 10 h – 15 h', men_hours = 'Tous les jours, 15 h – 20 h (massage en duo : mixte)' WHERE business_id = 45 AND women_hours IS NULL AND men_hours IS NULL;
+
+-- Chauffeurs : véhicule, ce qui est compris, langues. Cours de cuisine : niveau, recettes, option végétarienne, nouveaux cours.
+UPDATE appointment_services SET vehicle = 'Skoda Superb, 3 passagers, climatisée', includes = 'Accueil dans le hall avec une pancarte à votre nom
+Aide pour les bagages
+Attente gratuite si le vol a du retard
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 14 AND name = 'Transfert aéroport' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe E, climatisée', includes = 'Chauffeur en costume
+Arrêts libres pendant l''heure
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 14 AND name = 'Chauffeur à l’heure en ville' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe V, 7 places, grand coffre', includes = 'Chauffeur pour toute la durée
+Place pour les valises et les poussettes
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 14 AND name = 'Van pour groupe ou famille' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Skoda Superb ou Hyundai H1 selon le nombre', includes = 'Le chauffeur vient à la porte de votre riad
+Porteur jusqu''à la voiture dans la médina
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 49 AND name = 'Riad ou hôtel vers l''aéroport' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe E, climatisée', includes = '8 heures avec le même chauffeur
+Arrêts photos et visites à votre rythme
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 49 AND name = 'Chauffeur à la journée en ville' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Toyota Land Cruiser, 6 places', includes = 'Pistes et villages berbères
+Thé chez l''habitant
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 49 AND name = 'Journée en 4x4 dans l''Atlas' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Toyota Land Cruiser ou Mercedes Classe V', includes = 'Arrêt photo au col du Tichka
+Visite d''Aït Ben Haddou
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 49 AND name = 'Col du Tichka et Ouarzazate' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe S blanche ou noire', includes = 'Décoration de fleurs fraîches
+Chauffeur en costume
+Tapis pour la mariée
+Eau fraîche à bord' WHERE business_id = 50 AND name = 'Voiture de mariage fleurie' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Limousine Lincoln blanche, 8 places', includes = 'Arrivée devant la salle
+Boissons fraîches à bord
+Musique de votre choix' WHERE business_id = 50 AND name = 'Limousine pour le mariage' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes 280 SL de collection', includes = 'Chauffeur pour la séance photo
+Déplacements entre les lieux de la séance' WHERE business_id = 50 AND name = 'Voiture ancienne pour les photos' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe S, climatisée', includes = 'Chauffeur en costume
+Attente pendant la soirée
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 50 AND name = 'Chauffeur pour une soirée ou un gala' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Skoda Superb, 3 passagers', includes = 'Accueil à la sortie avec une pancarte à votre nom
+Aide pour les bagages
+Attente gratuite si le vol a du retard
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 51 AND name = 'Transfert aéroport Ibn Battouta' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Skoda Superb ou Dacia Lodgy', includes = 'Accueil à la sortie du train Al Boraq
+Aide pour les bagages
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 51 AND name = 'Transfert gare Tanger Ville' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe V, 7 places', includes = 'Accueil à la sortie du ferry
+Place pour les grosses valises
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 51 AND name = 'Transfert port Tanger Med' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Sprinter, 16 places', includes = 'Chauffeur pour toute la durée
+Micro pour le guide du groupe
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 51 AND name = 'Minibus pour un groupe' AND vehicle IS NULL;
+UPDATE appointment_services SET vehicle = 'Mercedes Classe V, 7 places', includes = 'Aller-retour depuis Tanger
+Arrêts photos sur la route
+Eau fraîche à bord
+Wi-Fi à bord
+Siège bébé ou rehausseur sur demande, sans supplément' WHERE business_id = 51 AND name = 'Journée à Chefchaouen en van' AND vehicle IS NULL;
+UPDATE appointment_settings SET languages = 'Arabe, français, anglais' WHERE business_id = 14 AND languages IS NULL;
+UPDATE appointment_settings SET languages = 'Arabe, amazigh, français, anglais, espagnol' WHERE business_id = 49 AND languages IS NULL;
+UPDATE appointment_settings SET languages = 'Arabe, français, anglais' WHERE business_id = 50 AND languages IS NULL;
+UPDATE appointment_settings SET languages = 'Arabe, français, espagnol, anglais' WHERE business_id = 51 AND languages IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Tajine de poulet au citron confit
+Salade marocaine
+Thé à la menthe', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 10 AND title = 'Tajine et souk aux épices' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Tajine de poulet aux olives
+Msemen
+Salade de tomates et poivrons', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 10 AND title = 'Tajine de poulet sur la terrasse' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Couscous aux sept légumes
+Tfaya aux oignons et raisins', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 10 AND title = 'Couscous roulé à la main' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Tanjia marrakchia
+Pain au cumin', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 10 AND title = 'Tanjia marrakchia' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Khobz
+Msemen
+Beurre au miel', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 10 AND title = 'Pain au four en terre' AND level IS NULL;
+UPDATE experiences SET level = 'Confirmé', recipes = 'Tajine de poisson aux légumes
+Pastilla aux fruits de mer
+Chermoula', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 22 AND title = 'Tajine de poisson et pastilla du Nord' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Msemen
+Baghrir
+Thé à la menthe', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 22 AND title = 'Pains, msemen et thé à la menthe' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Crevettes pil-pil
+Pain chaud', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 22 AND title = 'Crevettes pil-pil du port' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Poisson farci au four
+Chermoula
+Salades du Nord', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 22 AND title = 'Marché au poisson et chermoula' AND level IS NULL;
+UPDATE experiences SET level = 'Confirmé', recipes = 'Pastilla au poulet et amandes
+Sucre à la cannelle', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 47 AND title = 'Pastilla fassie au poulet' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Cornes de gazelle
+Pâte d''amande à la fleur d''oranger', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 47 AND title = 'Cornes de gazelle' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Chebakia
+Sellou', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 47 AND title = 'Chebakia au miel' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Ghriba
+Fekkas
+Thé à la menthe', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 47 AND title = 'Plateau de gâteaux et thé' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Tajine du jour
+Salades fassies (zaalouk, taktouka)', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 47 AND title = 'Souk de la médina et cuisine du jour' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Poisson grillé à la chermoula
+Salade de tomates', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 48 AND title = 'Poisson du port grillé' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Couscous au poisson
+Bouillon au safran', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 48 AND title = 'Couscous au poisson de Mogador' AND level IS NULL;
+UPDATE experiences SET level = 'Débutant', recipes = 'Amlou
+Tartines au miel et à l''argan', vegetarian_option = 1, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 48 AND title = 'Amlou et huile d''argan' AND level IS NULL;
+UPDATE experiences SET level = 'Tous niveaux', recipes = 'Tajine de poisson
+Salade de carottes au cumin', vegetarian_option = 0, includes = CONCAT(COALESCE(includes, ''), '
+Livret de recettes
+Certificat de l''atelier') WHERE business_id = 48 AND title = 'Marché au poisson et tajine sur la terrasse' AND level IS NULL;
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, program, guide_info, level, recipes, vegetarian_option) SELECT UUID(), 10, 'Cours en famille avec les enfants', 'cooking_class', 'Parents et enfants cuisinent ensemble : petits gestes faciles et goûter marocain.', 150, 'Riad de l''atelier, médina de Marrakech', 'Repas
+Tablier pour chaque enfant
+Livret de recettes
+Certificat de petit chef', 'Français, Arabe, Anglais', 300, 'MAD', 10, 1, '15:00 — Accueil au riad, jus d''orange
+15:15 — Les enfants pétrissent la pâte à msemen
+15:45 — Boulettes de kefta et sauce tomate
+16:30 — Cuisson du mini-tajine
+17:00 — Goûter tous ensemble
+17:30 — Remise des certificats de petit chef', 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais', 'En famille, dès 6 ans', 'Mini-tajine de kefta
+Msemen
+Jus d''orange et cannelle', 0 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 10) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 10 AND title = 'Cours en famille avec les enfants');
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 10, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '15:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 10 AND e.title = 'Cours en famille avec les enfants' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, program, guide_info, level, recipes, vegetarian_option) SELECT UUID(), 10, 'Cours privé pour un couple', 'cooking_class', 'Un atelier rien que pour vous deux, sur la terrasse, avec le menu de votre choix.', 180, 'Riad de l''atelier, médina de Marrakech', 'Repas aux chandelles sur la terrasse
+Tabliers
+Livret de recettes
+Certificat de l''atelier', 'Français, Arabe, Anglais', 700, 'MAD', 2, 1, '17:00 — Accueil sur la terrasse, thé à la menthe
+17:20 — Choix du menu avec la cheffe
+17:40 — Préparation du tajine et des salades
+19:00 — Coucher du soleil sur la médina
+19:15 — Dîner aux chandelles
+20:00 — Fin de l''atelier', 'Cheffe de l''atelier, cuisinière marrakchie, parle français et anglais', 'Tous niveaux', 'Tajine au choix (poulet, agneau ou légumes)
+Salades marocaines
+Oranges à la cannelle', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 10) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 10 AND title = 'Cours privé pour un couple');
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 10, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '17:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 10 AND e.title = 'Cours privé pour un couple' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, program, guide_info, level, recipes, vegetarian_option) SELECT UUID(), 47, 'Cérémonie du thé à la menthe', 'cooking_class', 'L''art de préparer et de servir le thé à la fassie, avec des gâteaux de la maison.', 60, 'Maison de l''atelier, médina de Fès', 'Dégustation de thé et de gâteaux
+Verre à thé offert
+Livret de recettes', 'Français, Arabe, Anglais', 150, 'MAD', 10, 1, '17:00 — Accueil au salon
+17:10 — Le thé vert, la menthe, l''absinthe en hiver
+17:25 — Préparer la théière et servir de haut
+17:45 — Dégustation avec ghriba et cornes de gazelle
+18:00 — Fin de la cérémonie', 'Cheffe de l''atelier, pâtissière fassie, parle français et anglais', 'Débutant', 'Thé à la menthe à la fassie
+Ghriba', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 47) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 47 AND title = 'Cérémonie du thé à la menthe');
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 47, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '17:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 47 AND e.title = 'Cérémonie du thé à la menthe' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, program, guide_info, level, recipes, vegetarian_option) SELECT UUID(), 48, 'Cours végétarien : tajine de légumes et salades', 'cooking_class', 'Un menu sans viande ni poisson, avec les légumes du marché d''Essaouira.', 180, 'Maison de l''atelier, médina d''Essaouira', 'Repas
+Tablier
+Livret de recettes
+Certificat de l''atelier', 'Français, Arabe, Anglais', 400, 'MAD', 8, 1, '10:00 — Marché aux légumes avec le chef
+10:45 — Arrivée à l''atelier, thé à la menthe
+11:00 — Zaalouk et taktouka
+11:45 — Tajine de légumes aux olives
+12:45 — Repas tous ensemble, recettes à emporter', 'Chef de l''atelier, cuisinier souiri, parle français et anglais', 'Débutant', 'Tajine de légumes aux olives
+Zaalouk
+Taktouka
+Salade d''oranges à la cannelle', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 48) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 48 AND title = 'Cours végétarien : tajine de légumes et salades');
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 48, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '10:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 48 AND e.title = 'Cours végétarien : tajine de légumes et salades' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes, languages, price_per_person, currency, max_group, is_active, program, guide_info, level, recipes, vegetarian_option) SELECT UUID(), 22, 'Cours en famille : msemen et briouates', 'cooking_class', 'Une après-midi en famille pour plier des msemen et des briouates.', 150, 'Kasbah de Tanger', 'Goûter
+Tablier pour chaque enfant
+Livret de recettes
+Certificat de petit chef', 'Français, Espagnol, Arabe', 280, 'MAD', 10, 1, '15:00 — Accueil à la Kasbah, jus frais
+15:15 — Pâte à msemen avec les enfants
+16:00 — Pliage des briouates salées et sucrées
+16:45 — Cuisson et goûter tous ensemble
+17:30 — Remise des certificats', 'Cheffe de l''atelier, cuisinière tangéroise, parle français, espagnol et anglais', 'En famille, dès 6 ans', 'Msemen
+Briouates au fromage
+Briouates au miel', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 22) AND NOT EXISTS (SELECT 1 FROM experiences WHERE business_id = 22 AND title = 'Cours en famille : msemen et briouates');
+INSERT INTO experience_sessions (public_id, experience_id, business_id, starts_at, capacity, status, created_at) SELECT UUID(), e.id, 22, TIMESTAMP(DATE_ADD(UTC_DATE(), INTERVAL d.n DAY), '15:00:00'), e.max_group, 'open', UTC_TIMESTAMP() FROM experiences e JOIN (SELECT 2 AS n UNION SELECT 5 UNION SELECT 9 UNION SELECT 13) d WHERE e.business_id = 22 AND e.title = 'Cours en famille : msemen et briouates' AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
+
+-- ---------------------------------------------------------------------
+-- Chef à domicile : deux cheffes (pro54 et pro55@synkra.test), options de chaque chef,
+-- rangement compris, menus de fiançailles et de l'Aïd.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (54, '00000054-0000-4000-8000-000000000054', 'Nadia', 'Berrada', 'pro54@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (55, '00000055-0000-4000-8000-000000000055', 'Khadija', 'Bennani', 'pro55@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (54, 'business_owner'), (55, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (54, 'enrolled'), (55, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 54, 'eeeeeeee-0054-4eee-8eee-eeeeeeeeeeee', 54, bt.id, 'Cheffe Nadia — Table de Marrakech', 'Cheffe Nadia — Table de Marrakech', 'auto_entrepreneur', 'RC-DEMO-000054',
+    'Cheffe à domicile à Marrakech : tajines, tanjia, mrouzia et grandes tables de fête.', 'MA', 'Marrakech', '', NULL, 'pro54@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='private_chef';
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 55, 'eeeeeeee-0055-4eee-8eee-eeeeeeeeeeee', 55, bt.id, 'Cheffe Khadija — Cuisine de Rabat', 'Cheffe Khadija — Cuisine de Rabat', 'auto_entrepreneur', 'RC-DEMO-000055',
+    'Cheffe à domicile à Rabat : couscous du vendredi, rfissa, pastilla et tables de l''Aïd.', 'MA', 'Rabat', '', NULL, 'pro55@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='private_chef';
+INSERT IGNORE INTO chef_profiles (business_id, headline, bio, specialties, cities_served, min_guests, max_guests, travel_fee, currency, min_notice_days, max_events_per_day, is_accepting, extras, updated_at)
+SELECT p.* FROM (
+  SELECT 54 AS business_id, 'La cuisine marrakchie de ma mère, chez vous' AS headline,
+    'Cheffe née dans la médina de Marrakech. J''ai appris la tanjia et la mrouzia avec ma mère, puis j''ai cuisiné dix ans dans des riads. Je fais les courses au souk le matin même.' AS bio,
+    'Tanjia, mrouzia, tajines, pastilla, tables de fiançailles' AS specialties, 'Marrakech, Ourika, Agafay' AS cities_served, 2 AS min_guests, 40 AS max_guests, 150.00 AS travel_fee, 'MAD' AS currency, 3 AS min_notice_days, 1 AS max_events_per_day, 1 AS is_accepting,
+    'Serveuse en tenue traditionnelle — 300 MAD\nVaisselle traditionnelle (tajines, plats en argent, théières) — 400 MAD\nDécoration de la table (nappes brodées, fleurs, bougies) — 500 MAD\nPlateau de pâtisseries marocaines — 350 MAD' AS extras, UTC_TIMESTAMP() AS updated_at
+  UNION ALL SELECT 55, 'Les recettes de Rabat et de Salé, comme à la maison',
+    'Cheffe de Rabat, spécialiste des repas de famille et des fêtes. Couscous du vendredi, rfissa et pastilla : tout est fait maison, même la semoule roulée à la main.',
+    'Couscous, rfissa, pastilla, msemen et baghrir, tables de l''Aïd', 'Rabat, Salé, Témara, Kénitra', 2, 30, 120.00, 'MAD', 2, 1, 1,
+    'Serveuse pour le service à table — 250 MAD\nVaisselle traditionnelle — 350 MAD\nDécoration de la table — 450 MAD\nThé à la menthe servi à la théière — 200 MAD', UTC_TIMESTAMP()
+) p WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = p.business_id);
+UPDATE chef_profiles SET extras = 'Serveur en tenue traditionnelle — 300 MAD\nVaisselle traditionnelle — 400 MAD\nDécoration de la table — 500 MAD' WHERE business_id = 7 AND extras IS NULL;
+UPDATE chef_profiles SET extras = 'Serveur pour le service à table — 250 MAD\nVaisselle traditionnelle — 300 MAD\nDécoration de la table — 400 MAD' WHERE business_id = 32 AND extras IS NULL;
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Tajine et tanjia marrakchis', 'moroccan', 'Le repas du vendredi à Marrakech, cuit doucement chez vous.', 'Salades marocaines : zaalouk, taktouka, carottes au cumin
+Briouates à la viande hachée
+Tanjia marrakchia au citron confit
+Tajine de poulet aux olives
+Pain maison
+Oranges à la cannelle
+Thé à la menthe', 300, 4, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Tajine et tanjia marrakchis');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Menu des fiançailles', 'moroccan', 'Une grande table pour la famille des deux fiancés.', 'Jus d''orange et jus d''avocat
+Assortiment de briouates et cigares
+Pastilla au poulet et amandes
+Méchoui d''épaule d''agneau
+Tajine d''agneau aux pruneaux et amandes
+Salade de fruits
+Plateau de pâtisseries : cornes de gazelle, ghriba, fekkas
+Thé à la menthe', 250, 8, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Menu des fiançailles');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Table de l''Aïd al-Adha', 'moroccan', 'Les plats du jour de l''Aïd : boulfaf, mrouzia et tajine.', 'Boulfaf : brochettes de foie grillées
+Tajine de tête et pieds aux pois chiches
+Mrouzia aux raisins secs et amandes
+Salades marocaines
+Pain maison
+Fruits de saison
+Thé à la menthe', 300, 6, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Table de l''Aïd al-Adha');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Ftour marrakchi', 'moroccan', 'Le ftour de Ramadan, servi à l''heure de l''adhan.', 'Dattes et lait
+Harira
+Chebakia et sellou
+Msemen et baghrir au miel
+Œufs durs au cumin
+Briouates
+Jus frais
+Thé à la menthe', 250, 6, 1, 1, 0, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Ftour marrakchi');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Couscous du vendredi', 'moroccan', 'La semoule roulée à la main, sept légumes et bouillon parfumé.', 'Salade marocaine
+Couscous aux sept légumes et à l''agneau
+Tfaya aux oignons et raisins secs
+Lben
+Fruits de saison
+Thé à la menthe', 250, 6, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Couscous du vendredi');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Rfissa de fête', 'moroccan', 'Pour une naissance ou une grande occasion.', 'Salades marocaines
+Rfissa au poulet beldi, lentilles et fenugrec
+Pain maison
+Plateau de fruits
+Thé à la menthe', 300, 4, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Rfissa de fête');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Table de l''Aïd el-Fitr', 'moroccan', 'Le matin de l''Aïd : msemen, baghrir et gâteaux.', 'Msemen et baghrir au beurre et au miel
+Harcha
+Ghriba, fekkas et cornes de gazelle
+Amlou et miel
+Jus d''orange
+Thé à la menthe et café', 200, 6, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Table de l''Aïd el-Fitr');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Menu des fiançailles rbati', 'moroccan', 'La table de la khotba, à la manière de Rabat.', 'Jus frais
+Briouates et cigares
+Pastilla au poulet et amandes
+Tajine de poulet au citron confit
+Tajine d''agneau aux pruneaux
+Plateau de pâtisseries rbaties
+Thé à la menthe', 250, 8, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Menu des fiançailles rbati');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Pastilla aux fruits de mer', 'moroccan', 'La pastilla de la côte : crevettes, calamars et poisson.', 'Salades marocaines
+Pastilla aux fruits de mer
+Poisson au four à la chermoula
+Salade d''oranges à la cannelle
+Thé à la menthe', 400, 4, 1, 1, 0, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Pastilla aux fruits de mer');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 7, 'Menu des fiançailles', 'moroccan', 'Une grande table pour la famille des deux fiancés.', 'Jus frais
+Briouates à la viande et au fromage
+Pastilla au pigeon
+Méchoui d''épaule d''agneau
+Tajine d''agneau aux coings
+Plateau de pâtisseries fassies
+Thé à la menthe', 250, 8, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 7) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 7 AND title = 'Menu des fiançailles');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 32, 'Table de l''Aïd', 'moroccan', 'Le repas de l''Aïd, à la manière du Nord.', 'Boulfaf : brochettes de foie grillées
+Tajine d''agneau aux pruneaux
+Salades du Nord
+Pain maison
+Fruits de saison
+Thé à la menthe', 300, 6, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 32 AND title = 'Table de l''Aïd');
+UPDATE chef_menus SET includes_cleanup = 1 WHERE business_id IN (7, 32) AND title IN ('Dîner fassi', 'Ftour royal', 'Dîner du Nord');
+
+-- Neggafa pour le jour J : une ou deux formules dans chaque boutique de caftans.
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 8, 'Neggafa rbatia : 5 tenues et l''amaria', 'neggafa', 'La neggafa et deux assistantes toute la soirée : 5 changements de tenues (caftans et takchitas rbatis), parures, coiffure et maquillage retouchés à chaque tenue, entrée sur l''amaria portée par quatre porteurs.', NULL, NULL, 1, 12000, 4000, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 8 AND name = 'Neggafa rbatia : 5 tenues et l''amaria');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 28, 'Neggafa fassia : 7 tenues, bijoux et amaria', 'neggafa', 'La grande soirée fassie : 7 tenues dont la tenue fassia en brocart, la couronne et les bijoux en or, deux assistantes, l''amaria et ses porteurs.', NULL, NULL, 1, 15000, 5000, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Neggafa fassia : 7 tenues, bijoux et amaria');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 28, 'Neggafa pour la soirée du henné', 'neggafa', 'Pour le henné : 2 tenues (vert et takchita), bijoux, coiffure, et l''installation de la mariée sur le siège du henné.', NULL, NULL, 1, 5000, 1500, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Neggafa pour la soirée du henné');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 37, 'Neggafa tétouanaise : 5 tenues et l''amaria', 'neggafa', 'La neggafa du Nord : tenues tétouanaises brodées d''or, coiffe traditionnelle, bijoux, deux assistantes et l''amaria.', NULL, NULL, 1, 12500, 4000, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 37 AND name = 'Neggafa tétouanaise : 5 tenues et l''amaria');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 38, 'Neggafa rifaine : tenues amazighes et bijoux en argent', 'neggafa', 'Tenues amazighes du Rif, bijoux en argent, foulards brodés et coiffure : la neggafa habille la mariée toute la soirée.', NULL, NULL, 1, 10000, 3000, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 38) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 38 AND name = 'Neggafa rifaine : tenues amazighes et bijoux en argent');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 39, 'Neggafa : 4 tenues pour le henné et la soirée', 'neggafa', 'Une formule simple : 4 tenues (henné et soirée), bijoux, coiffure et maquillage retouchés, une assistante.', NULL, NULL, 1, 10000, 3000, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 39) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 39 AND name = 'Neggafa : 4 tenues pour le henné et la soirée');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 40, 'Neggafa marrakchia : 6 tenues, amaria et mise en beauté', 'neggafa', '6 tenues, parures, coiffure et maquillage, deux assistantes, l''amaria et ses porteurs, et les lanternes pour l''entrée de la mariée.', NULL, NULL, 1, 14000, 4500, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Neggafa marrakchia : 6 tenues, amaria et mise en beauté');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active) SELECT UUID(), 40, 'Neggafa pour la soirée du henné', 'neggafa', 'Pour le henné : 2 tenues, bijoux, coiffure et le siège du henné décoré.', NULL, NULL, 1, 4500, 1500, 'MAD', 1, 0, 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Neggafa pour la soirée du henné');
+
+-- ---------------------------------------------------------------------
+-- Coworking : équipements de chaque espace et abonnement au mois
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO resource_amenities (resource_id, amenity_id)
+SELECT r.id, a.id FROM resources r INNER JOIN amenities a
+WHERE (a.amenity_key IN ('wifi','wifi_fast','air_conditioning','coffee','tea'))
+   OR (r.resource_type IN ('coworking','desk','office') AND a.amenity_key IN ('printer','lockers','phone_booth','kitchen'))
+   OR (r.resource_type = 'desk' AND a.amenity_key = 'quiet_zone')
+   OR (r.resource_type = 'office' AND a.amenity_key IN ('domiciliation','whiteboard','access_24_7'))
+   OR (r.resource_type = 'meeting' AND a.amenity_key IN ('projector','screen','whiteboard','wheelchair'))
+   OR (r.name LIKE '%terrasse%' AND a.amenity_key = 'terrace')
+   OR (r.name LIKE '%patio%' AND a.amenity_key = 'terrace');
+
+UPDATE resources SET month_price = ROUND(price * 18 / 50) * 50
+WHERE month_price IS NULL AND pricing_unit = 'day' AND resource_type IN ('coworking','desk');
+UPDATE resources SET month_price = ROUND(price * 20 / 100) * 100
+WHERE month_price IS NULL AND pricing_unit = 'day' AND resource_type = 'office';
+
+-- ---------------------------------------------------------------------
+-- Vélos et scooters : inclus, services, circuits, autonomie, heure et semaine
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 9, 'Casque\nCadenas\nKit de réparation et pompe\nCarte des balades de la baie', 'Livraison à l’hôtel — 50 MAD\nSiège enfant — 20 MAD / jour\nAssurance casse et vol — 30 MAD / jour\nBalade guidée jusqu’à Sfiha — 150 MAD par personne', 'La corniche de Sabadia jusqu’à la plage de Quemado — 8 km, plat, 1 h\nLa route de Sfiha et l’île Nekor — 25 km, 2 h 30\nLe parc national d’Al Hoceima en VTT électrique — 40 km, demi-journée'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 9);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 21, 'Casque\nCadenas en U\nGilet réfléchissant\nBouteille d’eau', 'Livraison à l’hôtel ou au riad — 40 MAD\nSiège enfant — 20 MAD / jour\nAssurance casse et vol — 25 MAD / jour\nBalade guidée dans la médina et le Mellah — 120 MAD par personne', 'La corniche de Martil — 12 km aller, plat, 1 h\nLa route de Cabo Negro — 25 km, 2 h, quelques côtes\nLe barrage de Smir en VTT électrique — 35 km, demi-journée'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 21);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 41, 'Casque\nCadenas\nPanier ou sacoche\nBouteille d’eau fraîche', 'Livraison au riad ou à l’hôtel — 50 MAD\nSiège enfant — 20 MAD / jour\nAssurance casse et vol — 30 MAD / jour\nBalade guidée dans la palmeraie avec thé chez l’habitant — 200 MAD par personne', 'Le tour de la palmeraie — 25 km, plat, 2 h\nLes jardins de la Menara et l’Agdal — 15 km, 1 h 30\nLe lac de Lalla Takerkoust en vélo électrique — 40 km, journée'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 41);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 42, 'Casque\nCadenas\nPorte-planche sur les vélos de plage\nCrème solaire en libre-service', 'Livraison à l’hôtel — 40 MAD\nSiège enfant — 20 MAD / jour\nAssurance casse et vol — 30 MAD / jour\nSortie guidée surf et vélo à Taghazout — 250 MAD par personne', 'La corniche d’Agadir jusqu’à la marina — 6 km, plat, 45 min\nLa route des plages jusqu’à Taghazout — 20 km, 2 h\nLa vallée du Paradis en scooter — 60 km, journée'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 42);
+
+UPDATE rental_items SET range_km = CASE
+    WHEN name LIKE '%Trottinette%' THEN 25
+    WHEN name LIKE '%Fat bike%' OR name LIKE '%grosses roues%' THEN 70
+    WHEN name LIKE '%cargo%' THEN 50
+    WHEN kind = 'scooter' THEN 60
+    ELSE 65 END
+WHERE range_km IS NULL AND (kind = 'ebike' OR (kind = 'scooter' AND (name LIKE '%électrique%' OR name LIKE '%Trottinette%')))
+  AND business_id IN (SELECT b.id FROM businesses b JOIN business_types t ON t.id = b.business_type_id WHERE t.type_key = 'bike_scooter');
+UPDATE rental_items SET weekly_price = daily_price * 6
+WHERE weekly_price IS NULL AND kind IN ('bike','ebike','scooter')
+  AND business_id IN (SELECT b.id FROM businesses b JOIN business_types t ON t.id = b.business_type_id WHERE t.type_key = 'bike_scooter');
+UPDATE rental_items SET hourly_price = GREATEST(20, ROUND(daily_price / 4 / 5) * 5)
+WHERE hourly_price IS NULL AND kind IN ('bike','ebike')
+  AND business_id IN (SELECT b.id FROM businesses b JOIN business_types t ON t.id = b.business_type_id WHERE t.type_key = 'bike_scooter');
+
+-- ---------------------------------------------------------------------
+-- Caftans : essayage, retouches, nettoyage, tissu et broderie, hommes et enfants
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 8, 'Nettoyage au retour\nHousse de transport\nCeinture assortie au caftan', 'Essayage en boutique sur rendez-vous — offert\nRetouches de longueur et de taille — 100 MAD\nLivraison et retrait à domicile à Rabat — 80 MAD\nRéservation en ligne de la neggafa et des tenues', 'Réservez 2 à 3 semaines avant la fête\nVenez essayer avec vos chaussures de soirée\nTenues pour hommes et enfants disponibles'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 28, 'Nettoyage au retour\nHousse et cintre\nMdama assortie sur les lebsas fassias', 'Essayage dans notre maison de la médina — offert\nRetouches faites par notre maâlma — 120 MAD\nMise en beauté la veille de la fête — 400 MAD\nLivraison à domicile à Fès — 60 MAD', 'Réservez au moins 3 semaines avant un mariage\nLes lebsas fassias se portent avec leurs bijoux : demandez la parure\nJabadors pour hommes et garçons disponibles'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 37, 'Nettoyage au retour\nHousse de transport', 'Essayage en boutique — offert\nRetouches — 100 MAD\nCoiffe tétouanaise posée le jour J — 250 MAD', 'Réservez 2 semaines avant la fête\nDjellabas et babouches pour hommes et garçons'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 38, 'Nettoyage au retour\nFoulard assorti aux tenues amazighes', 'Essayage en boutique — offert\nRetouches — 80 MAD\nPose des bijoux en argent par notre artisane — 150 MAD', 'Les bijoux en argent sont lourds : essayez-les avec la tenue\nTenues du Rif pour hommes et enfants'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 38);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 39, 'Nettoyage au retour\nHousse de transport\nJupon pour les robes de mariée', 'Essayage sur rendez-vous, même le samedi — offert\nRetouches en 48 h — 100 MAD\nLivraison à Témara et Rabat — 60 MAD', 'Réservez 2 à 3 semaines avant la fête\nCaftans assortis mère et fille\nJabadors pour garçons disponibles'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 39);
+INSERT IGNORE INTO rental_shop_info (business_id, included, services, routes)
+SELECT 40, 'Nettoyage au retour\nHousse de transport\nBabouches assorties aux jabadors', 'Essayage dans notre showroom de Guéliz — offert\nRetouches — 120 MAD\nLivraison au riad ou à la salle de fête — 80 MAD\nAmaria avec porteurs et lanternes', 'Réservez au moins 3 semaines avant un mariage\nTenues pour toute la famille : mariée, hommes et enfants'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40);
+
+UPDATE rental_items SET fabric = CASE
+    WHEN name LIKE '%velours%' THEN 'Velours de soie, broderie sfifa et aakad faite main'
+    WHEN name LIKE '%brocart%' THEN 'Brocart tissé, galons dorés et boutons aakad'
+    WHEN name LIKE '%satin%' THEN 'Satin duchesse, broderie ton sur ton'
+    WHEN name LIKE '%mousseline%' THEN 'Mousseline doublée, broderie perlée'
+    WHEN name LIKE '%dentelle%' THEN 'Dentelle et tulle, perles cousues main'
+    WHEN name LIKE '%crêpe%' THEN 'Crêpe fluide, broderie au fil d’or'
+    WHEN name LIKE '%organza%' THEN 'Organza brodé, doublure en satin'
+    WHEN name LIKE '%tulle%' THEN 'Tulle brodé de strass sur fond satin'
+    WHEN name LIKE '%perle%' OR name LIKE '%crista%' THEN 'Soie sauvage, broderie de perles et cristaux'
+    WHEN kind = 'jabador' THEN 'Mlifa légère, sfifa et boutons faits main'
+    WHEN kind = 'djellaba' THEN 'Laine fine ou coton, finitions sfifa'
+    WHEN name LIKE '% d’or%' OR name LIKE '% et or%' OR name LIKE '%doré%' THEN 'Soie et fil d’or, broderie mâalem'
+    WHEN kind = 'takchita' THEN 'Deux pièces : dfina brodée sur un caftan de soie'
+    ELSE 'Tissu de soirée, broderie traditionnelle faite main' END
+WHERE fabric IS NULL AND kind IN ('caftan','takchita','djellaba','jabador')
+  AND business_id IN (SELECT b.id FROM businesses b JOIN business_types t ON t.id = b.business_type_id WHERE t.type_key = 'outfit_rental');
+
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 8, 'Jabador de garçon blanc et or', 'jabador', 'Jabador trois pièces pour garçon : tunique, pantalon et gilet brodé, avec babouches et tarbouche.', 'Enfant 4-10 ans', 'Blanc et or', 4, 150, 400, 'MAD', 1, 0, 1, 'Mlifa légère, sfifa dorée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 8 AND name = 'Jabador de garçon blanc et or');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 8, 'Caftan de fillette rose poudré', 'caftan', 'Petit caftan avec ceinture assortie, pour les fiançailles et les mariages.', 'Enfant 3-8 ans', 'Rose poudré', 3, 150, 400, 'MAD', 1, 0, 1, 'Satin, broderie perlée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 8 AND name = 'Caftan de fillette rose poudré');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Jabador fassi pour homme', 'jabador', 'Jabador trois pièces brodé à Fès, pour le marié ou les invités.', 'M à XXL', 'Bleu nuit', 3, 300, 800, 'MAD', 1, 0, 1, 'Drap de laine fine, sfifa et aakad' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Jabador fassi pour homme');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Jabador de garçon vert émeraude', 'jabador', 'Le même jabador en petite taille, pour accompagner les mariés.', 'Enfant 4-10 ans', 'Vert émeraude', 3, 150, 400, 'MAD', 1, 0, 1, 'Mlifa, sfifa dorée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Jabador de garçon vert émeraude');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Caftan de fillette fassi', 'caftan', 'Petit caftan blanc et or, comme celui de maman.', 'Enfant 3-8 ans', 'Blanc et or', 3, 160, 400, 'MAD', 1, 0, 1, 'Brocart léger, galons dorés' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Caftan de fillette fassi');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 37, 'Djellaba de garçon blanche', 'djellaba', 'Djellaba à capuche pour garçon, avec babouches, pour l’Aïd et les fêtes.', 'Enfant 4-12 ans', 'Blanc', 4, 100, 300, 'MAD', 1, 0, 1, 'Coton fin, finitions sfifa' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 37 AND name = 'Djellaba de garçon blanche');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 38, 'Tenue rifaine de fillette', 'caftan', 'Robe blanche, foulard à pompons et petite ceinture, comme les tenues des mariées du Rif.', 'Enfant 3-10 ans', 'Blanc et multicolore', 3, 120, 300, 'MAD', 1, 0, 1, 'Coton brodé, pompons de laine' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 38) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 38 AND name = 'Tenue rifaine de fillette');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 39, 'Jabador homme beige brodé', 'jabador', 'Jabador trois pièces pour le marié, les pères et les frères.', 'M à XXL', 'Beige', 4, 280, 700, 'MAD', 1, 0, 1, 'Mlifa, broderie ton sur ton' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 39) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 39 AND name = 'Jabador homme beige brodé');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 39, 'Jabador de garçon beige', 'jabador', 'Assorti au jabador homme : père et fils habillés pareil.', 'Enfant 4-10 ans', 'Beige', 4, 140, 400, 'MAD', 1, 0, 1, 'Mlifa, broderie ton sur ton' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 39) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 39 AND name = 'Jabador de garçon beige');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Jabador de garçon vert et or', 'jabador', 'Le petit frère du jabador vert et or, avec babouches.', 'Enfant 4-10 ans', 'Vert et or', 3, 150, 400, 'MAD', 1, 0, 1, 'Mlifa, sfifa dorée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Jabador de garçon vert et or');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Caftan de fillette bleu nuit', 'caftan', 'Petit caftan brodé de cristaux, assorti au caftan bleu nuit.', 'Enfant 3-8 ans', 'Bleu nuit', 3, 160, 400, 'MAD', 1, 0, 1, 'Velours, broderie de cristaux' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Caftan de fillette bleu nuit');
+
+-- ---------------------------------------------------------------------
+-- Chef à domicile : régimes, dégustation, menus de l’aqiqa et d’anniversaire
+-- ---------------------------------------------------------------------
+UPDATE chef_profiles SET diets = 'Végétarien, sans gluten, spécial diabétique, sans lactose' WHERE business_id = 7 AND diets IS NULL;
+UPDATE chef_profiles SET tasting = 'Avant un mariage ou des fiançailles : dégustation pour 2 personnes — 500 MAD, déduits du prix' WHERE business_id = 7 AND tasting IS NULL;
+UPDATE chef_profiles SET diets = 'Végétarien, pescétarien, sans gluten' WHERE business_id = 32 AND diets IS NULL;
+UPDATE chef_profiles SET tasting = 'Avant un grand événement : dégustation pour 2 — 400 MAD, déduits du prix' WHERE business_id = 32 AND tasting IS NULL;
+UPDATE chef_profiles SET diets = 'Végétarien, sans gluten, spécial diabétique, sans sel ajouté' WHERE business_id = 54 AND diets IS NULL;
+UPDATE chef_profiles SET tasting = 'Avant un mariage, des fiançailles ou une aqiqa : dégustation chez vous pour 2 — 350 MAD, déduits' WHERE business_id = 54 AND tasting IS NULL;
+UPDATE chef_profiles SET diets = 'Végétarien, spécial diabétique, sans gluten, menu enfants' WHERE business_id = 55 AND diets IS NULL;
+UPDATE chef_profiles SET tasting = 'Dégustation pour 2 avant un grand événement — 300 MAD, offerte si vous réservez' WHERE business_id = 55 AND tasting IS NULL;
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Menu de l’aqiqa (sbou’)', 'moroccan', 'Pour le septième jour du bébé : le repas des invités, le matin et le soir.', 'Harcha, msemen et baghrir du matin
+Thé à la menthe et café
+Mrouzia d’agneau aux amandes et raisins secs
+Tajine de viande aux pruneaux
+Salade de fruits de saison
+Plateau de cornes de gazelle et ghriba', 280, 10, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Menu de l’aqiqa (sbou’)');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Menu de l’aqiqa rbati', 'moroccan', 'La fête du nouveau-né à la manière de Rabat, avec le sellou pour la maman.', 'Salades marocaines variées
+Pastilla au poulet
+Tajine d’agneau aux coings
+Sellou pour la maman et les invités
+Fruits et pâtisseries
+Thé à la menthe', 260, 10, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Menu de l’aqiqa rbati');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 7, 'Menu de l’aqiqa fassi', 'moroccan', 'Le repas du sbou’ à la fassie, pour la famille et les voisins.', 'Harira et chebakia
+Pastilla au pigeon
+Méchoui d’agneau et cumin
+Couscous aux sept légumes
+Pâtisseries fassies
+Thé à la menthe', 320, 12, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 7) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 7 AND title = 'Menu de l’aqiqa fassi');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Menu d’anniversaire marocain', 'moroccan', 'Un anniversaire à la maison : entrées à partager, plat de fête et gâteau.', 'Briouates et salades à partager
+Tajine de poulet au citron confit et olives
+Brochettes de kefta
+Gâteau d’anniversaire aux amandes et à la fleur d’oranger
+Jus frais et thé à la menthe', 220, 6, 1, 0, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Menu d’anniversaire marocain');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Menu d’anniversaire des enfants', 'moroccan', 'Pour les petits : des plats qu’ils aiment, sans épices, et un gâteau maison.', 'Mini pastillas au poulet
+Brochettes de poulet et frites maison
+Mini msemen au fromage
+Gâteau d’anniversaire au chocolat
+Jus d’orange pressé', 150, 8, 1, 0, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Menu d’anniversaire des enfants');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 32, 'Menu d’anniversaire du Nord', 'moroccan', 'Un anniversaire autour des saveurs de Tétouan et de la mer.', 'Salade de poulpe et salade tétouanaise
+Pastilla aux fruits de mer
+Poisson au four à la chermoula
+Gâteau d’anniversaire aux fruits
+Thé à la menthe et pâtisseries', 260, 6, 1, 0, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 32 AND title = 'Menu d’anniversaire du Nord');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Menu végétarien du marché', 'vegetarian', 'Sans viande ni poisson, avec les légumes du marché : idéal aussi pour un régime léger.', 'Zaalouk et taktouka
+Briouates aux légumes et fromage frais
+Tajine berbère aux légumes
+Couscous aux sept légumes et pois chiches
+Salade d’oranges à la cannelle', 200, 4, 1, 0, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Menu végétarien du marché');
+
+-- ---------------------------------------------------------------------
+-- Cuisine marocaine : temps de livraison, plat du jour et formules complètes
+-- ---------------------------------------------------------------------
+UPDATE food_kitchen_settings SET delivery_minutes = 35 WHERE business_id = 6 AND delivery_minutes IS NULL;
+UPDATE food_kitchen_settings SET delivery_minutes = 40 WHERE business_id = 15 AND delivery_minutes IS NULL;
+UPDATE food_kitchen_settings SET delivery_minutes = 25 WHERE business_id = 16 AND delivery_minutes IS NULL;
+UPDATE food_kitchen_settings SET delivery_minutes = 30 WHERE business_id = 29 AND delivery_minutes IS NULL;
+UPDATE food_kitchen_settings SET delivery_minutes = 30 WHERE business_id = 30 AND delivery_minutes IS NULL;
+UPDATE food_kitchen_settings SET delivery_minutes = 45 WHERE business_id = 31 AND delivery_minutes IS NULL;
+UPDATE food_kitchen_settings SET delivery_minutes = 35 WHERE business_id = 33 AND delivery_minutes IS NULL;
+UPDATE food_kitchen_settings SET delivery_minutes = 30 WHERE business_id = 34 AND delivery_minutes IS NULL;
+UPDATE food_dishes SET day_of_week = 5 WHERE business_id = 6 AND name = 'Couscous aux sept légumes' AND day_of_week IS NULL;
+UPDATE food_dishes SET day_of_week = 7 WHERE business_id = 6 AND name = 'Rfissa' AND day_of_week IS NULL;
+UPDATE food_dishes SET day_of_week = 5 WHERE business_id = 15 AND name = 'Couscous royal de fête' AND day_of_week IS NULL;
+UPDATE food_dishes SET day_of_week = 6 WHERE business_id = 29 AND name = 'Marmite de la mer' AND day_of_week IS NULL;
+UPDATE food_dishes SET day_of_week = 5 WHERE business_id = 29 AND name = 'Tajine de poisson au citron' AND day_of_week IS NULL;
+UPDATE food_dishes SET day_of_week = 7 WHERE business_id = 33 AND name = 'Harira de la place' AND day_of_week IS NULL;
+UPDATE food_dishes SET day_of_week = 3 WHERE business_id = 33 AND name = 'Tajine berbère aux légumes' AND day_of_week IS NULL;
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags, is_formula) SELECT UUID(), 6, 'Formule fassia : harira, tajine, dessert et thé', 'Une harira, un tajine de poulet au citron confit, une salade d’oranges à la cannelle, puis le thé à la menthe et deux cornes de gazelle.', 'platter', 'Fès', 150, 1, 0, 0, 0, 1, 0, UTC_TIMESTAMP(), 'Pour 1 : harira 1 bol (tomates, lentilles, pois chiches, agneau, céleri, farine, œuf) ; tajine de poulet au citron confit 1 part (poulet 300 g, oignons, citron confit, olives) ; salade d’oranges à la cannelle ; thé à la menthe ; 2 cornes de gazelle (amandes, farine, fleur d’oranger) ; pain 1 (farine de blé)', 'gluten,milk,eggs,sesame,celery,nuts', 'starch,salt,sugar', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 6) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 6 AND name = 'Formule fassia : harira, tajine, dessert et thé');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags, is_formula) SELECT UUID(), 15, 'Formule famille pour 4 : salades, pastilla, couscous royal, fruits et thé', 'Pour un repas de famille complet : salades marocaines, pastilla au poulet, couscous royal, fruits de saison et thé à la menthe avec pâtisseries.', 'platter', 'Casablanca', 650, 4, 0, 0, 0, 1, 0, UTC_TIMESTAMP(), 'Pour 4 : salades marocaines 6 sortes ; pastilla au poulet 1 (feuilles de brick, poulet, œufs, amandes, cannelle) ; couscous royal (semoule de blé dur, agneau, poulet, merguez, légumes, pois chiches) ; fruits de saison 1 kg ; thé à la menthe ; pâtisseries 12', 'gluten,milk,eggs,nuts,sulphites', 'starch,fat,red_meat,sugar', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 15) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 15 AND name = 'Formule famille pour 4 : salades, pastilla, couscous royal, fruits et thé');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags, is_formula) SELECT UUID(), 29, 'Formule de la mer : soupe, tajine de poisson, dessert et thé', 'La soupe de poisson du jour, un tajine de poisson au citron, une salade de fruits et le thé à la menthe.', 'platter', 'Agadir', 170, 1, 0, 0, 0, 1, 0, UTC_TIMESTAMP(), 'Pour 1 : soupe de poisson 1 bol (poissons de roche, moules, tomates, céleri) ; tajine de poisson au citron 1 part (poisson blanc 300 g, chermoula, pommes de terre, tomates, citron) ; salade de fruits de saison ; thé à la menthe ; pain 1 (farine de blé)', 'gluten,fish,molluscs,celery', 'salt,seafood', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 29) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 29 AND name = 'Formule de la mer : soupe, tajine de poisson, dessert et thé');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags, is_formula) SELECT UUID(), 31, 'Formule déjeuner : salades, tajine, pâtisseries et thé', 'Pour un déjeuner au bureau ou en famille : salades marocaines, tajine du jour, pâtisseries fines et thé à la menthe.', 'platter', 'Marrakech', 160, 1, 0, 0, 0, 1, 0, UTC_TIMESTAMP(), 'Pour 1 : salades marocaines 3 sortes (zaalouk, taktouka, carottes au cumin) ; tajine du jour 1 part (poulet ou bœuf, légumes) ; 3 pâtisseries fines (amandes, farine, miel) ; thé à la menthe ; pain 1 (farine de blé)', 'gluten,nuts,eggs,sesame', 'salt,sugar', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 31) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 31 AND name = 'Formule déjeuner : salades, tajine, pâtisseries et thé');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags, is_formula) SELECT UUID(), 33, 'Formule de la place : harira, tanjia, dessert et thé', 'Comme sur la place Jemaa el-Fna : une harira, la tanjia marrakchia, une orange à la cannelle et le thé à la menthe.', 'platter', 'Marrakech', 120, 1, 0, 0, 0, 1, 0, UTC_TIMESTAMP(), 'Pour 1 : harira 1 bol (tomates, lentilles, pois chiches, bœuf, céleri, farine, œuf) ; tanjia 1 part (jarret de bœuf 300 g, citron confit, cumin, safran, smen) ; oranges à la cannelle ; thé à la menthe ; pain 1 (farine de blé)', 'gluten,milk,eggs,sesame,celery', 'salt,red_meat,fat', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 33) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 33 AND name = 'Formule de la place : harira, tanjia, dessert et thé');
+
+-- ---------------------------------------------------------------------
+-- Chefs : chacun sa cuisine. Chef Yassir passe à la cuisine gastronomique
+-- moderne ; ses menus marocains sont repris par Chef Amine. Plats avec photo
+-- et composition, et tables complètes pour chaque chef.
+-- ---------------------------------------------------------------------
+UPDATE chef_menus SET business_id = 7 WHERE business_id = 32 AND cuisine = 'moroccan' AND EXISTS (SELECT 1 FROM businesses WHERE id = 7) AND title IN ('Bissara et pain du matin','Poisson de Tanger au four','Tajine de kefta en famille','Déjeuner de salades marocaines','Dîner du Nord','Table de l''Aïd','Menu d’anniversaire du Nord');
+UPDATE businesses SET display_name = 'Chef Yassir — Gastronomie moderne', legal_name = 'Chef Yassir — Gastronomie moderne', description = 'Chef à domicile à Tanger : cuisine gastronomique moderne, plats dressés à l’assiette et tables à partager.' WHERE id = 32 AND display_name = 'Chef Yassir — Saveurs du Nord';
+UPDATE chef_profiles SET headline = 'Cuisine gastronomique moderne, chez vous', bio = 'Chef né à Tanger, formé en cuisine gastronomique. Je dresse chaque assiette comme au restaurant, avec des produits frais du marché.', specialties = 'Filet de bœuf, bœuf Wellington, magret à l’orange, risotto, plats modernes à partager' WHERE business_id = 32 AND headline = 'La cuisine du Nord, chez vous';
+UPDATE chef_profiles SET specialties = 'Cuisine marocaine traditionnelle : couscous, rfissa, seffa, pastilla, tajines, bissara et poissons du Nord' WHERE business_id = 7 AND specialties = 'Tajines, pastilla, pâtisserie';
+UPDATE chef_profiles SET specialties = 'Tanjia, mrouzia, tajines, tables de fiançailles et cuisine gastronomique créative' WHERE business_id = 54 AND specialties = 'Tanjia, mrouzia, tajines, pastilla, tables de fiançailles';
+UPDATE chef_profiles SET specialties = 'Cuisine marocaine raffinée : mrouzia, pastilla, tanjia, couscous, rfissa, tables de l''Aïd' WHERE business_id = 55 AND specialties = 'Couscous, rfissa, pastilla, msemen et baghrir, tables de l''Aïd';
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Filet de bœuf sauce aux champignons', 'Viande tendre, purée de pommes de terre et sauce crémeuse aux champignons', 'assets/chef/dishes/filet-boeuf-champignons.webp', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Pavé de saumon sauce citronnée', 'Saumon grillé, asperges et légumes de saison, sauce au beurre citronné', 'assets/chef/dishes/pave-saumon-citron.webp', 2 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Raviolis farcis à la viande', 'Pâtes fraîches, farce de bœuf aux herbes, sauce au parmesan', 'assets/chef/dishes/raviolis-viande.webp', 3 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Magret de canard à l’orange', 'Magret rosé, sauce à l’orange, purée de carottes et carottes rôties', 'assets/chef/dishes/magret-orange.webp', 4 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Risotto aux crevettes', 'Riz crémeux, crevettes sautées, tuile de parmesan', 'assets/chef/dishes/risotto-crevettes.webp', 5 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Bœuf Wellington', 'Filet de bœuf, champignons et crêpe aux herbes en pâte feuilletée, purée maison (sans porc)', 'assets/chef/dishes/boeuf-wellington.webp', 6 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Poulet rôti aux épices douces', 'Poulet rôti façon « Sunday roast » marocain : épices douces, pommes de terre rôties, citron et jus de cuisson', 'assets/chef/dishes/poulet-roti-epices-douces.webp', 7 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Cuisse de poulet, frites maison et sauce au citron', 'Cuisse de poulet dorée, frites maison, salade et sauce crémeuse au citron', 'assets/chef/dishes/poulet-roti-frites.webp', 8 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Brochettes de kefta et 3 sauces', 'Kefta grillée, sauce yaourt-citron, tomate confite et herbes à la coriandre', 'assets/chef/dishes/brochettes-kefta-trois-sauces.webp', 9 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Brochettes de kefta et de légumes', 'Kefta grillée, brochettes de courgettes, poivrons et tomates, sauce au yaourt', 'assets/chef/dishes/brochettes-kefta-legumes.webp', 10 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Kefta de poulet, yaourt au miel et carottes à la chermoula', 'Brochettes de poulet haché, yaourt, filet de miel, carottes au cumin et à la coriandre', 'assets/chef/dishes/kefta-poulet-yaourt-carottes.webp', 11 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Mini tacos marocains', 'Galette, poulet épicé, pommes de terre, fromage et sauce maison', 'assets/chef/dishes/mini-tacos-marocains.webp', 12 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Quesadillas au poulet et fromage fondu', 'Galette dorée, poulet effiloché aux épices et fromage gratiné', 'assets/chef/dishes/quesadillas-poulet.webp', 13 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Bowl poulet, légumes rôtis et chermoula douce', 'Poulet, brocoli et patate douce rôtis, crudités, sauce chermoula douce', 'assets/chef/dishes/bowl-poulet-chermoula.webp', 14 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Bowl quinoa, poulet grillé et pois chiches', 'Quinoa, poulet grillé, pois chiches, avocat, betterave et chou rouge', 'assets/chef/dishes/bowl-quinoa-poulet.webp', 15 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 32, 'Oranges à la cannelle façon restaurant', 'Oranges en rondelles, cannelle, menthe et fleur d’oranger', 'assets/chef/dishes/oranges-cannelle.webp', 16 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 54, 'Suprême de volaille sauce forestière', 'Volaille tendre, sauce aux champignons et purée maison', 'assets/chef/dishes/supreme-volaille-forestiere.webp', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 54, 'Linguine aux fruits de mer', 'Pâtes fraîches, crevettes, moules, calamars et sauce crémeuse', 'assets/chef/dishes/linguine-fruits-de-mer.webp', 2 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 54, 'Aubergines farcies façon gastronomique', 'Aubergines garnies de viande hachée, légumes et herbes, coulis de tomate', 'assets/chef/dishes/aubergines-farcies.webp', 3 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 54, 'Lasagnes maison revisitées', 'Pâtes fraîches, viande mijotée, béchamel et fromage gratiné', 'assets/chef/dishes/lasagnes-maison.webp', 4 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 54, 'Noix de Saint-Jacques poêlées', 'Saint-Jacques dorées, purée onctueuse et sauce au beurre citronné', 'assets/chef/dishes/saint-jacques.webp', 5 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 54, 'Vol-au-vent aux champignons', 'Pâte feuilletée croustillante, garniture crémeuse et herbes fraîches', 'assets/chef/dishes/vol-au-vent.webp', 6 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 7, 'Couscous marocain aux sept légumes', 'Semoule fine, légumes de saison, pois chiches et viande tendre', 'assets/chef/dishes/couscous-sept-legumes.webp', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 7);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 7, 'Rfissa traditionnelle', 'Msemen découpé, poulet, lentilles et sauce parfumée au fenugrec', 'assets/chef/dishes/rfissa.webp', 2 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 7);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 7, 'Tajine d’agneau aux petits pois et artichauts', 'Agneau mijoté avec petits pois, artichauts, carottes et épices marocaines', 'assets/chef/dishes/tajine-agneau-petits-pois.webp', 3 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 7);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 7, 'Seffa medfouna', 'Vermicelles à la vapeur, poulet caché à l’intérieur, amandes, cannelle et sucre glace', 'assets/chef/dishes/seffa-medfouna.webp', 4 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 7);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 7, 'Pastilla aux fruits de mer', 'Feuilles croustillantes, fruits de mer, vermicelles et épices', 'assets/chef/dishes/pastilla-fruits-de-mer.webp', 5 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 7);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 55, 'Mrouzia d’agneau', 'Agneau mijoté au miel, raisins secs, amandes et épices marocaines', 'assets/chef/dishes/mrouzia.webp', 1 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 55, 'Pastilla au poulet et aux amandes', 'Pastilla croustillante, parfumée à la cannelle et joliment dressée', 'assets/chef/dishes/pastilla-poulet-amandes.webp', 2 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 55, 'Tanjia marrakchia', 'Bœuf ou agneau longuement mijoté avec citron confit, cumin et safran', 'assets/chef/dishes/tanjia.webp', 3 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 55, 'Briouates aux fruits de mer', 'Petites feuilles croustillantes garnies de crevettes et de poisson', 'assets/chef/dishes/briouates-fruits-de-mer.webp', 4 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55);
+INSERT IGNORE INTO chef_dishes (business_id, name, composition, photo_path, sort_order) SELECT 55, 'Kefta mkaouara', 'Boulettes de viande dans une sauce tomate aux épices, avec des œufs', 'assets/chef/dishes/kefta-mkaouara.webp', 5 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55);
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 32, 'Dîner gastronomique moderne', 'french', 'Un dîner à l’assiette en quatre temps, dressé comme au restaurant.', 'Raviolis farcis à la viande
+Pavé de saumon sauce citronnée
+Filet de bœuf sauce aux champignons
+Oranges à la cannelle façon restaurant', 450, 2, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 32 AND title = 'Dîner gastronomique moderne');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 32, 'Grande table gastronomique', 'french', 'Pour une soirée d’exception : risotto, magret et bœuf Wellington.', 'Risotto aux crevettes
+Magret de canard à l’orange
+Bœuf Wellington
+Oranges à la cannelle façon restaurant', 550, 4, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 32 AND title = 'Grande table gastronomique');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 32, 'Table moderne à partager', 'fusion', 'Des plats modernes aux saveurs marocaines, posés au centre de la table.', 'Poulet rôti aux épices douces
+Cuisse de poulet, frites maison et sauce au citron
+Brochettes de kefta et 3 sauces
+Brochettes de kefta et de légumes
+Kefta de poulet, yaourt au miel et carottes à la chermoula
+Mini tacos marocains
+Quesadillas au poulet et fromage fondu
+Bowl poulet, légumes rôtis et chermoula douce
+Bowl quinoa, poulet grillé et pois chiches
+Oranges à la cannelle façon restaurant', 220, 6, 1, 0, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 32) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 32 AND title = 'Table moderne à partager');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Dîner créatif de Nadia', 'fusion', 'La cuisine gastronomique créative de Nadia, servie à l’assiette.', 'Noix de Saint-Jacques poêlées
+Aubergines farcies façon gastronomique
+Suprême de volaille sauce forestière
+Vol-au-vent aux champignons', 420, 4, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Dîner créatif de Nadia');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 54, 'Table créative à partager', 'fusion', 'Des plats généreux à partager en famille ou entre amis.', 'Linguine aux fruits de mer
+Lasagnes maison revisitées
+Vol-au-vent aux champignons
+Aubergines farcies façon gastronomique', 280, 6, 1, 0, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 54) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 54 AND title = 'Table créative à partager');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 7, 'Table traditionnelle d’Amine', 'moroccan', 'Les grands plats marocains de fête, servis sur la table.', 'Pastilla aux fruits de mer
+Couscous marocain aux sept légumes
+Rfissa traditionnelle
+Tajine d’agneau aux petits pois et artichauts
+Seffa medfouna', 320, 6, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 7) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 7 AND title = 'Table traditionnelle d’Amine');
+INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests, includes_groceries, includes_service, includes_cleanup, is_active, created_at) SELECT UUID(), 55, 'Table raffinée de Khadija', 'moroccan', 'Une table marocaine raffinée, de l’entrée au plat de fête.', 'Briouates aux fruits de mer
+Pastilla au poulet et aux amandes
+Kefta mkaouara
+Tanjia marrakchia
+Mrouzia d’agneau', 350, 6, 1, 1, 1, 1, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 55) AND NOT EXISTS (SELECT 1 FROM chef_menus WHERE business_id = 55 AND title = 'Table raffinée de Khadija');
+
+-- Neggafa : prix de la soirée revus (10 000 à 15 000 MAD).
+UPDATE rental_items SET daily_price = 12000, deposit = 4000 WHERE business_id = 8 AND kind = 'neggafa' AND name = 'Neggafa rbatia : 5 tenues et l''amaria' AND daily_price = 7000;
+UPDATE rental_items SET daily_price = 15000, deposit = 5000 WHERE business_id = 28 AND kind = 'neggafa' AND name = 'Neggafa fassia : 7 tenues, bijoux et amaria' AND daily_price = 9000;
+UPDATE rental_items SET daily_price = 5000, deposit = 1500 WHERE business_id = 28 AND kind = 'neggafa' AND name = 'Neggafa pour la soirée du henné' AND daily_price = 3000;
+UPDATE rental_items SET daily_price = 12500, deposit = 4000 WHERE business_id = 37 AND kind = 'neggafa' AND name = 'Neggafa tétouanaise : 5 tenues et l''amaria' AND daily_price = 7500;
+UPDATE rental_items SET daily_price = 10000, deposit = 3000 WHERE business_id = 38 AND kind = 'neggafa' AND name = 'Neggafa rifaine : tenues amazighes et bijoux en argent' AND daily_price = 6000;
+UPDATE rental_items SET daily_price = 10000, deposit = 3000 WHERE business_id = 39 AND kind = 'neggafa' AND name = 'Neggafa : 4 tenues pour le henné et la soirée' AND daily_price = 5500;
+UPDATE rental_items SET daily_price = 14000, deposit = 4500 WHERE business_id = 40 AND kind = 'neggafa' AND name = 'Neggafa marrakchia : 6 tenues, amaria et mise en beauté' AND daily_price = 8500;
+UPDATE rental_items SET daily_price = 4500, deposit = 1500 WHERE business_id = 40 AND kind = 'neggafa' AND name = 'Neggafa pour la soirée du henné' AND daily_price = 2800;
+
+-- Caftans : nouvelles tenues avec photo (Marrakech, Al Hoceima, Témara, Tétouan, Fès).
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Caftan lamé bronze à ceinture orange', 'caftan', 'Caftan en lamé bronze, galons et ceinture orange, porté sur une robe de satin rouille.', '38', 'Bronze et orange', 1, 650, 3000, 'MAD', 1, 0, 1, 'Lamé tissé, galons de soie orange' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Caftan lamé bronze à ceinture orange');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 38, 'Caftan noir brodé d’or et corail', 'caftan', 'Caftan noir aux épaules brodées d’or, liseré corail et ceinture dorée.', '40', 'Noir, or et corail', 2, 600, 3000, 'MAD', 1, 0, 1, 'Crêpe, broderie au fil d’or' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 38) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 38 AND name = 'Caftan noir brodé d’or et corail');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Caftan en velours prune brodé d’or', 'caftan', 'Caftan de velours aux manches larges, broderie dorée sur tout le bord et ceinture assortie.', '38', 'Prune et or', 1, 900, 4500, 'MAD', 1, 0, 1, 'Velours de soie, broderie au fil d’or' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Caftan en velours prune brodé d’or');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 39, 'Caftan en satin orange à manches dentelle', 'caftan', 'Caftan de satin orange brûlé, manches en dentelle ajourée et ceinture tressée.', '38', 'Orange brûlé', 1, 500, 2500, 'MAD', 1, 0, 1, 'Satin, dentelle ajourée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 39) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 39 AND name = 'Caftan en satin orange à manches dentelle');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 37, 'Caftan vert sapin à sfifa bordeaux', 'caftan', 'Caftan vert sapin sur robe vert sauge, sfifa bordeaux et ceinture dorée brodée.', '40', 'Vert sapin et bordeaux', 1, 600, 3000, 'MAD', 1, 0, 1, 'Crêpe, sfifa et aakad faits main' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 37 AND name = 'Caftan vert sapin à sfifa bordeaux');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Caftan rouge lamé or', 'caftan', 'Caftan rouge tissé de losanges dorés, ceinture et broche en argent.', '38', 'Rouge et or', 1, 750, 3500, 'MAD', 1, 0, 1, 'Lamé de soie, galons dorés' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Caftan rouge lamé or');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Caftan en velours moutarde brodé', 'caftan', 'Caftan de velours moutarde, broderie dorée et ivoire sur le devant et les manches, ceinture assortie.', '38', 'Moutarde et or', 1, 800, 4000, 'MAD', 1, 0, 1, 'Velours de soie, broderie au fil d’or' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Caftan en velours moutarde brodé');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 38, 'Caftan blanc en satin brodé', 'caftan', 'Caftan blanc tout simple, broderie ton sur ton et ceinture de satin : pour les fiançailles ou la sortie du hammam.', '40', 'Blanc', 2, 400, 2000, 'MAD', 1, 0, 1, 'Satin, broderie ton sur ton' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 38) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 38 AND name = 'Caftan blanc en satin brodé');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Caftan en tulle brodé violet et argent', 'caftan', 'Caftan de tulle brodé de fleurs violettes et argentées, sur une robe violette, ceinture en velours.', '38', 'Violet et argent', 1, 850, 4000, 'MAD', 1, 0, 1, 'Tulle brodé sur robe de crêpe' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Caftan en tulle brodé violet et argent');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 37, 'Caftan en velours aubergine et satin blanc', 'caftan', 'Caftan de velours aubergine, plastron brodé d’or, ouvert sur une robe de satin blanc.', '38', 'Aubergine et blanc', 1, 700, 3500, 'MAD', 1, 0, 1, 'Velours de soie, broderie au fil d’or' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 37 AND name = 'Caftan en velours aubergine et satin blanc');
+
+-- Caftans : sacs, bijoux et caftans de fillette avec photo.
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Minaudière dorée à sequins', 'accessory', 'Petit sac du soir à sequins dorés, anse et fermoir sertis de strass.', 'Unique', 'Doré champagne', 1, 70, 350, 'MAD', 1, 0, 1, 'Sequins, fermoir serti' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Minaudière dorée à sequins');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Sac de soirée doré scintillant', 'accessory', 'Sac du soir pailleté doré, anse rigide et chaîne pour l’épaule.', 'Unique', 'Doré', 2, 60, 300, 'MAD', 1, 0, 1, 'Tissu pailleté, chaîne dorée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Sac de soirée doré scintillant');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 37, 'Sac de soirée rose scintillant', 'accessory', 'Sac du soir pailleté rose, anse rigide dorée et chaîne pour l’épaule.', 'Unique', 'Rose et doré', 2, 60, 300, 'MAD', 1, 0, 1, 'Tissu pailleté, chaîne dorée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 37 AND name = 'Sac de soirée rose scintillant');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Parure mdama aux pierres rouges et vertes', 'jewelry', 'Ceinture mdama ajourée, broche et boucles d’oreilles assorties aux pierres rouges et vertes.', 'Unique', 'Doré, rouge et vert', 1, 300, 1800, 'MAD', 1, 0, 1, 'Métal doré, pierres de couleur' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Parure mdama aux pierres rouges et vertes');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 37, 'Broche et mdama émeraude et rubis', 'jewelry', 'Grande broche à pampilles et ceinture mdama ciselée, pierres vertes et rouges.', 'Unique', 'Doré, vert et rouge', 1, 280, 1500, 'MAD', 1, 0, 1, 'Métal doré ciselé, pierres de couleur' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 37 AND name = 'Broche et mdama émeraude et rubis');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Parure complète fassia aux pierres vertes', 'jewelry', 'La parure entière de la mariée : mdama, lebba, bracelets, broches, boucles d’oreilles et collier de perles vertes.', 'Unique', 'Doré et vert', 1, 450, 3000, 'MAD', 1, 0, 1, 'Métal doré filigrané, pierres vertes' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Parure complète fassia aux pierres vertes');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Boucles d’oreilles anciennes émail et émeraude', 'jewelry', 'Paire de boucles de style ancien : émail bleu, pierres vertes et rouges, perle et goutte verte.', 'Unique', 'Doré, vert et bleu', 1, 120, 800, 'MAD', 1, 0, 1, 'Or émaillé, pierres de couleur' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Boucles d’oreilles anciennes émail et émeraude');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Boucles d’oreilles pendantes vertes', 'jewelry', 'Longues boucles serties de strass, croissant et goutte verte.', 'Unique', 'Doré et vert d’eau', 2, 80, 400, 'MAD', 1, 0, 1, 'Métal doré, strass et pierre verte' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Boucles d’oreilles pendantes vertes');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 37, 'Caftan de fillette en organza rose', 'caftan', 'Robe de fillette en organza rose, plastron brodé et ceinture assortie.', 'Enfant 3-6 ans', 'Rose', 2, 150, 500, 'MAD', 1, 0, 1, 'Organza, plastron brodé' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 37 AND name = 'Caftan de fillette en organza rose');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 38, 'Caftan de fillette rose et argent', 'caftan', 'Caftan de fillette en organza rose, plastron brodé argent, galon et ceinture argentés.', 'Enfant 4-8 ans', 'Rose et argent', 2, 150, 500, 'MAD', 1, 0, 1, 'Organza, broderie argentée' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 38) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 38 AND name = 'Caftan de fillette rose et argent');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Caftan de fillette bleu ciel et pêche', 'caftan', 'Caftan de fillette au haut pêche brodé d’or et à la jupe bleu ciel, ceinture dorée.', 'Enfant 6-10 ans', 'Bleu ciel et pêche', 1, 180, 600, 'MAD', 1, 0, 1, 'Crêpe, broderie au fil d’or' FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Caftan de fillette bleu ciel et pêche');
+
+-- Caftans : chaussures de soirée avec photo.
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Escarpins blancs au talon feuilles d’or', 'accessory', 'Escarpins blancs pailletés, talon doré orné de feuilles et de fleurs.', '36 à 40', 'Blanc et or', 2, 70, 300, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Escarpins blancs au talon feuilles d’or');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 8, 'Escarpins de cristal', 'accessory', 'Escarpins entièrement sertis de strass, papillon de cristal sur le bout.', '36 à 40', 'Argent cristal', 2, 80, 400, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 8 AND name = 'Escarpins de cristal');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Escarpins dorés au talon fleuri', 'accessory', 'Escarpins dorés pailletés, talon en feuilles d’or et fleurs blanches.', '36 à 40', 'Doré et blanc', 2, 70, 300, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Escarpins dorés au talon fleuri');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 40, 'Sandales à nœud de strass et perles', 'accessory', 'Sandales à bout pointu, grand nœud de strass et bride de perles à la cheville.', '36 à 40', 'Rose poudré et argent', 2, 70, 300, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 40) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 40 AND name = 'Sandales à nœud de strass et perles');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 37, 'Escarpins ivoire à nœud de perles', 'accessory', 'Escarpins en satin ivoire, nœud d’organza et deux perles, petit talon.', '36 à 40', 'Ivoire', 2, 60, 300, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 37 AND name = 'Escarpins ivoire à nœud de perles');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 8, 'Escarpins pailletés à nœud de strass', 'accessory', 'Escarpins dorés pailletés, nœud brodé de strass, talon fin.', '36 à 40', 'Doré champagne', 2, 70, 300, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 8 AND name = 'Escarpins pailletés à nœud de strass');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 38, 'Sandales blanches en dentelle fleurie', 'accessory', 'Sandales à talon, fleurs de dentelle et perles sur la bride et la cheville.', '36 à 40', 'Blanc', 2, 60, 300, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 38) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 38 AND name = 'Sandales blanches en dentelle fleurie');
+
+-- Caftans : sacs et chaussures pour Rabat, Al Hoceima, Tétouan et Fès.
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 8, 'Pochette dorée à anse de strass', 'accessory', 'Pochette du soir entièrement sertie de strass, anse ronde dorée.', 'Unique', 'Doré', 2, 70, 350, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 8 AND name = 'Pochette dorée à anse de strass');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 8, 'Sac noir à chaînes dorées', 'accessory', 'Sac du soir noir plissé, fermoir à boules et deux chaînes dorées.', 'Unique', 'Noir et doré', 2, 60, 300, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 8) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 8 AND name = 'Sac noir à chaînes dorées');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 38, 'Pochette noire pailletée à chaîne de strass', 'accessory', 'Petite pochette noire pailletée, fermoir doré et chaîne ornée de strass.', 'Unique', 'Noir et doré', 2, 60, 300, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 38) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 38 AND name = 'Pochette noire pailletée à chaîne de strass');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 37, 'Escarpins argentés à talon carré', 'accessory', 'Escarpins argentés pailletés, broche de fleurs dorées, talon carré confortable.', '36 à 40', 'Argent', 2, 60, 300, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 37) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 37 AND name = 'Escarpins argentés à talon carré');
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, fabric) SELECT UUID(), 28, 'Escarpins champagne brodés d’or', 'accessory', 'Escarpins champagne, broderie de strass dorés sur le bout, talon carré doré.', '36 à 40', 'Champagne et or', 2, 70, 300, 'MAD', 1, 0, 1, NULL FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 28) AND NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 28 AND name = 'Escarpins champagne brodés d’or');
+
+-- Chefs : la rfissa se mange sans salades ni pain, avec du lben.
+UPDATE chef_menus SET courses = 'Rfissa au poulet beldi, lentilles et fenugrec
+Lben bien frais
+Plateau de fruits
+Thé à la menthe' WHERE business_id = 55 AND title = 'Rfissa de fête' AND courses LIKE 'Salades marocaines%';
+UPDATE chef_menus SET courses = REPLACE(courses, 'Briouates à la viande et au fromage', 'Briouates variées : viande, fromage, poulet, thon et fruits de mer') WHERE business_id = 7 AND title = 'Menu des fiançailles' AND courses LIKE '%Briouates à la viande et au fromage%';
+UPDATE chef_menus SET courses = REPLACE(courses, 'Rfissa au poulet beldi, lentilles et fenugrec\n', 'Rfissa au poulet beldi, lentilles et fenugrec\nMini plat de kefta\n') WHERE business_id = 55 AND title = 'Rfissa de fête' AND courses NOT LIKE '%kefta%';
+UPDATE chef_menus SET courses = REPLACE(courses, 'Mini plat de kefta\n', 'Mini plat de kefta\nMini plat de chouaïa (viande grillée)\n') WHERE business_id = 55 AND title = 'Rfissa de fête' AND courses NOT LIKE '%chouaïa%';
+UPDATE rental_items SET name = 'Caftan de fillette pêche et or', color = 'Pêche, blanc et or', description = 'Petit caftan pêche et blanc brodé d''or, avec ceinture dorée, pour les fiançailles et les mariages.' WHERE business_id = 8 AND name = 'Caftan de fillette rose poudré';
+UPDATE rental_items SET description = 'Djellaba blanche pour garçon, avec babouches, pour l’Aïd et les fêtes.' WHERE business_id = 37 AND name = 'Djellaba de garçon blanche' AND description LIKE 'Djellaba à capuche%';
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at) SELECT UUID(), 39, 'Caftan bleu nuit à ceinture bleu ciel', 'caftan', 'Crêpe bleu nuit brodé de perles, ceinture en satin bleu ciel à boucle dorée.', '38', 'Bleu nuit et bleu ciel', 1, 450.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM rental_items WHERE business_id = 39 AND name = 'Caftan bleu nuit à ceinture bleu ciel');
+UPDATE rental_items SET fabric = 'Crêpe, broderie perlée' WHERE business_id = 39 AND name = 'Caftan bleu nuit à ceinture bleu ciel' AND fabric IS NULL;
+UPDATE rental_items SET color = 'Fleuri vert et or', description = 'Petit caftan en satin fleuri, plastron brodé d''or et col de perles vertes, comme celui de maman.', fabric = 'Satin imprimé, broderie dorée' WHERE business_id = 28 AND name = 'Caftan de fillette fassi' AND color = 'Blanc et or';
+UPDATE rental_items SET description = 'Petit caftan bleu nuit brodé d''or, avec ceinture assortie, comme le caftan bleu nuit de maman.', fabric = 'Crêpe, broderie dorée' WHERE business_id = 40 AND name = 'Caftan de fillette bleu nuit' AND description LIKE 'Petit caftan brodé de cristaux%';
+-- ---------------------------------------------------------------------
+-- Nouvelle agence de location à Rabat : Rabat Agdal Cars (citadines, électrique, hybride, SUV, van, 4×4). Compte pro56@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (56, '00000056-0000-4000-8000-000000000056', 'Youssef', 'El Idrissi', 'pro56@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (56, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (56, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 56, 'eeeeeeee-0056-4eee-8eee-eeeeeeeeeeee', 56, bt.id, 'Rabat Agdal Cars', 'Rabat Agdal Cars', 'sarl', 'RC-DEMO-000056',
+    'Citadines, voiture électrique, break hybride, SUV familiaux, van 8 places et berline de prestige, remis à Agdal, à la gare Rabat-Agdal ou à l’aéroport Rabat-Salé.', 'MA', 'Rabat', '', NULL, 'pro56@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 56, 'Hyundai', 'i10', 2024, 'hyundai-i10', 'mini', 'Dragon Red', '#a3141c', 'city', 'manual', 'petrol', 4, 1, 'R-5601', 0, 280.00, 3000.00, 'MAD', NULL, 21, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Peugeot', 'e-208', 2024, 'peugeot-e-208', 'hatch', 'Vert Agueda', '#b5c51e', 'city', 'automatic', 'electric', 5, 1, 'R-5602', 0, 450.00, 5000.00, 'MAD', NULL, 21, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Toyota', 'Corolla Touring Sports', 2024, 'toyota-corolla-touring-sports', 'hatch', 'Rouge Carmin, toit Noir', '#7d0f1d', 'sedan', 'automatic', 'hybrid', 5, 1, 'R-5603', 0, 550.00, 6000.00, 'MAD', NULL, 21, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Mercedes-Benz', 'Classe C', 2024, 'mercedes-classe-c', 'sedan', 'Blanc Polaire', '#f2f2f1', 'luxury', 'automatic', 'diesel', 5, 1, 'R-5604', 0, 1200.00, 15000.00, 'MAD', NULL, 25, 3, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Hyundai', 'Tucson', 2021, 'hyundai-tucson', 'suv', 'Shimmering Silver', '#b3b5b7', 'suv', 'automatic', 'diesel', 5, 1, 'R-5605', 0, 650.00, 7000.00, 'MAD', NULL, 21, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Hyundai', 'Tucson', 2025, 'hyundai-tucson', 'suv', 'Ecotronic Grey', '#5c6a60', 'suv', 'automatic', 'hybrid', 5, 1, 'R-5606', 0, 750.00, 8000.00, 'MAD', NULL, 21, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Hyundai', 'Santa Fe', 2025, 'hyundai-santa-fe', 'suv', 'Creamy White', '#efeee9', 'suv', 'automatic', 'hybrid', 7, 1, 'R-5607', 0, 1100.00, 12000.00, 'MAD', NULL, 23, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Citroën', 'SpaceTourer', 2024, 'citroen-spacetourer', 'minibus', 'Gris Platinium', '#9b9da0', 'van', 'automatic', 'diesel', 8, 1, 'R-5608', 0, 1000.00, 10000.00, 'MAD', NULL, 23, 2, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 56, 'Ram', '1500 TRX Mammoth', 2024, 'ram-1500-trx-mammoth', 'offroad', 'Hydro Blue', '#1f7fc4', '4x4', 'automatic', 'petrol', 5, 1, 'R-5609', 0, 2500.00, 30000.00, 'MAD', NULL, 25, 3, 'Rabat', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Nouvelle agence de location à Fès : Fès Saïss Cars (citadines, électrique, berlines, SUV 7 places, minibus, voitures de mariage). Compte pro57@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (57, '00000057-0000-4000-8000-000000000057', 'Mehdi', 'Tazi', 'pro57@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (57, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (57, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 57, 'eeeeeeee-0057-4eee-8eee-eeeeeeeeeeee', 57, bt.id, 'Fès Saïss Cars', 'Fès Saïss Cars', 'sarl', 'RC-DEMO-000057',
+    'Citadines, voiture électrique, berlines, SUV 7 places, minibus 9 places et voitures de mariage, remis en ville ou à l’aéroport Fès-Saïss.', 'MA', 'Fès', '', NULL, 'pro57@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 57, 'Renault', 'Clio', 2024, 'renault-clio', 'hatch', 'Bleu Iron', '#2b4a6a', 'city', 'manual', 'petrol', 5, 1, 'F-5701', 0, 320.00, 3500.00, 'MAD', NULL, 21, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Renault', 'Clio Full Hybrid', 2026, 'renault-clio', 'hatch', 'Rouge Flamme', '#a3121c', 'city', 'automatic', 'hybrid', 5, 1, 'F-5702', 0, 400.00, 4000.00, 'MAD', NULL, 21, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Renault', 'Twingo E-Tech électrique', 2026, 'renault-twingo-e-tech', 'mini', 'Vert Émeraude', '#1d7a3f', 'city', 'automatic', 'electric', 4, 1, 'F-5703', 0, 350.00, 3500.00, 'MAD', NULL, 21, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Abarth', '595', 2023, 'abarth-595', 'mini', 'Gris Campovolo', '#a9adb0', 'city', 'manual', 'petrol', 4, 1, 'F-5704', 0, 600.00, 7000.00, 'MAD', NULL, 25, 3, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Peugeot', '308', 2024, 'peugeot-308', 'hatch', 'Vert Avatar', '#0e6f6c', 'sedan', 'automatic', 'hybrid', 5, 1, 'F-5705', 0, 550.00, 6000.00, 'MAD', NULL, 21, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Renault', 'Talisman', 2022, 'renault-talisman', 'sedan', 'Gris Titanium', '#5f6366', 'sedan', 'automatic', 'diesel', 5, 1, 'F-5706', 0, 600.00, 6000.00, 'MAD', NULL, 21, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Toyota', 'Crown Signia', 2025, 'toyota-crown-signia', 'suv', 'Heavy Metal', '#4b5663', 'suv', 'automatic', 'hybrid', 5, 1, 'F-5707', 0, 900.00, 10000.00, 'MAD', NULL, 23, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Toyota', 'Highlander', 2024, 'toyota-highlander', 'suv', 'Cypress Green', '#2f4a3c', 'suv', 'automatic', 'hybrid', 7, 1, 'F-5708', 0, 1000.00, 12000.00, 'MAD', NULL, 23, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Renault', 'Trafic', 2023, 'renault-trafic', 'minibus', 'Noir Étoilé', '#16171a', 'van', 'manual', 'diesel', 9, 1, 'F-5709', 0, 900.00, 10000.00, 'MAD', NULL, 23, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Renault', 'Trafic', 2024, 'renault-trafic', 'minibus', 'Blanc Glacier', '#e9eaeb', 'van', 'manual', 'diesel', 9, 1, 'F-5710', 0, 900.00, 10000.00, 'MAD', NULL, 23, 2, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'BMW', 'Série 7', 2022, 'bmw-serie-7', 'sedan', 'Gris Bernina', '#8a8c8e', 'luxury', 'automatic', 'petrol', 5, 1, 'F-5711', 0, 2200.00, 25000.00, 'MAD', NULL, 25, 3, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Mercedes-Benz', 'AMG GT Roadster', 2021, 'mercedes-amg-gt-roadster', 'cabrio', 'Blanc Diamant', '#f1f0ec', 'luxury', 'automatic', 'petrol', 2, 1, 'F-5712', 0, 3500.00, 40000.00, 'MAD', NULL, 25, 5, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 57, 'Ford', 'Vedette cabriolet', 1952, 'ford-vedette-cabriolet', 'cabrio', 'Crème', '#e9dfc4', 'classic', 'manual', 'petrol', 4, 0, 'F-5713', 0, 2500.00, 20000.00, 'MAD', NULL, 25, 3, 'Fès', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Nouvelle agence de location à Tétouan : Tétouan Rif Cars (citadines, électriques, SUV 7 places, 4×4, monospace). Compte pro58@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (58, '00000058-0000-4000-8000-000000000058', 'Anas', 'Bennani', 'pro58@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (58, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (58, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 58, 'eeeeeeee-0058-4eee-8eee-eeeeeeeeeeee', 58, bt.id, 'Tétouan Rif Cars', 'Tétouan Rif Cars', 'sarl', 'RC-DEMO-000058',
+    'Citadines, voitures électriques, SUV 7 places, 4×4 pour les pistes du Rif et monospace, remis en ville, à Martil ou à l’aéroport Saniat R’mel.', 'MA', 'Tétouan', '', NULL, 'pro58@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 58, 'Renault', 'Twingo', 2021, 'renault-twingo', 'mini', 'Orange Valencia', '#e08a1e', 'city', 'manual', 'petrol', 4, 1, 'T-5801', 0, 250.00, 3000.00, 'MAD', NULL, 21, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Renault', 'Clio', 2019, 'renault-clio', 'hatch', 'Gris Cassiopée', '#a59f97', 'city', 'manual', 'diesel', 5, 1, 'T-5802', 0, 280.00, 3000.00, 'MAD', NULL, 21, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Renault', 'Clio', 2023, 'renault-clio', 'hatch', 'Bleu Céladon', '#5fb3c6', 'city', 'manual', 'petrol', 5, 1, 'T-5803', 0, 320.00, 3500.00, 'MAD', NULL, 21, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Renault', '5 E-Tech électrique', 2025, 'renault-5-e-tech', 'hatch', 'Jaune Pop', '#f2c418', 'city', 'automatic', 'electric', 5, 1, 'T-5804', 0, 450.00, 5000.00, 'MAD', NULL, 21, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Citroën', 'ë-C3 électrique', 2025, 'citroen-e-c3', 'suv', 'Bleu Calvi, toit Blanc', '#8fb3cf', 'city', 'automatic', 'electric', 5, 1, 'T-5805', 0, 400.00, 4500.00, 'MAD', NULL, 21, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Renault', 'Espace', 2024, 'renault-espace', 'suv', 'Bleu Nocturne', '#1e2a5e', 'suv', 'automatic', 'hybrid', 7, 1, 'T-5806', 0, 950.00, 10000.00, 'MAD', NULL, 23, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Kia', 'EV9', 2025, 'kia-ev9', 'suv', 'Pebble Gray', '#b9b8b2', 'suv', 'automatic', 'electric', 7, 1, 'T-5807', 0, 1400.00, 15000.00, 'MAD', NULL, 23, 3, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Jeep', 'Wrangler Rubicon', 2022, 'jeep-wrangler-rubicon', 'offroad', 'Sting-Gray', '#5d6062', '4x4', 'automatic', 'petrol', 5, 1, 'T-5808', 0, 1300.00, 15000.00, 'MAD', NULL, 25, 3, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 58, 'Citroën', 'SpaceTourer', 2021, 'citroen-spacetourer', 'minibus', 'Gris Acier', '#8a8985', 'van', 'automatic', 'diesel', 8, 1, 'T-5809', 0, 950.00, 10000.00, 'MAD', NULL, 23, 2, 'Tétouan', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Nouvelle agence de location à Ouarzazate : Ouarzazate Desert Cars (4×4, pick-up, Jeep avec tente de toit, quads adultes et enfants). Compte pro59@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (59, '00000059-0000-4000-8000-000000000059', 'Brahim', 'Ait Ouahmane', 'pro59@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (59, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (59, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 59, 'eeeeeeee-0059-4eee-8eee-eeeeeeeeeeee', 59, bt.id, 'Ouarzazate Desert Cars', 'Ouarzazate Desert Cars', 'sarl', 'RC-DEMO-000059',
+    '4×4 et pick-up pour les pistes du Sud, Jeep avec tente de toit pour dormir dans le désert, quads pour adultes et pour enfants, remis en ville ou à l’aéroport de Ouarzazate.', 'MA', 'Ouarzazate', '', NULL, 'pro59@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 59, 'Toyota', 'Land Cruiser 250', 2025, 'toyota-land-cruiser-250', 'offroad', 'Ice Cap', '#eeeeea', '4x4', 'automatic', 'diesel', 7, 1, 'O-5901', 0, 1300.00, 15000.00, 'MAD', NULL, 25, 3, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Toyota', 'Land Cruiser 250', 2025, 'toyota-land-cruiser-250', 'offroad', 'Meteor Shower', '#8d8f8f', '4x4', 'automatic', 'diesel', 7, 1, 'O-5902', 0, 1300.00, 15000.00, 'MAD', NULL, 25, 3, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Toyota', 'Land Cruiser 250', 2025, 'toyota-land-cruiser-250', 'offroad', 'Underground', '#3a3c3f', '4x4', 'automatic', 'diesel', 7, 1, 'O-5903', 0, 1350.00, 15000.00, 'MAD', NULL, 25, 3, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Mitsubishi', 'Destinator', 2025, 'mitsubishi-destinator', 'suv', 'Bronze Cuivré', '#7a4a33', 'suv', 'automatic', 'petrol', 7, 1, 'O-5904', 0, 900.00, 10000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Mitsubishi', 'Pajero Sport', 2022, 'mitsubishi-pajero-sport', 'offroad', 'Sterling Silver', '#a9abad', '4x4', 'automatic', 'diesel', 7, 1, 'O-5905', 0, 850.00, 10000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Mitsubishi', 'Pajero Sport', 2025, 'mitsubishi-pajero-sport', 'offroad', 'Red Diamond', '#a3141c', '4x4', 'automatic', 'diesel', 7, 1, 'O-5906', 0, 950.00, 10000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Peugeot', 'Landtrek', 2024, 'peugeot-landtrek', 'pickup', 'Vert Olive', '#5e6a1f', '4x4', 'manual', 'diesel', 5, 1, 'O-5907', 0, 800.00, 8000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Foton', 'Tunland', 2025, 'foton-tunland', 'pickup', 'Bleu Électrique', '#1f5fd0', '4x4', 'automatic', 'diesel', 5, 1, 'O-5908', 0, 750.00, 8000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Changan', 'Kaicene F70', 2023, 'changan-kaicene-f70', 'pickup', 'Bleu Acier', '#5a6f8c', '4x4', 'manual', 'diesel', 5, 1, 'O-5909', 0, 700.00, 8000.00, 'MAD', NULL, 23, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Jeep', 'Wrangler avec tente de toit', 2023, 'jeep-wrangler-tente', 'offroad', 'Bright White', '#f1f1ef', '4x4', 'automatic', 'petrol', 4, 1, 'O-5910', 0, 1600.00, 15000.00, 'MAD', NULL, 25, 3, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Polaris', 'Sportsman 570', 2024, 'polaris-sportsman-570', 'quad', 'Vert anglais', '#28392f', 'quad', 'automatic', 'petrol', 2, 0, 'O-5911', 0, 700.00, 5000.00, 'MAD', 100, 18, 1, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Yamaha', 'Grizzly 700', 2024, 'yamaha-grizzly-700', 'quad', 'Gris', '#7d8085', 'quad', 'automatic', 'petrol', 2, 0, 'O-5912', 0, 800.00, 5000.00, 'MAD', 100, 18, 1, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'GOES', 'Terrox', 2023, 'goes-terrox', 'quad', 'Gris', '#7d8085', 'quad', 'automatic', 'petrol', 2, 0, 'O-5913', 0, 650.00, 5000.00, 'MAD', 100, 18, 1, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Hisun', 'Tactic 550 (2 places)', 2024, 'hisun-tactic-550', 'quad', 'Bleu', '#1f5aa8', 'quad', 'automatic', 'petrol', 2, 0, 'O-5914', 0, 800.00, 5000.00, 'MAD', 100, 18, 1, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Kawasaki', 'KFX 90', 2024, 'kawasaki-kfx-90', 'quad', 'Rose', '#e0569a', 'kids', 'automatic', 'petrol', 1, 0, 'O-5915', 0, 300.00, 1500.00, 'MAD', 20, 10, 0, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Kawasaki', 'KFX 90', 2024, 'kawasaki-kfx-90', 'quad', 'Noir et vert', '#1d1f1f', 'kids', 'automatic', 'petrol', 1, 0, 'O-5916', 0, 300.00, 1500.00, 'MAD', 20, 10, 0, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Nouvelle agence de location à Dakhla : Dakhla Lagune Cars (4×4 et pick-up pour la plage, vans aménagés pour les séjours kitesurf). Compte pro60@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (60, '00000060-0000-4000-8000-000000000060', 'Salma', 'Ould Ahmed', 'pro60@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (60, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (60, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 60, 'eeeeeeee-0060-4eee-8eee-eeeeeeeeeeee', 60, bt.id, 'Dakhla Lagune Cars', 'Dakhla Lagune Cars', 'sarl', 'RC-DEMO-000060',
+    '4×4 et pick-up pour la plage et les pistes, vans aménagés pour dormir au bord de la lagune pendant un séjour kitesurf, remis en ville ou à l’aéroport de Dakhla.', 'MA', 'Dakhla', '', NULL, 'pro60@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='car_rental';
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 60, 'Dacia', 'Duster 4×4', 2025, 'dacia-duster-4x4', 'suv', 'Gris Schiste', '#b4afa3', 'suv', 'manual', 'diesel', 5, 1, 'D-6001', 0, 450.00, 5000.00, 'MAD', NULL, 21, 2, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Peugeot', 'Landtrek', 2024, 'peugeot-landtrek', 'pickup', 'Vert Kaki', '#5b5d22', '4x4', 'manual', 'diesel', 5, 1, 'D-6002', 0, 800.00, 8000.00, 'MAD', NULL, 23, 2, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Jeep', 'Wrangler Sahara', 2024, 'jeep-wrangler', 'offroad', 'Sarge Green', '#4b5a3c', '4x4', 'automatic', 'hybrid', 5, 1, 'D-6003', 0, 1400.00, 15000.00, 'MAD', NULL, 25, 3, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Ford', 'Ranger Raptor', 2024, 'ford-ranger-raptor', 'pickup', 'Shadow Black', '#16171a', '4x4', 'automatic', 'petrol', 5, 1, 'D-6004', 0, 1500.00, 15000.00, 'MAD', NULL, 25, 3, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Toyota', 'Hilux préparé raid', 2023, 'toyota-hilux-raid', 'pickup', 'Attitude Black', '#1a1a1b', '4x4', 'automatic', 'diesel', 5, 1, 'D-6005', 0, 1300.00, 15000.00, 'MAD', NULL, 25, 3, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Renault', 'Trafic SpaceNomad', 2023, 'renault-trafic-spacenomad', 'campervan', 'Gris Platine', '#a8aaab', 'van', 'manual', 'diesel', 4, 1, 'D-6006', 0, 1100.00, 10000.00, 'MAD', NULL, 23, 2, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Mercedes-Benz', 'Sprinter aménagé', 2022, 'mercedes-sprinter-amenage', 'campervan', 'Gris Sélénite', '#6e7880', 'van', 'automatic', 'diesel', 4, 1, 'D-6007', 0, 1400.00, 12000.00, 'MAD', NULL, 25, 3, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Fiat', 'Ducato aménagé', 2024, 'fiat-ducato-amenage', 'campervan', 'Gris Artense', '#b9bcbc', 'van', 'manual', 'diesel', 4, 1, 'D-6008', 0, 1100.00, 10000.00, 'MAD', NULL, 23, 2, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Tanger Airport Cars : 9 véhicules de plus (citadines électriques, SUV, berlines de luxe, vans aménagés). Rien n'est retiré.
+-- ---------------------------------------------------------------------
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 36, 'Hyundai', 'Inster électrique', 2025, 'hyundai-inster', 'suv', 'Tomboy Khaki', '#9aa48a', 'city', 'automatic', 'electric', 4, 1, 'T-3508', 0, 380.00, 4000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Honda', 'e', 2022, 'honda-e', 'hatch', 'Crystal Blue', '#1f5bbf', 'city', 'automatic', 'electric', 4, 1, 'T-3509', 0, 400.00, 4000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Renault', '4 E-Tech électrique', 2025, 'renault-4-e-tech', 'suv', 'Bleu Pastel', '#a9c3d9', 'city', 'automatic', 'electric', 5, 1, 'T-3510', 0, 450.00, 5000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Toyota', 'Urban Cruiser électrique', 2025, 'toyota-urban-cruiser-ev', 'suv', 'Platinum White', '#eeeeec', 'suv', 'automatic', 'electric', 5, 1, 'T-3511', 0, 600.00, 6000.00, 'MAD', NULL, 21, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Cupra', 'Ateca', 2023, 'cupra-ateca', 'suv', 'Midnight Black', '#121314', 'suv', 'automatic', 'petrol', 5, 1, 'T-3512', 0, 900.00, 10000.00, 'MAD', NULL, 25, 3, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'BMW', 'Série 3', 2024, 'bmw-serie-3', 'sedan', 'Gris Dravit', '#5b5e60', 'luxury', 'automatic', 'petrol', 5, 1, 'T-3513', 0, 1300.00, 15000.00, 'MAD', NULL, 25, 3, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Mercedes-Benz', 'Classe C électrique', 2026, 'mercedes-classe-c-electrique', 'sedan', 'Blanc Polaire', '#f1f1ef', 'luxury', 'automatic', 'electric', 5, 1, 'T-3514', 0, 1500.00, 15000.00, 'MAD', NULL, 25, 3, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Hymer', 'Sydney GT60 (Fiat Ducato)', 2021, 'hymer-sydney-gt60', 'campervan', 'Argent', '#c3c5c6', 'van', 'manual', 'diesel', 4, 1, 'T-3515', 0, 1200.00, 10000.00, 'MAD', NULL, 23, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Fiat', 'Ducato aménagé à toit relevable', 2023, 'fiat-ducato-toit-relevable', 'campervan', 'Gris Alu', '#c8cbcd', 'van', 'manual', 'diesel', 4, 1, 'T-3516', 0, 1100.00, 10000.00, 'MAD', NULL, 23, 2, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Agadir Sun Drive : 9 véhicules de plus (citadines, SUV, Jeep et Thar pour la plage, berlines de luxe). Rien n'est retiré.
+-- ---------------------------------------------------------------------
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 35, 'Citroën', 'C3', 2022, 'citroen-c3', 'hatch', 'Gris Platinium', '#9b9da0', 'city', 'manual', 'petrol', 5, 1, 'G-3508', 0, 300.00, 3500.00, 'MAD', NULL, 21, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Audi', 'A1 Sportback', 2023, 'audi-a1-sportback', 'hatch', 'Gris Chronos', '#6e6c68', 'city', 'automatic', 'petrol', 5, 1, 'G-3509', 0, 550.00, 6000.00, 'MAD', NULL, 23, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Mercedes-Benz', 'Classe A berline', 2023, 'mercedes-classe-a-berline', 'sedan', 'Argent Iridium', '#b8babc', 'sedan', 'automatic', 'petrol', 5, 1, 'G-3510', 0, 700.00, 8000.00, 'MAD', NULL, 23, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Geely', 'Coolray', 2024, 'geely-coolray', 'suv', 'Gris Galaxie', '#c4c6c7', 'suv', 'automatic', 'petrol', 5, 1, 'G-3511', 0, 550.00, 6000.00, 'MAD', NULL, 21, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Ford', 'Bronco Sport', 2023, 'ford-bronco-sport', 'suv', 'Oxford White', '#f1f1ef', '4x4', 'automatic', 'petrol', 5, 1, 'G-3512', 0, 900.00, 10000.00, 'MAD', NULL, 23, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Mahindra', 'Thar', 2024, 'mahindra-thar', 'offroad', 'Red Rage', '#8d1520', '4x4', 'manual', 'diesel', 4, 1, 'G-3513', 0, 650.00, 7000.00, 'MAD', NULL, 23, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Jeep', 'Wrangler Unlimited', 2017, 'jeep-wrangler-unlimited', 'offroad', 'Bright White', '#f1f1ef', '4x4', 'automatic', 'diesel', 5, 1, 'G-3514', 0, 1000.00, 12000.00, 'MAD', NULL, 25, 3, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Jeep', 'Wrangler TJ', 1998, 'jeep-wrangler-tj', 'offroad', 'Noir', '#16171a', 'classic', 'manual', 'petrol', 4, 1, 'G-3515', 0, 900.00, 10000.00, 'MAD', NULL, 25, 3, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'BMW', 'i7', 2024, 'bmw-i7', 'sedan', 'Oxide Grey', '#7d7f78', 'luxury', 'automatic', 'electric', 5, 1, 'G-3516', 0, 2500.00, 30000.00, 'MAD', NULL, 25, 5, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Motos et scooters : 12 de plus, répartis entre Agadir Sun Drive, Tanger Airport Cars et Atlas Cars. Rien n'est retiré.
+-- ---------------------------------------------------------------------
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 35, 'Peugeot', 'Speedfight 125', 2024, 'peugeot-speedfight-125', 'scooter', 'Noir', '#16171a', 'scooter', 'automatic', 'petrol', 2, 0, 'G-3517', 0, 200.00, 2000.00, 'MAD', 150, 18, 1, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Peugeot', 'Speedfight 125', 2024, 'peugeot-speedfight-125', 'scooter', 'Gris', '#7d8085', 'scooter', 'automatic', 'petrol', 2, 0, 'G-3518', 0, 200.00, 2000.00, 'MAD', 150, 18, 1, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Vespa', 'Primavera 125', 2024, 'vespa-primavera', 'scooter', 'Bleu Énergie', '#1f3a8a', 'scooter', 'automatic', 'petrol', 2, 0, 'G-3519', 0, 300.00, 2500.00, 'MAD', 150, 18, 1, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Kawasaki', 'KLX 300', 2024, 'kawasaki-klx-300', 'motorcycle', 'Noir et vert', '#1d1f1f', 'motorcycle', 'manual', 'petrol', 1, 0, 'G-3520', 0, 600.00, 5000.00, 'MAD', 100, 21, 3, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Yamaha', 'YZ450F', 2022, 'yamaha-yz450f', 'motorcycle', 'Bleu Yamaha', '#1f3fa3', 'motorcycle', 'manual', 'petrol', 1, 0, 'G-3521', 0, 800.00, 8000.00, 'MAD', 100, 21, 3, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'SYM', 'Jet X 125', 2024, 'sym-jet-x-125', 'scooter', 'Gris argent', '#b5b7ba', 'scooter', 'automatic', 'petrol', 2, 0, 'T-3517', 0, 250.00, 2000.00, 'MAD', 150, 18, 1, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Yamaha', 'TMAX 560', 2024, 'yamaha-tmax', 'scooter', 'Gris', '#7d8085', 'scooter', 'automatic', 'petrol', 2, 0, 'T-3518', 0, 600.00, 6000.00, 'MAD', 250, 21, 3, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 36, 'Yamaha', 'TMAX 560', 2023, 'yamaha-tmax', 'scooter', 'Noir', '#16171a', 'scooter', 'automatic', 'petrol', 2, 0, 'T-3519', 0, 600.00, 6000.00, 'MAD', 250, 21, 3, 'Tanger', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Honda', 'Monkey 125', 2024, 'honda-monkey-125', 'motorcycle', 'Noir', '#16171a', 'motorcycle', 'manual', 'petrol', 2, 0, 'M-0517', 0, 250.00, 2000.00, 'MAD', 150, 18, 1, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Benelli', 'TNT 125', 2024, 'benelli-tnt-125', 'motorcycle', 'Blanc et rouge', '#eeeeec', 'motorcycle', 'manual', 'petrol', 2, 0, 'M-0518', 0, 250.00, 2000.00, 'MAD', 150, 18, 1, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Honda', 'Gold Wing Tour', 2023, 'honda-gold-wing', 'motorcycle', 'Or Champagne', '#c9b27c', 'motorcycle', 'automatic', 'petrol', 2, 0, 'M-0519', 0, 1500.00, 15000.00, 'MAD', 300, 25, 5, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Yamaha', 'Tracer 9 GT', 2024, 'yamaha-tracer-9-gt', 'motorcycle', 'Gris', '#7d8085', 'motorcycle', 'manual', 'petrol', 2, 0, 'M-0520', 0, 1000.00, 10000.00, 'MAD', 300, 21, 3, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Quads, buggys et motos pour enfants et adultes : 22 de plus (Atlas Cars, Agadir Sun Drive, Ouarzazate Desert Cars, Dakhla Lagune Cars). Rien n'est retiré.
+-- ---------------------------------------------------------------------
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 5, 'Yamaha', 'YFZ50', 2024, 'yamaha-yfz50', 'quad', 'Bleu et turquoise', '#1f3fa3', 'kids', 'automatic', 'petrol', 1, 0, 'M-0521', 0, 200.00, 1000.00, 'MAD', 20, 6, 0, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Polaris', 'Sportsman 110', 2024, 'polaris-sportsman-110', 'quad', 'Noir et bleu ciel', '#1d1f1f', 'kids', 'automatic', 'petrol', 1, 0, 'M-0522', 0, 300.00, 1500.00, 'MAD', 20, 10, 0, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Polaris', 'RZR 170 (buggy enfant)', 2024, 'polaris-rzr-170', 'quad', 'Bleu', '#1f4fa3', 'kids', 'automatic', 'petrol', 2, 0, 'M-0523', 0, 400.00, 2000.00, 'MAD', 20, 10, 0, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Honda', 'CRF50F', 2024, 'honda-crf50f', 'motorcycle', 'Rose', '#e0569a', 'kids', 'automatic', 'petrol', 1, 0, 'M-0524', 0, 200.00, 1000.00, 'MAD', 20, 7, 0, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Yamaha', 'Raptor 700R', 2024, 'yamaha-raptor-700r', 'quad', 'Bleu Yamaha', '#1f3fa3', 'quad', 'manual', 'petrol', 1, 0, 'M-0525', 0, 900.00, 6000.00, 'MAD', 100, 21, 2, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Can-Am', 'Maverick X3 X rc (buggy)', 2024, 'can-am-maverick-x3', 'quad', 'Blanc et orange', '#eeeeec', 'quad', 'automatic', 'petrol', 2, 0, 'M-0526', 0, 2500.00, 15000.00, 'MAD', 100, 21, 3, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Can-Am', 'Defender (3 places)', 2024, 'can-am-defender', 'quad', 'Vert Tundra', '#33473a', 'quad', 'automatic', 'petrol', 3, 0, 'M-0527', 0, 1500.00, 10000.00, 'MAD', 100, 18, 1, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Polaris', 'Sportsman 110', 2024, 'polaris-sportsman-110', 'quad', 'Noir et bleu', '#1d1f1f', 'kids', 'automatic', 'petrol', 1, 0, 'G-3522', 0, 300.00, 1500.00, 'MAD', 20, 10, 0, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Suzuki', 'QuadSport LT-Z50', 2024, 'suzuki-lt-z50', 'quad', 'Jaune et noir', '#f2c81c', 'kids', 'automatic', 'petrol', 1, 0, 'G-3523', 0, 200.00, 1000.00, 'MAD', 20, 6, 0, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Kawasaki', 'KLX110R', 2024, 'kawasaki-klx110r', 'motorcycle', 'Vert Kawasaki', '#4fb32c', 'kids', 'manual', 'petrol', 1, 0, 'G-3524', 0, 250.00, 1500.00, 'MAD', 20, 8, 0, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Polaris', 'RZR 170 (buggy enfant)', 2024, 'polaris-rzr-170', 'quad', 'Jaune', '#e8b51c', 'kids', 'automatic', 'petrol', 2, 0, 'G-3525', 0, 400.00, 2000.00, 'MAD', 20, 10, 0, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Suzuki', 'KingQuad 400', 2024, 'suzuki-kingquad-400', 'quad', 'Rouge', '#c8202a', 'quad', 'automatic', 'petrol', 2, 0, 'G-3526', 0, 700.00, 5000.00, 'MAD', 100, 18, 1, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'Kawasaki', 'KFX 450R', 2024, 'kawasaki-kfx-450r', 'quad', 'Gris et turquoise', '#b9bcbc', 'quad', 'manual', 'petrol', 1, 0, 'G-3527', 0, 800.00, 6000.00, 'MAD', 100, 21, 2, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 35, 'CFMOTO', 'CFORCE 450 Touring', 2024, 'cfmoto-cforce-450-touring', 'quad', 'Rouge Lave', '#c8202a', 'quad', 'automatic', 'petrol', 2, 0, 'G-3528', 0, 800.00, 5000.00, 'MAD', 100, 18, 1, 'Agadir', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Honda', 'TRX90X', 2024, 'honda-trx90x', 'quad', 'Orange', '#e8711f', 'kids', 'automatic', 'petrol', 1, 0, 'O-5917', 0, 300.00, 1500.00, 'MAD', 20, 10, 0, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Yamaha', 'Raptor 110', 2024, 'yamaha-raptor-110', 'quad', 'Rouge et noir', '#c8202a', 'kids', 'automatic', 'petrol', 1, 0, 'O-5918', 0, 350.00, 1500.00, 'MAD', 20, 12, 0, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Yamaha', 'YFZ50', 2024, 'yamaha-yfz50', 'quad', 'Rose', '#e0569a', 'kids', 'automatic', 'petrol', 1, 0, 'O-5919', 0, 200.00, 1000.00, 'MAD', 20, 6, 0, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Honda', 'CRF50F', 2024, 'honda-crf50f', 'motorcycle', 'Violet', '#7a3fb0', 'kids', 'automatic', 'petrol', 1, 0, 'O-5920', 0, 200.00, 1000.00, 'MAD', 20, 7, 0, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'Polaris', 'RZR 170 (buggy enfant)', 2024, 'polaris-rzr-170', 'quad', 'Rouge', '#c8202a', 'kids', 'automatic', 'petrol', 2, 0, 'O-5921', 0, 400.00, 2000.00, 'MAD', 20, 10, 0, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'GOES', 'Terrox', 2024, 'goes-terrox', 'quad', 'Noir et orange', '#1d1f1f', 'quad', 'automatic', 'petrol', 2, 0, 'O-5922', 0, 700.00, 5000.00, 'MAD', 100, 18, 1, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 59, 'CFMOTO', 'CFORCE 1000', 2024, 'cfmoto-cforce-1000', 'quad', 'Gris Zéphyr', '#8ea3b5', 'quad', 'automatic', 'petrol', 2, 0, 'O-5923', 0, 1100.00, 8000.00, 'MAD', 100, 21, 2, 'Ouarzazate', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 60, 'Polaris', 'Ranger EV', 2024, 'polaris-ranger-ev', 'quad', 'Noir', '#16171a', 'quad', 'automatic', 'electric', 2, 0, 'D-6009', 0, 900.00, 6000.00, 'MAD', 100, 18, 1, 'Dakhla', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
+
+-- ---------------------------------------------------------------------
+-- Traiteur Nour Saïss (Fès) : nouveau traiteur de fêtes, 13 plats avec leur photo. Compte pro61@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (61, '00000061-0000-4000-8000-000000000061', 'Hind', 'Tazi', 'pro61@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (61, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (61, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 61, 'eeeeeeee-0061-4eee-8eee-eeeeeeeeeeee', 61, bt.id, 'Traiteur Nour Saïss', 'Traiteur Nour Saïss', 'sarl', 'RC-DEMO-000061',
+    'Traiteur de fêtes à Fès : buffets en plein air, méchoui, tajines, grandes salades, plateaux de fruits et service du thé.', 'MA', 'Fès', '', NULL, 'pro61@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='wedding_caterer';
+INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, delivery_minutes, updated_at)
+SELECT 61, 1, 1, 0, 1, 'MAD', 0.00, NULL, 1000.00, 60, 72, 20, 'Fès, Meknès et environs', 45, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 61);
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags) VALUES
+  (UUID(), 61, 'Buffet de fête en plein air', 'Grande table dressée dans votre jardin : salades, plats chauds, fruits et pâtisseries, avec guirlandes et lanternes.', 'platter', 'Fès', 220.00, 1, 72, 0, 0, 1, 10, UTC_TIMESTAMP(), 'Par invité : 3 salades, 1 part de plat chaud, 2 feuilletés, 150 g de fruits, 3 petits fours ; farine de blé, œufs, beurre', 'gluten,milk,eggs', 'starch,fat,salt'),
+  (UUID(), 61, 'Pastilla de fête aux feuilles d’or', 'Pastilla au poulet et aux amandes, feuilles croustillantes décorées de feuilles d’or comestibles.', 'pastilla', 'Fès', 420.00, 8, 48, 0, 0, 1, 20, UTC_TIMESTAMP(), 'Pour 8 : feuilles de warqa 15 (farine de blé), poulet 1,5 kg, œufs 8, amandes 300 g, oignons, cannelle, sucre glace, feuille d’or', 'gluten,eggs,nuts', 'sugar,fat'),
+  (UUID(), 61, 'Épaule d’agneau rôtie au paprika', 'Épaule d’agneau cuite lentement, tranchée et parsemée de paprika et de cumin.', 'grill', 'Fès', 720.00, 6, 48, 0, 1, 1, 30, UTC_TIMESTAMP(), 'Pour 6 : épaule d’agneau 2,5 kg, beurre 80 g, paprika, cumin, ail et sel ; pain maison 3 (farine de blé)', 'gluten,milk', 'salt,fat,red_meat'),
+  (UUID(), 61, 'Gigot d’agneau rôti au romarin', 'Gigot doré au four avec ail, romarin et jus de cuisson.', 'grill', 'Fès', 780.00, 6, 48, 0, 0, 1, 40, UTC_TIMESTAMP(), 'Pour 6 : gigot d’agneau 2,5 kg, ail, romarin, huile d’olive, sel et poivre', NULL, 'salt,fat,red_meat'),
+  (UUID(), 61, 'Poulet aux pruneaux et amandes', 'Cuisses de poulet fondantes, pruneaux caramélisés et amandes émondées.', 'tajine', 'Fès', 300.00, 4, 48, 0, 0, 1, 50, UTC_TIMESTAMP(), 'Pour 4 : cuisses de poulet 1,2 kg, pruneaux 250 g, amandes 100 g, oignons, miel, cannelle, safran', 'nuts', 'sugar,fat'),
+  (UUID(), 61, 'Tajine d’agneau aux pruneaux et sésame', 'Agneau mijoté au miel et à la cannelle, pruneaux, amandes grillées et sésame.', 'tajine', 'Fès', 380.00, 4, 48, 0, 0, 1, 60, UTC_TIMESTAMP(), 'Pour 4 : agneau 1,2 kg, pruneaux 250 g, amandes 100 g, sésame, miel, cannelle, oignons', 'nuts,sesame', 'sugar,fat,red_meat'),
+  (UUID(), 61, 'Poulet au citron confit et olives', 'Poulet doré aux épices, citron confit, olives vertes et persil.', 'tajine', 'Fès', 280.00, 4, 48, 0, 0, 1, 70, UTC_TIMESTAMP(), 'Pour 4 : poulet 1,4 kg, citron confit 1, olives vertes 150 g, oignons, ail, gingembre, safran, persil', NULL, 'salt,fat'),
+  (UUID(), 61, 'Grande salade composée aux crevettes', 'Plat de fête : riz, carottes, betterave, maïs, œufs mimosa, tomates cerises et crevettes.', 'salad', 'Fès', 320.00, 10, 24, 0, 0, 1, 80, UTC_TIMESTAMP(), 'Pour 10 : riz 500 g, carottes 1 kg, betteraves 500 g, maïs 300 g, œufs 10, mayonnaise, thon 200 g, tomates cerises, crevettes 500 g', 'eggs,fish,crustaceans,mustard', 'starch'),
+  (UUID(), 61, 'Salade de fête au riz, crevettes et surimi', 'Riz en dôme, pommes de terre, haricots verts, betterave, surimi, jambon de dinde, œufs et crevettes.', 'salad', 'Fès', 300.00, 10, 24, 0, 0, 1, 90, UTC_TIMESTAMP(), 'Pour 10 : riz 500 g, pommes de terre 1 kg, haricots verts 500 g, betteraves 500 g, surimi 300 g, jambon de dinde 200 g, œufs 8, crevettes 400 g, mayonnaise', 'eggs,fish,crustaceans,mustard', 'starch,salt'),
+  (UUID(), 61, 'Plateau de fruits exotiques', 'Ananas, mangue, fruit du dragon, fruits de la passion, fraises, kiwi et grenade.', 'platter', 'Fès', 360.00, 10, 24, 1, 0, 1, 100, UTC_TIMESTAMP(), 'Pour 10 (3 kg) : ananas, mangue, fruit du dragon, fruits de la passion, fraises, kiwi, myrtilles, grenade', NULL, 'sugar'),
+  (UUID(), 61, 'Plateau de fruits fleuri', 'Grand plateau de fruits frais décoré de fleurs comestibles et de piques dorées.', 'platter', 'Fès', 420.00, 12, 24, 1, 0, 1, 110, UTC_TIMESTAMP(), 'Pour 12 (3,5 kg) : raisin, fraises, melon, pastèque, ananas, kiwi, mûres, myrtilles, fruits de la passion, fleurs comestibles', NULL, 'sugar'),
+  (UUID(), 61, 'Boîte de petits fours au chocolat', 'Florentins, rochers, choux au praliné et pécan, beignets au chocolat blanc et pistache.', 'pastry', 'Fès', 280.00, 10, 48, 1, 0, 1, 120, UTC_TIMESTAMP(), 'Environ 40 pièces : farine de blé, beurre, œufs, sucre, chocolat noir et blanc, amandes, noix de pécan, pistaches, noisettes', 'gluten,milk,eggs,nuts', 'sugar,fat'),
+  (UUID(), 61, 'Service du thé en théière de cuivre', 'Thé à la menthe servi dans une théière et des verres ciselés de cuivre, par un serveur.', 'drink', 'Fès', 15.00, 1, 48, 1, 0, 1, 130, UTC_TIMESTAMP(), 'Par invité : 2 verres de thé à la menthe (thé vert gunpowder, menthe fraîche, sucre 10 g), service', NULL, 'sugar,caffeine');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at, n.ingredients, n.allergens, n.health_flags
+FROM demo_new_dishes n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;
+
+-- Traiteur Nour Saïss (61) : quatre smoothies.
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags) VALUES
+  (UUID(), 61, 'Smoothie carotte, orange et gingembre', 'Carotte, orange pressée, gingembre frais et une pointe de cannelle, avec menthe.', 'drink', 'Fès', 30.00, 1, 24, 1, 0, 1, 140, UTC_TIMESTAMP(), 'Par verre (35 cl) : carottes 150 g, jus d’orange 150 ml, gingembre 5 g, cannelle, menthe', NULL, 'sugar'),
+  (UUID(), 61, 'Smoothie orange et mangue', 'Mangue mixée avec du jus d’orange pressé, servi bien frais.', 'drink', 'Fès', 30.00, 1, 24, 1, 0, 1, 150, UTC_TIMESTAMP(), 'Par verre (35 cl) : mangue 150 g, jus d’orange 150 ml, banane 50 g', NULL, 'sugar'),
+  (UUID(), 61, 'Smoothie mangue et myrtille', 'Deux couches : myrtilles mixées en bas, mangue et melon en haut.', 'drink', 'Fès', 30.00, 1, 24, 1, 0, 1, 160, UTC_TIMESTAMP(), 'Par verre (35 cl) : myrtilles 100 g, mangue 100 g, melon 80 g, ananas 50 g', NULL, 'sugar');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at, n.ingredients, n.allergens, n.health_flags
+FROM demo_new_dishes n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT UUID(), 61, 'Smoothie avocat et mangue', 'Deux couches : avocat au lait et au miel en bas, mangue mixée en haut.', 'drink', 'Fès', 35.00, 1, 24, 1, 0, 1, 170, UTC_TIMESTAMP(), 'Par verre (35 cl) : avocat 100 g, lait 100 ml, miel 10 g, mangue 150 g', 'milk', 'sugar,fat'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 61) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 61 AND name = 'Smoothie avocat et mangue');
+-- ---------------------------------------------------------------------
+-- Voitures de ville, berlines, SUV, vans de luxe et voitures de mariage : 18 de plus (Atlas Cars à Marrakech, Casa Prestige Cars à Casablanca). Rien n'est retiré.
+-- ---------------------------------------------------------------------
+CREATE TEMPORARY TABLE demo_new_cars LIKE car_rental_vehicles;
+INSERT INTO demo_new_cars (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at) VALUES
+  (UUID(), 5, 'Toyota', 'Yaris', 2024, 'toyota-yaris', 'hatch', 'Bleu Électrique', '#1f5fc4', 'city', 'automatic', 'hybrid', 5, 1, 'A-1009', 0, 350.00, 3000.00, 'MAD', 250, 21, 2, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Toyota', 'Yaris', 2024, 'toyota-yaris', 'hatch', 'Vert Jade, toit Noir', '#34443f', 'city', 'automatic', 'hybrid', 5, 1, 'A-1010', 0, 350.00, 3000.00, 'MAD', 250, 21, 2, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Land Rover', 'Range Rover Evoque', 2024, 'land-rover-range-rover-evoque', 'suv', 'Bleu Byron', '#6d8296', 'luxury', 'automatic', 'diesel', 5, 1, 'A-1011', 0, 1800.00, 15000.00, 'MAD', 250, 25, 3, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Land Rover', 'Range Rover Evoque', 2024, 'land-rover-range-rover-evoque', 'suv', 'Firenze Red, toit Noir', '#b3121e', 'luxury', 'automatic', 'diesel', 5, 1, 'A-1012', 0, 1900.00, 15000.00, 'MAD', 250, 25, 3, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Peugeot', 'Traveller', 2024, 'peugeot-traveller', 'minibus', 'Marron Moka', '#5e4130', 'van', 'automatic', 'diesel', 9, 1, 'A-1013', 0, 1100.00, 8000.00, 'MAD', 250, 23, 3, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Toyota', 'Proace Verso', 2024, 'toyota-proace-verso', 'minibus', 'Noir', '#16171a', 'van', 'manual', 'diesel', 9, 1, 'A-1014', 0, 1000.00, 8000.00, 'MAD', 250, 23, 3, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Mercedes-Benz', 'Classe V', 2024, 'mercedes-classe-v', 'mpv', 'Noir Obsidienne', '#141517', 'van', 'automatic', 'diesel', 7, 1, 'A-1015', 0, 2200.00, 15000.00, 'MAD', 250, 25, 3, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Tesla', 'Model 3', 2024, 'tesla-model-3', 'fastback', 'Blanc Nacré Multicouche', '#eceeec', 'luxury', 'automatic', 'electric', 5, 1, 'A-1016', 0, 1500.00, 12000.00, 'MAD', 300, 25, 3, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 5, 'Mercedes-Benz', 'GLE', 2024, 'mercedes-gle', 'suv', 'Gris Sélénite', '#5c5f62', 'luxury', 'automatic', 'diesel', 7, 1, 'A-1017', 0, 2800.00, 20000.00, 'MAD', 250, 25, 3, 'Marrakech', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 20, 'Land Rover', 'Range Rover Evoque', 2024, 'land-rover-range-rover-evoque', 'suv', 'Bleu Tribeca', '#3f5d72', 'luxury', 'automatic', 'diesel', 5, 1, 'C-2005', 0, 1800.00, 15000.00, 'MAD', 250, 25, 3, 'Casablanca', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 20, 'Land Rover', 'Range Rover Evoque', 2024, 'land-rover-range-rover-evoque', 'suv', 'Carpathian Grey', '#4e5256', 'luxury', 'automatic', 'diesel', 5, 1, 'C-2006', 0, 1900.00, 15000.00, 'MAD', 250, 25, 3, 'Casablanca', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 20, 'Mercedes-Benz', 'Classe S (voiture de mariage)', 2024, 'mercedes-classe-s', 'sedan', 'Blanc Diamant', '#f1f1ee', 'luxury', 'automatic', 'diesel', 5, 1, 'C-2007', 0, 4500.00, 30000.00, 'MAD', 150, 25, 5, 'Casablanca', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 20, 'Mercedes-Benz', 'AMG S 63 (voiture de mariage)', 2024, 'mercedes-amg-s-63', 'sedan', 'Blanc Diamant', '#f1f1ee', 'luxury', 'automatic', 'petrol', 5, 1, 'C-2008', 0, 6000.00, 40000.00, 'MAD', 150, 25, 5, 'Casablanca', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 20, 'BMW', 'Série 5 (530e)', 2024, 'bmw-serie-5', 'sedan', 'Gris Bernina', '#9a9896', 'luxury', 'automatic', 'hybrid', 5, 1, 'C-2009', 0, 1800.00, 15000.00, 'MAD', 250, 25, 3, 'Casablanca', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 20, 'Audi', 'A6', 2024, 'audi-a6', 'sedan', 'Bleu Firmament', '#1d2a44', 'luxury', 'automatic', 'diesel', 5, 1, 'C-2010', 0, 1800.00, 15000.00, 'MAD', 250, 25, 3, 'Casablanca', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 20, 'Tesla', 'Model 3', 2024, 'tesla-model-3', 'fastback', 'Rouge Ultra Red', '#a3101c', 'luxury', 'automatic', 'electric', 5, 1, 'C-2011', 0, 1500.00, 12000.00, 'MAD', 300, 25, 3, 'Casablanca', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 20, 'Mercedes-Benz', 'GLE Coupé AMG 53', 2024, 'mercedes-gle-coupe', 'suv', 'Noir Obsidienne', '#141517', 'luxury', 'automatic', 'petrol', 5, 1, 'C-2012', 0, 3800.00, 30000.00, 'MAD', 200, 25, 5, 'Casablanca', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
+  (UUID(), 20, 'Mercedes-Benz', 'Classe V Exclusive', 2024, 'mercedes-classe-v-exclusive', 'mpv', 'Noir Obsidienne', '#141517', 'van', 'automatic', 'diesel', 7, 1, 'C-2013', 0, 2800.00, 20000.00, 'MAD', 250, 25, 3, 'Casablanca', 'available', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style, color_name, color_hex, category, transmission, fuel, seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day, min_driver_age, min_license_years, city, status, created_at, updated_at)
+SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
+FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
+DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Tandems, VTT et casques : 18 articles de plus (Palmeraie Vélo Marrakech, Agadir Surf & Ride, Tétouan Bike & Scoot). Rien n'est retiré.
+-- ---------------------------------------------------------------------
+CREATE TEMPORARY TABLE demo_new_items LIKE rental_items;
+INSERT INTO demo_new_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at) VALUES
+  (UUID(), 41, 'Tandem noir à selles en cuir', 'bike', 'Vélo à deux places, selles et guidons en cuir, porte-bagages : la balade à deux dans la palmeraie.', 'Unique', 'Noir mat', 2, 200.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Tandem gravel orange', 'bike', 'Tandem pour les pistes, pneus larges et freins à disque : la palmeraie et la route de l’Agafay à deux.', 'Unique', 'Orange', 1, 250.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Tandem gravel violet', 'bike', 'Tandem pour les pistes, pneus à flancs beiges, freins à disque et porte-gourdes.', 'Unique', 'Violet', 1, 250.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'VTT enduro argent', 'bike', 'Double suspension, grande fourche, pour les sentiers de l’Atlas et de la vallée de l’Ourika.', 'M', 'Argent', 2, 220.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'VTT tout-suspendu bronze', 'bike', 'Cadre en aluminium, pneus à crampons, tige de selle télescopique, pour les descentes de l’Atlas.', 'L', 'Bronze', 2, 220.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'VTT électrique gris', 'ebike', 'VTT électrique tout-suspendu haut de gamme, moteur central puissant, pour monter à Imlil sans effort.', 'L', 'Gris', 1, 350.00, 4000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Casque intégral noir mat', 'accessory', 'Casque de descente avec mentonnière, pour le VTT enduro.', 'M/L', 'Noir mat', 3, 40.00, 400.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Casque intégral blanc avec masque', 'accessory', 'Casque intégral ventilé, livré avec son masque, pour les descentes.', 'M/L', 'Blanc', 2, 40.00, 400.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Casque modulable noir mat', 'accessory', 'Casque de scooter à mentonnière relevable et pare-soleil intégré.', 'M/L', 'Noir mat', 3, 30.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Tandem de route bleu', 'bike', 'Tandem léger à roues hautes, pour la corniche d’Agadir et la route de Taghazout.', 'Unique', 'Bleu', 1, 220.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Tandem gravel noir', 'bike', 'Tandem à freins à disque et pneus larges, pour la côte et les pistes de l’arrière-pays.', 'Unique', 'Noir', 1, 220.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'VTT électrique rouge', 'ebike', 'VTT électrique tout-suspendu, batterie dans le cadre, pour les pistes de Paradise Valley.', 'L', 'Rouge', 2, 300.00, 3000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Casque VTT blanc', 'accessory', 'Casque ventilé avec protection MIPS, réglage à molette.', 'M/L', 'Blanc', 4, 20.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Casque VTT camouflage', 'accessory', 'Casque léger à visière, motif camouflage gris.', 'M', 'Camouflage gris', 3, 20.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'VTT tout-suspendu rouge', 'bike', 'Double suspension, pneus à crampons, pour les pistes du Rif et de Talassemtane.', 'L', 'Rouge', 2, 200.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'VTT électrique bronze', 'ebike', 'VTT électrique en carbone, tout-suspendu, pour monter vers Chefchaouen sans effort.', 'L', 'Bronze', 1, 320.00, 3500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'VTT carbone turquoise', 'bike', 'VTT tout-suspendu en carbone, très léger, suspensions haut de gamme.', 'M', 'Turquoise', 1, 250.00, 3000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Casque VTT kaki', 'accessory', 'Casque de VTT à grande visière, protection MIPS.', 'M/L', 'Kaki', 3, 20.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP());
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
+SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.color, n.stock, n.daily_price, n.deposit, n.currency, n.min_days, n.needs_license, n.is_active, n.created_at
+FROM demo_new_items n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_items;
+-- ---------------------------------------------------------------------
+-- Trois nouvelles maisons, avec la photo de chaque plat : Traiteur Zahra Agdal (Rabat, traiteur),
+-- Table du Boughaz (Tanger, restaurant), Pâtisserie Dar Lhlou (Marrakech). Comptes pro62 à pro64@synkra.test.
+-- ---------------------------------------------------------------------
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (62, '00000062-0000-4000-8000-000000000062', 'Zahra', 'Bennani', 'pro62@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (62, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (62, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 62, 'eeeeeeee-0062-4eee-8eee-eeeeeeeeeeee', 62, bt.id, 'Traiteur Zahra Agdal', 'Traiteur Zahra Agdal', 'sarl', 'RC-DEMO-000062',
+    'Traiteur de réceptions à Rabat : buffets, pastilla aux fruits de mer, couscous de fête, pièces montées et wedding cakes, boissons fraîches.', 'MA', 'Rabat', '', NULL, 'pro62@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='wedding_caterer';
+INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, delivery_minutes, updated_at)
+SELECT 62, 1, 1, 0, 1, 'MAD', 0.00, NULL, 1000.00, 60, 72, 20, 'Rabat, Salé, Témara', 45, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 62);
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags) VALUES
+  (UUID(), 62, 'Buffet de réception sur caisses en bois', 'Buffet dressé sur des caisses en bois : salades, charcuterie de dinde, fromages, crudités et boissons fraîches.', 'platter', 'Rabat', 200.00, 1, 72, 0, 0, 1, 10, UTC_TIMESTAMP(), 'Par invité : 3 salades, 80 g de charcuterie de dinde et de bœuf, 60 g de fromages, crudités, pain ; farine de blé, lait', 'gluten,milk', 'salt,fat'),
+  (UUID(), 62, 'Pastilla aux fruits de mer de réception', 'Grande pastilla aux crevettes, calamars et vermicelles, décorée de crevettes, de moules et de citron.', 'pastilla', 'Rabat', 520.00, 8, 48, 0, 0, 1, 20, UTC_TIMESTAMP(), 'Pour 8 : feuilles de warqa 15 (farine de blé), crevettes 600 g, calamars 400 g, poisson blanc 400 g, vermicelles de riz 150 g, champignons, œufs 2, citron, chermoula', 'gluten,eggs,fish,crustaceans,molluscs', 'salt,fat,seafood'),
+  (UUID(), 62, 'Couscous de fête à la tfaya', 'Couscous au poulet, tfaya d’oignons caramélisés aux raisins secs, amandes frites, pois chiches et œufs durs.', 'couscous', 'Rabat', 650.00, 10, 48, 0, 0, 1, 30, UTC_TIMESTAMP(), 'Pour 10 : semoule de blé 1,5 kg, poulets 2, oignons 2 kg, raisins secs 300 g, amandes 250 g, pois chiches 300 g, œufs 10, cannelle, miel, beurre', 'gluten,eggs,nuts,milk', 'starch,sugar,fat'),
+  (UUID(), 62, 'Poulet entier rôti aux olives', 'Poulet fermier rôti, olives vertes et violettes, citron confit et sauce aux épices.', 'grill', 'Rabat', 190.00, 4, 24, 0, 0, 1, 40, UTC_TIMESTAMP(), 'Pour 4 : poulet fermier 1,8 kg, olives 200 g, citron confit 1, ail, gingembre, curcuma, paprika, huile d’olive', NULL, 'salt,fat'),
+  (UUID(), 62, 'Assortiment de briouates et cigares', 'Briouates triangulaires et cigares à la viande hachée et au poulet aux olives, servis avec du citron.', 'starter', 'Rabat', 260.00, 10, 48, 0, 0, 1, 50, UTC_TIMESTAMP(), 'Environ 40 pièces : feuilles de warqa (farine de blé), viande hachée 500 g, poulet 500 g, olives, oignons, persil, œufs, épices', 'gluten,eggs', 'fat,salt'),
+  (UUID(), 62, 'Samoussas croustillants à la viande', 'Samoussas dorés farcis de viande hachée aux oignons et à la coriandre.', 'starter', 'Rabat', 190.00, 10, 48, 0, 0, 1, 60, UTC_TIMESTAMP(), 'Environ 30 pièces : feuilles de brick (farine de blé), viande hachée de bœuf 600 g, oignons, coriandre, cumin, paprika', 'gluten', 'fat,salt,red_meat'),
+  (UUID(), 62, 'Rouleaux croustillants aux légumes', 'Rouleaux dorés farcis de pommes de terre, carottes, épinards et herbes.', 'starter', 'Rabat', 170.00, 8, 48, 1, 0, 1, 70, UTC_TIMESTAMP(), 'Environ 24 pièces : feuilles de brick (farine de blé), pommes de terre, carottes, épinards, petits pois, persil, épices', 'gluten', 'fat,starch'),
+  (UUID(), 62, 'Tajine de poisson entier aux légumes', 'Poisson entier à la chermoula, poivrons, tomates, olives et citron, cuit au four dans un plat en terre.', 'tajine', 'Rabat', 420.00, 6, 48, 0, 0, 1, 80, UTC_TIMESTAMP(), 'Pour 6 : poissons entiers 2 kg, poivrons, tomates, pommes de terre, olives, citron, ail, coriandre, cumin, paprika', 'fish', 'salt,seafood'),
+  (UUID(), 62, 'Box apéritive charcuterie et fromages', 'Grande boîte à partager : charcuterie de dinde et de bœuf, fromages, raisin, crackers, olives et tapenades.', 'platter', 'Rabat', 480.00, 10, 48, 0, 0, 1, 90, UTC_TIMESTAMP(), 'Pour 10 : charcuterie de dinde et de bœuf 500 g, fromages 500 g, crackers (farine de blé), raisin, tomates cerises, olives, fruits secs', 'gluten,milk,nuts', 'salt,fat'),
+  (UUID(), 62, 'Table de grignotage pour réception', 'Table en bois garnie de charcuterie, fromages, raisins, petits pains et gressins, pour accueillir vos invités.', 'platter', 'Rabat', 130.00, 1, 72, 0, 0, 1, 100, UTC_TIMESTAMP(), 'Par invité : charcuterie de dinde et de bœuf 60 g, fromages 50 g, petits pains et gressins (farine de blé), raisin, figues', 'gluten,milk', 'salt,fat,starch'),
+  (UUID(), 62, 'Wedding cake blanc à cinq étages', 'Gâteau de mariage à cinq étages, pâte à sucre blanche et fleurs en sucre, parfum au choix.', 'pastry', 'Rabat', 2600.00, 80, 168, 1, 0, 1, 110, UTC_TIMESTAMP(), 'Pour 80 : génoise (farine de blé, œufs, sucre), crème au beurre, pâte à sucre, fleurs en sucre ; parfum vanille, chocolat ou pistache', 'gluten,milk,eggs', 'sugar,fat'),
+  (UUID(), 62, 'Pièce montée de choux', 'Choux à la crème vanille, caramel, dragées et fleurs, avec une plaque en chocolat à vos prénoms.', 'pastry', 'Rabat', 1900.00, 50, 120, 1, 0, 1, 120, UTC_TIMESTAMP(), 'Environ 120 choux : pâte à choux (farine de blé, œufs, beurre), crème pâtissière vanille, caramel, dragées aux amandes, chocolat blanc', 'gluten,milk,eggs,nuts', 'sugar,fat'),
+  (UUID(), 62, 'Cocktail de fruits frais', 'Jus d’orange et de mangue, brochette de fraise, kiwi et physalis.', 'drink', 'Rabat', 28.00, 1, 24, 1, 0, 1, 130, UTC_TIMESTAMP(), 'Par verre (30 cl) : jus d’orange 150 ml, mangue 80 g, fraise, kiwi, physalis', NULL, 'sugar'),
+  (UUID(), 62, 'Jus de carotte et orange pressée', 'Carottes et oranges pressées minute, une touche de citron.', 'drink', 'Rabat', 22.00, 1, 24, 1, 0, 1, 140, UTC_TIMESTAMP(), 'Par verre (30 cl) : carottes 200 g, jus d’orange 100 ml, citron', NULL, 'sugar'),
+  (UUID(), 62, 'Smoothie vert ananas et épinards', 'Ananas, pomme, épinards frais et citron vert, mixés bien frais.', 'drink', 'Rabat', 32.00, 1, 24, 1, 0, 1, 150, UTC_TIMESTAMP(), 'Par verre (35 cl) : ananas 150 g, pomme 80 g, épinards 40 g, citron vert', NULL, 'sugar'),
+  (UUID(), 62, 'Smoothie fraise et menthe', 'Fraises mixées, pointe de miel et feuilles de menthe fraîche.', 'drink', 'Rabat', 32.00, 1, 24, 1, 0, 1, 160, UTC_TIMESTAMP(), 'Par verre (35 cl) : fraises 200 g, miel 10 g, menthe, glace', NULL, 'sugar');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at, n.ingredients, n.allergens, n.health_flags
+FROM demo_new_dishes n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (63, '00000063-0000-4000-8000-000000000063', 'Karim', 'El Idrissi', 'pro63@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (63, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (63, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 63, 'eeeeeeee-0063-4eee-8eee-eeeeeeeeeeee', 63, bt.id, 'Table du Boughaz', 'Table du Boughaz', 'sarl', 'RC-DEMO-000063',
+    'Restaurant de Tanger face au détroit : petit-déjeuner tangérois, paella, fruits de mer grillés, cuisine de brasserie et jus frais.', 'MA', 'Tanger', '', NULL, 'pro63@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='moroccan_kitchen';
+INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, delivery_minutes, updated_at)
+SELECT 63, 1, 1, 1, 0, 'MAD', 15.00, 200.00, 80.00, 30, 48, 10, 'Tanger centre, Malabata, Marshan', 40, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 63);
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags) VALUES
+  (UUID(), 63, 'Petit-déjeuner tangérois', 'Jben frais à l’huile d’olive, œufs, olives, fromages, charcuterie de dinde et pain.', 'platter', 'Tanger', 75.00, 1, 0, 0, 0, 1, 10, UTC_TIMESTAMP(), 'Jben 80 g, œufs 2, olives, fromage 40 g, charcuterie de dinde 40 g, huile d’olive, pain (farine de blé)', 'gluten,milk,eggs', 'salt,fat'),
+  (UUID(), 63, 'Paella aux fruits de mer', 'Riz au safran, crevettes royales, moules, petits pois et poivrons, servie dans sa poêle.', 'platter', 'Tanger', 160.00, 1, 0, 0, 0, 1, 20, UTC_TIMESTAMP(), 'Riz 120 g, crevettes 150 g, moules 150 g, calamars 50 g, petits pois, poivrons, safran, huile d’olive', 'crustaceans,molluscs', 'starch,seafood,salt'),
+  (UUID(), 63, 'Spaghetti aux champignons et parmesan', 'Spaghetti à la crème, champignons de saison, persil et copeaux de parmesan.', 'platter', 'Tanger', 95.00, 1, 0, 1, 0, 1, 30, UTC_TIMESTAMP(), 'Spaghetti 120 g (farine de blé), champignons 150 g, crème 80 ml, parmesan 30 g, ail, persil', 'gluten,milk', 'starch,fat'),
+  (UUID(), 63, 'Escargots au beurre persillé', 'Douze escargots au four, beurre à l’ail et au persil.', 'starter', 'Tanger', 95.00, 1, 0, 0, 0, 1, 40, UTC_TIMESTAMP(), 'Escargots 12, beurre 60 g, ail, persil, échalote', 'milk,molluscs', 'fat,salt'),
+  (UUID(), 63, 'Croque-madame', 'Pain de mie grillé, jambon de dinde, fromage fondu et œuf au plat.', 'starter', 'Tanger', 70.00, 1, 0, 0, 0, 1, 50, UTC_TIMESTAMP(), 'Pain de mie 2 tranches (farine de blé), jambon de dinde 60 g, fromage 50 g, béchamel, œuf 1', 'gluten,milk,eggs', 'fat,salt,starch'),
+  (UUID(), 63, 'Blanquette de veau', 'Veau mijoté à la crème avec carottes, champignons et laurier.', 'platter', 'Tanger', 130.00, 1, 0, 0, 0, 1, 60, UTC_TIMESTAMP(), 'Veau 250 g, carottes, champignons, crème 60 ml, farine de blé, beurre, laurier', 'gluten,milk', 'fat,red_meat'),
+  (UUID(), 63, 'Grillade de fruits de mer du détroit', 'Langouste, gambas, calamars, poulpe et Saint-Jacques grillés, sauce au beurre citronné.', 'grill', 'Tanger', 290.00, 2, 0, 0, 0, 1, 70, UTC_TIMESTAMP(), 'Pour 2 : demi-langouste, gambas 6, calamars 200 g, poulpe 200 g, Saint-Jacques 4, beurre, citron, asperges', 'crustaceans,molluscs,milk', 'seafood,salt,fat'),
+  (UUID(), 63, 'Entrecôte grillée et frites maison', 'Entrecôte de bœuf de 300 g, frites maison, sauce piquante et sauce blanche.', 'grill', 'Tanger', 165.00, 1, 0, 0, 0, 1, 80, UTC_TIMESTAMP(), 'Entrecôte de bœuf 300 g, pommes de terre 250 g, huile, sauce tomate pimentée, sauce au yaourt', 'milk', 'red_meat,fat,salt,starch'),
+  (UUID(), 63, 'Saucisses de bœuf et purée', 'Saucisses de bœuf grillées, purée maison au beurre et sauce brune.', 'grill', 'Tanger', 85.00, 1, 0, 0, 0, 1, 90, UTC_TIMESTAMP(), 'Saucisses de bœuf 2, pommes de terre 250 g, beurre, lait, sauce brune', 'milk', 'red_meat,fat,salt,starch'),
+  (UUID(), 63, 'Bœuf mijoté et purée maison', 'Bœuf braisé longuement en sauce, purée de pommes de terre au beurre.', 'platter', 'Tanger', 115.00, 1, 0, 0, 0, 1, 100, UTC_TIMESTAMP(), 'Bœuf 250 g, oignons, carottes, sauce, pommes de terre 250 g, beurre, lait', 'milk', 'red_meat,fat,starch'),
+  (UUID(), 63, 'Poulet en sauce tomate et semoule', 'Cuisse de poulet mijotée aux tomates et aux aubergines, semoule fine au beurre.', 'couscous', 'Tanger', 95.00, 1, 0, 0, 0, 1, 110, UTC_TIMESTAMP(), 'Cuisse de poulet 250 g, tomates, aubergine, oignons, ail, semoule de blé 120 g, beurre', 'gluten,milk', 'starch,fat'),
+  (UUID(), 63, 'Poulet rôti à l’orange et aux poivrons', 'Cuisse de poulet rôtie aux épices, oranges et poivrons grillés.', 'grill', 'Tanger', 105.00, 1, 0, 0, 0, 1, 120, UTC_TIMESTAMP(), 'Cuisse de poulet 300 g, orange, poivrons, oignon rouge, curcuma, paprika, huile d’olive', NULL, 'fat,salt'),
+  (UUID(), 63, 'Jus carotte, orange et curcuma', 'Carottes et oranges pressées, curcuma frais et gingembre.', 'drink', 'Tanger', 25.00, 1, 0, 1, 0, 1, 130, UTC_TIMESTAMP(), 'Par verre (30 cl) : carottes 200 g, jus d’orange 100 ml, curcuma, gingembre', NULL, 'sugar'),
+  (UUID(), 63, 'Jus vert épinards, concombre et citron vert', 'Épinards, concombre, pomme verte et citron vert, pressés minute.', 'drink', 'Tanger', 28.00, 1, 0, 1, 0, 1, 140, UTC_TIMESTAMP(), 'Par verre (30 cl) : épinards 50 g, concombre 100 g, pomme verte 100 g, citron vert', NULL, 'sugar'),
+  (UUID(), 63, 'Jus kiwi et pomme verte', 'Kiwis et pommes vertes pressés, bien frais.', 'drink', 'Tanger', 25.00, 1, 0, 1, 0, 1, 150, UTC_TIMESTAMP(), 'Par verre (30 cl) : kiwis 2, pomme verte 150 g', NULL, 'sugar'),
+  (UUID(), 63, 'Jus de fraises fraîches', 'Fraises mixées avec un peu d’eau et de sucre, servi glacé.', 'drink', 'Tanger', 22.00, 1, 0, 1, 0, 1, 160, UTC_TIMESTAMP(), 'Par verre (30 cl) : fraises 200 g, sucre 10 g, eau, glace', NULL, 'sugar');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at, n.ingredients, n.allergens, n.health_flags
+FROM demo_new_dishes n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;
+INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
+  (64, '00000064-0000-4000-8000-000000000064', 'Salma', 'Chraibi', 'pro64@synkra.test', NULL, '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP());
+INSERT IGNORE INTO user_roles (user_id, role_code) VALUES (64, 'business_owner');
+INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (64, 'enrolled');
+INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
+    description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
+    verification_status, operational_status, submitted_at, approved_at)
+SELECT 64, 'eeeeeeee-0064-4eee-8eee-eeeeeeeeeeee', 64, bt.id, 'Pâtisserie Dar Lhlou', 'Pâtisserie Dar Lhlou', 'sarl', 'RC-DEMO-000064',
+    'Pâtisserie marocaine à Marrakech : cornes de gazelle, ghriba, chebakia, sellou, plateaux de fête et boîtes cadeaux.', 'MA', 'Marrakech', '', NULL, 'pro64@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
+    'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
+FROM business_types bt WHERE bt.type_key='pastry_orders';
+INSERT IGNORE INTO food_kitchen_settings (business_id, is_open, accepts_delivery, accepts_pickup, accepts_events, currency, delivery_fee, free_delivery_from, min_order_amount, prep_minutes, event_min_notice_hours, event_min_guests, delivery_area, delivery_minutes, updated_at)
+SELECT 64, 1, 1, 1, 1, 'MAD', 20.00, 300.00, 150.00, 120, 48, 10, 'Marrakech, Guéliz, Hivernage, Palmeraie', 40, UTC_TIMESTAMP() FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 64);
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags) VALUES
+  (UUID(), 64, 'Ghriba moelleuse aux amandes effilées', 'Ghriba fondante parsemée d’amandes effilées grillées. Boîte de 1 kg.', 'pastry', 'Marrakech', 220.00, 10, 24, 1, 0, 1, 10, UTC_TIMESTAMP(), 'Amandes, sucre, œufs, zeste de citron, levure ; amandes effilées', 'eggs,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Doigts croquants au sésame', 'Biscuits roulés dans le sésame doré, croquants et peu sucrés. Boîte de 1 kg.', 'pastry', 'Marrakech', 160.00, 10, 24, 1, 0, 1, 20, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, œufs, sésame grillé, anis', 'gluten,milk,eggs,sesame', 'sugar,fat'),
+  (UUID(), 64, 'Grandes cornes de gazelle au sucre glace', 'Cornes de gazelle tendres à la pâte d’amande et à l’eau de fleur d’oranger. Boîte de 1 kg.', 'pastry', 'Marrakech', 320.00, 10, 24, 1, 0, 1, 30, UTC_TIMESTAMP(), 'Amandes 60 %, sucre, eau de fleur d’oranger, beurre ; pâte : farine de blé, beurre, sucre', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Cornes de gazelle striées à la pince', 'Cornes décorées à la pince à nekkache, servies avec le thé. Boîte de 1 kg.', 'pastry', 'Marrakech', 340.00, 10, 24, 1, 0, 1, 40, UTC_TIMESTAMP(), 'Amandes 60 %, sucre, eau de fleur d’oranger, gomme arabique ; pâte : farine de blé, beurre, sucre', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Cornes enrobées de chocolat noir', 'Cornes de gazelle trempées dans le chocolat noir. Boîte de 1 kg.', 'pastry', 'Marrakech', 360.00, 10, 24, 1, 0, 1, 50, UTC_TIMESTAMP(), 'Amandes, sucre, chocolat noir 55 %, beurre ; pâte : farine de blé, beurre, sucre', 'gluten,milk,nuts,soy', 'sugar,fat'),
+  (UUID(), 64, 'Carrés cacahuètes et chocolat', 'Sablés à étages, crème de cacahuètes et nappage au caramel. Boîte de 1 kg.', 'pastry', 'Marrakech', 200.00, 10, 24, 1, 0, 1, 60, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, cacahuètes, chocolat, caramel', 'gluten,milk,peanuts', 'sugar,fat'),
+  (UUID(), 64, 'Ghriba craquelée à la semoule', 'Ghriba bahla à la semoule fine, craquelée et parfumée au beurre. Boîte de 1 kg.', 'pastry', 'Marrakech', 150.00, 10, 24, 1, 0, 1, 70, UTC_TIMESTAMP(), 'Semoule fine de blé, sucre, beurre, œufs, noix de coco, levure', 'gluten,milk,eggs', 'sugar,fat'),
+  (UUID(), 64, 'Boules noix de coco et amande', 'Boules à la noix de coco et à la pâte d’amande, couronnées d’une amande. Boîte de 1 kg.', 'pastry', 'Marrakech', 260.00, 10, 24, 1, 0, 1, 80, UTC_TIMESTAMP(), 'Noix de coco, amandes, sucre, lait concentré', 'milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Roulés au miel, rose et pistache', 'Spirales feuilletées au miel, pistaches et pétales de rose séchés. Boîte de 1 kg.', 'pastry', 'Marrakech', 300.00, 10, 24, 1, 0, 1, 90, UTC_TIMESTAMP(), 'Pâte filo (farine de blé), beurre, miel, pistaches, pétales de rose', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Baklava aux amandes', 'Feuilles fines et croustillantes, amandes concassées et sirop au miel. Boîte de 1 kg.', 'pastry', 'Marrakech', 280.00, 10, 24, 1, 0, 1, 100, UTC_TIMESTAMP(), 'Pâte filo (farine de blé), beurre, amandes, miel, sirop', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Briouates au miel et sésame', 'Petits losanges fourrés aux amandes, frits et trempés dans le miel. Boîte de 1 kg.', 'pastry', 'Marrakech', 300.00, 10, 24, 1, 0, 1, 110, UTC_TIMESTAMP(), 'Feuilles de warqa (farine de blé), amandes, sucre, cannelle, miel, sésame', 'gluten,nuts,sesame', 'sugar,fat'),
+  (UUID(), 64, 'Croquants aux amandes et raisins secs', 'Fekkas aux amandes entières et raisins secs, coupés en tranches fines. Boîte de 1 kg.', 'pastry', 'Marrakech', 180.00, 10, 24, 1, 0, 1, 120, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, œufs, amandes entières, raisins secs, anis', 'gluten,milk,eggs,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Cigares au sésame et amandes', 'Cigares croustillants fourrés aux amandes, roulés dans le sésame. Boîte de 1 kg.', 'pastry', 'Marrakech', 300.00, 10, 24, 1, 0, 1, 130, UTC_TIMESTAMP(), 'Feuilles de warqa (farine de blé), amandes, sucre, sésame, miel', 'gluten,nuts,sesame', 'sugar,fat'),
+  (UUID(), 64, 'Sablés à la pistache et chocolat blanc', 'Sablés verts fourrés, décorés de chocolat blanc et de pistache. Boîte de 1 kg.', 'pastry', 'Marrakech', 260.00, 10, 24, 1, 0, 1, 140, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, pistaches, chocolat blanc', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Pyramide de ghriba aux noix', 'Ghriba craquelée aux noix montée en pyramide, pour les fêtes. Plateau de 2 kg.', 'pastry', 'Marrakech', 450.00, 20, 24, 1, 0, 1, 150, UTC_TIMESTAMP(), 'Noix, amandes, sucre glace, œufs, beurre', 'eggs,nuts,milk', 'sugar,fat'),
+  (UUID(), 64, 'Barres au chocolat blanc et framboise', 'Moelleux enrobés de chocolat blanc et de framboise séchée. Boîte de 1 kg.', 'pastry', 'Marrakech', 280.00, 10, 24, 1, 0, 1, 160, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, œufs, chocolat blanc, framboises séchées', 'gluten,milk,eggs', 'sugar,fat'),
+  (UUID(), 64, 'Cornes enrobées de chocolat blanc', 'Cornes de gazelle trempées dans le chocolat blanc, framboise séchée. Boîte de 1 kg.', 'pastry', 'Marrakech', 360.00, 10, 24, 1, 0, 1, 170, UTC_TIMESTAMP(), 'Amandes, sucre, chocolat blanc, framboises séchées ; pâte : farine de blé, beurre, sucre', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Dattes fourrées enrobées de chocolat blanc', 'Dattes fourrées à la pâte d’amande, enrobées de chocolat blanc. Boîte de 1 kg.', 'pastry', 'Marrakech', 320.00, 10, 24, 1, 0, 1, 180, UTC_TIMESTAMP(), 'Dattes, pâte d’amande, chocolat blanc, framboises séchées', 'milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Pyramide de tartelettes aux noix', 'Tartelettes sablées aux noix et au caramel, montées en pyramide. Plateau de 2 kg.', 'pastry', 'Marrakech', 480.00, 20, 24, 1, 0, 1, 190, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, noix, caramel', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Plateau de gâteaux marocains assortis', 'Assortiment de la maison : ghriba, cornes, briouates, sablés et fekkas. Plateau de 1 kg.', 'pastry', 'Marrakech', 260.00, 10, 24, 1, 0, 1, 200, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, amandes, noix, sésame, miel, œufs', 'gluten,milk,eggs,nuts,sesame', 'sugar,fat'),
+  (UUID(), 64, 'Cigares au miel et amandes concassées', 'Cigares dorés au four, bouts roulés dans les amandes concassées. Boîte de 1 kg.', 'pastry', 'Marrakech', 300.00, 10, 24, 1, 0, 1, 210, UTC_TIMESTAMP(), 'Feuilles de warqa (farine de blé), amandes, sucre, miel, beurre', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Cornets fourrés aux amandes', 'Cornets de pâte fine fourrés à la crème d’amande, bouts aux amandes grillées. Boîte de 1 kg.', 'pastry', 'Marrakech', 300.00, 10, 24, 1, 0, 1, 220, UTC_TIMESTAMP(), 'Pâte (farine de blé, beurre), amandes, sucre, eau de fleur d’oranger', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Kaak en couronnes', 'Sablés en couronne, striés à la poche, parfumés à l’anis. Boîte de 1 kg.', 'pastry', 'Marrakech', 150.00, 10, 24, 1, 0, 1, 230, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, œufs, anis, levure', 'gluten,milk,eggs', 'sugar,fat'),
+  (UUID(), 64, 'Fleurs sablées à l’abricot et coco', 'Sablés en fleur, confiture d’abricot et noix de coco. Boîte de 1 kg.', 'pastry', 'Marrakech', 180.00, 10, 24, 1, 0, 1, 240, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, œufs, confiture d’abricot, noix de coco', 'gluten,milk,eggs', 'sugar,fat'),
+  (UUID(), 64, 'Sablés fourrés à la confiture', 'Sablés à la vanille fourrés à la confiture de fraise et d’abricot. Boîte de 1 kg.', 'pastry', 'Marrakech', 170.00, 10, 24, 1, 0, 1, 250, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, œufs, confitures, sucre glace', 'gluten,milk,eggs', 'sugar,fat'),
+  (UUID(), 64, 'Caramels mous au lait', 'Caramels emballés un à un, à offrir ou à servir avec le thé. Boîte de 500 g.', 'pastry', 'Marrakech', 120.00, 8, 24, 1, 0, 1, 260, UTC_TIMESTAMP(), 'Lait, sucre, beurre, vanille', 'milk', 'sugar,fat'),
+  (UUID(), 64, 'Basbousa aux amandes et au miel', 'Gâteau de semoule imbibé de sirop, amandes et pistaches. Plateau de 12 parts.', 'pastry', 'Marrakech', 180.00, 12, 24, 1, 0, 1, 270, UTC_TIMESTAMP(), 'Semoule de blé, yaourt, sucre, beurre, amandes, pistaches, miel', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Chebakia au miel et sésame', 'Chebakia de Ramadan, frite et trempée dans le miel, sésame grillé. Boîte de 1 kg.', 'pastry', 'Marrakech', 160.00, 10, 24, 1, 0, 1, 280, UTC_TIMESTAMP(), 'Farine de blé, sésame, anis, safran, eau de fleur d’oranger, miel, huile', 'gluten,sesame', 'sugar,fat'),
+  (UUID(), 64, 'Sellou aux amandes', 'Sellou de farine grillée, amandes, sésame et miel, décoré d’amandes. Boîte de 1 kg.', 'pastry', 'Marrakech', 220.00, 10, 24, 1, 0, 1, 290, UTC_TIMESTAMP(), 'Farine grillée de blé, amandes, sésame, beurre, miel, anis, cannelle', 'gluten,milk,nuts,sesame', 'sugar,fat'),
+  (UUID(), 64, 'Boules de neige aux noix', 'Biscuits roulés dans le sucre glace, cerneaux de noix. Plateau doré et couvercle en velours.', 'pastry', 'Marrakech', 240.00, 10, 24, 1, 0, 1, 300, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, noix, sucre glace', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Cigares aux amandes caramélisées', 'Cigares croustillants nappés de caramel et d’amandes effilées. Boîte de 1 kg.', 'pastry', 'Marrakech', 300.00, 10, 24, 1, 0, 1, 310, UTC_TIMESTAMP(), 'Feuilles de warqa (farine de blé), amandes, sucre, caramel, beurre', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Tartelettes amandes et chocolat', 'Fond au chocolat, garniture aux amandes effilées. Plateau doré et couvercle en velours rouge.', 'pastry', 'Marrakech', 260.00, 10, 24, 1, 0, 1, 320, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, œufs, chocolat, amandes effilées', 'gluten,milk,eggs,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Florentins aux amandes', 'Disques d’amandes caramélisées sur fond de chocolat. Plateau doré et couvercle en velours.', 'pastry', 'Marrakech', 280.00, 10, 24, 1, 0, 1, 330, UTC_TIMESTAMP(), 'Amandes, sucre, miel, beurre, crème, chocolat noir', 'milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Carrés croustillants au chocolat blanc', 'Carrés au praliné croustillant et chocolat blanc, décor de perles dorées. Plateau doré et couvercle en velours.', 'pastry', 'Marrakech', 280.00, 10, 24, 1, 0, 1, 340, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, chocolat blanc, noisettes, crêpes dentelle', 'gluten,milk,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Petits choux au caramel', 'Choux garnis de crème caramel, décor de feuilles d’or. Plateau doré et couvercle en velours.', 'pastry', 'Marrakech', 260.00, 10, 24, 1, 0, 1, 350, UTC_TIMESTAMP(), 'Pâte à choux (farine de blé, œufs, beurre), crème caramel', 'gluten,milk,eggs', 'sugar,fat'),
+  (UUID(), 64, 'Sablés aux amandes effilées dorées', 'Sablés ronds couverts d’amandes effilées dorées au four. Plateau doré et couvercle en velours.', 'pastry', 'Marrakech', 240.00, 10, 24, 1, 0, 1, 360, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, œufs, amandes effilées, miel', 'gluten,milk,eggs,nuts', 'sugar,fat'),
+  (UUID(), 64, 'Sablés noir et blanc', 'Sablés au cacao, bords en chocolat blanc. Plateau doré et couvercle en velours rouge.', 'pastry', 'Marrakech', 240.00, 10, 24, 1, 0, 1, 370, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, cacao, chocolat blanc', 'gluten,milk', 'sugar,fat'),
+  (UUID(), 64, 'Rochers au chocolat et feuille d’or', 'Rochers au praliné enrobés de chocolat noir, feuille d’or. Plateau doré et couvercle en velours.', 'pastry', 'Marrakech', 320.00, 10, 24, 1, 0, 1, 380, UTC_TIMESTAMP(), 'Chocolat noir, noisettes, amandes, praliné, feuille d’or', 'milk,nuts,soy', 'sugar,fat'),
+  (UUID(), 64, 'Mini-tartelettes aux vermicelles colorés', 'Petites tartelettes au chocolat blanc et vermicelles de couleur, pour les enfants. Plateau doré et couvercle en velours.', 'pastry', 'Marrakech', 220.00, 10, 24, 1, 0, 1, 390, UTC_TIMESTAMP(), 'farine de blé, beurre, sucre, œufs, chocolat blanc, vermicelles de sucre', 'gluten,milk,eggs', 'sugar,fat');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at, n.ingredients, n.allergens, n.health_flags
+FROM demo_new_dishes n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;

@@ -34,7 +34,7 @@ const ROOM_ERRORS = [
     'slot_unavailable' => 'Ce créneau est déjà pris. Choisissez une autre heure.',
 ];
 
-$spaceSql = "SELECT rs.public_id, rs.resource_type, rs.name, rs.description, rs.cover_image_path, rs.city, rs.capacity, rs.pricing_unit, rs.price, rs.currency,
+$spaceSql = "SELECT rs.public_id, rs.resource_type, rs.name, rs.description, rs.cover_image_path, rs.city, rs.capacity, rs.pricing_unit, rs.price, rs.currency, rs.month_price, rs.id AS resource_id,
         b.id AS business_id, b.public_id AS business_public_id, b.display_name AS business_name, b.time_zone
     FROM resources rs
     INNER JOIN businesses b ON b.id=rs.business_id AND b.verification_status='approved' AND b.operational_status='active'
@@ -44,6 +44,31 @@ $spaceSql = "SELECT rs.public_id, rs.resource_type, rs.name, rs.description, rs.
 $photos = array_column(business_site_hero_assets(), 'path');
 $photo = static fn(array $s): ?string => in_array((string)$s['cover_image_path'], $photos, true) ? (string)$s['cover_image_path'] : null;
 $unit = static fn(array $s): string => $s['pricing_unit'] === 'day' ? 'jour' : 'heure';
+/** Équipements de chaque espace (Wi-Fi rapide, imprimante, café et thé…), par id d'espace. */
+$amenitiesFor = static function (PDO $db, array $ids): array {
+    $ids = array_values(array_unique(array_map('intval', $ids)));
+    if ($ids === []) return [];
+    try {
+        $q = $db->prepare('SELECT ra.resource_id, a.amenity_key, a.label_fr FROM resource_amenities ra INNER JOIN amenities a ON a.id=ra.amenity_id
+            WHERE ra.resource_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY a.id');
+        $q->execute($ids);
+    } catch (PDOException) { return []; }
+    $out = [];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $row) $out[(int)$row['resource_id']][(string)$row['amenity_key']] = (string)$row['label_fr'];
+    return $out;
+};
+const ROOM_AMENITY_ICONS = ['wifi' => 'bolt', 'wifi_fast' => 'bolt', 'parking' => 'car', 'air_conditioning' => 'leaf', 'wheelchair' => 'users',
+    'projector' => 'eye', 'screen' => 'eye', 'coffee' => 'drop', 'tea' => 'leaf', 'kitchen' => 'utensils', 'printer' => 'download',
+    'quiet_zone' => 'sparkle', 'access_24_7' => 'clock', 'lockers' => 'key', 'phone_booth' => 'message', 'whiteboard' => 'sliders',
+    'terrace' => 'home', 'domiciliation' => 'building'];
+$amenityChips = static function (array $list, int $max = 0): string {
+    if (isset($list['wifi_fast'])) unset($list['wifi']);
+    $html = '';
+    $shown = $max > 0 ? array_slice($list, 0, $max, true) : $list;
+    foreach ($shown as $key => $label) $html .= '<li>' . module_icon(ROOM_AMENITY_ICONS[$key] ?? 'check') . module_h($label) . '</li>';
+    if ($max > 0 && count($list) > $max) $html .= '<li>+' . (count($list) - $max) . ' autres</li>';
+    return $html === '' ? '' : '<ul class="module-room-amenities">' . $html . '</ul>';
+};
 $spaceId = strtolower(trim(module_input($_GET, 'space') ?? module_input($_POST, 'space') ?? ''));
 
 /* Tous les espaces ------------------------------------------------------- */
@@ -52,6 +77,7 @@ if ($spaceId === '') {
     $q = $db->prepare($spaceSql . ($city !== '' ? ' AND rs.city LIKE ?' : '') . ' ORDER BY rs.city, rs.name, rs.id');
     $q->execute($city !== '' ? ['%' . $city . '%'] : []);
     $spaces = $q->fetchAll(PDO::FETCH_ASSOC);
+    $amenities = $amenitiesFor($db, array_column($spaces, 'resource_id'));
     module_page_start('Salles et coworking', ['area' => 'client', 'icon' => 'building',
         'subtitle' => 'Bureaux, salles de réunion et postes de coworking, à l’heure ou à la journée.']);
     ?>
@@ -73,6 +99,8 @@ if ($spaceId === '') {
               <h2><?= module_h($s['name']) ?></h2>
               <p class="module-meta"><?= module_h($s['business_name']) ?> · <?= module_icon('location') ?> <?= module_h((string)$s['city']) ?></p>
               <?php if ($s['capacity'] !== null): ?><ul class="module-specs"><li>Jusqu’à <?= (int)$s['capacity'] ?> personne(s)</li></ul><?php endif; ?>
+              <?= $amenityChips($amenities[(int)$s['resource_id']] ?? [], 4) ?>
+              <?php if ($s['month_price'] !== null): ?><p class="module-meta">Aussi au mois : <?= module_h(module_format_money((string)$s['month_price'], (string)$s['currency'])) ?></p><?php endif; ?>
               <div class="module-spread"><span class="module-favorite-price"><?= module_h(module_format_money((string)$s['price'], (string)$s['currency'])) ?> <span class="module-meta">/ <?= $unit($s) ?></span></span>
                 <a class="module-button module-button-small" href="browse.php?space=<?= module_h($s['public_id']) ?>">Réserver<?= module_icon('arrow-right') ?></a></div>
             </div>
@@ -131,6 +159,7 @@ $dayNames = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Ve
 $times = [];
 for ($m = 7 * 60; $m <= 21 * 60; $m += 30) $times[] = sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
 $img = $photo($space);
+$spaceAmenities = $amenitiesFor($db, [(int)$space['resource_id']])[(int)$space['resource_id']] ?? [];
 $v = static fn(string $k): string => (string)$values[$k];
 
 module_page_start($space['name'], ['area' => 'client', 'icon' => 'building', 'eyebrow' => $space['business_name'] . ' · ' . $space['city'],
@@ -145,6 +174,7 @@ module_page_start($space['name'], ['area' => 'client', 'icon' => 'building', 'ey
     <p class="module-meta"><?= module_h(ROOM_TYPES[$space['resource_type']] ?? 'Espace') ?><?= $space['capacity'] !== null ? ' · jusqu’à ' . (int)$space['capacity'] . ' personne(s)' : '' ?></p>
     <?php if ($img): ?><img class="module-outfit-photo is-wide is-cover" src="<?= module_h(module_url($img)) ?>" alt="<?= module_h($space['name']) ?>"><?php endif; ?>
     <?php if ($space['description']): ?><p><?= module_h((string)$space['description']) ?></p><?php endif; ?>
+    <?php if ($spaceAmenities !== []): ?><h3 class="module-room-title">Équipements</h3><?= $amenityChips($spaceAmenities) ?><?php endif; ?>
     <div class="module-row module-form-spaced">
       <div><label for="date">Date</label><input id="date" name="date" type="date" required value="<?= module_h($v('date')) ?>"></div>
       <?php if (!$daily): ?><div><label for="start_time">Début</label><select id="start_time" name="start_time"><?php foreach ($times as $t): ?><option<?= $t === $v('start_time') ? ' selected' : '' ?>><?= $t ?></option><?php endforeach; ?></select></div><?php endif; ?>
@@ -165,6 +195,15 @@ module_page_start($space['name'], ['area' => 'client', 'icon' => 'building', 'ey
       </dl>
       <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('send') ?>Envoyer la demande</button></div>
       <p class="module-hint">L’espace confirme votre demande par e-mail. Paiement sur place.</p>
+    </section>
+    <section class="module-card">
+      <h2><?= module_icon('calendar') ?>Formules</h2>
+      <dl class="module-summary">
+        <div><dt><?= $daily ? 'À la journée' : 'À l’heure' ?></dt><dd><?= module_h(module_format_money((string)$space['price'], (string)$space['currency'])) ?></dd></div>
+        <?php if (!$daily): ?><div><dt>Demi-journée (4 h)</dt><dd><?= module_h(module_format_money(module_from_cents(4 * module_cents($space['price'])), (string)$space['currency'])) ?></dd></div><?php endif; ?>
+        <?php if ($space['month_price'] !== null): ?><div><dt>Au mois</dt><dd><?= module_h(module_format_money((string)$space['month_price'], (string)$space['currency'])) ?></dd></div><?php endif; ?>
+      </dl>
+      <?php if ($space['month_price'] !== null): ?><p class="module-hint">Pour l’abonnement au mois, réservez le premier jour et écrivez « abonnement au mois » dans les remarques : l’espace vous confirme le contrat.</p><?php endif; ?>
     </section>
     <?php if ($hoursQ && ($hours = $hoursQ->fetchAll(PDO::FETCH_ASSOC)) !== []): ?>
     <section class="module-card">

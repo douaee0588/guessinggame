@@ -177,7 +177,57 @@ function professional_resource_values(array $input): array
     }
     $currency = strtoupper((string)professional_text($input, 'currency', 'currency', 3, true));
     if (preg_match('/\A[A-Z]{3}\z/D', $currency) !== 1) throw new ProfessionalManagementException('Enter a three-letter currency code, for example MAD.');
-    return compact('name', 'type', 'description', 'image', 'panorama', 'city', 'country', 'capacity', 'unit', 'currency') + ['price' => number_format((float)$priceInput, 2, '.', '')];
+    $monthInput = is_string($input['month_price'] ?? null) ? str_replace(',', '.', trim($input['month_price'])) : '';
+    $monthPrice = null;
+    if ($monthInput !== '') {
+        if (preg_match('/\A\d{1,7}(?:\.\d{1,2})?\z/D', $monthInput) !== 1 || (float)$monthInput <= 0) {
+            throw new ProfessionalManagementException('Enter a monthly price greater than zero, or leave it empty.');
+        }
+        $monthPrice = number_format((float)$monthInput, 2, '.', '');
+    }
+    $amenities = [];
+    foreach ((array)($input['amenities'] ?? []) as $key) {
+        if (is_string($key) && preg_match('/\A[a-z0-9_]{1,50}\z/D', $key) === 1) $amenities[$key] = true;
+    }
+    return compact('name', 'type', 'description', 'image', 'panorama', 'city', 'country', 'capacity', 'unit', 'currency', 'monthPrice')
+        + ['price' => number_format((float)$priceInput, 2, '.', ''), 'amenities' => array_keys($amenities)];
+}
+
+/** Équipements proposés aux espaces (Wi-Fi rapide, imprimante, café et thé…). @return array<string,string> clé => libellé */
+function professional_amenity_options(PDO $db): array
+{
+    try {
+        return $db->query('SELECT amenity_key, label_fr FROM amenities ORDER BY id')->fetchAll(PDO::FETCH_KEY_PAIR) ?: [];
+    } catch (PDOException) {
+        return [];
+    }
+}
+
+/** @return list<string> clés des équipements d'un espace */
+function professional_resource_amenities(PDO $db, int $resourceId): array
+{
+    try {
+        $q = $db->prepare('SELECT a.amenity_key FROM resource_amenities ra INNER JOIN amenities a ON a.id=ra.amenity_id WHERE ra.resource_id=?');
+        $q->execute([$resourceId]);
+        return array_map('strval', $q->fetchAll(PDO::FETCH_COLUMN));
+    } catch (PDOException) {
+        return [];
+    }
+}
+
+/** Enregistre le prix au mois et les équipements cochés (colonnes et tables des modules 27 et 43). */
+function professional_save_resource_extras(PDO $db, int $resourceId, array $values): void
+{
+    try {
+        $db->prepare('UPDATE resources SET month_price=? WHERE id=?')->execute([$values['monthPrice'], $resourceId]);
+        $db->prepare('DELETE FROM resource_amenities WHERE resource_id=?')->execute([$resourceId]);
+        if ($values['amenities'] !== []) {
+            $db->prepare('INSERT IGNORE INTO resource_amenities (resource_id, amenity_id) SELECT ?, id FROM amenities WHERE amenity_key IN ('
+                . implode(',', array_fill(0, count($values['amenities']), '?')) . ')')->execute([$resourceId, ...$values['amenities']]);
+        }
+    } catch (PDOException) {
+        // Base sans le module 43 : l'espace est enregistré sans ces informations.
+    }
 }
 
 function professional_unique_slug(PDO $db, int $businessId, string $name, ?int $exceptResourceId = null): string
@@ -208,6 +258,7 @@ function professional_create_resource(PDO $db, int $userId, string $businessPubl
         ->execute([$publicId, (int)$business['id'], professional_unique_slug($db, (int)$business['id'], $values['name']), $values['type'],
             $values['name'], $values['description'], $values['image'], $values['panorama'], $values['city'], $values['country'], $business['address_line_1'],
             $values['capacity'], $values['price'], $values['unit'], $values['currency']]);
+    professional_save_resource_extras($db, (int)$db->lastInsertId(), $values);
     return $publicId;
 }
 
@@ -233,6 +284,7 @@ function professional_update_resource(PDO $db, int $userId, string $businessPubl
             country_code=?, capacity=?, price=?, pricing_unit=?, currency=? WHERE id=?')
         ->execute([$slug, $values['type'], $values['name'], $values['description'], $values['image'], $values['panorama'], $values['city'], $values['country'],
             $values['capacity'], $values['price'], $values['unit'], $values['currency'], (int)$resource['id']]);
+    professional_save_resource_extras($db, (int)$resource['id'], $values);
 }
 
 /** active | inactive | archived. Un espace archivé ne revient pas ; son historique est conservé. */

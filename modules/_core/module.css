@@ -918,4 +918,94 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 
 /* Module 44 — Offres spéciales : badge et ancien prix barré */
 .module-offer-badge { display: inline-block; width: max-content; max-width: 100%; align-self: flex-start; margin: 4px 0; padding: 3px 10px; border-radius: 999px; background: #b4432a; color: #fff; font-size: .78rem; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+.module-popular-badge { display: inline-flex; align-items: center; gap: 5px; width: max-content; max-width: 100%; margin: 0 0 4px; padding: 2px 10px; border-radius: 999px; background: #fdf3dc; border: 1px solid #e9c46a; color: #7a4f00; font-size: .76rem; font-weight: 700; letter-spacing: .01em; }
+.module-popular-badge svg { width: 13px; height: 13px; }
 .module-offer-old { color: #7a8594; font-weight: 400; font-size: .9em; margin-right: 2px; }
+
+/* Excursions et cours : inclus, repas, guide, programme heure par heure */
+.module-exp-label { margin: 10px 0 4px; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #5b6573; }
+.module-exp-included li svg { color: #2f7d4f; }
+.module-exp-extras { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.module-exp-extras li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: 10px; background: #f6f2ea; font-size: .92rem; }
+.module-exp-extras li svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: #9a5b2c; }
+.module-exp-extras strong { margin-right: 6px; }
+.module-exp-program { margin: 12px 0 4px; border: 1px solid #e5e1d8; border-radius: 12px; padding: 8px 14px; background: #fff; }
+.module-exp-program summary { cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 700; color: #1f4e79; }
+.module-exp-program summary svg { width: 17px; height: 17px; }
+.module-exp-program ol { list-style: none; margin: 10px 0 4px; padding: 0 0 0 4px; border-left: 2px solid #e9c46a; }
+.module-exp-program li { position: relative; display: flex; gap: 12px; padding: 5px 0 5px 14px; font-size: .93rem; }
+.module-exp-program li::before { content: ""; position: absolute; left: -6px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: #e9c46a; }
+.module-exp-program time { flex: none; min-width: 52px; font-weight: 700; color: #7a4f00; font-variant-numeric: tabular-nums; }
+
+/* Rendez-vous : packs, ce que comprend le soin, horaires femmes et hommes */
+.module-pack-badge { display: inline-flex; align-items: center; gap: 5px; width: max-content; margin: 0 6px 4px 0; padding: 2px 10px; border-radius: 999px; background: #eef3fb; border: 1px solid #b9cbe6; color: #1f4e79; font-size: .76rem; font-weight: 700; }
+.module-pack-badge svg { width: 13px; height: 13px; }
+.module-appt-includes { margin: 6px 0; font-size: .92rem; }
+.module-appt-includes summary { cursor: pointer; color: #1f4e79; font-weight: 600; }
+.module-appt-includes ul { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 3px; }
+.module-appt-includes li { display: flex; gap: 6px; align-items: flex-start; }
+.module-appt-includes li svg { flex: none; width: 15px; height: 15px; margin-top: 3px; color: #2f7d4f; }
+.module-appt-hours ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.module-appt-hours li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 10px; background: #f6f2ea; }
+.module-appt-hours strong { color: #7a4f00; }
+
+.module-exp-recipes li svg { color: #9a5b2c; }
+
+/* Coworking : équipements */
+.module-room-amenities { display: flex; flex-wrap: wrap; gap: .3rem; margin: .45rem 0 0; padding: 0; list-style: none; }
+.module-room-amenities li { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; border-radius: 999px; font-size: .78rem; background: #eef6f4; border: 1px solid #cfe3de; color: #2f5f57; }
+.module-room-amenities .module-icon { width: .85rem; height: .85rem; }
+.module-room-title { margin: 1rem 0 .2rem; font-size: 1rem; }
+
+/* Location : inclus, services, circuits */
+.module-rental-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem 1.5rem; }
+.module-rental-info.is-aside { display: block; }
+.module-rental-info h3 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .4rem; font-size: .95rem; }
+.module-rental-info h3 .module-icon { width: 1rem; height: 1rem; color: var(--module-accent, #b5651d); }
+.module-rental-info ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--module-muted); }
+.module-rental-info li { margin: .15rem 0; }
+.module-rental-specs { margin-top: .45rem; }
+
+/* Chef : dégustation et régimes */
+.module-chef-tasting { display: flex; gap: .5rem; align-items: flex-start; margin: 1rem 0 0; padding: .7rem .9rem; border-radius: 12px; background: #fdf3dc; border: 1px solid #f0dca8; color: #5c3d00; font-size: .9rem; }
+.module-chef-tasting .module-icon { flex: none; width: 1.1rem; height: 1.1rem; margin-top: .1rem; }
+.module-card .module-exp-label + .module-room-amenities { margin-bottom: .8rem; }
+.module-facts + .module-exp-label, .module-chef-tasting + .module-exp-label { margin-top: 1.1rem; }
+
+/* Cuisine : temps, plat du jour */
+.module-food-times { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 1rem; padding: 0; list-style: none; }
+.module-food-times li { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .7rem; border-radius: 999px; font-size: .82rem; background: #eef6f4; border: 1px solid #cfe3de; color: #2f5f57; }
+.module-food-times .module-icon { width: .95rem; height: .95rem; }
+.module-day-badge { display: inline-flex; align-items: center; gap: .3rem; margin: 0 0 .3rem .3rem; padding: .12rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 600; background: #eef2fb; border: 1px solid #cbd6f0; color: #2a4a8a; }
+.module-day-badge.is-today { background: #e8f6ec; border-color: #a9d9b6; color: #1f6b35; }
+.module-day-badge .module-icon { width: .8rem; height: .8rem; }
+
+/* Chef : ses plats et les plats des menus */
+.module-chef-dishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .8rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.module-chef-dishes li { display: flex; flex-direction: column; border: 1px solid var(--module-line); border-radius: 14px; overflow: hidden; background: var(--module-surface, #fff); }
+.module-chef-dishes li.is-off { opacity: .5; }
+.module-chef-dishes img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.module-chef-dishes div { display: flex; flex-direction: column; gap: .25rem; padding: .6rem .75rem .75rem; font-size: .9rem; }
+.module-chef-dishes .module-meta { font-size: .8rem; }
+.module-courses li.has-photo { margin: .35rem 0; }
+.module-course-row { display: inline-flex; gap: .55rem; align-items: center; vertical-align: middle; }
+.module-courses li.has-photo img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex: none; }
+.module-course-row > span { display: flex; flex-direction: column; }
+.module-courses li small { color: var(--module-muted); font-size: .76rem; }
+.module-rental-extras { margin: 1rem 0 0; padding: .8rem 1rem 1rem; border: 1px solid var(--module-line); border-radius: 14px; }
+.module-rental-extras legend { display: flex; align-items: center; gap: .4rem; padding: 0 .3rem; font-weight: 700; }
+.module-rental-extras ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.module-rental-extras label { display: flex; align-items: center; gap: .6rem; padding: .5rem; border: 1px solid var(--module-line); border-radius: 12px; cursor: pointer; }
+.module-rental-extras label:has(input:checked) { border-color: var(--module-accent, #1f4e8c); background: rgba(31, 78, 140, .06); }
+.module-rental-extras img, .module-rental-extra-icon { flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #f3f3f1; display: grid; place-items: center; }
+.module-rental-extras label > span:last-child { display: flex; flex-direction: column; gap: .15rem; font-size: .9rem; }
+.module-rental-extras .module-meta { font-size: .8rem; }
+
+/* Photo de la salle d'une cuisine, en haut de sa carte. */
+.module-food-room { position: relative; margin: 0 0 1rem; border-radius: 14px; overflow: hidden; }
+.module-food-room img { display: block; width: 100%; height: clamp(180px, 32vw, 320px); object-fit: cover; }
+.module-food-room figcaption { position: absolute; left: .7rem; bottom: .7rem; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 999px; background: rgba(255,255,255,.92); font-size: .85rem; font-weight: 700; }
+
+/* Photos du repas chez le partenaire d'une excursion. */
+.module-exp-extras li.module-exp-meal-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+.module-exp-meal-photos img { display: block; width: 100%; height: 130px; object-fit: cover; border-radius: 10px; }

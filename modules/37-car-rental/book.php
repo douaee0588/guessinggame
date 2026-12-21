@@ -127,6 +127,10 @@ module_page_start(car_label($vehicle), ['area' => 'client', 'icon' => 'car', 'ey
       <ul class="module-specs">
         <li>Caution : <?= module_h(module_format_money((string)$vehicle['deposit_amount'], $currency)) ?></li>
         <li><?= $vehicle['included_km_per_day'] === null ? 'Kilométrage illimité' : (int)$vehicle['included_km_per_day'] . ' km inclus / jour' ?></li>
+        <li><?= module_icon('users') ?><?= (int)$vehicle['seats'] ?> place<?= (int)$vehicle['seats'] > 1 ? 's' : '' ?></li>
+        <li><?= module_icon('gauge') ?><?= module_h(CAR_TRANSMISSIONS[$vehicle['transmission']]) ?></li>
+        <?php if ((int)$vehicle['has_air_conditioning'] === 1): ?><li>Clim</li><?php endif; ?>
+        <?php foreach (car_model_specs($vehicle) as [$specIcon, $specText]): ?><li><?= module_icon($specIcon) ?><?= module_h($specText) ?></li><?php endforeach; ?>
       </ul>
       <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('send') ?>Envoyer la demande</button></div>
       <p class="module-hint">Rien n’est débité maintenant : l’agence confirme d’abord la disponibilité.</p>

@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /**
  * Module 38 — Cuisine marocaine (client).
- *   order.php                  → les cuisines qui livrent ou préparent pour vous
+ *   order.php                  → les cuisines et pâtisseries qui livrent ou préparent pour vous
+ *   order.php?type=traiteur    → les traiteurs (mariages, fêtes, réceptions) ; ?type=patisserie : les pâtisseries
  *   order.php?kitchen=<uuid>   → la carte, le panier et la commande
  */
 
@@ -17,19 +18,22 @@ $kitchenId = module_input($_GET, 'kitchen') ?? module_input($_POST, 'kitchen') ?
 /* Liste des cuisines ------------------------------------------------------ */
 if ($kitchenId === '') {
     $city = mb_substr(trim(module_input($_GET, 'city') ?? ''), 0, 100);
-    $kitchens = food_kitchens($db, $city);
-    module_page_start('Cuisine marocaine', ['area' => 'client', 'icon' => 'tajine',
-        'subtitle' => 'Tajines, couscous du vendredi, pastilla, pâtisseries, traiteurs pour vos fêtes… préparés près de chez vous.']);
+    $list = module_choice($_GET, 'type', array_keys(FOOD_LISTS), '');
+    [$listTypes, $listTitle, $listSubtitle, $listIcon] = FOOD_LISTS[$list];
+    $kitchens = food_kitchens($db, $city, $listTypes);
+    if ($list === 'traiteur') module_nav_type('traiteur');
+    module_page_start($listTitle, ['area' => 'client', 'icon' => $listIcon, 'subtitle' => $listSubtitle]);
     ?>
     <section class="module-card">
       <form method="get" class="module-filters">
+        <?php if ($list !== ''): ?><input type="hidden" name="type" value="<?= module_h($list) ?>"><?php endif; ?>
         <div class="module-input-icon"><?= module_icon('location') ?><label class="module-sr-only" for="city">Ville</label>
           <input id="city" name="city" maxlength="100" value="<?= module_h($city) ?>" placeholder="Votre ville : Fès, Rabat, Agadir…"></div>
         <button class="module-button" type="submit"><?= module_icon('search') ?>Chercher</button>
       </form>
     </section>
     <?php if ($kitchens === []): ?>
-      <section class="module-card"><?= module_empty_state('tajine', 'Aucune cuisine trouvée', 'Essayez une autre ville, ou revenez bientôt : de nouvelles cuisines arrivent.') ?></section>
+      <section class="module-card"><?= module_empty_state($listIcon, $list === 'traiteur' ? 'Aucun traiteur trouvé' : 'Aucune cuisine trouvée', 'Essayez une autre ville, ou revenez bientôt : de nouvelles cuisines arrivent.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
         <?php foreach ($kitchens as $i => $k): $open = (int)$k['is_open'] === 1; ?>
@@ -86,10 +90,12 @@ $currency = (string)$settings['currency'];
 $open = (int)$settings['is_open'] === 1;
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
+$isCaterer = food_list_of(module_business_type_key($db, (int)$business['id'])) === 'traiteur';
+if ($isCaterer) module_nav_type('traiteur');
 module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'tajine',
     'styles' => ['css/food-health.css?v=chaouen4'], 'scripts' => ['js/food-health.js'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $settings['delivery_area'] ? 'Livraison : ' . $settings['delivery_area'] : 'Commandez vos plats préférés, préparés le jour même.',
-    'back' => ['Toutes les cuisines', 'order.php']]);
+    'back' => $isCaterer ? ['Tous les traiteurs', 'order.php?type=traiteur'] : ['Toutes les cuisines', 'order.php']]);
 ?>
 <?php if (!$open): ?><p class="module-flash module-flash-error" role="status"><?= module_icon('clock') ?>Cette cuisine ne prend pas de commandes pour le moment. Vous pouvez consulter sa carte.</p><?php endif; ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
@@ -100,7 +106,16 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
       data-delivery-fee="<?= module_h((string)$settings['delivery_fee']) ?>" data-free-from="<?= module_h((string)($settings['free_delivery_from'] ?? '0')) ?>">
   <section class="module-card">
     <?= module_form_tokens() ?><input type="hidden" name="kitchen" value="<?= module_h($business['public_id']) ?>">
+    <?php $room = FOOD_KITCHEN_ROOMS[$business['public_id']] ?? null; ?>
+    <?php if ($room !== null && is_file(__DIR__ . '/../../assets/food/photos/' . $room . '.webp')): ?>
+      <figure class="module-food-room"><img src="<?= module_h(module_url('assets/food/photos/' . $room . '.webp')) ?>" alt="La salle de <?= module_h($business['display_name']) ?>" loading="lazy"><figcaption><?= module_icon('home') ?>Notre salle</figcaption></figure>
+    <?php endif; ?>
     <h2><?= module_icon('utensils') ?>La carte</h2>
+    <ul class="module-food-times">
+      <li><?= module_icon('clock') ?>Préparation : environ <?= (int)$settings['prep_minutes'] ?> min</li>
+      <?php if (isset($modes['delivery']) && !empty($settings['delivery_minutes'])): ?><li><?= module_icon('truck') ?>Livraison : environ <?= (int)$settings['delivery_minutes'] ?> min</li>
+        <li><?= module_icon('check') ?>Chez vous en <?= (int)$settings['prep_minutes'] + (int)$settings['delivery_minutes'] ?> min environ</li><?php endif; ?>
+    </ul>
     <?php if ($menu === []): ?><?= module_empty_state('tajine', 'La carte arrive bientôt', 'Cette cuisine n’a pas encore de plat disponible.') ?><?php endif; ?>
     <?php $sides = food_menu_by_taste($menu); ?>
     <?php if (count($sides) > 1): ?>
@@ -111,13 +126,14 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
     <h3 class="module-taste-title"><?= module_h(FOOD_TASTES[$taste]) ?></h3>
     <?php foreach ($groups as $category => $dishes): ?>
       <div class="module-menu-section">
-        <h3><?= module_h(FOOD_CATEGORIES[$category]) ?></h3>
+        <h3><?= module_h(FOOD_CATEGORIES[$category] ?? 'Formules complètes') ?></h3>
         <ul class="module-dishes">
           <?php foreach ($dishes as $dish): $field = 'qty-' . $dish['public_id']; $qty = (string)($quantities[$dish['public_id']] ?? '0'); ?>
             <?php $photo = food_dish_photo((string)$dish['name']); ?>
             <li class="module-dish<?= $photo ? ' has-photo' : '' ?>" data-dish>
               <?php if ($photo): ?><img class="module-dish-photo" src="<?= module_h(module_url($photo)) ?>" alt="<?= module_h($dish['name']) ?>" loading="lazy" width="96" height="96"><?php endif; ?>
               <div>
+                <?= module_popular_badge($dish, 'Plat le plus commandé') ?><?= food_day_badge($dish, (string)$business['time_zone']) ?>
                 <h4><label for="<?= module_h($field) ?>"><?= module_h($dish['name']) ?></label></h4>
                 <?php if ($dish['description']): ?><p class="module-meta"><?= module_h($dish['description']) ?></p><?php endif; ?>
                 <?= food_badges($dish) ?>

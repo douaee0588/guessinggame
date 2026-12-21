@@ -400,6 +400,14 @@ function car_agencies(PDO $db, string $city = '', string $age = '', string $kind
 /** Photo de l'agence elle-même (clé : public_id), montrée sur sa carte à la place de la photo d'une voiture. */
 const CAR_AGENCY_COVERS = [
     'eeeeeeee-0036-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-tanger.webp',
+    'eeeeeeee-0057-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-fes.webp',
+    'eeeeeeee-0058-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-tetouan.webp',
+    'dddddddd-0005-4ddd-8ddd-dddddddddddd' => 'assets/cars/agence-marrakech.webp',
+    'dddddddd-0020-4ddd-8ddd-dddddddddddd' => 'assets/cars/agence-casablanca.webp',
+    'eeeeeeee-0035-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-agadir.webp',
+    'eeeeeeee-0056-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-rabat.webp',
+    'eeeeeeee-0059-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-ouarzazate.webp',
+    'eeeeeeee-0060-4eee-8eee-eeeeeeeeeeee' => 'assets/cars/agence-dakhla.webp',
 ];
 
 /** Agence de location publique (approuvée, active) ; null si introuvable. */
@@ -421,7 +429,9 @@ function car_agency_vehicles(PDO $db, int $businessId): array
         FROM car_rental_vehicles v WHERE v.business_id = ? AND v.status = 'available'
         ORDER BY v.brand, v.model, v.daily_price LIMIT 500");
     $query->execute([$businessId]);
-    return offers_apply($db, 'vehicle', $query->fetchAll(PDO::FETCH_ASSOC), 'daily_price');
+    $vehicles = module_popular_mark($db, $query->fetchAll(PDO::FETCH_ASSOC),
+        "SELECT vehicle_id FROM car_rental_bookings WHERE business_id = ? AND status = 'returned' GROUP BY vehicle_id", $businessId);
+    return offers_apply($db, 'vehicle', $vehicles, 'daily_price');
 }
 
 function car_is_free(PDO $db, int $vehicleId, string $pickupUtc, string $returnUtc): bool

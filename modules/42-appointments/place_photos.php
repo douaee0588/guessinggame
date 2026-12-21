@@ -157,6 +157,7 @@ const APPT_BUSINESS_PHOTOS = [
         'dir' => 'assets/spa/photos/',
         'place' => 'ag-vue-mer',
         'services' => [
+            ['ag-mariee-paniers', '/mariee/'],
             ['ag-vue-mer', '/duo|couple/'],
             ['ag-argan', '/enveloppement|miel/'],
             ['ag-sauna-seau', '/apres midi|detente/'],

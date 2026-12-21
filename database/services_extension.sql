@@ -60,6 +60,7 @@
 --   40-item-rental
 --   41-experiences
 --   42-appointments
+--   43-rooms
 --   44-special-offers
 -- =====================================================================
 
@@ -2085,6 +2086,10 @@ CREATE TABLE IF NOT EXISTS food_kitchen_settings (
   CONSTRAINT fk_food_settings_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Temps de livraison moyen, affiché avec le temps de préparation.
+ALTER TABLE food_kitchen_settings
+  ADD COLUMN IF NOT EXISTS delivery_minutes SMALLINT UNSIGNED NULL COMMENT 'Temps moyen de livraison';
+
 -- Carte : les plats de chaque cuisine
 CREATE TABLE IF NOT EXISTS food_dishes (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -2272,6 +2277,11 @@ CREATE TABLE IF NOT EXISTS food_order_items (
   CONSTRAINT chk_food_items_qty CHECK (quantity BETWEEN 1 AND 500)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Plat du jour (couscous du vendredi…) et formules complètes (entrée, plat, dessert et thé).
+ALTER TABLE food_dishes
+  ADD COLUMN IF NOT EXISTS day_of_week TINYINT UNSIGNED NULL COMMENT '1 = lundi … 7 = dimanche : plat du jour',
+  ADD COLUMN IF NOT EXISTS is_formula  TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Formule complète';
+
 -- =====================================================================
 -- Module 39 — Chef à domicile
 -- =====================================================================
@@ -2323,6 +2333,16 @@ CREATE TABLE IF NOT EXISTS chef_menus (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Jours où le chef n'est pas disponible (congés, autre engagement)
+-- Options du chef (serveurs, vaisselle, décoration…) et rangement compris dans un menu.
+ALTER TABLE chef_profiles
+  ADD COLUMN IF NOT EXISTS extras TEXT NULL COMMENT 'Une option par ligne : « Serveur en tenue traditionnelle — 300 MAD »';
+-- Régimes acceptés (végétarien, sans gluten, diabétique…) et dégustation avant un grand événement.
+ALTER TABLE chef_profiles
+  ADD COLUMN IF NOT EXISTS diets   VARCHAR(255) NULL COMMENT 'Régimes acceptés, séparés par des virgules',
+  ADD COLUMN IF NOT EXISTS tasting VARCHAR(255) NULL COMMENT 'Dégustation avant un mariage, des fiançailles…';
+ALTER TABLE chef_menus
+  ADD COLUMN IF NOT EXISTS includes_cleanup TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Rangement et vaisselle après le repas';
+
 CREATE TABLE IF NOT EXISTS chef_unavailable_days (
   business_id INT UNSIGNED NOT NULL,
   day         DATE NOT NULL COMMENT 'Date locale du chef',
@@ -2364,6 +2384,21 @@ CREATE TABLE IF NOT EXISTS chef_bookings (
   CONSTRAINT chk_chef_bookings_guests CHECK (guests BETWEEN 1 AND 1000)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Les plats du chef, avec leur photo et leur composition. Les menus (tables)
+-- citent ces plats dans leur liste : la photo s'affiche à côté.
+CREATE TABLE IF NOT EXISTS chef_dishes (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  business_id   INT UNSIGNED NOT NULL,
+  name          VARCHAR(120) NOT NULL,
+  composition   VARCHAR(500) NULL,
+  photo_path    VARCHAR(255) NULL COMMENT 'Fichier de assets/chef/dishes',
+  sort_order    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  is_active     TINYINT(1) NOT NULL DEFAULT 1,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_chef_dishes_name (business_id, name),
+  CONSTRAINT fk_chef_dishes_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- =====================================================================
 -- Module 40 — Location d'articles : caftans et tenues, vélos et scooters
 -- =====================================================================
@@ -2380,7 +2415,7 @@ CREATE TABLE IF NOT EXISTS rental_items (
   public_id     CHAR(36) NOT NULL,
   business_id   INT UNSIGNED NOT NULL,
   name          VARCHAR(120) NOT NULL COMMENT 'Ex. : Caftan brodé « Fassi », Vélo de ville, Scooter 125 cm³',
-  kind          ENUM('caftan','takchita','djellaba','jabador','jewelry','bike','ebike','scooter','accessory','other') NOT NULL,
+  kind          ENUM('caftan','takchita','djellaba','jabador','jewelry','bike','ebike','scooter','accessory','neggafa','other') NOT NULL,
   description   VARCHAR(500) NULL,
   size          VARCHAR(20) NULL COMMENT 'Taille (38, M…) ou cadre du vélo',
   color         VARCHAR(40) NULL,
@@ -2396,6 +2431,29 @@ CREATE TABLE IF NOT EXISTS rental_items (
   KEY idx_rental_items_business (business_id, is_active, kind),
   CONSTRAINT fk_rental_items_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
   CONSTRAINT chk_rental_items_values CHECK (daily_price > 0 AND deposit >= 0 AND stock BETWEEN 1 AND 500)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Neggafa : la femme qui habille et pare la mariée le jour J (changements de tenues, bijoux, amaria).
+ALTER TABLE rental_items
+  MODIFY kind ENUM('caftan','takchita','djellaba','jabador','jewelry','bike','ebike','scooter','accessory','neggafa','other') NOT NULL;
+
+-- Tissu et broderie (tenues), autonomie (vélos et scooters électriques),
+-- prix à l'heure (sur place) et prix pour 7 jours (appliqué à la réservation).
+ALTER TABLE rental_items
+  ADD COLUMN IF NOT EXISTS fabric       VARCHAR(150) NULL COMMENT 'Tissu et broderie',
+  ADD COLUMN IF NOT EXISTS range_km     SMALLINT UNSIGNED NULL COMMENT 'Autonomie de la batterie (km)',
+  ADD COLUMN IF NOT EXISTS hourly_price DECIMAL(10,2) NULL COMMENT 'À l’heure, sur place sans réservation',
+  ADD COLUMN IF NOT EXISTS weekly_price DECIMAL(10,2) NULL COMMENT 'Prix pour 7 jours';
+
+-- Ce que la boutique inclut et propose : casque et cadenas, livraison à
+-- l'hôtel, essayage, retouches, nettoyage… et les circuits conseillés.
+CREATE TABLE IF NOT EXISTS rental_shop_info (
+  business_id   INT UNSIGNED NOT NULL PRIMARY KEY,
+  included      TEXT NULL COMMENT 'Une ligne par élément inclus',
+  services      TEXT NULL COMMENT 'Une ligne par service, « Nom — prix »',
+  routes        TEXT NULL COMMENT 'Circuits conseillés, une ligne chacun',
+  updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_rental_shop_info_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS rental_item_bookings (
@@ -2463,6 +2521,15 @@ CREATE TABLE IF NOT EXISTS experiences (
   CONSTRAINT fk_experiences_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
   CONSTRAINT chk_experiences_values CHECK (price_per_person > 0 AND max_group BETWEEN 1 AND 200 AND duration_minutes BETWEEN 15 AND 4320)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Programme heure par heure, restaurant partenaire pour le repas, et guide.
+ALTER TABLE experiences
+  ADD COLUMN IF NOT EXISTS program TEXT NULL COMMENT 'Une étape par ligne : « 09:00 — Départ de l''hôtel »',
+  ADD COLUMN IF NOT EXISTS partner_restaurant VARCHAR(200) NULL COMMENT 'Où le repas est servi (restaurant partenaire)',
+  ADD COLUMN IF NOT EXISTS guide_info VARCHAR(200) NULL COMMENT 'Le guide : langue, spécialité…',
+  ADD COLUMN IF NOT EXISTS level VARCHAR(40) NULL COMMENT 'Cours : Débutant, Tous niveaux, Confirmé…',
+  ADD COLUMN IF NOT EXISTS recipes TEXT NULL COMMENT 'Cours : une recette apprise par ligne',
+  ADD COLUMN IF NOT EXISTS vegetarian_option TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 : une version végétarienne est possible';
 
 CREATE TABLE IF NOT EXISTS experience_sessions (
   id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -2552,6 +2619,19 @@ CREATE TABLE IF NOT EXISTS appointment_services (
   CONSTRAINT chk_appointment_services_values CHECK (price >= 0 AND duration_minutes BETWEEN 10 AND 720)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Ce que comprend chaque prestation, les packs, et pour un studio : photos retouchées et délai.
+ALTER TABLE appointment_services
+  ADD COLUMN IF NOT EXISTS includes TEXT NULL COMMENT 'Une étape ou un élément par ligne : vapeur, savon noir, gommage…',
+  ADD COLUMN IF NOT EXISTS is_pack TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 : forfait (pack mariée, duo, hammam…)',
+  ADD COLUMN IF NOT EXISTS photos_count SMALLINT UNSIGNED NULL COMMENT 'Studio : nombre de photos retouchées',
+  ADD COLUMN IF NOT EXISTS delivery_days SMALLINT UNSIGNED NULL COMMENT 'Studio : délai de livraison en jours',
+  ADD COLUMN IF NOT EXISTS vehicle VARCHAR(150) NULL COMMENT 'Chauffeur : véhicule utilisé pour ce trajet';
+-- Hammam : horaires pour les femmes et pour les hommes (texte libre).
+ALTER TABLE appointment_settings
+  ADD COLUMN IF NOT EXISTS women_hours VARCHAR(150) NULL,
+  ADD COLUMN IF NOT EXISTS men_hours VARCHAR(150) NULL,
+  ADD COLUMN IF NOT EXISTS languages VARCHAR(120) NULL COMMENT 'Chauffeur : langues parlées par les chauffeurs';
+
 CREATE TABLE IF NOT EXISTS appointments (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   public_id        CHAR(36) NOT NULL,
@@ -2580,6 +2660,32 @@ CREATE TABLE IF NOT EXISTS appointments (
   CONSTRAINT fk_appointments_client FOREIGN KEY (client_user_id) REFERENCES users(id),
   CONSTRAINT chk_appointments_period CHECK (ends_at > starts_at AND people BETWEEN 1 AND 20)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================================
+-- Module 43 — Salles et coworking : formules et équipements
+-- =====================================================================
+-- Tables du cœur SYNKRA utilisées : resources
+-- Modules requis avant celui-ci   : 27-marketplace
+-- Ré-exécutable (IF NOT EXISTS / INSERT IGNORE). MariaDB 10.4+.
+-- Un espace se réserve à l'heure ou à la journée (resources.pricing_unit).
+-- month_price affiche en plus un abonnement au mois, demandé à l'espace.
+-- Les équipements (Wi-Fi rapide, imprimante, café et thé…) sont dans
+-- amenities / resource_amenities (module 27).
+-- =====================================================================
+
+ALTER TABLE resources
+  ADD COLUMN IF NOT EXISTS month_price DECIMAL(10,2) NULL COMMENT 'Abonnement au mois, sur demande';
+
+INSERT IGNORE INTO amenities (amenity_key, label_fr, label_en, label_ar, icon) VALUES
+  ('wifi_fast',     'Wi-Fi rapide (fibre)',      'Fast Wi-Fi (fiber)',     'واي فاي سريع',     'wifi'),
+  ('tea',           'Thé à la menthe offert',    'Free mint tea',          'أتاي بالنعناع',    'coffee'),
+  ('lockers',       'Casiers fermés à clé',      'Lockers',                'خزائن',            'key'),
+  ('phone_booth',   'Cabine pour les appels',    'Phone booth',            'كابينة للمكالمات', 'phone'),
+  ('screen',        'Écran pour présenter',      'Presentation screen',    'شاشة عرض',         'screen'),
+  ('whiteboard',    'Tableau blanc',             'Whiteboard',             'سبورة بيضاء',      'board'),
+  ('kitchen',       'Coin cuisine',              'Kitchenette',            'مطبخ صغير',        'coffee'),
+  ('terrace',       'Terrasse',                  'Terrace',                'تراس',             'sun'),
+  ('domiciliation', 'Domiciliation d’entreprise','Business address',       'توطين الشركة',     'building');
 
 -- =====================================================================
 -- Module 44 — Offres spéciales : réductions sur quelques articles choisis

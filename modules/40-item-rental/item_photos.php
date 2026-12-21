@@ -32,6 +32,12 @@ const RENTAL_PHOTOS = [
     'outfits/djellaba-creme' => ['djellaba', '/^(?!.*\bhomme\b).*\b(creme|beige|ivoire)\b/', 'contain'],
     'outfits/djellaba-gris-bleu' => ['djellaba', '/^(?!.*\bhomme\b).*\b(gris|bleu)\b/', 'contain'],
     'outfits/parure-doree' => ['jewelry', '/\b(doree?|or|corail)\b/', 'contain'],
+    'outfits/rabat-neggafa' => ['neggafa', '/rbatia/', 'contain'],
+    'outfits/rabat-fillette-peche' => ['caftan', '/caftan de fillette peche et or/', 'contain'],
+    'outfits/rabat-sac-noir-chaines' => ['accessory', '/sac noir a chaines dorees/', 'contain'],
+    'outfits/rabat-pochette-anse-strass' => ['accessory', '/pochette doree a anse de strass/', 'contain'],
+    'outfits/rabat-escarpins-cristal' => ['accessory', '/escarpins de cristal/', 'contain'],
+    'outfits/rabat-escarpins-noeud-strass' => ['accessory', '/escarpins pailletes a noeud de strass/', 'contain'],
     'bikes/velos-plage' => ['bike', '/./', 'contain'],
     'bikes/velo-retro' => ['ebike', '/retro|marron|cuir/', 'contain'],
     'bikes/velo-grosses-roues' => ['ebike', '/grosses roues|moto|cross/', 'contain'],
@@ -50,8 +56,19 @@ const RENTAL_PHOTOS = [
 const RENTAL_BUSINESS_PHOTOS = [
     // Dar Caftan Fès : style fassi traditionnel.
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
+        'Escarpins champagne brodés d’or' => 'outfits/fes-escarpins-champagne-brodes',
+        'Escarpins blancs au talon feuilles d’or' => 'outfits/fes-escarpins-feuilles-or',
+        'Caftan de fillette bleu ciel et pêche' => 'outfits/fes-fillette-bleu-peche',
+        'Caftan de fillette fassi' => 'outfits/fes-fillette-fassi',
+        'Boucles d’oreilles anciennes émail et émeraude' => 'outfits/fes-boucles-anciennes',
+        'Parure complète fassia aux pierres vertes' => 'outfits/fes-parure-complete-emeraude',
+        'Minaudière dorée à sequins' => 'outfits/fes-minaudiere-sequins',
+        'Caftan en velours moutarde brodé' => 'outfits/fes-caftan-velours-moutarde',
+        'Caftan rouge lamé or' => 'outfits/fes-caftan-rouge-lame',
         'Lebsa fassia au izar violet' => 'outfits/fes-lebsa-izar-violet',
         'Mariée fassia en rouge' => 'outfits/fes-mariee-rouge',
+        'Neggafa fassia : 7 tenues, bijoux et amaria' => 'outfits/fes-neggafa',
+        'Neggafa pour la soirée du henné' => 'outfits/fes-henne',
         'Mariée fassia en vert émeraude' => 'outfits/fes-mariee-vert',
         'Lebsa fassia brodée de perles' => 'outfits/fes-lebsa-perles',
         'Takchita en crêpe blanc' => 'outfits/fes-takchita-blanche',
@@ -64,6 +81,14 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Lebsa Tétouan (Tétouan).
     'eeeeeeee-0037-4eee-8eee-eeeeeeeeeeee' => [
+        'Escarpins argentés à talon carré' => 'outfits/tetouan-escarpins-argentes-talon-carre',
+        'Escarpins ivoire à nœud de perles' => 'outfits/tetouan-escarpins-noeud-perles',
+        'Caftan de fillette en organza rose' => 'outfits/tetouan-fillette-organza-rose',
+        'Broche et mdama émeraude et rubis' => 'outfits/tetouan-broche-mdama-emeraude',
+        'Sac de soirée rose scintillant' => 'outfits/tetouan-sac-soiree-rose',
+        'Caftan en velours aubergine et satin blanc' => 'outfits/tetouan-caftan-velours-aubergine',
+        'Caftan vert sapin à sfifa bordeaux' => 'outfits/tetouan-caftan-vert-sapin',
+        'Neggafa tétouanaise : 5 tenues et l\'amaria' => 'outfits/tetouan-neggafa',
         'Keswa el kbira' => 'outfits/tetouan-keswa-kbira',
         'Keswa el kbira lilas' => 'outfits/tetouan-keswa-lilas',
         'Caftan en velours vert brodé d’or' => 'outfits/tetouan-caftan-velours-vert',
@@ -71,6 +96,7 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Caftan andalou au gilet brodé' => 'outfits/tetouan-caftan-gilet-brode',
         'Caftan bleu au manteau fleuri' => 'outfits/tetouan-caftan-manteau-fleuri',
         'Djellaba homme blanche' => 'outfits/tetouan-djellaba-homme-blanche',
+        'Djellaba de garçon blanche' => 'outfits/tetouan-djellaba-garcon-blanche',
         'Djellaba homme rayée turquoise' => 'outfits/tetouan-djellaba-homme-turquoise',
         'Djellaba homme en laine beige' => 'outfits/tetouan-djellaba-homme-beige',
         'Babouches homme en cuir brun' => 'outfits/tetouan-babouches-brunes',
@@ -78,6 +104,13 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Tadart Rif (Al Hoceima).
     'eeeeeeee-0038-4eee-8eee-eeeeeeeeeeee' => [
+        'Pochette noire pailletée à chaîne de strass' => 'outfits/alhoceima-pochette-noire-strass',
+        'Sandales blanches en dentelle fleurie' => 'outfits/alhoceima-sandales-dentelle',
+        'Caftan de fillette rose et argent' => 'outfits/alhoceima-fillette-rose-argent',
+        'Tenue rifaine de fillette' => 'outfits/alhoceima-fillette-rifaine',
+        'Caftan blanc en satin brodé' => 'outfits/alhoceima-caftan-satin-blanc',
+        'Caftan noir brodé d’or et corail' => 'outfits/alhoceima-caftan-noir-or',
+        'Neggafa rifaine : tenues amazighes et bijoux en argent' => 'outfits/alhoceima-neggafa',
         'Mariée rifaine au bendir' => 'outfits/alhoceima-mariee-bendir',
         'Tenue de mariée rifaine rouge et blanche' => 'outfits/alhoceima-mariee-rouge-blanc',
         'Mariée amazighe aux colliers de corail' => 'outfits/alhoceima-mariee-corail',
@@ -93,6 +126,8 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Maison Lina Témara (Témara).
     'eeeeeeee-0039-4eee-8eee-eeeeeeeeeeee' => [
+        'Caftan en satin orange à manches dentelle' => 'outfits/temara-caftan-satin-orange',
+        'Neggafa : 4 tenues pour le henné et la soirée' => 'outfits/temara-neggafa',
         'Caftan vert sauge brodé' => 'outfits/temara-caftan-vert-sauge',
         'Takchita bordeaux en brocart' => 'outfits/temara-takchita-bordeaux',
         'Caftan de fiançailles en tulle mauve' => 'outfits/temara-caftan-tulle-mauve',
@@ -109,6 +144,7 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Caftans de fillette assortis' => 'outfits/temara-enfant-duo-vert',
         'Robe de fillette brodée' => 'outfits/temara-enfant-vert',
         'Caftan de fillette en velours' => 'outfits/temara-enfant-velours',
+        'Caftan bleu nuit à ceinture bleu ciel' => 'outfits/temara-caftan-bleu-nuit-ceinture',
         'Ceinture mdama argentée' => 'outfits/temara-mdama-argent',
         'Bracelet de perles noires' => 'outfits/temara-bracelet-noir',
         'Pochette rose brodée' => 'outfits/temara-sac-rose',
@@ -120,6 +156,16 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Dar Amaria Marrakech (Marrakech).
     'eeeeeeee-0040-4eee-8eee-eeeeeeeeeeee' => [
+        'Sandales à nœud de strass et perles' => 'outfits/marrakech-sandales-noeud-perles',
+        'Escarpins dorés au talon fleuri' => 'outfits/marrakech-escarpins-talon-fleuri',
+        'Boucles d’oreilles pendantes vertes' => 'outfits/marrakech-boucles-vertes',
+        'Parure mdama aux pierres rouges et vertes' => 'outfits/marrakech-parure-mdama-rubis',
+        'Sac de soirée doré scintillant' => 'outfits/marrakech-sac-soiree-dore',
+        'Caftan en tulle brodé violet et argent' => 'outfits/marrakech-caftan-tulle-violet',
+        'Caftan en velours prune brodé d’or' => 'outfits/marrakech-caftan-velours-prune',
+        'Caftan lamé bronze à ceinture orange' => 'outfits/marrakech-caftan-lame-bronze',
+        'Neggafa marrakchia : 6 tenues, amaria et mise en beauté' => 'outfits/marrakech-neggafa',
+        'Neggafa pour la soirée du henné' => 'outfits/marrakech-henne',
         'Caftan brodé aux perles vertes' => 'outfits/marrakech-caftan-perles-vertes',
         'Takchita au manteau de velours' => 'outfits/marrakech-manteau-velours',
         'Caftan bleu nuit brodé de cristaux' => 'outfits/marrakech-caftan-nuit',
@@ -129,6 +175,8 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Amaria blanche et argent' => 'outfits/marrakech-amaria-argent',
         'Jabador blanc brodé' => 'outfits/marrakech-jabador-blanc',
         'Jabador vert et or' => 'outfits/marrakech-jabador-vert-or',
+        'Jabador de garçon vert et or' => 'outfits/marrakech-jabador-garcon-vert',
+        'Caftan de fillette bleu nuit' => 'outfits/marrakech-fillette-bleu-nuit',
         'Jabador crème' => 'outfits/marrakech-jabador-creme',
         'Jabador en mousseline verte' => 'outfits/marrakech-jabador-vert-mousseline',
         'Jabador court taupe' => 'outfits/marrakech-jabador-court',
@@ -154,6 +202,15 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Scooter électrique rétro bleu ciel' => 'bikes/marrakech-scooter-bleu',
         'Scooter électrique rétro vert et crème' => 'bikes/marrakech-scooter-vert',
         'Casque enfant rose' => 'bikes/marrakech-casque-enfant-rose',
+        'Tandem noir à selles en cuir' => 'bikes/marrakech-tandem-noir',
+        'Tandem gravel orange' => 'bikes/marrakech-tandem-orange',
+        'Tandem gravel violet' => 'bikes/marrakech-tandem-violet',
+        'VTT enduro argent' => 'bikes/marrakech-vtt-gris',
+        'VTT tout-suspendu bronze' => 'bikes/marrakech-vtt-bronze',
+        'VTT électrique gris' => 'bikes/marrakech-vtt-electrique-gris',
+        'Casque intégral noir mat' => 'bikes/marrakech-casque-integral-noir',
+        'Casque intégral blanc avec masque' => 'bikes/marrakech-casque-integral-blanc',
+        'Casque modulable noir mat' => 'bikes/marrakech-casque-modulable',
     ],
     // Agadir Surf & Ride.
     'eeeeeeee-0042-4eee-8eee-eeeeeeeeeeee' => [
@@ -170,6 +227,11 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Vélo enfant violet à roulettes' => 'bikes/agadir-velo-enfant-violet',
         'Vélo enfant rose à panier' => 'bikes/agadir-velo-enfant-rose',
         'Siège enfant' => 'bikes/agadir-siege-enfant',
+        'Tandem de route bleu' => 'bikes/agadir-tandem-bleu',
+        'Tandem gravel noir' => 'bikes/agadir-tandem-noir',
+        'VTT électrique rouge' => 'bikes/agadir-vtt-electrique-rouge',
+        'Casque VTT blanc' => 'bikes/agadir-casque-vtt-blanc',
+        'Casque VTT camouflage' => 'bikes/agadir-casque-camouflage',
     ],
     // Tétouan Bike & Scoot.
     'eeeeeeee-0021-4eee-8eee-eeeeeeeeeeee' => [
@@ -194,6 +256,10 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Panier avant noir' => 'bikes/tetouan-panier-avant',
         'Casque VTT noir mat' => 'bikes/tetouan-casque-vtt-noir',
         'Casque VTT turquoise' => 'bikes/tetouan-casque-vtt-turquoise',
+        'VTT tout-suspendu rouge' => 'bikes/tetouan-vtt-rouge',
+        'VTT électrique bronze' => 'bikes/tetouan-vtt-electrique-bronze',
+        'VTT carbone turquoise' => 'bikes/tetouan-vtt-turquoise',
+        'Casque VTT kaki' => 'bikes/tetouan-casque-vtt-kaki',
     ],
 ];
 
@@ -240,6 +306,7 @@ const RENTAL_KIND_INFO = [
 const RENTAL_OUTFIT_KIND_INFO = [
     'accessory' => 'Babouches, chaussures de soirée, sacs et voiles, assortis à la tenue.',
     'other' => 'Robes de mariée et amaria, le siège sur lequel on porte la mariée.',
+    'neggafa' => 'La neggafa et ses assistantes habillent la mariée toute la soirée : changements de tenues, bijoux, coiffure et entrée sur l’amaria.',
 ];
 
 /** Présentation d'un type d'article, selon la boutique. */

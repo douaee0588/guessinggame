@@ -76,7 +76,7 @@ function module_page_start(string $title, array $options = []): void
   <meta name="theme-color" content="#1a4268">
   <title><?= module_h($title) ?> · SYNKRA</title>
   <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/logo-3d-128.png')) ?>">
-  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=offers2')) ?>">
+  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=meal1')) ?>">
   <?php foreach ($options['styles'] ?? [] as $style): ?><link rel="stylesheet" href="<?= module_h(module_url($style)) ?>"><?php endforeach; ?>
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
   <script defer src="<?= module_h(module_url('modules/_core/module.js')) ?>"></script>
@@ -297,6 +297,7 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('43-rooms', 'browse.php', 'Salles et coworking', 'building'),
                 $item('37-car-rental', 'agencies.php', 'Location de véhicules', 'car', [], ['agency.php', 'search.php', 'book.php']),
                 $item('38-moroccan-food', 'order.php', 'Cuisine marocaine', 'tajine'),
+                $item('38-moroccan-food', 'order.php', 'Traiteur et réceptions', 'utensils', ['type' => 'traiteur']),
                 $item('39-private-chef', 'book.php', 'Chef à domicile', 'chef'),
                 $item('40-item-rental', 'browse.php', 'Caftans et tenues', 'dress', ['type' => 'outfit_rental']),
                 $item('40-item-rental', 'browse.php', 'Vélos et scooters', 'bike', ['type' => 'bike_scooter']),
@@ -328,6 +329,7 @@ const MODULE_NAV_PHOTOS = [
     'Salles et coworking' => 'assets/images/salle-reunion-lumineuse.jpg',
     'Location de véhicules' => 'assets/cars/photos/ford-bronco--hot-pepper-red.webp',
     'Cuisine marocaine' => 'assets/food/photos/couscous-7.webp',
+    'Traiteur et réceptions' => 'assets/food/photos/nour-buffet-jardin.webp',
     'Chef à domicile' => 'assets/chef/photos/service.webp',
     'Caftans et tenues' => 'assets/outfits/photos/temara-caftan-blanc.webp',
     'Vélos et scooters' => 'assets/bikes/photos/velos-plage.webp',
@@ -399,6 +401,9 @@ function module_icon_paths(): array
         'leaf' => '<path d="M11 20A7 7 0 0 1 4 13c0-6 6-10 16-10 0 10-4 16-9 17z"/><path d="M4 21c3-6 7-9 12-11"/>',
         'key' => '<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M17 6l3 3M14 9l2 2"/>',
         'gauge' => '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0z"/>',
+        'speed' => '<path d="M12 13l5-5"/><circle cx="12" cy="13" r="1.5"/><path d="M4.9 19.5a9 9 0 1 1 14.2 0"/>',
+        'bolt' => '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+        'bag' => '<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3"/><path d="M8 11v5M16 11v5"/>',
         'cart' => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"/>',
         'dress' => '<path d="M9 3h6l1 3 5 4-2 3-3-2 2 10H6l2-10-3 2-2-3 5-4z"/><path d="M12 6v15M10 9h4"/>',
         'compass' => '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',

@@ -53,6 +53,24 @@ function exp_duration(int $minutes): string
  * Expériences et séances (côté professionnel)
  * ------------------------------------------------------------------- */
 
+/** Le programme en étapes : [[heure ou '', texte], …]. « 09:00 — Départ » donne ['09:00', 'Départ']. */
+function exp_program(?string $program): array
+{
+    $steps = [];
+    foreach (preg_split('/\R/u', (string)$program) ?: [] as $line) {
+        $line = trim($line);
+        if ($line === '') continue;
+        $steps[] = preg_match('/^(\d{1,2}[:h]\d{2}|Jour \d+)\s*[—–-]\s*(.+)$/u', $line, $m) ? [$m[1], $m[2]] : ['', $line];
+    }
+    return $steps;
+}
+
+/** Les éléments inclus, un par ligne ou séparés par des virgules. */
+function exp_includes(?string $includes): array
+{
+    return array_values(array_filter(array_map('trim', preg_split('/\R|,/u', (string)$includes) ?: [])));
+}
+
 function exp_add(PDO $db, int $businessId, array $input): int
 {
     $errors = [];
@@ -64,15 +82,21 @@ function exp_add(PDO $db, int $businessId, array $input): int
     $meeting = module_text($input, 'meeting_point', 'Point de rendez-vous', 200, false, $errors);
     $includes = module_text($input, 'includes', 'Inclus', 500, false, $errors);
     $languages = module_text($input, 'languages', 'Langues', 80, false, $errors);
+    $program = module_text($input, 'program', 'Programme', 2000, false, $errors);
+    if (count(exp_program($program)) > 20) $errors[] = 'Le programme peut contenir 20 étapes au maximum.';
+    $restaurant = module_text($input, 'partner_restaurant', 'Restaurant partenaire', 200, false, $errors);
+    $guide = module_text($input, 'guide_info', 'Guide', 200, false, $errors);
+    $level = module_text($input, 'level', 'Niveau', 40, false, $errors);
+    $recipes = module_text($input, 'recipes', 'Recettes apprises', 1000, false, $errors);
     $price = module_money($input, 'price_per_person', 'Prix par personne', true, $errors);
     if ($price !== null && module_cents($price) <= 0) $errors[] = 'Le prix doit être supérieur à zéro.';
     $maxGroup = module_int($input, 'max_group', 'Taille du groupe', 1, 200, true, $errors);
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
     $db->prepare('INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes,
-            languages, price_per_person, max_group) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            languages, price_per_person, max_group, program, partner_restaurant, guide_info, level, recipes, vegetarian_option) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([module_uuid(), $businessId, $title, $kind, $description ?: null, $duration, $meeting ?: null, $includes ?: null,
-            $languages ?: null, $price, $maxGroup]);
+            $languages ?: null, $price, $maxGroup, $program ?: null, $restaurant ?: null, $guide ?: null, $level ?: null, $recipes ?: null, ($input['vegetarian_option'] ?? '') === '1' ? 1 : 0]);
     return (int)$db->lastInsertId();
 }
 
@@ -199,6 +223,9 @@ function exp_catalog(PDO $db, int $businessId): array
     $byExperience = [];
     foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) $byExperience[(int)$row['experience_id']][] = $row;
     foreach ($experiences as &$experience) $experience['sessions'] = array_slice($byExperience[(int)$experience['id']] ?? [], 0, 12);
+    unset($experience);
+    $experiences = module_popular_mark($db, $experiences, "SELECT s.experience_id FROM experience_bookings b JOIN experience_sessions s ON s.id = b.session_id
+        WHERE b.business_id = ? AND b.status = 'confirmed' AND s.starts_at < UTC_TIMESTAMP() GROUP BY s.experience_id", $businessId);
     return array_values(array_filter($experiences, static fn($e) => $e['sessions'] !== []));
 }
 

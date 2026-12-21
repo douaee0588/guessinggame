@@ -52,6 +52,16 @@ CREATE TABLE IF NOT EXISTS chef_menus (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Jours où le chef n'est pas disponible (congés, autre engagement)
+-- Options du chef (serveurs, vaisselle, décoration…) et rangement compris dans un menu.
+ALTER TABLE chef_profiles
+  ADD COLUMN IF NOT EXISTS extras TEXT NULL COMMENT 'Une option par ligne : « Serveur en tenue traditionnelle — 300 MAD »';
+-- Régimes acceptés (végétarien, sans gluten, diabétique…) et dégustation avant un grand événement.
+ALTER TABLE chef_profiles
+  ADD COLUMN IF NOT EXISTS diets   VARCHAR(255) NULL COMMENT 'Régimes acceptés, séparés par des virgules',
+  ADD COLUMN IF NOT EXISTS tasting VARCHAR(255) NULL COMMENT 'Dégustation avant un mariage, des fiançailles…';
+ALTER TABLE chef_menus
+  ADD COLUMN IF NOT EXISTS includes_cleanup TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Rangement et vaisselle après le repas';
+
 CREATE TABLE IF NOT EXISTS chef_unavailable_days (
   business_id INT UNSIGNED NOT NULL,
   day         DATE NOT NULL COMMENT 'Date locale du chef',
@@ -91,4 +101,19 @@ CREATE TABLE IF NOT EXISTS chef_bookings (
   CONSTRAINT fk_chef_bookings_menu FOREIGN KEY (menu_id) REFERENCES chef_menus(id) ON DELETE SET NULL,
   CONSTRAINT fk_chef_bookings_client FOREIGN KEY (client_user_id) REFERENCES users(id),
   CONSTRAINT chk_chef_bookings_guests CHECK (guests BETWEEN 1 AND 1000)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Les plats du chef, avec leur photo et leur composition. Les menus (tables)
+-- citent ces plats dans leur liste : la photo s'affiche à côté.
+CREATE TABLE IF NOT EXISTS chef_dishes (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  business_id   INT UNSIGNED NOT NULL,
+  name          VARCHAR(120) NOT NULL,
+  composition   VARCHAR(500) NULL,
+  photo_path    VARCHAR(255) NULL COMMENT 'Fichier de assets/chef/dishes',
+  sort_order    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  is_active     TINYINT(1) NOT NULL DEFAULT 1,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_chef_dishes_name (business_id, name),
+  CONSTRAINT fk_chef_dishes_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

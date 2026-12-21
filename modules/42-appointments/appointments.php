@@ -60,7 +60,7 @@ function appt_settings(PDO $db, int $businessId): array
     $query = $db->prepare('SELECT * FROM appointment_settings WHERE business_id = ?');
     $query->execute([$businessId]);
     return $query->fetch(PDO::FETCH_ASSOC) ?: ['business_id' => $businessId, 'capacity' => 1, 'slot_step_minutes' => 30, 'opens_at' => '09:00:00',
-        'closes_at' => '20:00:00', 'closed_days' => '', 'min_notice_hours' => 2, 'booking_days_ahead' => 30, 'auto_confirm' => 0, 'is_new' => true];
+        'closes_at' => '20:00:00', 'closed_days' => '', 'min_notice_hours' => 2, 'booking_days_ahead' => 30, 'auto_confirm' => 0, 'women_hours' => null, 'men_hours' => null, 'languages' => null, 'is_new' => true];
 }
 
 /** @return int[] jours fermés (0 = dimanche) */
@@ -89,14 +89,37 @@ function appt_save_settings(PDO $db, int $businessId, array $input): void
     }
     ksort($closed);
     if (count($closed) === 7) $errors[] = 'Gardez au moins un jour ouvert.';
+    $womenHours = module_text($input, 'women_hours', 'Horaires femmes', 150, false, $errors);
+    $menHours = module_text($input, 'men_hours', 'Horaires hommes', 150, false, $errors);
+    $languages = module_text($input, 'languages', 'Langues parlées', 120, false, $errors);
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
     $db->prepare('INSERT INTO appointment_settings (business_id, capacity, slot_step_minutes, opens_at, closes_at, closed_days, min_notice_hours,
-            booking_days_ahead, auto_confirm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            booking_days_ahead, auto_confirm, women_hours, men_hours, languages) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE capacity = VALUES(capacity), slot_step_minutes = VALUES(slot_step_minutes), opens_at = VALUES(opens_at),
             closes_at = VALUES(closes_at), closed_days = VALUES(closed_days), min_notice_hours = VALUES(min_notice_hours),
-            booking_days_ahead = VALUES(booking_days_ahead), auto_confirm = VALUES(auto_confirm)')
+            booking_days_ahead = VALUES(booking_days_ahead), auto_confirm = VALUES(auto_confirm), women_hours = VALUES(women_hours), men_hours = VALUES(men_hours), languages = VALUES(languages)')
         ->execute([$businessId, $capacity, $step, $times['opens_at'], $times['closes_at'], implode(',', $closed), $notice, $ahead,
-            ($input['auto_confirm'] ?? '') === '1' ? 1 : 0]);
+            ($input['auto_confirm'] ?? '') === '1' ? 1 : 0, $womenHours ?: null, $menHours ?: null, $languages ?: null]);
+}
+
+/** Ce que comprend une prestation : un élément par ligne. */
+function appt_includes(?string $includes): array
+{
+    return array_values(array_filter(array_map('trim', preg_split('/\R/u', (string)$includes) ?: [])));
+}
+
+/** Caractéristiques d'une prestation à afficher : [[icône, texte], …]. */
+function appt_service_specs(array $service): array
+{
+    $specs = [['clock', (int)$service['duration_minutes'] . ' min']];
+    if (!empty($service['vehicle'])) $specs[] = ['car', (string)$service['vehicle']];
+    if ((int)($service['needs_address'] ?? 0) === 1) $specs[] = ['tag', 'Prix fixe, sans compteur'];
+    if (!empty($service['photos_count'])) $specs[] = ['camera', (int)$service['photos_count'] . ' photo' . ((int)$service['photos_count'] > 1 ? 's' : '') . ' retouchée' . ((int)$service['photos_count'] > 1 ? 's' : '')];
+    if (isset($service['delivery_days']) && $service['delivery_days'] !== null) {
+        $d = (int)$service['delivery_days'];
+        $specs[] = ['send', $d === 0 ? 'Livrées le jour même' : 'Livrées en ' . $d . ' jour' . ($d > 1 ? 's' : '')];
+    }
+    return $specs;
 }
 
 function appt_add_service(PDO $db, int $businessId, array $input): int
@@ -106,11 +129,17 @@ function appt_add_service(PDO $db, int $businessId, array $input): int
     $description = module_text($input, 'description', 'Description', 500, false, $errors);
     $duration = module_int($input, 'duration_minutes', 'Durée', 10, 720, true, $errors);
     $price = module_money($input, 'price', 'Prix', true, $errors);
+    $includes = module_text($input, 'includes', 'Ce qui est compris', 1500, false, $errors);
+    if (count(appt_includes($includes)) > 15) $errors[] = 'Indiquez 15 éléments compris au maximum.';
+    $photos = module_int($input, 'photos_count', 'Photos retouchées', 1, 1000, false, $errors);
+    $delivery = module_int($input, 'delivery_days', 'Délai de livraison', 0, 120, false, $errors);
+    $vehicle = module_text($input, 'vehicle', 'Véhicule', 150, false, $errors);
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
     $db->prepare('INSERT IGNORE INTO appointment_settings (business_id) VALUES (?)')->execute([$businessId]);
-    $db->prepare('INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, needs_address)
-        VALUES (?, ?, ?, ?, ?, ?, ?)')
-        ->execute([module_uuid(), $businessId, $name, $description ?: null, $duration, $price, ($input['needs_address'] ?? '') === '1' ? 1 : 0]);
+    $db->prepare('INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, needs_address,
+            includes, is_pack, photos_count, delivery_days, vehicle) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([module_uuid(), $businessId, $name, $description ?: null, $duration, $price, ($input['needs_address'] ?? '') === '1' ? 1 : 0,
+            $includes ?: null, ($input['is_pack'] ?? '') === '1' ? 1 : 0, $photos, $delivery, $vehicle ?: null]);
     return (int)$db->lastInsertId();
 }
 
@@ -131,7 +160,9 @@ function appt_services(PDO $db, int $businessId, bool $onlyActive): array
         FROM appointment_services s WHERE s.business_id = ?" . ($onlyActive ? ' AND s.is_active = 1' : '') . ' ORDER BY s.is_active DESC, s.price');
     $query->execute([$businessId]);
     $services = $query->fetchAll(PDO::FETCH_ASSOC);
-    return $onlyActive ? offers_apply($db, 'appointment_service', $services, 'price') : $services;
+    if (!$onlyActive) return $services;
+    $services = module_popular_mark($db, $services, "SELECT service_id FROM appointments WHERE business_id = ? AND status = 'completed' GROUP BY service_id", $businessId);
+    return offers_apply($db, 'appointment_service', $services, 'price');
 }
 
 /* ---------------------------------------------------------------------

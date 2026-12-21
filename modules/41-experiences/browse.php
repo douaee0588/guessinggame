@@ -96,6 +96,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
   <?php else: foreach ($catalog as $i => $e): [$kindLabel, $kindIcon] = EXP_KINDS[$e['kind']]; ?>
     <section class="module-card" data-reveal>
       <?php if ($activityPhoto = exp_activity_photo($hostType, $e, (string)$business['public_id'])): ?><img class="module-exp-photo" src="<?= module_h(module_url($activityPhoto)) ?>" alt="" loading="lazy"><?php endif; ?>
+      <?= module_popular_badge($e) ?>
       <div class="module-card-head"><h2><?= module_icon($kindIcon) ?><?= module_h($e['title']) ?></h2>
         <span class="module-favorite-price"><?= module_h(module_format_money((string)$e['price_per_person'], (string)$e['currency'])) ?> <span class="module-meta">/ pers.</span></span></div>
       <?php if ($e['description']): ?><p><?= module_h($e['description']) ?></p><?php endif; ?>
@@ -104,8 +105,31 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tou
         <li><?= module_icon('users') ?><?= (int)$e['max_group'] ?> pers. max.</li>
         <?php if ($e['languages']): ?><li><?= module_h($e['languages']) ?></li><?php endif; ?>
         <?php if ($e['meeting_point']): ?><li><?= module_icon('location') ?><?= module_h($e['meeting_point']) ?></li><?php endif; ?>
+        <?php if (!empty($e['level'])): ?><li><?= module_icon('gauge') ?>Niveau : <?= module_h($e['level']) ?></li><?php endif; ?>
+        <?php if ((int)($e['vegetarian_option'] ?? 0) === 1): ?><li><?= module_icon('leaf') ?>Option végétarienne</li><?php endif; ?>
       </ul>
-      <?php if ($e['includes']): ?><p class="module-meta"><?= module_icon('check') ?> Inclus : <?= module_h($e['includes']) ?></p><?php endif; ?>
+      <?php if (($recipes = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string)($e['recipes'] ?? '')) ?: [])))) !== []): ?>
+        <p class="module-exp-label">Recettes apprises</p>
+        <ul class="module-specs module-exp-recipes"><?php foreach ($recipes as $recipe): ?><li><?= module_icon('utensils') ?><?= module_h($recipe) ?></li><?php endforeach; ?></ul>
+      <?php endif; ?>
+      <?php if (($included = exp_includes($e['includes'])) !== []): ?>
+        <p class="module-exp-label">Inclus</p>
+        <ul class="module-specs module-exp-included"><?php foreach ($included as $thing): ?><li><?= module_icon('check') ?><?= module_h($thing) ?></li><?php endforeach; ?></ul>
+      <?php endif; ?>
+      <?php if (!empty($e['partner_restaurant']) || !empty($e['guide_info'])): ?>
+        <ul class="module-exp-extras">
+          <?php if (!empty($e['partner_restaurant'])): ?><li><?= module_icon('utensils') ?><span><strong>Repas</strong> <?= module_h($e['partner_restaurant']) ?></span></li>
+            <?php if (($mealPhotos = exp_meal_photos($e)) !== []): ?><li class="module-exp-meal-photos"><?php foreach ($mealPhotos as $mealPhoto): ?><img src="<?= module_h(module_url($mealPhoto)) ?>" alt="Le repas : <?= module_h($e['partner_restaurant']) ?>" loading="lazy"><?php endforeach; ?></li><?php endif; ?>
+          <?php endif; ?>
+          <?php if (!empty($e['guide_info'])): ?><li><?= module_icon('user') ?><span><strong><?= $e['kind'] !== 'cooking_class' ? 'Guide' : (str_starts_with((string)$e['guide_info'], 'Cheffe') ? 'Cheffe' : 'Chef') ?></strong> <?= module_h($e['guide_info']) ?></span></li><?php endif; ?>
+        </ul>
+      <?php endif; ?>
+      <?php if (($steps = exp_program($e['program'] ?? null)) !== []): ?>
+        <details class="module-exp-program"<?= $i === 0 ? ' open' : '' ?>>
+          <summary><?= module_icon('clock') ?>Programme heure par heure</summary>
+          <ol><?php foreach ($steps as [$time, $text]): ?><li><?php if ($time !== ''): ?><time><?= module_h($time) ?></time><?php endif; ?><span><?= module_h($text) ?></span></li><?php endforeach; ?></ol>
+        </details>
+      <?php endif; ?>
       <h3>Prochaines dates</h3>
       <div class="module-slots">
         <?php foreach ($e['sessions'] as $s): $left = (int)$s['seats_left']; ?>
