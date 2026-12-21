@@ -16,7 +16,7 @@
 -- Comptes des professionnels : pro<N>@synkra.test (N = numéro de l'entreprise), mot de passe SynkraDemo2026.
 -- =====================================================================
 
-SET NAMES utf8mb4;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET time_zone = '+00:00';
 
 INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
@@ -284,10 +284,14 @@ INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand
 INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand`, `model`, `model_year`, `catalog_key`, `body_style`, `color_name`, `color_hex`, `category`, `transmission`, `fuel`, `seats`, `has_air_conditioning`, `plate_number`, `mileage_km`, `daily_price`, `deposit_amount`, `currency`, `included_km_per_day`, `min_driver_age`, `min_license_years`, `city`, `status`, `created_at`, `updated_at`) VALUES (35,'7704db1b-fb06-11f1-87ae-02fc00000001',5,'CFMOTO','CFORCE 1000 Touring',2025,'cfmoto-cforce-1000-touring','quad','Noir','#16171a','quad','automatic','petrol',2,0,'Q-3',1000,1200.00,8000.00,'MAD',100,21,2,'Marrakech','available','2026-12-18 17:14:21','2026-12-18 17:14:21');
 INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand`, `model`, `model_year`, `catalog_key`, `body_style`, `color_name`, `color_hex`, `category`, `transmission`, `fuel`, `seats`, `has_air_conditioning`, `plate_number`, `mileage_km`, `daily_price`, `deposit_amount`, `currency`, `included_km_per_day`, `min_driver_age`, `min_license_years`, `city`, `status`, `created_at`, `updated_at`) VALUES (36,'7704df41-fb06-11f1-87ae-02fc00000001',5,'Kerox','Mini quad enfant',2024,'kerox-mini-quad','quad','Noir','#16171a','kids','automatic','petrol',1,0,'K-1',100,200.00,1000.00,'MAD',20,6,0,'Marrakech','available','2026-12-18 17:14:21','2026-12-18 17:14:21');
 
--- Les séances d'excursion et de cours sont datées : on les décale du nombre de jours écoulés depuis le 19/12/2026,
--- pour qu'elles restent à venir.
-UPDATE experience_sessions SET starts_at = starts_at + INTERVAL GREATEST(0, DATEDIFF(UTC_DATE(), '2026-12-19')) DAY
-WHERE business_id IN (10, 11) AND status = 'open' AND starts_at < UTC_TIMESTAMP();
+-- Les séances d'excursion et de cours sont datées : si la première est passée, on les décale toutes
+-- du même nombre de jours (la première tombe demain), en commençant par la plus tardive pour ne jamais
+-- créer deux séances à la même heure. Sans effet si elles sont déjà à venir : on peut relancer le fichier.
+SET @demo_shift := (SELECT GREATEST(0, DATEDIFF(UTC_DATE(), DATE(MIN(starts_at))) + 1) FROM experience_sessions
+    WHERE business_id IN (10, 11) AND status = 'open');
+UPDATE experience_sessions SET starts_at = starts_at + INTERVAL COALESCE(@demo_shift, 0) DAY
+WHERE business_id IN (10, 11) AND status = 'open' AND COALESCE(@demo_shift, 0) > 0
+ORDER BY starts_at DESC;
 
 -- Véhicules complétés avec leur modèle et leur teinte (vraie photo correspondante).
 UPDATE car_rental_vehicles SET catalog_key = 'dacia-logan', body_style = 'sedan', color_name = 'Gris Comète', color_hex = '#6f7375'
@@ -919,7 +923,7 @@ SELECT 43, 'eeeeeeee-0043-4eee-8eee-eeeeeeeeeeee', 43, bt.id, 'Marrakech Atlas D
     'Montgolfière au lever du soleil, désert d''Agafay, quad dans la palmeraie, vallée de l''Ourika, cascades d''Ouzoud et jardin Majorelle.', 'MA', 'Marrakech', '', NULL, 'pro43@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='desert_tours';
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Vol en montgolfière au lever du soleil', 'Une heure dans le ciel au-dessus des villages et de l''Atlas, puis petit-déjeuner berbère sous la tente.', 240, 'Prise en charge à votre hôtel, Marrakech', 'Transport\nVol d''une heure\nPetit-déjeuner\nCertificat de vol', 2200.00, 16, '05:30:00'),
   ('Désert d''Agafay à dos de dromadaire', 'Balade en caravane dans les dunes de pierre d''Agafay jusqu''au coucher du soleil, thé à la menthe au camp.', 240, 'Prise en charge à votre hôtel, Marrakech', 'Transport\nDromadaire et guide\nThé et pâtisseries', 450.00, 12, '15:30:00'),
@@ -950,7 +954,7 @@ SELECT 44, 'eeeeeeee-0044-4eee-8eee-eeeeeeeeeeee', 44, bt.id, 'Souss Océan Excu
     'Paradise Valley, surf à Taghazout, dromadaires sur la plage, souk El Had et kasbah d''Agadir Oufella.', 'MA', 'Agadir', '', NULL, 'pro44@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='desert_tours';
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Paradise Valley', 'Les piscines naturelles turquoise de l''Atlas, baignade et plongeons entre les palmiers et les falaises.', 360, 'Prise en charge à votre hôtel, Agadir', 'Transport\nGuide\nDéjeuner', 300.00, 14, '09:00:00'),
   ('Cours de surf à Taghazout', 'Deux heures de cours avec un moniteur sur les plages de Taghazout, pour débutants ou confirmés.', 180, 'Plage de Taghazout', 'Planche et combinaison\nMoniteur\nTransport depuis Agadir', 400.00, 8, '10:00:00'),
@@ -1082,7 +1086,7 @@ SELECT UUID(), 46, a.name, a.description, a.duration, a.price, 'MAD', 0, 1, UTC_
   AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=46 AND x.name=a.name);
 -- Atelier Tajine & Épices (Marrakech) : cuisine sur la terrasse d'un riad, nouveaux cours.
 UPDATE businesses SET description='Cours de cuisine sur la terrasse d''un riad de Marrakech : souk aux épices, tajine, couscous, tanjia et pain au four.' WHERE id=10;
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Tajine de poulet sur la terrasse', 'Poulet, légumes et fruits secs : on prépare le tajine ensemble, puis on déjeune sur la terrasse du riad.', 180, 'Riad de l''atelier, médina de Marrakech', 'Repas\nTablier\nRecettes', 450.00, 8, '10:00:00'),
   ('Couscous roulé à la main', 'Rouler la semoule, la cuire à la vapeur et préparer les sept légumes, comme le vendredi.', 240, 'Riad de l''atelier, médina de Marrakech', 'Repas\nTablier\nRecettes', 500.00, 8, '10:00:00'),
@@ -1097,7 +1101,7 @@ FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS 
 WHERE e.business_id = 10 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
 DROP TEMPORARY TABLE demo_new_tours;
 -- Dar Tanja (Tanger) : cuisine du Nord dans une maison de la médina, nouveaux cours.
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Crevettes pil-pil du port', 'Ail, piment et persil : on prépare les crevettes comme dans les petits restaurants du port, avec du pain chaud.', 120, 'Maison de l''atelier, médina de Tanger', 'Dégustation\nRecettes', 300.00, 8, '12:00:00'),
   ('Marché au poisson et chermoula', 'On choisit le poisson au marché, on prépare la chermoula, puis on cuit le poisson au four avec les légumes.', 210, 'Grand Socco, Tanger', 'Repas\nTablier\nRecettes', 450.00, 8, '09:30:00');
@@ -1124,7 +1128,7 @@ SELECT 47, 'eeeeeeee-0047-4eee-8eee-eeeeeeeeeeee', 47, bt.id, 'Dar Lalla Fassia'
     'Cours de pâtisserie et de cuisine fassie dans la médina de Fès : pastilla, cornes de gazelle, chebakia et gâteaux de fête.', 'MA', 'Fès', '', NULL, 'pro47@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='cooking_class';
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Pastilla fassie au poulet', 'Plier les feuilles de warka, préparer le poulet aux amandes et à la cannelle, puis déjeuner ensemble.', 240, 'Bab Boujloud, Fès', 'Repas\nTablier\nRecettes', 500.00, 8, '10:00:00'),
   ('Cornes de gazelle', 'La pâte d''amande à la fleur d''oranger, la pâte fine et le façonnage, une par une. Vous repartez avec votre boîte.', 180, 'Maison de l''atelier, médina de Fès', 'Boîte de gâteaux\nRecettes', 380.00, 8, '15:00:00'),
@@ -1154,7 +1158,7 @@ SELECT 48, 'eeeeeeee-0048-4eee-8eee-eeeeeeeeeeee', 48, bt.id, 'Mogador Cuisine d
     'Cours de cuisine à Essaouira : poisson du port, couscous au poisson, amlou à l''argan et repas sur la terrasse.', 'MA', 'Essaouira', '', NULL, 'pro48@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='cooking_class';
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Poisson du port grillé', 'On choisit le poisson au retour des barques, on le marine à la chermoula et on le grille sur la braise.', 180, 'Port d''Essaouira, devant la skala', 'Repas\nTablier\nRecettes', 400.00, 8, '10:00:00'),
   ('Couscous au poisson de Mogador', 'La spécialité de la ville : semoule roulée, poisson, pois chiches et sauce piquante.', 240, 'Maison de l''atelier, médina d''Essaouira', 'Repas\nTablier\nRecettes', 450.00, 8, '10:00:00'),

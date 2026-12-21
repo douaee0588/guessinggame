@@ -70,7 +70,7 @@ jobs:
           coverage: none
       - name: Cœur, services et données de démonstration (deux fois chacun)
         run: |
-          for f in database/install.sql database/install.sql database/services_extension.sql database/services_extension.sql database/demo_data.sql; do
+          for f in database/install.sql database/install.sql database/services_extension.sql database/services_extension.sql database/demo_data.sql database/demo_services.sql database/demo_services.sql; do
             mysql -h127.0.0.1 -uroot -ptest --default-character-set=utf8mb4 synkra < "$f"
           done
       - name: Les pages principales répondent
