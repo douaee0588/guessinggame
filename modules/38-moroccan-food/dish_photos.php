@@ -52,6 +52,7 @@ const FOOD_PHOTOS = [
     'farah-briouates' => 'Plateau de briouates salées', 'farah-fruits-secs' => 'Plateau de fruits secs', 'farah-jus' => 'Jus de fruits pour la fête',
     // Traiteur Nour Saïss (Fès)
     'nour-buffet-jardin' => 'Buffet de fête en plein air', 'nour-pastilla-or' => 'Pastilla de fête aux feuilles d’or', 'nour-epaule-paprika' => 'Épaule d’agneau rôtie au paprika', 'nour-gigot-romarin' => 'Gigot d’agneau rôti au romarin', 'nour-poulet-pruneaux' => 'Poulet aux pruneaux et amandes', 'nour-tajine-agneau-pruneaux' => 'Tajine d’agneau aux pruneaux et sésame', 'nour-poulet-citron-olives' => 'Poulet au citron confit et olives', 'nour-salade-crevettes' => 'Grande salade composée aux crevettes', 'nour-salade-riz' => 'Salade de fête au riz, crevettes et surimi', 'nour-fruits-exotiques' => 'Plateau de fruits exotiques', 'nour-fruits-fleuri' => 'Plateau de fruits fleuri', 'nour-petits-fours' => 'Boîte de petits fours au chocolat', 'nour-the-cuivre' => 'Service du thé en théière de cuivre',
+    'nour-smoothie-carotte' => 'Smoothie carotte, orange et gingembre', 'nour-smoothie-orange-mangue' => 'Smoothie orange et mangue', 'nour-smoothie-mangue-myrtille' => 'Smoothie mangue et myrtille', 'nour-smoothie-avocat-mangue' => 'Smoothie avocat et mangue',
 ];
 
 /** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */

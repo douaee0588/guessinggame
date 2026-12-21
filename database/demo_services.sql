@@ -3047,3 +3047,17 @@ INSERT INTO food_dishes (public_id, business_id, name, description, category, re
 SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at, n.ingredients, n.allergens, n.health_flags
 FROM demo_new_dishes n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
 DROP TEMPORARY TABLE demo_new_dishes;
+
+-- Traiteur Nour Saïss (61) : quatre smoothies.
+CREATE TEMPORARY TABLE demo_new_dishes LIKE food_dishes;
+INSERT INTO demo_new_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags) VALUES
+  (UUID(), 61, 'Smoothie carotte, orange et gingembre', 'Carotte, orange pressée, gingembre frais et une pointe de cannelle, avec menthe.', 'drink', 'Fès', 30.00, 1, 24, 1, 0, 1, 140, UTC_TIMESTAMP(), 'Par verre (35 cl) : carottes 150 g, jus d’orange 150 ml, gingembre 5 g, cannelle, menthe', NULL, 'sugar'),
+  (UUID(), 61, 'Smoothie orange et mangue', 'Mangue mixée avec du jus d’orange pressé, servi bien frais.', 'drink', 'Fès', 30.00, 1, 24, 1, 0, 1, 150, UTC_TIMESTAMP(), 'Par verre (35 cl) : mangue 150 g, jus d’orange 150 ml, banane 50 g', NULL, 'sugar'),
+  (UUID(), 61, 'Smoothie mangue et myrtille', 'Deux couches : myrtilles mixées en bas, mangue et melon en haut.', 'drink', 'Fès', 30.00, 1, 24, 1, 0, 1, 160, UTC_TIMESTAMP(), 'Par verre (35 cl) : myrtilles 100 g, mangue 100 g, melon 80 g, ananas 50 g', NULL, 'sugar');
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT n.public_id, n.business_id, n.name, n.description, n.category, n.region, n.price, n.serves, n.min_notice_hours, n.is_vegetarian, n.spice_level, n.is_available, n.sort_order, n.created_at, n.ingredients, n.allergens, n.health_flags
+FROM demo_new_dishes n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM food_dishes x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_dishes;
+INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves, min_notice_hours, is_vegetarian, spice_level, is_available, sort_order, created_at, ingredients, allergens, health_flags)
+SELECT UUID(), 61, 'Smoothie avocat et mangue', 'Deux couches : avocat au lait et au miel en bas, mangue mixée en haut.', 'drink', 'Fès', 35.00, 1, 24, 1, 0, 1, 170, UTC_TIMESTAMP(), 'Par verre (35 cl) : avocat 100 g, lait 100 ml, miel 10 g, mangue 150 g', 'milk', 'sugar,fat'
+FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses WHERE id = 61) AND NOT EXISTS (SELECT 1 FROM food_dishes WHERE business_id = 61 AND name = 'Smoothie avocat et mangue');
