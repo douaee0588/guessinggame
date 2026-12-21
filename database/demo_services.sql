@@ -284,10 +284,14 @@ INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand
 INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand`, `model`, `model_year`, `catalog_key`, `body_style`, `color_name`, `color_hex`, `category`, `transmission`, `fuel`, `seats`, `has_air_conditioning`, `plate_number`, `mileage_km`, `daily_price`, `deposit_amount`, `currency`, `included_km_per_day`, `min_driver_age`, `min_license_years`, `city`, `status`, `created_at`, `updated_at`) VALUES (35,'7704db1b-fb06-11f1-87ae-02fc00000001',5,'CFMOTO','CFORCE 1000 Touring',2025,'cfmoto-cforce-1000-touring','quad','Noir','#16171a','quad','automatic','petrol',2,0,'Q-3',1000,1200.00,8000.00,'MAD',100,21,2,'Marrakech','available','2026-12-18 17:14:21','2026-12-18 17:14:21');
 INSERT IGNORE INTO car_rental_vehicles (`id`, `public_id`, `business_id`, `brand`, `model`, `model_year`, `catalog_key`, `body_style`, `color_name`, `color_hex`, `category`, `transmission`, `fuel`, `seats`, `has_air_conditioning`, `plate_number`, `mileage_km`, `daily_price`, `deposit_amount`, `currency`, `included_km_per_day`, `min_driver_age`, `min_license_years`, `city`, `status`, `created_at`, `updated_at`) VALUES (36,'7704df41-fb06-11f1-87ae-02fc00000001',5,'Kerox','Mini quad enfant',2024,'kerox-mini-quad','quad','Noir','#16171a','kids','automatic','petrol',1,0,'K-1',100,200.00,1000.00,'MAD',20,6,0,'Marrakech','available','2026-12-18 17:14:21','2026-12-18 17:14:21');
 
--- Les séances d'excursion et de cours sont datées : on les décale du nombre de jours écoulés depuis le 19/12/2026,
--- pour qu'elles restent à venir.
-UPDATE experience_sessions SET starts_at = starts_at + INTERVAL GREATEST(0, DATEDIFF(UTC_DATE(), '2026-12-19')) DAY
-WHERE business_id IN (10, 11) AND status = 'open' AND starts_at < UTC_TIMESTAMP();
+-- Les séances d'excursion et de cours sont datées : si la première est passée, on les décale toutes
+-- du même nombre de jours (la première tombe demain), en commençant par la plus tardive pour ne jamais
+-- créer deux séances à la même heure. Sans effet si elles sont déjà à venir : on peut relancer le fichier.
+SET @demo_shift := (SELECT GREATEST(0, DATEDIFF(UTC_DATE(), DATE(MIN(starts_at))) + 1) FROM experience_sessions
+    WHERE business_id IN (10, 11) AND status = 'open');
+UPDATE experience_sessions SET starts_at = starts_at + INTERVAL COALESCE(@demo_shift, 0) DAY
+WHERE business_id IN (10, 11) AND status = 'open' AND COALESCE(@demo_shift, 0) > 0
+ORDER BY starts_at DESC;
 
 -- Véhicules complétés avec leur modèle et leur teinte (vraie photo correspondante).
 UPDATE car_rental_vehicles SET catalog_key = 'dacia-logan', body_style = 'sedan', color_name = 'Gris Comète', color_hex = '#6f7375'
