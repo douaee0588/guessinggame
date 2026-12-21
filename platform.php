@@ -13,7 +13,7 @@ $families = [
     ['Réserver', 'une salle, un véhicule, un chef', [
         ['Salles et coworking', 'Un bureau pour la journée, une salle pour votre réunion de demain.', 'assets/images/salle-reunion-lumineuse.jpg', 'cover', 'modules/43-rooms/browse.php'],
         ['Location de voitures', 'Citadines, 4x4 et voitures anciennes de collection, par agence.', 'assets/cars/photos/ford-bronco--hot-pepper-red.webp', 'contain', 'modules/37-car-rental/agencies.php?kind=car'],
-        ['Motos et scooters', 'Le scooter pour la ville, la moto pour la route de l’Atlas.', 'assets/cars/photos/chaouen-sport-250--noir.webp', 'contain', 'modules/37-car-rental/agencies.php?kind=moto'],
+        ['Motos et scooters', 'Le scooter pour la ville, la moto pour la route de l’Atlas.', 'assets/cars/photos/honda-cbr250rr--noir.webp', 'contain', 'modules/37-car-rental/agencies.php?kind=moto'],
         ['Quads', 'Désert, palmeraie, montagne : le quad qu’il vous faut.', 'assets/cars/photos/cfmoto-cforce-1000-touring--noir.webp', 'contain', 'modules/37-car-rental/agencies.php?kind=quad'],
         ['Chef à domicile', 'Un chef cuisine chez vous : dîner, ftour, henné, anniversaire.', 'assets/chef/photos/service.webp', 'cover', 'modules/39-private-chef/book.php'],
     ]],
