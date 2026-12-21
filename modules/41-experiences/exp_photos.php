@@ -144,6 +144,8 @@ const EXP_BUSINESS_PHOTOS = [
     'eeeeeeee-0010-4eee-8eee-eeeeeeeeeeee' => [ // Atelier Tajine & Épices, Marrakech : cuisine dans un riad
         'place' => 'mc-terrasse',
         'activities' => [
+            ['mc-famille', '/famille|enfant/'],
+            ['mc-couple', '/couple/'],
             ['mc-souk', '/souk|epice/'],
             ['mc-couscous', '/couscous/'],
             ['mc-tanjia', '/tanjia/'],

@@ -127,6 +127,16 @@ const FOOD_PHOTOS = [
     'lhlou-sables-noir-blanc' => 'Sablés noir et blanc',
     'lhlou-rochers-feuille-or' => 'Rochers au chocolat et feuille d’or',
     'lhlou-tartelettes-vermicelles' => 'Mini-tartelettes aux vermicelles colorés',
+    'bahr-formule-mer' => 'Formule de la mer : soupe, tajine de poisson, dessert et thé',
+    'farah-formule-famille' => 'Formule famille pour 4 : salades, pastilla, couscous royal, fruits et thé',
+    'lalla-fatima-formule-fassia' => 'Formule fassia : harira, tajine, dessert et thé',
+    'lila-formule-dejeuner' => 'Formule déjeuner : salades, tajine, pâtisseries et thé',
+    'mima-formule-place' => 'Formule de la place : harira, tanjia, dessert et thé',
+];
+
+/** Photo de la cuisine (les cuisiniers au travail), montrée sous la photo de la salle. */
+const FOOD_KITCHEN_KITCHENS = [
+    'eeeeeeee-0033-4eee-8eee-eeeeeeeeeeee' => 'cuisine-dar-mima',
 ];
 
 /** Photo du lieu d'une cuisine (clé : public_id de l'entreprise), montrée sur sa carte à la place du premier plat. */
@@ -144,7 +154,7 @@ const FOOD_KITCHEN_COVERS = [
     'eeeeeeee-0029-4eee-8eee-eeeeeeeeeeee' => 'agadir-restaurant',
     'eeeeeeee-0030-4eee-8eee-eeeeeeeeeeee' => 'fes-patisserie-vitrine',
     'eeeeeeee-0031-4eee-8eee-eeeeeeeeeeee' => 'lila-traiteur-buffet-salle',
-    'eeeeeeee-0033-4eee-8eee-eeeeeeeeeeee' => 'marrakech-dar-mima',
+    'eeeeeeee-0033-4eee-8eee-eeeeeeeeeeee' => 'dar-mima-salle-rouge',
     'eeeeeeee-0034-4eee-8eee-eeeeeeeeeeee' => 'gazelles-vitrine',
     'eeeeeeee-0015-4eee-8eee-eeeeeeeeeeee' => 'farah-table',
     'eeeeeeee-0061-4eee-8eee-eeeeeeeeeeee' => 'nour-buffet-jardin',
