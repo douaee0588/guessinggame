@@ -179,6 +179,16 @@ const CAR_MODEL_INFO = [
     'volkswagen-coccinelle' => 'Voiture populaire allemande, moteur à l’arrière refroidi par air, à la forme ronde reconnaissable.',
     'cadillac-eldorado' => 'Grande voiture de luxe américaine à moteur V8, très demandée pour les mariages.',
     'land-rover-series-iii' => 'Tout-terrain britannique des années 1970 et 1980, simple et robuste.',
+    'toyota-yaris' => 'Citadine hybride qui consomme très peu, facile à garer, idéale pour la ville et les petits trajets.',
+    'peugeot-traveller' => 'Grand monospace 9 places à portes coulissantes, pour les familles, les groupes et les transferts aéroport.',
+    'bmw-serie-5' => 'Grande berline hybride rechargeable, confortable et silencieuse, pour les rendez-vous d’affaires et l’autoroute.',
+    'audi-a6' => 'Grande berline élégante au long capot, très calme sur l’autoroute, pour les déplacements professionnels.',
+    'mercedes-gle' => 'Grand SUV de luxe 7 places, spacieux et confortable, pour la famille et les longs voyages.',
+    'mercedes-gle-coupe' => 'SUV coupé AMG sportif et puissant, à la ligne fuyante, pour arriver avec style.',
+    'mercedes-classe-v' => 'Van de luxe 7 places, sièges en cuir face à face, pour les transferts VIP, les mariages et les familles.',
+    'mercedes-classe-v-exclusive' => 'Classe V nouvelle génération, grande calandre chromée et salon arrière en cuir, pour les transferts VIP.',
+    'mercedes-classe-s' => 'Grande limousine de prestige, la voiture de mariage par excellence. Livrée décorée de fleurs pour le cortège.',
+    'mercedes-amg-s-63' => 'Classe S en version AMG, très puissante. Livrée décorée pour le mariage : bouquet de fleurs et nounours.',
 ];
 
 /** Types de carrosserie (voitures hors catalogue). */
@@ -388,7 +398,8 @@ const CAR_CATALOG = [
     'land-rover-range-rover-evoque' => ['Land Rover', 'Range Rover Evoque', 'suv', 'luxury', 5, 'diesel', 'automatic',
         [['Fuji White', '#eeeeeb', 'white'], ['Fuji White, toit Santorini Black', '#eeeeeb', 'white', '#15161a'],
          ['Firenze Red, toit Fuji White', '#a5101b', 'red', '#eeeeeb'], ['Indus Silver', '#a9abad', 'silver'],
-         ['Santorini Black', '#15161a', 'black']]],
+         ['Santorini Black', '#15161a', 'black'], ['Bleu Tribeca', '#3f5d72', 'blue'], ['Carpathian Grey', '#4e5256', 'grey'],
+         ['Firenze Red, toit Noir', '#b3121e', 'red', '#15161a'], ['Bleu Byron', '#6d8296', 'blue']]],
     'land-rover-range-rover' => ['Land Rover', 'Range Rover', 'suv', 'luxury', 5, 'diesel', 'automatic',
         [['Fuji White', '#eeeeeb', 'white'], ['Batumi Gold', '#b39a7a', 'beige'], ['Carpathian Grey', '#4e5256', 'grey'],
          ['Santorini Black', '#15161a', 'black'], ['Belgravia Green', '#28392f', 'green']]],
@@ -481,6 +492,31 @@ const CAR_CATALOG = [
         [['Blanc', '#eeeeec', 'white'], ['Bleu pétrole', '#2c7a90', 'blue'], ['Gris', '#6b6f73', 'grey']]],
     'cadillac-eldorado' => ['Cadillac', 'Eldorado', 'sedan', 'classic', 5, 'petrol', 'automatic', CAR_PALETTE_CLASSIC],
     'land-rover-series-iii' => ['Land Rover', 'Series III', 'offroad', 'classic', 7, 'diesel', 'manual', CAR_PALETTE_CLASSIC],
+    // Citadines, berlines, SUV et vans de luxe : Marrakech et Casablanca
+    'toyota-yaris' => ['Toyota', 'Yaris', 'hatch', 'city', 5, 'hybrid', 'automatic',
+        [['Pure White', '#f0f0ee', 'white'], ['Bleu Électrique', '#1f5fc4', 'blue'], ['Vert Jade, toit Noir', '#34443f', 'green', '#16171a'],
+         ['Rouge Tokyo', '#9e1520', 'red'], ['Grey Metallic', '#616568', 'grey']]],
+    'peugeot-traveller' => ['Peugeot', 'Traveller', 'minibus', 'van', 9, 'diesel', 'automatic',
+        [['Blanc Banquise', '#eeeeec', 'white'], ['Marron Moka', '#5e4130', 'brown'], ['Noir Perla Nera', '#16171a', 'black'],
+         ['Gris Platinium', '#8a8d90', 'grey']]],
+    'bmw-serie-5' => ['BMW', 'Série 5 (530e)', 'sedan', 'luxury', 5, 'hybrid', 'automatic',
+        [['Blanc Alpin', '#eeeeec', 'white'], ['Gris Bernina', '#9a9896', 'grey'], ['Noir Saphir', '#16171a', 'black'],
+         ['Bleu Phytonic', '#1f3c6e', 'blue']]],
+    'audi-a6' => ['Audi', 'A6', 'sedan', 'luxury', 5, 'diesel', 'automatic',
+        [['Blanc Glacier', '#eeeeec', 'white'], ['Bleu Firmament', '#1d2a44', 'blue'], ['Gris Daytona', '#4a4d50', 'grey'],
+         ['Noir Mythic', '#16171a', 'black']]],
+    'mercedes-gle' => ['Mercedes-Benz', 'GLE', 'suv', 'luxury', 7, 'diesel', 'automatic',
+        [['Blanc Polaire', '#f2f2f1', 'white'], ['Gris Sélénite', '#5c5f62', 'grey'], ['Noir Obsidienne', '#141517', 'black']]],
+    'mercedes-gle-coupe' => ['Mercedes-Benz', 'GLE Coupé AMG 53', 'suv', 'luxury', 5, 'petrol', 'automatic',
+        [['Blanc Polaire', '#f2f2f1', 'white'], ['Gris Sélénite', '#5c5f62', 'grey'], ['Noir Obsidienne', '#141517', 'black']]],
+    'mercedes-classe-v' => ['Mercedes-Benz', 'Classe V', 'mpv', 'van', 7, 'diesel', 'automatic',
+        [['Blanc Polaire', '#f2f2f1', 'white'], ['Gris Sélénite', '#5c5f62', 'grey'], ['Noir Obsidienne', '#141517', 'black']]],
+    'mercedes-classe-v-exclusive' => ['Mercedes-Benz', 'Classe V Exclusive', 'mpv', 'van', 7, 'diesel', 'automatic',
+        [['Blanc Polaire', '#f2f2f1', 'white'], ['Gris Sélénite', '#5c5f62', 'grey'], ['Noir Obsidienne', '#141517', 'black']]],
+    'mercedes-classe-s' => ['Mercedes-Benz', 'Classe S', 'sedan', 'luxury', 5, 'diesel', 'automatic',
+        [['Blanc Diamant', '#f1f1ee', 'white'], ['Argent Iridium', '#a7a9ab', 'silver'], ['Noir Obsidienne', '#141517', 'black']]],
+    'mercedes-amg-s-63' => ['Mercedes-Benz', 'AMG S 63', 'sedan', 'luxury', 5, 'petrol', 'automatic',
+        [['Blanc Diamant', '#f1f1ee', 'white'], ['Argent Iridium', '#a7a9ab', 'silver'], ['Noir Obsidienne', '#141517', 'black']]],
 ];
 
 /** Noms des matériaux de carrosserie d'un fichier .glb, quand ils ne contiennent pas « paint » ou « body ». */
@@ -533,7 +569,7 @@ function car_photo_file(array $vehicle): ?string
 /** Photos gardées avec leur décor (dunes, forêt) : elles remplissent tout le cadre au lieu d'être posées sur le fond clair. */
 const CAR_SCENE_PHOTOS = [
     'goes-terrox--gris', 'kawasaki-kfx-90--noir-et-vert', 'jeep-wrangler-tente--bright-white',
-    'can-am-maverick-x3--blanc-et-orange',
+    'can-am-maverick-x3--blanc-et-orange', 'mercedes-classe-s--blanc-diamant', 'mercedes-amg-s-63--blanc-diamant',
 ];
 
 function car_photo_html(array $vehicle, string $class = 'car-photo'): string
@@ -685,6 +721,16 @@ const CAR_MODEL_SPECS = [
     'isuzu-d-max' => [180, 164, 4, 4],
     'fiat-ducato-amenage' => [150, 140, 3, 4],
     'toyota-proace-verso' => [170, 150, 4, 5],
+    'toyota-yaris' => [175, 116, 5, 2],
+    'peugeot-traveller' => [170, 150, 4, 5],
+    'bmw-serie-5' => [230, 292, 4, 3],
+    'audi-a6' => [246, 204, 4, 3],
+    'mercedes-gle' => [230, 272, 5, 4],
+    'mercedes-gle-coupe' => [250, 435, 5, 3],
+    'mercedes-classe-v' => [195, 190, 4, 5],
+    'mercedes-classe-v-exclusive' => [210, 237, 4, 5],
+    'mercedes-classe-s' => [250, 286, 4, 3],
+    'mercedes-amg-s-63' => [250, 612, 4, 3],
     'mazda-mx-5' => [204, 132, 2, 1],
     'cfmoto-zforce-1000' => [110, 80, 0, 0],
     'kia-carnival' => [200, 200, 5, 5],
