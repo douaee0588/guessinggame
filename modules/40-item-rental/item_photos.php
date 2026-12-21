@@ -37,6 +37,7 @@ const RENTAL_PHOTOS = [
     'outfits/rabat-sac-noir-chaines' => ['accessory', '/sac noir a chaines dorees/', 'contain'],
     'outfits/rabat-pochette-anse-strass' => ['accessory', '/pochette doree a anse de strass/', 'contain'],
     'outfits/rabat-escarpins-cristal' => ['accessory', '/escarpins de cristal/', 'contain'],
+    'outfits/rabat-jabador-garcon-blanc-or' => ['jabador', '/jabador de garcon blanc et or/', 'contain'],
     'outfits/rabat-escarpins-noeud-strass' => ['accessory', '/escarpins pailletes a noeud de strass/', 'contain'],
     'bikes/velos-plage' => ['bike', '/./', 'contain'],
     'bikes/velo-retro' => ['ebike', '/retro|marron|cuir/', 'contain'],
@@ -56,6 +57,8 @@ const RENTAL_PHOTOS = [
 const RENTAL_BUSINESS_PHOTOS = [
     // Dar Caftan Fès : style fassi traditionnel.
     'eeeeeeee-0028-4eee-8eee-eeeeeeeeeeee' => [
+        'Jabador de garçon vert émeraude' => 'outfits/fes-jabador-garcon-vert-emeraude',
+        'Jabador fassi pour homme' => 'outfits/fes-jabador-fassi-homme',
         'Escarpins champagne brodés d’or' => 'outfits/fes-escarpins-champagne-brodes',
         'Escarpins blancs au talon feuilles d’or' => 'outfits/fes-escarpins-feuilles-or',
         'Caftan de fillette bleu ciel et pêche' => 'outfits/fes-fillette-bleu-peche',
@@ -126,6 +129,8 @@ const RENTAL_BUSINESS_PHOTOS = [
     ],
     // Maison Lina Témara (Témara).
     'eeeeeeee-0039-4eee-8eee-eeeeeeeeeeee' => [
+        'Jabador de garçon beige' => 'outfits/temara-jabador-garcon-beige',
+        'Jabador homme beige brodé' => 'outfits/temara-jabador-homme-beige-brode',
         'Caftan en satin orange à manches dentelle' => 'outfits/temara-caftan-satin-orange',
         'Neggafa : 4 tenues pour le henné et la soirée' => 'outfits/temara-neggafa',
         'Caftan vert sauge brodé' => 'outfits/temara-caftan-vert-sauge',

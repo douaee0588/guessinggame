@@ -110,6 +110,10 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
     <?php if ($room !== null && is_file(__DIR__ . '/../../assets/food/photos/' . $room . '.webp')): ?>
       <figure class="module-food-room"><img src="<?= module_h(module_url('assets/food/photos/' . $room . '.webp')) ?>" alt="La salle de <?= module_h($business['display_name']) ?>" loading="lazy"><figcaption><?= module_icon('home') ?>Notre salle</figcaption></figure>
     <?php endif; ?>
+    <?php $kitchen = FOOD_KITCHEN_KITCHENS[$business['public_id']] ?? null; ?>
+    <?php if ($kitchen !== null && is_file(__DIR__ . '/../../assets/food/photos/' . $kitchen . '.webp')): ?>
+      <figure class="module-food-room"><img src="<?= module_h(module_url('assets/food/photos/' . $kitchen . '.webp')) ?>" alt="La cuisine de <?= module_h($business['display_name']) ?>" loading="lazy"><figcaption><?= module_icon('utensils') ?>Notre cuisine</figcaption></figure>
+    <?php endif; ?>
     <h2><?= module_icon('utensils') ?>La carte</h2>
     <ul class="module-food-times">
       <li><?= module_icon('clock') ?>Préparation : environ <?= (int)$settings['prep_minutes'] ?> min</li>
