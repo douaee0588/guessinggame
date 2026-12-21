@@ -3088,3 +3088,30 @@ INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_yea
 SELECT n.public_id, n.business_id, n.brand, n.model, n.model_year, n.catalog_key, n.body_style, n.color_name, n.color_hex, n.category, n.transmission, n.fuel, n.seats, n.has_air_conditioning, n.plate_number, n.mileage_km, n.daily_price, n.deposit_amount, n.currency, n.included_km_per_day, n.min_driver_age, n.min_license_years, n.city, n.status, n.created_at, n.updated_at
 FROM demo_new_cars n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM car_rental_vehicles x WHERE x.business_id = n.business_id AND x.plate_number = n.plate_number);
 DROP TEMPORARY TABLE demo_new_cars;
+-- ---------------------------------------------------------------------
+-- Tandems, VTT et casques : 18 articles de plus (Palmeraie Vélo Marrakech, Agadir Surf & Ride, Tétouan Bike & Scoot). Rien n'est retiré.
+-- ---------------------------------------------------------------------
+CREATE TEMPORARY TABLE demo_new_items LIKE rental_items;
+INSERT INTO demo_new_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at) VALUES
+  (UUID(), 41, 'Tandem noir à selles en cuir', 'bike', 'Vélo à deux places, selles et guidons en cuir, porte-bagages : la balade à deux dans la palmeraie.', 'Unique', 'Noir mat', 2, 200.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Tandem gravel orange', 'bike', 'Tandem pour les pistes, pneus larges et freins à disque : la palmeraie et la route de l’Agafay à deux.', 'Unique', 'Orange', 1, 250.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Tandem gravel violet', 'bike', 'Tandem pour les pistes, pneus à flancs beiges, freins à disque et porte-gourdes.', 'Unique', 'Violet', 1, 250.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'VTT enduro argent', 'bike', 'Double suspension, grande fourche, pour les sentiers de l’Atlas et de la vallée de l’Ourika.', 'M', 'Argent', 2, 220.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'VTT tout-suspendu bronze', 'bike', 'Cadre en aluminium, pneus à crampons, tige de selle télescopique, pour les descentes de l’Atlas.', 'L', 'Bronze', 2, 220.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'VTT électrique gris', 'ebike', 'VTT électrique tout-suspendu haut de gamme, moteur central puissant, pour monter à Imlil sans effort.', 'L', 'Gris', 1, 350.00, 4000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Casque intégral noir mat', 'accessory', 'Casque de descente avec mentonnière, pour le VTT enduro.', 'M/L', 'Noir mat', 3, 40.00, 400.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Casque intégral blanc avec masque', 'accessory', 'Casque intégral ventilé, livré avec son masque, pour les descentes.', 'M/L', 'Blanc', 2, 40.00, 400.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 41, 'Casque modulable noir mat', 'accessory', 'Casque de scooter à mentonnière relevable et pare-soleil intégré.', 'M/L', 'Noir mat', 3, 30.00, 300.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Tandem de route bleu', 'bike', 'Tandem léger à roues hautes, pour la corniche d’Agadir et la route de Taghazout.', 'Unique', 'Bleu', 1, 220.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Tandem gravel noir', 'bike', 'Tandem à freins à disque et pneus larges, pour la côte et les pistes de l’arrière-pays.', 'Unique', 'Noir', 1, 220.00, 2500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'VTT électrique rouge', 'ebike', 'VTT électrique tout-suspendu, batterie dans le cadre, pour les pistes de Paradise Valley.', 'L', 'Rouge', 2, 300.00, 3000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Casque VTT blanc', 'accessory', 'Casque ventilé avec protection MIPS, réglage à molette.', 'M/L', 'Blanc', 4, 20.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 42, 'Casque VTT camouflage', 'accessory', 'Casque léger à visière, motif camouflage gris.', 'M', 'Camouflage gris', 3, 20.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'VTT tout-suspendu rouge', 'bike', 'Double suspension, pneus à crampons, pour les pistes du Rif et de Talassemtane.', 'L', 'Rouge', 2, 200.00, 2000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'VTT électrique bronze', 'ebike', 'VTT électrique en carbone, tout-suspendu, pour monter vers Chefchaouen sans effort.', 'L', 'Bronze', 1, 320.00, 3500.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'VTT carbone turquoise', 'bike', 'VTT tout-suspendu en carbone, très léger, suspensions haut de gamme.', 'M', 'Turquoise', 1, 250.00, 3000.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP()),
+  (UUID(), 21, 'Casque VTT kaki', 'accessory', 'Casque de VTT à grande visière, protection MIPS.', 'M/L', 'Kaki', 3, 20.00, 200.00, 'MAD', 1, 0, 1, UTC_TIMESTAMP());
+INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit, currency, min_days, needs_license, is_active, created_at)
+SELECT n.public_id, n.business_id, n.name, n.kind, n.description, n.size, n.color, n.stock, n.daily_price, n.deposit, n.currency, n.min_days, n.needs_license, n.is_active, n.created_at
+FROM demo_new_items n WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = n.business_id) AND NOT EXISTS (SELECT 1 FROM rental_items x WHERE x.business_id = n.business_id AND x.name = n.name);
+DROP TEMPORARY TABLE demo_new_items;

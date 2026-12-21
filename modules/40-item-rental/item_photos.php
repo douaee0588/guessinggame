@@ -202,6 +202,15 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Scooter électrique rétro bleu ciel' => 'bikes/marrakech-scooter-bleu',
         'Scooter électrique rétro vert et crème' => 'bikes/marrakech-scooter-vert',
         'Casque enfant rose' => 'bikes/marrakech-casque-enfant-rose',
+        'Tandem noir à selles en cuir' => 'bikes/marrakech-tandem-noir',
+        'Tandem gravel orange' => 'bikes/marrakech-tandem-orange',
+        'Tandem gravel violet' => 'bikes/marrakech-tandem-violet',
+        'VTT enduro argent' => 'bikes/marrakech-vtt-gris',
+        'VTT tout-suspendu bronze' => 'bikes/marrakech-vtt-bronze',
+        'VTT électrique gris' => 'bikes/marrakech-vtt-electrique-gris',
+        'Casque intégral noir mat' => 'bikes/marrakech-casque-integral-noir',
+        'Casque intégral blanc avec masque' => 'bikes/marrakech-casque-integral-blanc',
+        'Casque modulable noir mat' => 'bikes/marrakech-casque-modulable',
     ],
     // Agadir Surf & Ride.
     'eeeeeeee-0042-4eee-8eee-eeeeeeeeeeee' => [
@@ -218,6 +227,11 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Vélo enfant violet à roulettes' => 'bikes/agadir-velo-enfant-violet',
         'Vélo enfant rose à panier' => 'bikes/agadir-velo-enfant-rose',
         'Siège enfant' => 'bikes/agadir-siege-enfant',
+        'Tandem de route bleu' => 'bikes/agadir-tandem-bleu',
+        'Tandem gravel noir' => 'bikes/agadir-tandem-noir',
+        'VTT électrique rouge' => 'bikes/agadir-vtt-electrique-rouge',
+        'Casque VTT blanc' => 'bikes/agadir-casque-vtt-blanc',
+        'Casque VTT camouflage' => 'bikes/agadir-casque-camouflage',
     ],
     // Tétouan Bike & Scoot.
     'eeeeeeee-0021-4eee-8eee-eeeeeeeeeeee' => [
@@ -242,6 +256,10 @@ const RENTAL_BUSINESS_PHOTOS = [
         'Panier avant noir' => 'bikes/tetouan-panier-avant',
         'Casque VTT noir mat' => 'bikes/tetouan-casque-vtt-noir',
         'Casque VTT turquoise' => 'bikes/tetouan-casque-vtt-turquoise',
+        'VTT tout-suspendu rouge' => 'bikes/tetouan-vtt-rouge',
+        'VTT électrique bronze' => 'bikes/tetouan-vtt-electrique-bronze',
+        'VTT carbone turquoise' => 'bikes/tetouan-vtt-turquoise',
+        'Casque VTT kaki' => 'bikes/tetouan-casque-vtt-kaki',
     ],
 ];
 
