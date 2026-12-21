@@ -247,7 +247,27 @@ function food_catalog_missing(PDO $db, int $businessId): array
  * ------------------------------------------------------------------- */
 
 /** Cuisines ouvertes et approuvées, avec quelques plats phares. */
-function food_kitchens(PDO $db, string $city = ''): array
+/**
+ * Listes de la page de commande : ?type=traiteur ne montre que les traiteurs (fêtes, mariages,
+ * réceptions), ?type=patisserie que les pâtisseries ; sans type, les cuisines et les pâtisseries.
+ * [types d'entreprises, titre, sous-titre, icône]
+ */
+const FOOD_LISTS = [
+    '' => [['moroccan_kitchen', 'pastry_orders'], 'Cuisine marocaine',
+        'Tajines, couscous du vendredi, pastilla, pâtisseries… préparés près de chez vous.', 'tajine'],
+    'traiteur' => [['wedding_caterer'], 'Traiteur et réceptions',
+        'Mariages, fiançailles, aqiqa, anniversaires : buffets, méchoui, pastilla et service pour tous vos invités.', 'utensils'],
+    'patisserie' => [['pastry_orders'], 'Pâtisserie marocaine',
+        'Cornes de gazelle, ghriba, fekkas, chebakia et plateaux sur commande.', 'sparkle'],
+];
+
+/** Liste à laquelle appartient un type d'entreprise (pour le lien « retour »). */
+function food_list_of(string $typeKey): string
+{
+    return $typeKey === 'wedding_caterer' ? 'traiteur' : '';
+}
+
+function food_kitchens(PDO $db, string $city = '', array $types = []): array
 {
     $sql = "SELECT b.id, b.public_id, b.display_name, b.city, t.name AS type_name, COUNT(d.id) AS dishes, MIN(d.price) AS from_price,
             SUBSTRING_INDEX(GROUP_CONCAT(d.name ORDER BY d.sort_order SEPARATOR '|'), '|', 3) AS highlights,
@@ -259,6 +279,7 @@ function food_kitchens(PDO $db, string $city = ''): array
         WHERE b.verification_status = 'approved' AND b.operational_status = 'active'";
     $params = [];
     if ($city !== '') { $sql .= ' AND b.city LIKE ?'; $params[] = '%' . addcslashes($city, '%_\\') . '%'; }
+    if ($types !== []) { $sql .= ' AND t.type_key IN (' . implode(',', array_fill(0, count($types), '?')) . ')'; array_push($params, ...array_values($types)); }
     $sql .= ' GROUP BY b.id ORDER BY is_open DESC, b.display_name LIMIT 100';
     $query = $db->prepare($sql);
     $query->execute($params);

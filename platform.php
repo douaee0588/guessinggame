@@ -19,8 +19,8 @@ $families = [
     ]],
     ['Commander', 'à table, à emporter, pour la fête', [
         ['Cuisine marocaine', 'Tajines, couscous, pastilla, harira, livrés ou à emporter.', 'assets/food/photos/couscous-7.webp', 'cover', 'modules/38-moroccan-food/order.php'],
-        ['Traiteur de fêtes', 'Méchoui, pastilla géante et buffet thé pour tous vos invités.', 'assets/food/photos/pastilla-poulet.webp', 'cover', 'modules/38-moroccan-food/order.php'],
-        ['Pâtisserie marocaine', 'Cornes de gazelle, chebakia, ghriba et plateaux sur commande.', 'assets/food/photos/chebakia.webp', 'cover', 'modules/38-moroccan-food/order.php'],
+        ['Traiteur et réceptions', 'Mariages, fiançailles, aqiqa : buffets et service pour tous vos invités.', 'assets/food/photos/nour-buffet-jardin.webp', 'cover', 'modules/38-moroccan-food/order.php?type=traiteur'],
+        ['Pâtisserie marocaine', 'Cornes de gazelle, chebakia, ghriba et plateaux sur commande.', 'assets/food/photos/chebakia.webp', 'cover', 'modules/38-moroccan-food/order.php?type=patisserie'],
     ]],
     ['Louer', 'pour un grand jour ou une balade', [
         ['Caftans et tenues', 'Caftan, takchita, djellaba et parures pour les grands jours.', 'assets/outfits/photos/temara-caftan-blanc.webp', 'cover', 'modules/40-item-rental/browse.php?type=outfit_rental'],

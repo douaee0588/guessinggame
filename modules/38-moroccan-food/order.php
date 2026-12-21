@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /**
  * Module 38 — Cuisine marocaine (client).
- *   order.php                  → les cuisines qui livrent ou préparent pour vous
+ *   order.php                  → les cuisines et pâtisseries qui livrent ou préparent pour vous
+ *   order.php?type=traiteur    → les traiteurs (mariages, fêtes, réceptions) ; ?type=patisserie : les pâtisseries
  *   order.php?kitchen=<uuid>   → la carte, le panier et la commande
  */
 
@@ -17,19 +18,22 @@ $kitchenId = module_input($_GET, 'kitchen') ?? module_input($_POST, 'kitchen') ?
 /* Liste des cuisines ------------------------------------------------------ */
 if ($kitchenId === '') {
     $city = mb_substr(trim(module_input($_GET, 'city') ?? ''), 0, 100);
-    $kitchens = food_kitchens($db, $city);
-    module_page_start('Cuisine marocaine', ['area' => 'client', 'icon' => 'tajine',
-        'subtitle' => 'Tajines, couscous du vendredi, pastilla, pâtisseries, traiteurs pour vos fêtes… préparés près de chez vous.']);
+    $list = module_choice($_GET, 'type', array_keys(FOOD_LISTS), '');
+    [$listTypes, $listTitle, $listSubtitle, $listIcon] = FOOD_LISTS[$list];
+    $kitchens = food_kitchens($db, $city, $listTypes);
+    if ($list === 'traiteur') module_nav_type('traiteur');
+    module_page_start($listTitle, ['area' => 'client', 'icon' => $listIcon, 'subtitle' => $listSubtitle]);
     ?>
     <section class="module-card">
       <form method="get" class="module-filters">
+        <?php if ($list !== ''): ?><input type="hidden" name="type" value="<?= module_h($list) ?>"><?php endif; ?>
         <div class="module-input-icon"><?= module_icon('location') ?><label class="module-sr-only" for="city">Ville</label>
           <input id="city" name="city" maxlength="100" value="<?= module_h($city) ?>" placeholder="Votre ville : Fès, Rabat, Agadir…"></div>
         <button class="module-button" type="submit"><?= module_icon('search') ?>Chercher</button>
       </form>
     </section>
     <?php if ($kitchens === []): ?>
-      <section class="module-card"><?= module_empty_state('tajine', 'Aucune cuisine trouvée', 'Essayez une autre ville, ou revenez bientôt : de nouvelles cuisines arrivent.') ?></section>
+      <section class="module-card"><?= module_empty_state($listIcon, $list === 'traiteur' ? 'Aucun traiteur trouvé' : 'Aucune cuisine trouvée', 'Essayez une autre ville, ou revenez bientôt : de nouvelles cuisines arrivent.') ?></section>
     <?php else: ?>
       <div class="module-favorites">
         <?php foreach ($kitchens as $i => $k): $open = (int)$k['is_open'] === 1; ?>
@@ -86,10 +90,12 @@ $currency = (string)$settings['currency'];
 $open = (int)$settings['is_open'] === 1;
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
+$isCaterer = food_list_of(module_business_type_key($db, (int)$business['id'])) === 'traiteur';
+if ($isCaterer) module_nav_type('traiteur');
 module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'tajine',
     'styles' => ['css/food-health.css?v=chaouen4'], 'scripts' => ['js/food-health.js'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $settings['delivery_area'] ? 'Livraison : ' . $settings['delivery_area'] : 'Commandez vos plats préférés, préparés le jour même.',
-    'back' => ['Toutes les cuisines', 'order.php']]);
+    'back' => $isCaterer ? ['Tous les traiteurs', 'order.php?type=traiteur'] : ['Toutes les cuisines', 'order.php']]);
 ?>
 <?php if (!$open): ?><p class="module-flash module-flash-error" role="status"><?= module_icon('clock') ?>Cette cuisine ne prend pas de commandes pour le moment. Vous pouvez consulter sa carte.</p><?php endif; ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
