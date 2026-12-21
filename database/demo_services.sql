@@ -16,7 +16,7 @@
 -- Comptes des professionnels : pro<N>@synkra.test (N = numéro de l'entreprise), mot de passe SynkraDemo2026.
 -- =====================================================================
 
-SET NAMES utf8mb4;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET time_zone = '+00:00';
 
 INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
@@ -923,7 +923,7 @@ SELECT 43, 'eeeeeeee-0043-4eee-8eee-eeeeeeeeeeee', 43, bt.id, 'Marrakech Atlas D
     'Montgolfière au lever du soleil, désert d''Agafay, quad dans la palmeraie, vallée de l''Ourika, cascades d''Ouzoud et jardin Majorelle.', 'MA', 'Marrakech', '', NULL, 'pro43@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='desert_tours';
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Vol en montgolfière au lever du soleil', 'Une heure dans le ciel au-dessus des villages et de l''Atlas, puis petit-déjeuner berbère sous la tente.', 240, 'Prise en charge à votre hôtel, Marrakech', 'Transport\nVol d''une heure\nPetit-déjeuner\nCertificat de vol', 2200.00, 16, '05:30:00'),
   ('Désert d''Agafay à dos de dromadaire', 'Balade en caravane dans les dunes de pierre d''Agafay jusqu''au coucher du soleil, thé à la menthe au camp.', 240, 'Prise en charge à votre hôtel, Marrakech', 'Transport\nDromadaire et guide\nThé et pâtisseries', 450.00, 12, '15:30:00'),
@@ -954,7 +954,7 @@ SELECT 44, 'eeeeeeee-0044-4eee-8eee-eeeeeeeeeeee', 44, bt.id, 'Souss Océan Excu
     'Paradise Valley, surf à Taghazout, dromadaires sur la plage, souk El Had et kasbah d''Agadir Oufella.', 'MA', 'Agadir', '', NULL, 'pro44@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='desert_tours';
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Paradise Valley', 'Les piscines naturelles turquoise de l''Atlas, baignade et plongeons entre les palmiers et les falaises.', 360, 'Prise en charge à votre hôtel, Agadir', 'Transport\nGuide\nDéjeuner', 300.00, 14, '09:00:00'),
   ('Cours de surf à Taghazout', 'Deux heures de cours avec un moniteur sur les plages de Taghazout, pour débutants ou confirmés.', 180, 'Plage de Taghazout', 'Planche et combinaison\nMoniteur\nTransport depuis Agadir', 400.00, 8, '10:00:00'),
@@ -1086,7 +1086,7 @@ SELECT UUID(), 46, a.name, a.description, a.duration, a.price, 'MAD', 0, 1, UTC_
   AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=46 AND x.name=a.name);
 -- Atelier Tajine & Épices (Marrakech) : cuisine sur la terrasse d'un riad, nouveaux cours.
 UPDATE businesses SET description='Cours de cuisine sur la terrasse d''un riad de Marrakech : souk aux épices, tajine, couscous, tanjia et pain au four.' WHERE id=10;
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Tajine de poulet sur la terrasse', 'Poulet, légumes et fruits secs : on prépare le tajine ensemble, puis on déjeune sur la terrasse du riad.', 180, 'Riad de l''atelier, médina de Marrakech', 'Repas\nTablier\nRecettes', 450.00, 8, '10:00:00'),
   ('Couscous roulé à la main', 'Rouler la semoule, la cuire à la vapeur et préparer les sept légumes, comme le vendredi.', 240, 'Riad de l''atelier, médina de Marrakech', 'Repas\nTablier\nRecettes', 500.00, 8, '10:00:00'),
@@ -1101,7 +1101,7 @@ FROM experiences e JOIN demo_new_tours t ON t.title = e.title JOIN (SELECT 2 AS 
 WHERE e.business_id = 10 AND NOT EXISTS (SELECT 1 FROM experience_sessions x WHERE x.experience_id = e.id);
 DROP TEMPORARY TABLE demo_new_tours;
 -- Dar Tanja (Tanger) : cuisine du Nord dans une maison de la médina, nouveaux cours.
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Crevettes pil-pil du port', 'Ail, piment et persil : on prépare les crevettes comme dans les petits restaurants du port, avec du pain chaud.', 120, 'Maison de l''atelier, médina de Tanger', 'Dégustation\nRecettes', 300.00, 8, '12:00:00'),
   ('Marché au poisson et chermoula', 'On choisit le poisson au marché, on prépare la chermoula, puis on cuit le poisson au four avec les légumes.', 210, 'Grand Socco, Tanger', 'Repas\nTablier\nRecettes', 450.00, 8, '09:30:00');
@@ -1128,7 +1128,7 @@ SELECT 47, 'eeeeeeee-0047-4eee-8eee-eeeeeeeeeeee', 47, bt.id, 'Dar Lalla Fassia'
     'Cours de pâtisserie et de cuisine fassie dans la médina de Fès : pastilla, cornes de gazelle, chebakia et gâteaux de fête.', 'MA', 'Fès', '', NULL, 'pro47@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='cooking_class';
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Pastilla fassie au poulet', 'Plier les feuilles de warka, préparer le poulet aux amandes et à la cannelle, puis déjeuner ensemble.', 240, 'Bab Boujloud, Fès', 'Repas\nTablier\nRecettes', 500.00, 8, '10:00:00'),
   ('Cornes de gazelle', 'La pâte d''amande à la fleur d''oranger, la pâte fine et le façonnage, une par une. Vous repartez avec votre boîte.', 180, 'Maison de l''atelier, médina de Fès', 'Boîte de gâteaux\nRecettes', 380.00, 8, '15:00:00'),
@@ -1158,7 +1158,7 @@ SELECT 48, 'eeeeeeee-0048-4eee-8eee-eeeeeeeeeeee', 48, bt.id, 'Mogador Cuisine d
     'Cours de cuisine à Essaouira : poisson du port, couscous au poisson, amlou à l''argan et repas sur la terrasse.', 'MA', 'Essaouira', '', NULL, 'pro48@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='cooking_class';
-CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME);
+CREATE TEMPORARY TABLE demo_new_tours (title VARCHAR(150), description VARCHAR(500), duration INT, meeting VARCHAR(150), includes VARCHAR(255), price DECIMAL(10,2), grp INT, starts TIME) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 INSERT INTO demo_new_tours VALUES
   ('Poisson du port grillé', 'On choisit le poisson au retour des barques, on le marine à la chermoula et on le grille sur la braise.', 180, 'Port d''Essaouira, devant la skala', 'Repas\nTablier\nRecettes', 400.00, 8, '10:00:00'),
   ('Couscous au poisson de Mogador', 'La spécialité de la ville : semoule roulée, poisson, pois chiches et sauce piquante.', 240, 'Maison de l''atelier, médina d''Essaouira', 'Repas\nTablier\nRecettes', 450.00, 8, '10:00:00'),
