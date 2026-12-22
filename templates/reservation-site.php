@@ -20,6 +20,7 @@ if (!isset($business, $settings, $resources)) {
 }
 require_once dirname(__DIR__) . '/backend/pro_page.php';
 require_once dirname(__DIR__) . '/backend/pro_overview.php';
+require_once dirname(__DIR__) . '/backend/business_media.php';
 $isPrivatePreview = !empty($isPrivatePreview);
 // Hors coworking, les prestations sont sur la page du métier : le site y conduit.
 $offersUrl = pro_public_offers((string)($business['type_key'] ?? 'coworking'), (string)$business['public_id']);
@@ -30,7 +31,11 @@ $hours = isset($businessHours) && is_array($businessHours) ? $businessHours : []
 $viewer = $isPrivatePreview ? null : ($currentUser ?? null);
 $palette = $settings['palette'];
 $layout = $settings['layout'];
-$heroPath = business_site_hero_path((string)$settings['hero']['image']);
+// Une photo de couverture envoyée par l'entreprise passe avant la photo choisie dans la liste.
+$ownCover = business_media_cover((string)$business['public_id']);
+$heroPath = $ownCover ?? business_site_hero_path((string)$settings['hero']['image']);
+$gallery = business_media_gallery((string)$business['public_id']);
+$siteOffers = $offersUrl === null ? [] : pro_site_offers($db, (int)$business['id'], (string)$business['public_id'], (string)$business['type_key']);
 $name = (string)$settings['business_name'];
 $initial = mb_strtoupper(mb_substr($name, 0, 1));
 $encodedId = rawurlencode($publicId);
@@ -77,7 +82,7 @@ $siteData = [
         'closes' => $h['closes_at'] === null ? null : substr((string)$h['closes_at'], 0, 5),
     ], $hours)),
     'resources' => $resourcePayload,
-    'hero_images' => array_column(business_site_hero_assets(), 'path', 'key'),
+    'hero_images' => $ownCover !== null ? [] : array_column(business_site_hero_assets(), 'path', 'key'),
 ];
 if (!$isPrivatePreview && !headers_sent()) {
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
@@ -93,7 +98,7 @@ if (!$isPrivatePreview && !headers_sent()) {
   <meta name="theme-color" content="<?= auth_h($palette['background']) ?>">
   <?php if ($isPrivatePreview): ?><meta name="robots" content="noindex,nofollow,noarchive"><?php endif; ?>
   <meta property="og:title" content="<?= auth_h($name) ?>"><meta property="og:description" content="<?= auth_h((string)$settings['tagline']) ?>">
-  <link rel="stylesheet" href="css/business-site-template.css?v=1">
+  <link rel="stylesheet" href="css/business-site-template.css?v=shop2">
   <link rel="stylesheet" href="css/moroccan-gate.css?v=chaouen4">
   <script src="js/moroccan-gate.js?v=1"></script>
   <script defer src="js/business-site.js?v=1"></script>
@@ -165,7 +170,21 @@ if (!$isPrivatePreview && !headers_sent()) {
       <?php foreach ($cities as $city): ?><button type="button" class="site-chip" data-filter="city:<?= auth_h($city) ?>" aria-pressed="false"><?= auth_h($city) ?></button><?php endforeach; ?>
     </div>
     <?php endif; ?>
-    <?php if ($offersUrl !== null): // rien ici : le bouton ouvre la page du métier ?>
+    <?php if ($offersUrl !== null): if ($siteOffers): ?>
+    <div class="site-grid">
+      <?php foreach ($siteOffers as $index => $offer): ?>
+      <article class="site-card" data-reveal style="--i:<?= (int)$index ?>">
+        <div class="site-card-media"><?php if ($offer['photo']): ?><img src="<?= auth_h($offer['photo']) ?>" alt="<?= auth_h($offer['name']) ?>" loading="lazy"><?php else: ?><div class="site-card-placeholder" aria-hidden="true"><?= auth_h(mb_strtoupper(mb_substr($offer['name'], 0, 1))) ?></div><?php endif; ?></div>
+        <div class="site-card-body">
+          <h3><?= auth_h($offer['name']) ?></h3>
+          <?php if ($offer['text'] !== ''): ?><p class="site-card-text"><?= auth_h(mb_strimwidth($offer['text'], 0, 150, '…')) ?></p><?php endif; ?>
+          <div class="site-card-foot"><p class="site-price"><strong><?= auth_h($money($offer['price'], $offer['currency'])) ?></strong><?php if ($offer['unit'] !== ''): ?><span>/ <?= te($offer['unit']) ?></span><?php endif; ?></p>
+            <a class="site-button site-button-small" <?= $isPrivatePreview ? 'aria-disabled="true"' : 'href="' . auth_h($offersUrl) . '"' ?>><?= te('Réserver') ?></a></div>
+        </div>
+      </article>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
     <?php elseif (!$resources): ?>
       <div class="site-empty" data-reveal><p class="site-empty-mark" aria-hidden="true">◌</p><h3><?= te('Les prestations arrivent bientôt.') ?></h3><p><?= te('Cette entreprise prépare ses premières prestations. Revenez bientôt.') ?></p></div>
     <?php else: ?>
@@ -201,6 +220,13 @@ if (!$isPrivatePreview && !headers_sent()) {
     </div>
     <?php endif; ?>
   </section>
+
+  <?php if ($gallery): ?>
+  <section class="site-section site-gallery" id="photos" aria-labelledby="photos-title">
+    <div class="site-section-head" data-reveal><p class="site-eyebrow"><?= te('Photos') ?></p><h2 id="photos-title"><?= te('Découvrez-nous en images.') ?></h2></div>
+    <div class="site-gallery-grid"><?php foreach ($gallery as $shot): ?><figure data-reveal><img src="<?= auth_h($shot['path']) ?>" alt="<?= auth_h($shot['caption']) ?>" loading="lazy"><?php if ($shot['caption'] !== ''): ?><figcaption><?= auth_h($shot['caption']) ?></figcaption><?php endif; ?></figure><?php endforeach; ?></div>
+  </section>
+  <?php endif; ?>
 
   <section class="site-section site-about" id="about" data-section="about" <?= $layout['show_about'] ? '' : 'hidden' ?> aria-labelledby="about-title">
     <div class="site-about-copy" data-reveal>

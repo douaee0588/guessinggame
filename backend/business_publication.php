@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/business_media.php';
+
 /**
  * Édition et publication du site d'une entreprise.
  * Les fonctions *_lock_* utilisent SELECT … FOR UPDATE : appelez-les dans une transaction.
@@ -145,6 +147,12 @@ function business_operational_readiness(PDO $db, array $business, string $source
     }
     $activeResources = pro_offer_count($db, $businessId, $typeKey);
 
+    // 2 photos obligatoires avant la première publication ; une page déjà publiée n'est pas bloquée.
+    $photoCount = business_media_count($db, $businessId);
+    $publishedQuery = $db->prepare('SELECT COUNT(*) FROM business_published_sites WHERE business_id=?');
+    $publishedQuery->execute([$businessId]);
+    $wasPublished = (int)$publishedQuery->fetchColumn() > 0;
+
     $approved = ($business['verification_status'] ?? '') === 'approved';
     $items = [
         'approval' => ['label' => 'Approbation SYNKRA', 'required' => true, 'complete' => $approved,
@@ -153,6 +161,8 @@ function business_operational_readiness(PDO $db, array $business, string $source
             'detail' => $hasInfo ? t('Nom, ville et contact sont complets.') : t('Ajoutez le nom, la ville et un e-mail ou un téléphone.')],
         'configuration' => ['label' => 'Design de la page', 'required' => true, 'complete' => $configured,
             'detail' => $configured ? t('Un design est enregistré.') : t('Ouvrez le studio et enregistrez votre design.')],
+        'photos' => ['label' => 'Photos de votre entreprise', 'required' => !$wasPublished, 'complete' => $photoCount >= BUSINESS_MEDIA_MINIMUM,
+            'detail' => sprintf(t('%d photo(s) envoyée(s), %d au minimum.'), $photoCount, BUSINESS_MEDIA_MINIMUM)],
         'opening_hours' => ['label' => 'Horaires d’ouverture', 'required' => true, 'complete' => $openDays > 0,
             'detail' => $openDays > 0 ? sprintf(t('%d jour(s) ouvert(s) par semaine.'), $openDays) : t('Ajoutez au moins un jour ouvert.')],
         'resources' => ['label' => 'Prestations réservables', 'required' => true, 'complete' => $activeResources > 0,

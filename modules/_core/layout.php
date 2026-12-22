@@ -60,6 +60,11 @@ function module_page_start(string $title, array $options = []): void
         }
     }
     $GLOBALS['module_page_photo'] = $pagePhoto;
+    // Page d'une boutique : ses couleurs, sa photo de couverture et sa galerie.
+    $shopId = isset($options['shop']) ? (string)$options['shop'] : null;
+    $GLOBALS['module_shop'] = $shopId;
+    $shop = $shopId !== null ? business_shop_published($shopId) : null;
+    $shopCover = $shopId !== null ? business_media_cover($shopId) : null;
 
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: private, no-store, max-age=0');
@@ -76,10 +81,13 @@ function module_page_start(string $title, array $options = []): void
   <meta name="theme-color" content="#1a4268">
   <title><?= module_h($title) ?> · SYNKRA</title>
   <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/logo-3d-128.png')) ?>">
-  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=meal1')) ?>">
+  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=shop2')) ?>">
   <?php foreach ($options['styles'] ?? [] as $style): ?><link rel="stylesheet" href="<?= module_h(module_url($style)) ?>"><?php endforeach; ?>
+  <script defer src="<?= module_h(module_url('js/photo-upload.js?v=1')) ?>"></script>
+  <link rel="stylesheet" href="<?= module_h(module_url('css/assistant.css?v=ia1')) ?>"><script defer src="<?= module_h(module_url('js/assistant.js?v=ia1')) ?>"></script>
+  <?php if ($shop !== null): ?><style><?= business_shop_css($shop['palette']) ?></style><?php endif; ?>
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
-  <script defer src="<?= module_h(module_url('modules/_core/module.js')) ?>"></script>
+  <script defer src="<?= module_h(module_url('modules/_core/module.js?v=shop1')) ?>"></script>
   <?php foreach ($options['scripts'] ?? [] as $script): ?><script defer src="<?= module_h(module_url($script)) ?>"></script><?php endforeach; ?>
 </head>
 <body class="module-page module-area-<?= module_h($area) ?>">
@@ -147,6 +155,10 @@ function module_page_start(string $title, array $options = []): void
     </header>
 
     <main id="module-main" class="module-main">
+      <?php if ($shopCover !== null): ?>
+        <figure class="module-shop-cover" data-reveal><img src="<?= module_h(module_url($shopCover)) ?>" alt="">
+          <?php if ($shop !== null): ?><figcaption><strong><?= module_h((string)($shop['hero']['headline'] ?? '')) ?></strong><span><?= module_h((string)($shop['hero']['description'] ?? '')) ?></span></figcaption><?php endif; ?></figure>
+      <?php endif; ?>
       <header class="module-hero" data-reveal>
         <div class="module-hero-art" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 80 C 80 20, 160 120, 240 60 S 360 10, 400 50"/><path d="M0 100 C 100 50, 180 130, 260 80 S 360 40, 400 70"/></svg><span class="module-zellige-photo"></span></div>
         <?php if (!empty($options['back'])): ?>
@@ -177,12 +189,18 @@ function module_page_start(string $title, array $options = []): void
 
 function module_page_end(): void
 {
-    ?>
+    $gallery = isset($GLOBALS['module_shop']) ? business_media_gallery($GLOBALS['module_shop']) : [];
+    if ($gallery !== []): ?>
+      <section class="module-spa-gallery" aria-label="Nos photos"><h2 class="module-spa-title">Nos photos</h2><div class="module-occasions">
+        <?php foreach ($gallery as $shot): ?><figure><img src="<?= module_h(module_url($shot['path'])) ?>" alt="<?= module_h($shot['caption']) ?>" loading="lazy"><?php if ($shot['caption'] !== ''): ?><figcaption><strong><?= module_h($shot['caption']) ?></strong></figcaption><?php endif; ?></figure><?php endforeach; ?>
+      </div></section>
+    <?php endif; ?>
     </main>
     <footer class="module-foot"><span>SYNKRA</span> · Imagine it. Build it. Make it yours.</footer>
   </div>
 </div>
 <div class="module-scrim" data-menu-close hidden></div>
+<?php $assistantContext = 'platform'; $assistantBase = module_url(''); $assistantAccent = '#c4673f'; $assistantCsrf = auth_csrf_token(); require SYNKRA_ROOT . '/templates/assistant-widget.php'; ?>
 </body>
 </html>
 <?php
@@ -242,6 +260,10 @@ function module_nav_groups(string $area, ?array $business): array
         $groups = [
             'Pilotage' => [
                 $external('professional-workspace.php', 'Espace pro', 'home'),
+                ...($business ? [
+                    $external('business-customization.php?business=' . rawurlencode((string)$business['public_id']), 'Design de ma boutique', 'sliders'),
+                    $external('business-photos.php?business=' . rawurlencode((string)$business['public_id']), 'Mes photos', 'heart'),
+                ] : []),
                 $item('00-services', 'index.php', 'Tous les services', 'sparkle'),
                 $item('36-analytics', 'dashboard.php', 'Statistiques', 'chart', $query),
             ],

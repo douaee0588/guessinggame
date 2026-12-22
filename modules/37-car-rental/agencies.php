@@ -66,7 +66,7 @@ module_page_start($kindTitle, ['area' => 'client', 'icon' => 'car', 'styles' => 
   <div class="module-favorites">
     <?php foreach ($agencies as $i => $agency): $link = 'agency.php?' . http_build_query(array_filter(['agency' => $agency['public_id'], 'kind' => $kind, 'age' => $age], 'strlen')); ?>
       <article class="module-favorite module-tone-<?= $i % 4 ?>" data-reveal>
-        <?php if (isset(CAR_AGENCY_COVERS[$agency['public_id']])): ?><div class="module-favorite-art has-photo is-cover" aria-hidden="true"><img src="<?= module_h(module_url(CAR_AGENCY_COVERS[$agency['public_id']])) ?>" alt="" loading="lazy"></div>
+        <?php if (($cover = business_media_cover((string)$agency['public_id']) ?? CAR_AGENCY_COVERS[$agency['public_id']] ?? null) !== null): ?><div class="module-favorite-art has-photo is-cover" aria-hidden="true"><img src="<?= module_h(module_url($cover)) ?>" alt="" loading="lazy"></div>
 <?php elseif ($agency['cover'] !== null): ?><div class="module-favorite-art car-photo-art"><?= car_photo_html($agency['cover']) ?></div>
 <?php else: ?><div class="module-favorite-art" aria-hidden="true"><?= module_icon('car') ?><i></i><i></i></div><?php endif; ?>
         <div class="module-favorite-body">

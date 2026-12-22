@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__, 2) . '/backend/business_media.php';
+
 /**
  * Vraies photos des établissements sur rendez-vous : hammam et spa, studio photo, chauffeur privé.
  * Photos gardées entières avec leur fond, dans assets/<dossier>/photos/<slug>.webp.
@@ -345,6 +347,7 @@ function appt_photo_path(array $set, string $slug): ?string
 /** Photo de la carte de l'établissement, ou null. */
 function appt_place_photo(string $typeKey, string $businessId = ''): ?string
 {
+    if (($sent = business_media_cover($businessId)) !== null) return $sent;
     $set = appt_photo_set($typeKey, $businessId);
     return $set ? appt_photo_path($set, $set['place']) : null;
 }
@@ -352,6 +355,7 @@ function appt_place_photo(string $typeKey, string $businessId = ''): ?string
 /** Photo d'une prestation d'après son nom, puis sa description, ou null. */
 function appt_service_photo(string $typeKey, array $service, string $businessId = ''): ?string
 {
+    if (($sent = business_media_offer('service', $service['id'] ?? 0)) !== null) return $sent;
     $set = appt_photo_set($typeKey, $businessId);
     if (!$set) return null;
     $plain = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ',
@@ -367,6 +371,7 @@ function appt_service_photo(string $typeKey, array $service, string $businessId 
 /** Les galeries du type (lieux, produits…), en HTML. */
 function appt_galleries(string $typeKey, string $businessId = ''): string
 {
+    if (business_media_gallery($businessId) !== []) return ''; // sa propre galerie s'affiche en bas de page
     $set = appt_photo_set($typeKey, $businessId);
     if (!$set) return '';
     $html = '';

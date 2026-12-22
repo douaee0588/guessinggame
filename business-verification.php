@@ -93,6 +93,7 @@ $status = (string)$business['verification_status'];
 $done = count(array_filter($checks, static fn(array $c): bool => $c[1]));
 $ready = $done === count($checks);
 $pageDone = (bool)end($checks)[1];
+$photosDone = business_media_count($db, (int)$business['id']) >= BUSINESS_MEDIA_MINIMUM;
 $structures = ['individual_entrepreneur' => 'Auto-entrepreneur', 'sole_proprietorship' => 'Entreprise individuelle (personne physique)', 'sarl' => 'SARL', 'sarl_au' => 'SARL AU (associé unique)',
     'sa' => 'SA', 'partnership' => 'SNC ou société de personnes', 'association' => 'Association', 'cooperative' => 'Coopérative', 'other' => 'Autre'];
 $csrf = auth_csrf_token();
@@ -168,6 +169,7 @@ pro_page_start('Documents légaux', 'verification-page', ['css/loading.css?v=cha
     </dl>
     <ul class="pro-checklist"><?php foreach ($checks as [$label, $passed]): ?><li class="<?= $passed ? 'is-done' : '' ?>"><span aria-hidden="true"><?= $passed ? '✓' : '' ?></span><?= te($label) ?><b><?= te($passed ? 'Fait' : 'À faire') ?></b></li><?php endforeach; ?></ul>
     <div class="wizard-actions"><a class="secondary-action" href="business-onboarding.php?draft=<?= rawurlencode($publicId) ?>&amp;step=details"><?= te('Modifier les informations') ?></a>
+      <?php if ($documentsDone): ?><a class="<?= $photosDone ? 'secondary-action' : 'primary' ?>" href="business-photos.php?business=<?= rawurlencode($publicId) ?>"><?= te('Mes photos') ?></a><?php endif; ?>
       <?php if ($documentsDone): ?><a class="<?= $pageDone ? 'secondary-action' : 'primary' ?>" href="business-customization.php?business=<?= rawurlencode($publicId) ?>"><?= te($pageDone ? 'Modifier ma page' : 'Créer ma page') ?></a><?php endif; ?></div>
     <?php if ($ready): ?>
     <form method="post" action="<?= auth_h($self) ?>#envoi" class="pro-submit" data-loading-form data-loading-message="<?= te('Envoi du dossier') ?>"><?= $hidden('submit_application') ?>

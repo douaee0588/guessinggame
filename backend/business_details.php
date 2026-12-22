@@ -57,6 +57,14 @@ function morocco_phone_is_valid(string $phone): bool
  * Contrôle les informations saisies : tous les champs sont obligatoires.
  * @return array<string,string> champ => message (vide si tout est bon)
  */
+/** Un vrai nom : plus de 2 caractères, avec des lettres, et pas la même lettre répétée. Renvoie le message d'erreur ou null. */
+function business_name_error(string $name): ?string
+{
+    $letters = preg_replace('/[^\p{L}]/u', '', $name) ?? '';
+    if (mb_strlen(trim($name)) > 2 && mb_strlen($letters) >= 2 && preg_match('/\A(.)\1*\z/iu', $letters) !== 1) return null;
+    return t('Écrivez un vrai nom : 3 caractères au minimum, avec des lettres différentes.');
+}
+
 function business_details_errors(array $v): array
 {
     $fields = ['display_name' => [2, 150], 'legal_name' => [2, 190], 'description' => [20, 5000], 'address_line_1' => [5, 190], 'contact_email' => [5, 190], 'contact_phone' => [9, 30]];
@@ -67,6 +75,10 @@ function business_details_errors(array $v): array
         if ($value === '' || $value === BUSINESS_DRAFT_NAME) $errors[$key] = t('Ce champ est obligatoire.');
         elseif ($length < $min) $errors[$key] = sprintf(t('Écrivez au moins %d caractères.'), $min);
         elseif ($length > $max) $errors[$key] = sprintf(t('Écrivez %d caractères au maximum.'), $max);
+    }
+    foreach (['display_name', 'legal_name'] as $key) {
+        if (($errors[$key] ?? '') === t('Ce champ est obligatoire.')) continue;
+        if (($problem = business_name_error((string)($v[$key] ?? ''))) !== null) $errors[$key] = $problem;
     }
     if (!isset($errors['contact_email']) && !filter_var($v['contact_email'], FILTER_VALIDATE_EMAIL)) $errors['contact_email'] = t('Cette adresse e-mail n’est pas valide.');
     if (!isset($errors['contact_phone']) && !morocco_phone_is_valid((string)$v['contact_phone'])) $errors['contact_phone'] = t('Écrivez un numéro marocain, par exemple 06 12 34 56 78.');

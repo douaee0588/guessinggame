@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__, 2) . '/backend/business_media.php';
+
 /**
  * Module 37 — Catalogue des voitures de location : vraies marques, vrais modèles,
  * vraies teintes d'usine.
@@ -555,6 +557,7 @@ function car_color_slug(string $colorName): string
  */
 function car_photo_file(array $vehicle): ?string
 {
+    if (($own = business_media_offer('car', $vehicle['id'] ?? 0)) !== null) return $own;
     $key = (string)($vehicle['catalog_key'] ?? '');
     $color = (string)($vehicle['color_name'] ?? '');
     if (!isset(CAR_CATALOG[$key]) || $color === '') return null;

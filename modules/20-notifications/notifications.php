@@ -123,7 +123,9 @@ function notifications_notify(PDO $db, int $userId, ?int $businessId, string $ev
     $user = $contact->fetch(PDO::FETCH_ASSOC);
     if (!$user) return;
 
-    $payload += ['title' => $title, 'body' => $body, 'link' => $link ?? ''];
+    // Le message envoyé contient aussi l'adresse de la page à ouvrir.
+    $address = $link !== null && notifications_is_internal_link($link) ? "\n\n" . synkra_app_url($link) : '';
+    $payload += ['title' => $title, 'body' => $body . $address, 'link' => $link ?? ''];
     foreach (['email', 'sms', 'whatsapp'] as $channel) {
         if (($preferences[$channel] ?? false) !== true) continue;
         $recipient = match ($channel) {
@@ -295,14 +297,16 @@ function notifications_schedule_reminders(PDO $db, ?DateTimeImmutable $nowUtc = 
  *
  * @param array<string, callable(string $recipient, array $message): void> $senders
  *        un expéditeur par canal ; il lance une exception en cas d'échec
+ * @param int $afterId n'envoie que les messages ajoutés après cet identifiant (0 : tous)
  * @return array{sent:int, retried:int, failed:int}
  */
-function notifications_process_queue(PDO $db, array $senders, int $limit = 50): array
+function notifications_process_queue(PDO $db, array $senders, int $limit = 50, int $afterId = 0): array
 {
     $stats = ['sent' => 0, 'retried' => 0, 'failed' => 0];
     $due = $db->prepare("SELECT id FROM notification_queue WHERE status = 'queued' AND send_after <= UTC_TIMESTAMP()
-        ORDER BY send_after, id LIMIT ?");
-    $due->bindValue(1, $limit, PDO::PARAM_INT);
+        AND id > ? ORDER BY send_after, id LIMIT ?");
+    $due->bindValue(1, $afterId, PDO::PARAM_INT);
+    $due->bindValue(2, $limit, PDO::PARAM_INT);
     $due->execute();
     // send_after prend l'heure de la réservation du message : notifications_release_stuck() s'en sert.
     $claim = $db->prepare("UPDATE notification_queue SET status = 'sending', attempts = attempts + 1, send_after = UTC_TIMESTAMP()

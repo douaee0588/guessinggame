@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__, 2) . '/backend/business_media.php';
+
 /**
  * Module 38 — Cuisine marocaine : fonctions métier.
  *
@@ -87,7 +89,7 @@ function food_save_settings(PDO $db, int $businessId, array $input): void
     }
 }
 
-function food_add_dish(PDO $db, int $businessId, array $input): int
+function food_add_dish(PDO $db, int $businessId, array $input, ?int $editId = null): int
 {
     $errors = [];
     $name = module_text($input, 'name', 'Nom du plat', 120, true, $errors);
@@ -106,10 +108,13 @@ function food_add_dish(PDO $db, int $businessId, array $input): int
     $formula = ($input['is_formula'] ?? '') === '1' ? 1 : 0;
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
-    $exists = $db->prepare('SELECT 1 FROM food_dishes WHERE business_id = ? AND name = ?');
-    $exists->execute([$businessId, $name]);
+    $exists = $db->prepare('SELECT 1 FROM food_dishes WHERE business_id = ? AND name = ? AND id <> ?');
+    $exists->execute([$businessId, $name, $editId ?? 0]);
     if ($exists->fetchColumn()) throw new ModuleException("« {$name} » est déjà sur votre carte.");
 
+    if ($editId !== null) return module_update_row($db, 'food_dishes', $businessId, $editId, ['name' => $name, 'description' => $description ?: null, 'category' => $category,
+        'region' => $region ?: null, 'price' => $price, 'serves' => $serves, 'min_notice_hours' => $notice, 'is_vegetarian' => $vegetarian, 'spice_level' => $spice,
+        'day_of_week' => $day, 'is_formula' => $formula] + $composition);
     $db->prepare('INSERT INTO food_dishes (public_id, business_id, name, description, category, region, price, serves,
             min_notice_hours, is_vegetarian, spice_level, ingredients, allergens, health_flags) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([module_uuid(), $businessId, $name, $description === '' ? null : $description, $category,
@@ -289,6 +294,7 @@ function food_kitchens(PDO $db, string $city = '', array $types = []): array
 /** Photo de couverture d'une cuisine : la photo du premier plat de sa carte qui en a une. */
 function food_kitchen_photo(string $highlights, ?string $businessId = null): ?string
 {
+    if (($sent = business_media_cover($businessId)) !== null) return $sent;
     $cover = $businessId !== null ? (FOOD_KITCHEN_COVERS[$businessId] ?? null) : null;
     if ($cover !== null && is_file(__DIR__ . '/../../assets/food/photos/' . $cover . '.webp')) return 'assets/food/photos/' . $cover . '.webp';
     foreach (explode('|', $highlights) as $name) if (($photo = food_dish_photo($name)) !== null) return $photo;
@@ -494,7 +500,7 @@ function food_kitchen_update(PDO $db, int $businessId, int $orderId, string $act
             ->execute([$status, $note === '' ? null : $note, $orderId]);
 
         $client = (int)$order['client_user_id'];
-        if ($status === 'accepted') module_notify($db, $client, $businessId, 'reservation_confirmed', 'Commande acceptée', 'La cuisine prépare votre commande.', 'modules/38-moroccan-food/mine.php');
+        if ($status === 'accepted') module_notify($db, $client, $businessId, 'reservation_confirmed', 'Commande acceptée', $note ?: 'La cuisine prépare votre commande.', 'modules/38-moroccan-food/mine.php');
         if ($status === 'refused') module_notify($db, $client, $businessId, 'reservation_refused', 'Commande refusée', $note ?: 'La cuisine ne peut pas honorer cette commande.', 'modules/38-moroccan-food/mine.php');
         if ($status === 'on_the_way') module_notify($db, $client, $businessId, 'reservation_confirmed', 'Votre commande est en route', 'Préparez la table !', 'modules/38-moroccan-food/mine.php');
         return FOOD_STATUS[$status][0] . ' : c’est noté.';

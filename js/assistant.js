@@ -1,6 +1,6 @@
 /* SYNKRA — Assistant intégré.
-   Répond localement aux questions fréquentes (aucun service externe) et, pour un
-   propriétaire, interroge assistant.php pour un résumé en direct de son entreprise.
+   Les boutons répondent localement ; une question écrite librement part vers assistant.php,
+   qui répond seulement sur les services du site. Pour un propriétaire, interroge aussi assistant.php pour un résumé en direct de son entreprise.
    Tout le contenu est inséré avec textContent : rien n'est interprété comme du HTML. */
 (function () {
   'use strict';
@@ -22,6 +22,8 @@
   var business = config.business || { id: '', name: '' };
   if (!business.id && config.businesses && config.businesses.length === 1) business = config.businesses[0];
   var started = false;
+  var base = config.base || '';
+  var history = [];
 
   /* --- Base de connaissances -------------------------------------------- */
   // Chaque réponse : liste de blocs { p: texte } ou { list: [...] } ou { link: [libellé, url] }.
@@ -65,7 +67,7 @@
     (Array.isArray(blocks) ? blocks : [{ p: String(blocks) }]).forEach(function (b) {
       if (b.p) bubble.appendChild(el('p', '', b.p));
       if (b.list) { var ul = el('ul'); b.list.forEach(function (t) { ul.appendChild(el('li', '', t)); }); bubble.appendChild(ul); }
-      if (b.link && /^[a-z0-9-]+\.php(\?[\w=&%.-]*)?(#[\w-]*)?$/i.test(b.link[1])) { var p = el('p'); var a = el('a', '', b.link[0] + ' →'); a.href = b.link[1]; p.appendChild(a); bubble.appendChild(p); }
+      if (b.link && /^(?:modules\/[a-z0-9-]+\/)?[a-z0-9-]+\.php(\?[\w=&%.-]*)?(#[\w-]*)?$/i.test(b.link[1])) { var p = el('p'); var a = el('a', '', b.link[0] + ' →'); a.href = base + b.link[1]; p.appendChild(a); bubble.appendChild(p); }
       if (b.node) bubble.appendChild(b.node);
     });
     log.appendChild(bubble); scroll();
@@ -88,7 +90,7 @@
   function summary() {
     if (!business.id) { reply([{ p: L('Choisissez une de vos entreprises ci-dessus.', 'Choose one of your businesses above.', 'اختر إحدى مقاولاتك أعلاه.') }]); return; }
     var t = typing();
-    fetch(config.endpoint || 'assistant.php', {
+    fetch(base + (config.endpoint || 'assistant.php'), {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': config.csrf || '' },
       body: JSON.stringify({ intent: 'summary', business_public_id: business.id })
@@ -127,9 +129,39 @@
   function ask(text, id) {
     say(text, 'user');
     if (id === 'summary' || (owner && /summar|résum|status|stat|overview|aperçu/i.test(text) && !id)) { summary(); return; }
-    var item = id ? KB.filter(function (k) { return k.id === id; })[0] : match(text);
+    if (!id) { question(text); return; }
+    var item = KB.filter(function (k) { return k.id === id; })[0];
     if (item) reply(item.answer);
-    else reply([{ p: L('Je peux vous aider pour la création, les documents, la publication, les réservations, les prix et les horaires.', 'I can help with creation, documents, publishing, bookings, prices and hours.', 'يمكنني مساعدتك في الإنشاء والوثائق والنشر والحجوزات والأسعار والأوقات.') }, { p: L('Essayez une des propositions ci-dessous.', 'Try one of the suggestions below.', 'جرب أحد الاقتراحات أدناه.') }]);
+  }
+
+  /* Question libre : le serveur répond ; sans réponse, on cherche dans les questions fréquentes. */
+  function question(text) {
+    var t = typing();
+    var button = form.querySelector('button[type=submit]');
+    button.disabled = true;
+    fetch(base + (config.endpoint || 'assistant.php'), {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': config.csrf || '' },
+      body: JSON.stringify({ intent: 'question', question: text, history: history.slice(-6) })
+    }).then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+      .then(function (r) {
+        t.remove();
+        if (!r.ok && r.data && r.data.message) { say([{ p: r.data.message }]); return; }
+        var item = r.data.source === 'ai' ? null : match(text);
+        if (r.ok && r.data.text && !(item && asksHow(text))) {
+          var blocks = r.data.text.split(/\n+/).map(function (line) { return { p: line }; });
+          (r.data.links || []).forEach(function (l) { blocks.push({ link: l }); });
+          say(blocks);
+          history.push({ role: 'user', content: text }, { role: 'assistant', content: r.data.text });
+        } else if (item) say(item.answer);
+        else offTopic();
+      })
+      .catch(function () { t.remove(); say([{ p: L('La connexion a échoué. Réessayez.', 'The connection failed. Try again.', 'فشل الاتصال. حاول من جديد.') }]); })
+      .then(function () { button.disabled = false; });
+  }
+  function asksHow(text) { return /comment|how|créer|creer|create|document|publi|gratuit|free|compte|account|كيف|وثائق|مجاني/i.test(text); }
+  function offTopic() {
+    say([{ p: L('Je réponds seulement sur les services de SYNKRA : restaurants, voitures, caftans, hammams, excursions, salles…', 'I only answer about SYNKRA services: restaurants, cars, caftans, hammams, trips, rooms…', 'أجيب فقط عن خدمات SYNKRA: المطاعم والسيارات والقفطان والحمام والرحلات والقاعات…') }, { p: L('Par exemple : « Où manger un couscous à Fès ? » ou « Combien coûte un caftan ? »', 'For example: “Where can I eat couscous in Fez?” or “How much is a caftan?”', 'مثلا: «أين آكل الكسكس في فاس؟» أو «كم ثمن كراء القفطان؟»') }]);
   }
 
   /* --- Ouverture / fermeture --------------------------------------------- */
@@ -139,7 +171,7 @@
       started = true; renderChips();
       var hello = owner
         ? (business.name ? L('Bonjour ! Je peux résumer ', 'Hello! I can summarise ', 'مرحبا! يمكنني تلخيص ') + business.name + L(' ou répondre à vos questions.', ' or answer your questions.', ' أو الإجابة عن أسئلتك.') : L('Bonjour ! Choisissez une entreprise pour son résumé, ou posez votre question.', 'Hello! Pick a business for its summary, or ask your question.', 'مرحبا! اختر مقاولة لعرض ملخصها أو اطرح سؤالك.'))
-        : L('Bonjour ! Je vous explique comment marche SYNKRA, de la création à la réservation.', 'Hello! I can explain how SYNKRA works, from creation to booking.', 'مرحبا! أشرح لك كيف تعمل SYNKRA، من الإنشاء إلى الحجز.');
+        : L('Bonjour ! Écrivez votre question : un plat, une voiture, un prix, une ville, ou comment créer votre entreprise.', 'Hello! Type your question: a dish, a car, a price, a city, or how to create your business.', 'مرحبا! اكتب سؤالك: طبق أو سيارة أو ثمن أو مدينة أو كيفية إنشاء مقاولتك.');
       reply([{ p: hello }], 300);
     }
     setTimeout(function () { input.focus(); }, 50);
@@ -151,7 +183,7 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var text = input.value.trim(); if (!text) return;
-    input.value = ''; ask(text.slice(0, 240));
+    input.value = ''; ask(text.slice(0, 400));
   });
   if (picker) picker.addEventListener('change', function () {
     var chosen = (config.businesses || []).filter(function (b) { return b.id === picker.value; })[0];

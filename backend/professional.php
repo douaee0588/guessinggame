@@ -94,6 +94,7 @@ function professional_save_business(PDO $db, int $userId, string $publicId, arra
     $business = professional_lock_business($db, $userId, $publicId);
     $displayName = professional_text($input, 'display_name', t('nom affiché aux clients'), 150, true);
     $legalName = professional_text($input, 'legal_name', t('nom légal'), 190, true);
+    foreach ([$displayName, $legalName] as $value) if (($problem = business_name_error((string)$value)) !== null) throw new ProfessionalManagementException($problem);
     $registration = professional_text($input, 'registration_number', t('numéro d’enregistrement'), 80, true);
     $email = professional_text($input, 'contact_email', t('e-mail professionnel'), 190, true);
     $phone = professional_text($input, 'contact_phone', t('téléphone professionnel'), 30, true);

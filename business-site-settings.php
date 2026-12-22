@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/backend/business_publication.php';
+require_once __DIR__ . '/backend/business_details.php';
 auth_start_session();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -29,6 +30,7 @@ try {
     $input = json_decode($serialized, true, 32, JSON_THROW_ON_ERROR);
     $db = auth_db();
     $settings = business_site_normalize_settings($input, '');
+    if (($problem = business_name_error($settings['business_name'])) !== null) throw new DomainException($problem);
     $db->beginTransaction();
     business_site_lock_editor_account($db, (int)$user['id'], false);
     $business = business_site_lock_editable_business($db, (int)$user['id'], $publicId);

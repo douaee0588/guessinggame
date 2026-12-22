@@ -31,7 +31,7 @@ function pro_page_start(string $title, string $bodyClass = '', array $css = [], 
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex,nofollow">
   <title><?= te($title) ?> | SYNKRA</title><link rel="icon" href="assets/platform/brand/logo-3d-128.png">
-  <?php foreach (array_merge(['css/professional-workspace.css?v=pro2', 'css/pro-workspace-light.css?v=pro2'], $css, ['css/pro-space.css?v=pro2']) as $file): ?><link rel="stylesheet" href="<?= auth_h($file) ?>"><?php endforeach; ?>
+  <?php foreach (array_merge(['css/professional-workspace.css?v=pro2', 'css/pro-workspace-light.css?v=pro2'], $css, ['css/pro-space.css?v=shop1']) as $file): ?><link rel="stylesheet" href="<?= auth_h($file) ?>"><?php endforeach; ?>
   <?php foreach ($js as $file): ?><script defer src="<?= auth_h($file) ?>"></script><?php endforeach; ?>
 </head>
 <body class="professional-page workspace-light <?= auth_h($bodyClass) ?>">

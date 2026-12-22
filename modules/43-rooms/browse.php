@@ -42,7 +42,7 @@ $spaceSql = "SELECT rs.public_id, rs.resource_type, rs.name, rs.description, rs.
     INNER JOIN business_published_sites ps ON ps.business_id=b.id
     WHERE rs.status='active'";
 $photos = array_column(business_site_hero_assets(), 'path');
-$photo = static fn(array $s): ?string => in_array((string)$s['cover_image_path'], $photos, true) ? (string)$s['cover_image_path'] : null;
+$photo = static fn(array $s): ?string => business_media_offer('room', $s['resource_id'] ?? 0) ?? (in_array((string)$s['cover_image_path'], $photos, true) ? (string)$s['cover_image_path'] : null);
 $unit = static fn(array $s): string => $s['pricing_unit'] === 'day' ? 'jour' : 'heure';
 /** Équipements de chaque espace (Wi-Fi rapide, imprimante, café et thé…), par id d'espace. */
 $amenitiesFor = static function (PDO $db, array $ids): array {

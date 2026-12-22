@@ -212,4 +212,17 @@
     window.gsap.from('.studio-sidebar-head > *, .studio-group', { x: -20, opacity: 0, stagger: .05, duration: .8, ease: 'expo.out', clearProps: 'all' });
     window.gsap.from('.studio-frame-wrap', { y: 30, opacity: 0, scale: .98, duration: 1.1, ease: 'expo.out', clearProps: 'all' });
   }
+
+  /* Couleurs prêtes : remplit les cinq couleurs d'un coup. */
+  document.querySelectorAll('[data-palette]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var colors = JSON.parse(button.dataset.palette);
+      Object.keys(colors).forEach(function (key) {
+        var field = document.querySelector('[data-path="palette.' + key + '"]');
+        if (!field) return;
+        field.value = colors[key];
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+  });
 })();

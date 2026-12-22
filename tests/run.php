@@ -213,7 +213,39 @@ test('informations de l’entreprise', static function (): void {
     check('fiche complète', [], business_details_errors($v));
     foreach (array_keys($v) as $key) check("{$key} vide refusé", [$key], array_keys(business_details_errors([$key => ''] + $v)));
     check('ville inventée refusée', ['city'], array_keys(business_details_errors(['city' => 'T'] + $v)));
+    foreach (['A', 'AB', 'aaaa', '1234', 'A 12', '...', '  x  '] as $bad) check("nom « {$bad} » refusé", ['display_name', 'legal_name'], array_keys(business_details_errors(['display_name' => $bad, 'legal_name' => $bad] + $v)));
+    foreach (['Dar Mima', 'Bab', 'دار ميمة', '3M Auto'] as $good) check("nom « {$good} » accepté", null, business_name_error($good));
     foreach (['+212 6 12 34 56 78' => true, '00212612345678' => true, '0522-33-44-55' => true, '+33612345678' => false, '0612' => false] as $phone => $valid) check("téléphone {$phone}", $valid, morocco_phone_is_valid((string)$phone));
+});
+
+test('photos et couleurs de la boutique', static function (): void {
+    require_once dirname(__DIR__) . '/backend/business_media.php';
+    $refused = static function (string $data): bool { try { business_media_clean_image($data); return false; } catch (BusinessMediaException) { return true; } };
+    check('programme refusé', true, $refused('<?php echo 1;'));
+    check('faux GIF refusé', true, $refused("GIF89a\x01\x00\x01\x00<?php echo 1;"));
+    check('vraie photo acceptée', 'jpg', business_media_clean_image((string)file_get_contents(dirname(__DIR__) . '/assets/images/creative.jpg'))[1]);
+    foreach (['#ffff00', '#ffffff', '#1f3a5f', '#e0a458'] as $color) check("texte lisible avec {$color}", true, business_color_contrast(business_color_readable($color, '#ffffff'), '#ffffff') >= 4.5);
+    check('couleur piégée ignorée', '', business_shop_css(['primary' => '#fff;}body{', 'background' => '#ffffff', 'text' => '#000000']));
+});
+
+test('assistant : questions libres', static function (): void {
+    require_once dirname(__DIR__) . '/backend/i18n.php';
+    require_once dirname(__DIR__) . '/backend/assistant_ai.php';
+    $offer = static fn(string $name, float $price): array => ['name' => $name, 'price' => $price, 'unit' => ''];
+    $catalog = [
+        ['type_key' => 'moroccan_kitchen', 'type_name' => 'Cuisine marocaine', 'display_name' => 'Dar Fès', 'city' => 'Fès', 'url' => 'site.php?business=1', 'offers' => [$offer('Couscous', 100)]],
+        ['type_key' => 'moroccan_kitchen', 'type_name' => 'Cuisine marocaine', 'display_name' => 'Dar Rabat', 'city' => 'Rabat', 'url' => 'site.php?business=2', 'offers' => [$offer('Couscous <b>', 90)]],
+        ['type_key' => 'car_rental', 'type_name' => 'Location de voitures', 'display_name' => 'Casa Cars', 'city' => 'Casablanca', 'url' => 'site.php?business=3', 'offers' => [$offer('Mercedes Coupé', 900)]],
+    ];
+    $links = static fn(string $q): array => array_column(assistant_local_answer($catalog, $q)['links'] ?? [], 0);
+    check('plat et ville', ['Dar Fès'], $links('Où manger un couscous à Fès ?'));
+    check('plat sans ville', ['Dar Rabat', 'Dar Fès'], $links('un couscous'));
+    check('ville seule', ['Casa Cars'], $links('Casablanca'));
+    foreach (['Qui a gagné la coupe du monde ?', 'Qui est le président ?', 'écris un programme python', '???'] as $q) check("hors sujet : {$q}", [], $links($q));
+    check('catalogue sans balise', false, str_contains(assistant_catalog_text($catalog), '<'));
+    $reply = static fn(string $stop, array $data): array => ['stop_reason' => $stop, 'content' => [['type' => 'text', 'text' => (string)json_encode($data)]]];
+    check('liens inventés ignorés', [['Casa Cars', 'site.php?business=3']], assistant_ai_parse($reply('end_turn', ['answer' => 'Oui', 'businesses' => ['E2', 'E99', 'javascript:x']]), $catalog)['links']);
+    foreach (['refusal', 'max_tokens', 'schema_enforcement_failed'] as $stop) check("réponse {$stop} ignorée", null, assistant_ai_parse($reply($stop, ['answer' => 'x', 'businesses' => []]), $catalog));
 });
 
 /* Résultat -------------------------------------------------------------- */

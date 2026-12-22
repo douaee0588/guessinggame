@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__, 2) . '/backend/business_media.php';
+
 /**
  * Vraies photos des articles à louer : caftans et tenues, vélos et scooters.
  *
@@ -283,6 +285,7 @@ const RENTAL_BUSINESS_SHOP_PHOTOS = [
 /** Photo de la carte d'une boutique : la sienne, sinon celle de son activité. */
 function rental_shop_photo(string $typeKey, ?string $businessId = null): ?string
 {
+    if (($sent = business_media_cover($businessId)) !== null) return $sent;
     $own = RENTAL_BUSINESS_SHOP_PHOTOS[strtolower((string)$businessId)] ?? null;
     if ($own !== null && is_file(__DIR__ . '/../../' . $own)) return $own;
     return RENTAL_SHOP_PHOTOS[$typeKey] ?? null;
@@ -323,6 +326,7 @@ function rental_kind_info(string $kind, bool $outfit): ?string
 /** [chemin depuis la racine, affichage] de la photo d'un article, ou null. */
 function rental_item_photo(array $item, ?string $businessId = null): ?array
 {
+    if (($sent = business_media_offer('item', $item['id'] ?? 0)) !== null) return [$sent, 'cover'];
     $own = RENTAL_BUSINESS_PHOTOS[strtolower((string)$businessId)] ?? null;
     if ($own !== null) {
         $path = isset($own[$item['name']]) ? 'assets/' . str_replace('/', '/photos/', $own[$item['name']]) . '.webp' : null;

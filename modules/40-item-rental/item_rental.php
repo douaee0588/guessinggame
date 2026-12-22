@@ -65,7 +65,7 @@ function rental_kinds(bool $outfit): array
  * Articles (côté boutique)
  * ------------------------------------------------------------------- */
 
-function rental_add_item(PDO $db, int $businessId, array $input): int
+function rental_add_item(PDO $db, int $businessId, array $input, ?int $editId = null): int
 {
     $errors = [];
     $name = module_text($input, 'name', 'Nom', 120, true, $errors);
@@ -86,6 +86,9 @@ function rental_add_item(PDO $db, int $businessId, array $input): int
     $weekly = module_money($input, 'weekly_price', 'Prix pour 7 jours', false, $errors);
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
+    if ($editId !== null) return module_update_row($db, 'rental_items', $businessId, $editId, ['name' => $name, 'kind' => $kind, 'description' => $description ?: null, 'size' => $size ?: null,
+        'color' => $color ?: null, 'stock' => $stock, 'daily_price' => $price, 'deposit' => $deposit, 'min_days' => $minDays, 'needs_license' => $license,
+        'fabric' => $fabric ?: null, 'range_km' => $range, 'hourly_price' => $hourly, 'weekly_price' => $weekly]);
     $db->prepare('INSERT INTO rental_items (public_id, business_id, name, kind, description, size, color, stock, daily_price, deposit,
             min_days, needs_license) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([module_uuid(), $businessId, $name, $kind, $description ?: null, $size ?: null, $color ?: null, $stock, $price,

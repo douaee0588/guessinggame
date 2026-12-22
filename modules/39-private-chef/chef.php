@@ -14,16 +14,22 @@ $db = auth_db();
 $errors = [];
 $values = ['cuisine' => 'moroccan', 'min_guests' => '2', 'includes_groceries' => '1'];
 
+$editId = module_input($_POST, 'edit_id') ?? module_input($_GET, 'edit');
+$editRow = $business ? module_edit_row($db, 'chef_menus', $business['id'], $editId) : null;
+$dishRow = $business ? module_edit_row($db, 'chef_dishes', $business['id'], module_input($_POST, 'dish_edit_id') ?? module_input($_GET, 'dish')) : null;
+if ($editRow) $values = array_map('strval', $editRow);
+
 if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $action = module_choice($_POST, 'action', ['profile', 'add_menu', 'toggle_menu', 'block', 'unblock', 'add_dish', 'toggle_dish'], '');
     $back = 'chef.php?business=' . rawurlencode($business['public_id']);
     try {
         module_require_post_csrf();
         if ($action === 'add_menu') {
-            $values = array_merge($values, array_filter($_POST, 'is_string'));
-            $id = chef_add_menu($db, $business['id'], $_POST);
+            $values = array_filter($_POST, 'is_string') + ($editRow ? [] : $values);
+            $id = chef_add_menu($db, $business['id'], $_POST, $editRow ? (int)$editRow['id'] : null);
             module_audit($db, (int)$user['id'], $business['id'], 'chef.menu_added', 'chef_menu', $id);
-            module_flash('notice', 'Menu ajouté : il est visible par les clients.');
+            module_save_photo($db, $business, 'menu', $id);
+            module_flash('notice', $editRow ? 'Fiche modifiée : les clients voient le changement tout de suite.' : 'Menu ajouté : il est visible par les clients.');
             $back .= '#menus';
         } elseif ($action === 'toggle_menu') {
             $id = module_post_id('menu_id') ?? throw new ModuleException('Menu introuvable.', 404);
@@ -31,8 +37,9 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             module_flash('notice', $active ? 'Menu de nouveau proposé.' : 'Menu masqué aux clients.');
             $back .= '#menus';
         } elseif ($action === 'add_dish') {
-            chef_add_dish($db, $business['id'], $_POST);
-            module_flash('notice', 'Plat ajouté : il s’affiche avec sa photo et sa composition.');
+            $id = chef_add_dish($db, $business['id'], $_POST, $dishRow ? (int)$dishRow['id'] : null);
+            module_save_photo($db, $business, 'chef_dish', $id);
+            module_flash('notice', $dishRow ? 'Plat modifié.' : 'Plat ajouté : il s’affiche avec sa photo et sa composition.');
             $back .= '#plats';
         } elseif ($action === 'toggle_dish') {
             chef_toggle_dish($db, $business['id'], module_post_id('dish_id') ?? throw new ModuleException('Plat introuvable.', 404));
@@ -70,6 +77,7 @@ if (!$business): ?>
 <?php else:
     $profile = chef_profile($db, $business['id']);
     $menus = chef_menus($db, $business['id'], false);
+    $menuPhotos = chef_menu_photo_map($db);
     $blocked = chef_blocked_days($db, $business['id']);
     $currency = (string)$profile['currency']; ?>
 
@@ -81,7 +89,7 @@ if (!$business): ?>
       <div class="module-favorites">
         <?php foreach ($menus as $i => $menu): $on = (int)$menu['is_active'] === 1; ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?><?= $on ? '' : ' is-off' ?>" data-reveal>
-            <div class="module-favorite-art" aria-hidden="true"><?= module_icon('chef') ?><span class="module-art-label"><?= module_h(CHEF_CUISINES[$menu['cuisine']]) ?></span><i></i><i></i></div>
+            <?= module_offer_art($menuPhotos[$menu['public_id']] ?? business_media_offer('menu', $menu['id']), 'chef', CHEF_CUISINES[$menu['cuisine']]) ?>
             <div class="module-favorite-body">
               <div class="module-spread"><h2><?= module_h($menu['title']) ?></h2><?= $on ? module_status('Proposé', 'ok') : module_status('Masqué', 'off') ?></div>
               <?php if ($menu['description']): ?><p class="module-meta"><?= module_h($menu['description']) ?></p><?php endif; ?>
@@ -93,6 +101,7 @@ if (!$business): ?>
               </ul>
               <div class="module-spread">
                 <span class="module-favorite-price"><?= module_h(module_format_money((string)$menu['price_per_guest'], $currency)) ?> <span class="module-meta">/ invité</span></span>
+                <?= module_edit_link($business, (int)$menu['id'], 'nouveau-menu') ?>
                 <form method="post" class="module-inline"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="toggle_menu"><input type="hidden" name="menu_id" value="<?= (int)$menu['id'] ?>">
                   <button class="module-button module-button-small module-button-light" type="submit"><?= $on ? 'Masquer' : 'Proposer' ?></button></form>
               </div>
@@ -105,9 +114,10 @@ if (!$business): ?>
 
   <div class="module-two">
     <section class="module-card" id="nouveau-menu">
-      <h2><?= module_icon('plus') ?>Nouveau menu</h2>
+      <h2><?= module_icon($editRow ? 'sliders' : 'plus') ?><?= $editRow ? 'Modifier la fiche' : 'Nouveau menu' ?></h2>
       <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
-      <form method="post" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_menu">
+      <form method="post" enctype="multipart/form-data" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_menu"><?php if ($editRow): ?><input type="hidden" name="edit_id" value="<?= (int)$editRow['id'] ?>"><?php endif; ?>
+      <?= module_photo_field($editRow ? business_media_offer('menu', $editRow['id']) : null) ?>
         <div class="module-row">
           <div><label for="title">Nom du menu</label><input id="title" name="title" maxlength="120" required value="<?= module_h($value('title')) ?>" placeholder="Dîner fassi"></div>
           <div><label for="cuisine">Cuisine</label><select id="cuisine" name="cuisine"><?php foreach (CHEF_CUISINES as $k => $l): ?><option value="<?= $k ?>" <?= $value('cuisine') === $k ? 'selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
@@ -123,7 +133,7 @@ if (!$business): ?>
         <label class="module-check"><input type="checkbox" name="includes_groceries" value="1" <?= $value('includes_groceries') === '1' ? 'checked' : '' ?>> Courses comprises</label>
         <label class="module-check"><input type="checkbox" name="includes_service" value="1" <?= $value('includes_service') === '1' ? 'checked' : '' ?>> Service à table et vaisselle</label>
         <label class="module-check"><input type="checkbox" name="includes_cleanup" value="1" <?= $value('includes_cleanup') === '1' ? 'checked' : '' ?>> Rangement de la cuisine après le repas</label>
-        <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter le menu</button></div>
+        <div class="module-actions"><button class="module-button" type="submit"><?= module_icon($editRow ? 'check' : 'plus') ?><?= $editRow ? 'Enregistrer' : 'Ajouter le menu' ?></button><?php if ($editRow): ?> <a class="module-button module-button-ghost" href="?business=<?= module_h($business['public_id']) ?>">Annuler</a><?php endif; ?></div>
       </form>
     </section>
 
@@ -166,16 +176,19 @@ if (!$business): ?>
     <?php if ($myDishes !== []): ?><ul class="module-chef-dishes is-manage">
       <?php foreach ($myDishes as $dish): ?><li class="<?= (int)$dish['is_active'] === 1 ? '' : 'is-off' ?>"><?php if ($dish['photo_path']): ?><img src="<?= module_h(module_url((string)$dish['photo_path'])) ?>" alt="" loading="lazy"><?php endif; ?>
         <div><strong><?= module_h((string)$dish['name']) ?></strong><?php if ($dish['composition']): ?><span class="module-meta"><?= module_h((string)$dish['composition']) ?></span><?php endif; ?>
+          <?= module_edit_link($business, (int)$dish['id'], 'plat', 'dish') ?>
           <form method="post" class="module-inline"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="toggle_dish"><input type="hidden" name="dish_id" value="<?= (int)$dish['id'] ?>"><button class="module-button module-button-small module-button-ghost" type="submit"><?= (int)$dish['is_active'] === 1 ? 'Masquer' : 'Afficher' ?></button></form></div></li>
       <?php endforeach; ?></ul><?php endif; ?>
-    <form method="post" class="module-form module-form-spaced"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_dish">
+    <form method="post" enctype="multipart/form-data" id="plat" class="module-form module-form-spaced"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_dish"><?php if ($dishRow): ?><input type="hidden" name="dish_edit_id" value="<?= (int)$dishRow['id'] ?>"><?php endif; ?>
+      <h3><?= $dishRow ? 'Modifier le plat' : 'Ajouter un plat' ?></h3>
+      <?= module_photo_field($dishRow ? business_media_offer('chef_dish', $dishRow['id']) ?? $dishRow['photo_path'] : null, 'dish-photo') ?>
       <div class="module-row">
-        <div><label for="dish_name">Nom du plat</label><input id="dish_name" name="dish_name" maxlength="120" required placeholder="Pastilla au poulet et aux amandes"></div>
-        <div><label for="photo_path">Photo</label><select id="photo_path" name="photo_path"><option value="">Sans photo</option><?php foreach (chef_dish_photo_options() as $ph): ?><option value="<?= module_h($ph) ?>"><?= module_h(basename($ph, '.webp')) ?></option><?php endforeach; ?></select></div>
+        <div><label for="dish_name">Nom du plat</label><input id="dish_name" name="dish_name" maxlength="120" required value="<?= module_h((string)($dishRow['name'] ?? '')) ?>" placeholder="Pastilla au poulet et aux amandes"></div>
+        <div><label for="photo_path">Ou une photo de SYNKRA</label><select id="photo_path" name="photo_path"><option value="">Sans photo</option><?php foreach (chef_dish_photo_options() as $ph): ?><option value="<?= module_h($ph) ?>"<?= ($dishRow['photo_path'] ?? '') === $ph ? ' selected' : '' ?>><?= module_h(basename($ph, '.webp')) ?></option><?php endforeach; ?></select></div>
       </div>
       <label for="composition">Composition</label>
-      <input id="composition" name="composition" maxlength="500" placeholder="Feuilles croustillantes, poulet, amandes, cannelle">
-      <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter le plat</button></div>
+      <input id="composition" name="composition" maxlength="500" value="<?= module_h((string)($dishRow['composition'] ?? '')) ?>" placeholder="Feuilles croustillantes, poulet, amandes, cannelle">
+      <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('check') ?><?= $dishRow ? 'Enregistrer' : 'Ajouter le plat' ?></button></div>
     </form>
   </section>
 

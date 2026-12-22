@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../_core/bootstrap.php';
 require_once __DIR__ . '/experiences.php';
+require_once __DIR__ . '/exp_photos.php';
 
 $user = module_require_user();
 $db = auth_db();
@@ -17,16 +18,21 @@ $tz = $business ? module_business_time_zone($db, $business['id']) : 'Africa/Casa
 $values = ['kind' => $tour ? 'tour' : 'cooking_class', 'duration_minutes' => $tour ? '1440' : '180', 'max_group' => $tour ? '12' : '8',
     'languages' => 'Français, Arabe'];
 
+$editId = module_input($_POST, 'edit_id') ?? module_input($_GET, 'edit');
+$editRow = $business ? module_edit_row($db, 'experiences', $business['id'], $editId) : null;
+if ($editRow) $values = array_map('strval', $editRow);
+
 if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $action = module_choice($_POST, 'action', ['add', 'session', 'toggle'], '');
     $back = 'manage.php?business=' . rawurlencode($business['public_id']);
     try {
         module_require_post_csrf();
         if ($action === 'add') {
-            $values = array_merge($values, array_filter($_POST, 'is_string'));
-            $id = exp_add($db, $business['id'], $_POST);
+            $values = array_filter($_POST, 'is_string') + ($editRow ? [] : $values);
+            $id = exp_add($db, $business['id'], $_POST, $editRow ? (int)$editRow['id'] : null);
             module_audit($db, (int)$user['id'], $business['id'], 'experience.added', 'experience', $id);
-            module_flash('notice', 'Activité créée. Ajoutez maintenant ses séances.');
+            module_save_photo($db, $business, 'experience', $id);
+            module_flash('notice', $editRow ? 'Fiche modifiée : les clients voient le changement tout de suite.' : 'Activité créée. Ajoutez maintenant ses séances.');
         } elseif ($action === 'session') {
             $id = exp_add_session($db, $business['id'], $tz, $_POST);
             module_audit($db, (int)$user['id'], $business['id'], 'experience.session_added', 'experience_session', $id);
@@ -58,7 +64,7 @@ if (!$business): ?>
     <div class="module-favorites">
       <?php foreach ($experiences as $i => $e): $on = (int)$e['is_active'] === 1; [$kindLabel, $kindIcon] = EXP_KINDS[$e['kind']]; ?>
         <article class="module-favorite module-tone-<?= $i % 4 ?><?= $on ? '' : ' is-off' ?>" data-reveal>
-          <div class="module-favorite-art" aria-hidden="true"><?= module_icon($kindIcon) ?><span class="module-art-label"><?= module_h($kindLabel) ?></span><i></i><i></i></div>
+          <?= module_offer_art(exp_activity_photo($tour ? 'desert_tours' : 'cooking_class', $e, $business['public_id']), $kindIcon, $kindLabel) ?>
           <div class="module-favorite-body">
             <div class="module-spread"><h2><?= module_h($e['title']) ?></h2><?= $on ? module_status((int)$e['upcoming'] . ' séance(s)', (int)$e['upcoming'] > 0 ? 'ok' : 'warn') : module_status('En pause', 'off') ?></div>
             <ul class="module-specs"><li><?= module_icon('clock') ?><?= module_h(exp_duration((int)$e['duration_minutes'])) ?></li><li><?= module_icon('users') ?><?= (int)$e['max_group'] ?> pers. max.</li><?php if ($e['languages']): ?><li><?= module_h($e['languages']) ?></li><?php endif; ?></ul>
@@ -70,6 +76,7 @@ if (!$business): ?>
               <input id="cap-<?= (int)$e['id'] ?>" name="capacity" type="number" min="1" max="200" value="<?= (int)$e['max_group'] ?>" class="module-input-narrow" title="Places">
               <button class="module-button module-button-small" type="submit"><?= module_icon('plus') ?>Séance</button></form>
             <form method="post" class="module-actions"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="toggle"><input type="hidden" name="experience_id" value="<?= (int)$e['id'] ?>">
+              <?= module_edit_link($business, (int)$e['id']) ?>
               <button class="module-button module-button-small module-button-ghost" type="submit"><?= $on ? 'Mettre en pause' : 'Proposer de nouveau' ?></button></form>
           </div>
         </article>
@@ -78,9 +85,10 @@ if (!$business): ?>
   <?php endif; ?>
 
   <section class="module-card" id="ajouter">
-    <h2><?= module_icon('plus') ?>Nouvelle activité</h2>
+    <h2><?= module_icon($editRow ? 'sliders' : 'plus') ?><?= $editRow ? 'Modifier la fiche' : 'Nouvelle activité' ?></h2>
     <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
-    <form method="post" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add">
+    <form method="post" enctype="multipart/form-data" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add"><?php if ($editRow): ?><input type="hidden" name="edit_id" value="<?= (int)$editRow['id'] ?>"><?php endif; ?>
+      <?= module_photo_field($editRow ? exp_activity_photo(module_business_type_key($db, $business['id']), $editRow, $business['public_id']) : null) ?>
       <div class="module-row">
         <div><label for="title">Titre</label><input id="title" name="title" maxlength="120" required value="<?= module_h($value('title')) ?>" placeholder="<?= $tour ? 'Nuit en bivouac à Merzouga' : 'Tajine, pain et thé à la menthe' ?>"></div>
         <div><label for="kind">Type</label><select id="kind" name="kind"><?php foreach (EXP_KINDS as $k => [$l]): ?><option value="<?= $k ?>" <?= $value('kind') === $k ? 'selected' : '' ?>><?= module_h($l) ?></option><?php endforeach; ?></select></div>
@@ -111,7 +119,7 @@ if (!$business): ?>
       </div>
       <label class="module-check"><input type="checkbox" name="vegetarian_option" value="1" <?= $value('vegetarian_option') === '1' ? 'checked' : '' ?>> Une version végétarienne est possible</label>
       <?php endif; ?>
-      <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Créer l’activité</button></div>
+      <div class="module-actions"><button class="module-button" type="submit"><?= module_icon($editRow ? 'check' : 'plus') ?><?= $editRow ? 'Enregistrer' : 'Créer l’activité' ?></button><?php if ($editRow): ?> <a class="module-button module-button-ghost" href="?business=<?= module_h($business['public_id']) ?>">Annuler</a><?php endif; ?></div>
     </form>
   </section>
 <?php endif;

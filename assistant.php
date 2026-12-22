@@ -3,11 +3,15 @@ declare(strict_types=1);
 /*
  * SYNKRA — Point d'accès de l'assistant intégré.
  * POST JSON { "intent": "summary", "business_public_id": "…" } avec l'en-tête X-CSRF-Token.
- * Réservé au propriétaire de l'entreprise : renvoie un résumé chiffré et la liste
- * des étapes restantes. Aucune donnée n'est envoyée à un service externe.
+ * Réservé au propriétaire de l'entreprise : renvoie un résumé chiffré et la liste des étapes restantes.
+ *
+ * POST JSON { "intent": "question", "question": "…", "history": […] } : question libre sur les services du site,
+ * ouverte à tous les visiteurs (voir backend/assistant_ai.php).
  */
 require_once __DIR__ . '/backend/config/auth.php';
 require_once __DIR__ . '/backend/business_publication.php';
+require_once __DIR__ . '/backend/assistant_ai.php';
+require_once __DIR__ . '/backend/i18n.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -24,12 +28,43 @@ auth_start_session();
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') assistant_reply(405, ['error' => 'method_not_allowed']);
 if (!auth_verify_csrf()) assistant_reply(403, ['error' => 'csrf', 'message' => 'Your session expired. Reload the page.']);
 $user = auth_user();
-if (!$user) assistant_reply(401, ['error' => 'signin_required', 'message' => 'Sign in to see your business summary.']);
 
-$raw = file_get_contents('php://input', false, null, 0, 4096);
+$raw = file_get_contents('php://input', false, null, 0, 20000);
 $input = is_string($raw) ? json_decode($raw, true) : null;
 if (!is_array($input)) assistant_reply(400, ['error' => 'invalid_request']);
 $intent = is_string($input['intent'] ?? null) ? $input['intent'] : '';
+
+if ($intent === 'question') {
+    $question = trim(is_string($input['question'] ?? null) ? $input['question'] : '');
+    if ($question === '' || mb_strlen($question) > 500) assistant_reply(422, ['error' => 'invalid_request']);
+    $who = $user ? 'u' . $user['id'] : 'ip' . ($_SERVER['REMOTE_ADDR'] ?? '');
+    if (!auth_rate_allowed('assistant_question', $who, 20, 10)) assistant_reply(429, ['error' => 'rate_limited', 'message' => t('Vous avez posé beaucoup de questions. Attendez quelques minutes.')]);
+    $history = [];
+    foreach (array_slice(is_array($input['history'] ?? null) ? $input['history'] : [], -6) as $turn) {
+        if (!is_array($turn) || !in_array($turn['role'] ?? '', ['user', 'assistant'], true) || !is_string($turn['content'] ?? null) || trim($turn['content']) === '') continue;
+        if ($turn['role'] === ($history === [] ? 'assistant' : end($history)['role'])) continue; // toujours question puis réponse
+        $history[] = ['role' => $turn['role'], 'content' => mb_substr($turn['content'], 0, 1500)];
+    }
+    if ($history !== [] && end($history)['role'] === 'user') array_pop($history);
+    try {
+        $catalog = assistant_catalog(auth_db());
+        $answer = null;
+        // Limite par jour pour tout le site : elle protège votre facture.
+        $dailyLimit = max(0, (int)synkra_env('ASSISTANT_DAILY_LIMIT', '300'));
+        if (assistant_ai_ready() && $dailyLimit > 0 && auth_rate_allowed('assistant_day', 'site', $dailyLimit, 1440)) {
+            session_write_close(); // le visiteur peut changer de page pendant la réponse
+            $answer = assistant_ai_answer($catalog, $question, $history, synkra_lang());
+        }
+        $source = $answer !== null ? 'ai' : 'search';
+        $answer ??= assistant_local_answer($catalog, $question);
+        assistant_reply(200, ['source' => $answer === null ? 'none' : $source] + ($answer ?? []));
+    } catch (Throwable $e) {
+        error_log('SYNKRA assistant question failed: ' . $e->getMessage());
+        assistant_reply(503, ['error' => 'unavailable', 'message' => t('Je n’arrive pas à répondre pour le moment. Réessayez.')]);
+    }
+}
+if (!$user) assistant_reply(401, ['error' => 'signin_required', 'message' => 'Sign in to see your business summary.']);
+
 $publicId = is_string($input['business_public_id'] ?? null) ? strtolower($input['business_public_id']) : '';
 if ($intent !== 'summary' || !synkra_is_uuid($publicId)) assistant_reply(422, ['error' => 'invalid_request']);
 if (!auth_rate_allowed('assistant', (string)$user['id'], 60, 10)) assistant_reply(429, ['error' => 'rate_limited', 'message' => 'Please wait a moment before asking again.']);

@@ -48,6 +48,7 @@ foreach ($brands as $name => $n) $tabs[$name] = $name . ' (' . $n . ')';
 $noun = ['car' => 'voiture(s)', 'moto' => 'moto(s) et scooter(s)', 'quad' => 'quad(s)', 'kids' => 'véhicule(s) pour enfants'][$kind] ?? 'véhicule(s)';
 
 module_page_start($brand === '' ? (string)$agency['display_name'] : $brand . ' chez ' . $agency['display_name'], [
+    'shop' => (string)$agency['public_id'],
     'area' => 'client', 'icon' => 'car', 'styles' => CAR_3D_STYLES, 'scripts' => CAR_3D_SCRIPTS,
     'eyebrow' => 'Agence de location' . ($agency['city'] ? ' · ' . $agency['city'] : ''),
     'subtitle' => count($inAge) . ' ' . $noun . ($age === 'classic' ? ' de collection' : '') . ' de ' . count($brands) . ' marque(s). Choisissez une marque pour voir ses modèles.',

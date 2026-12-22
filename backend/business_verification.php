@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/business_media.php';
+
 /**
  * Dossier de vérification d'une entreprise : informations légales, pièces justificatives, envoi.
  * Les pièces sont rangées HORS du dossier public (PRIVATE_DOCUMENTS_PATH dans .env).
@@ -277,6 +279,7 @@ function business_verification_completeness(PDO $db, array $business): array
         ['Statut et numéros officiels', business_verification_legal_complete($business)],
         ...$legal,
         ['Vraie photo de votre lieu, équipe ou véhicules', (int)$photos->fetchColumn() > 0],
+        ['Au moins 2 photos de votre entreprise', business_media_count($db, (int)$business['id']) >= BUSINESS_MEDIA_MINIMUM],
         ['Design de votre page enregistré', $designSaved],
     ];
 }

@@ -152,7 +152,7 @@ function car_read_look(array $input, array &$errors): array
         'color_name' => $colorName, 'color_hex' => $colorHex];
 }
 
-function car_add_vehicle(PDO $db, int $businessId, array $input): int
+function car_add_vehicle(PDO $db, int $businessId, array $input, ?int $editId = null): int
 {
     $errors = [];
     $look = car_read_look($input, $errors);
@@ -175,10 +175,13 @@ function car_add_vehicle(PDO $db, int $businessId, array $input): int
     $ac = ($input['has_air_conditioning'] ?? '') === '1' ? 1 : 0;
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
-    $exists = $db->prepare('SELECT 1 FROM car_rental_vehicles WHERE business_id = ? AND plate_number = ?');
-    $exists->execute([$businessId, $plate]);
+    $exists = $db->prepare('SELECT 1 FROM car_rental_vehicles WHERE business_id = ? AND plate_number = ? AND id <> ?');
+    $exists->execute([$businessId, $plate, $editId ?? 0]);
     if ($exists->fetchColumn()) throw new ModuleException("Une voiture immatriculée « {$plate} » existe déjà dans votre flotte.");
 
+    if ($editId !== null) return module_update_row($db, 'car_rental_vehicles', $businessId, $editId, $look + ['model_year' => $year, 'category' => $category, 'transmission' => $transmission, 'fuel' => $fuel,
+        'seats' => $seats, 'has_air_conditioning' => $ac, 'plate_number' => $plate, 'mileage_km' => $mileage, 'daily_price' => $price, 'deposit_amount' => $deposit, 'included_km_per_day' => $km,
+        'min_driver_age' => $age, 'min_license_years' => $license, 'city' => $city === '' ? null : $city]);
     $db->prepare('INSERT INTO car_rental_vehicles (public_id, business_id, brand, model, model_year, catalog_key, body_style,
             color_name, color_hex, category, transmission, fuel,
             seats, has_air_conditioning, plate_number, mileage_km, daily_price, deposit_amount, currency, included_km_per_day,
@@ -582,7 +585,7 @@ function car_agency_update(PDO $db, int $businessId, int $bookingId, string $act
             case 'confirm':
                 $db->prepare("UPDATE car_rental_bookings SET status = 'confirmed', agency_note = ? WHERE id = ?")->execute([$note ?: null, $bookingId]);
                 module_notify($db, (int)$booking['client_user_id'], $businessId, 'reservation_confirmed',
-                    'Location confirmée', $label . ' vous attend.', 'modules/37-car-rental/mine.php');
+                    'Location confirmée', $label . ' vous attend.' . ($note ? ' · ' . $note : ''), 'modules/37-car-rental/mine.php');
                 return 'Location confirmée : le client est prévenu.';
             case 'refuse':
                 $db->prepare("UPDATE car_rental_bookings SET status = 'refused', agency_note = ? WHERE id = ?")->execute([$note ?: null, $bookingId]);

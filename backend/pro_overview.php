@@ -47,7 +47,6 @@ function pro_trade(string $typeKey): array
     };
 }
 
-/** Nombre de prestations que les clients peuvent réserver. */
 /** Page publique du métier : les prestations de l'entreprise, à réserver. null pour le coworking (site.php les affiche). */
 function pro_public_offers(string $typeKey, string $publicId): ?string
 {
@@ -63,6 +62,55 @@ function pro_public_offers(string $typeKey, string $publicId): ?string
     };
 }
 
+/** Premières prestations de l'entreprise pour son site : nom, texte, prix et photo. @return list<array> */
+function pro_site_offers(PDO $db, int $businessId, string $publicId, string $typeKey, int $limit = 9): array
+{
+    $modules = dirname(__DIR__) . '/modules/';
+    [$table, $condition] = pro_trade($typeKey)['offers'];
+    try {
+        $query = $db->prepare("SELECT * FROM {$table} WHERE business_id=? AND {$condition} ORDER BY id LIMIT " . $limit);
+        $query->execute([$businessId]);
+        $rows = $query->fetchAll(PDO::FETCH_ASSOC);
+        switch ($table) {
+            case 'car_rental_vehicles':
+                require_once $modules . '37-car-rental/car_catalog.php';
+                $read = static fn(array $r): array => [$r['brand'] . ' ' . $r['model'], '', $r['daily_price'], 'jour', car_photo_file($r)];
+                break;
+            case 'food_dishes':
+                require_once $modules . '38-moroccan-food/moroccan_food.php';
+                $read = static fn(array $r): array => [$r['name'], $r['description'], $r['price'], '', business_media_offer('dish', $r['id']) ?? food_dish_photo((string)$r['name'])];
+                break;
+            case 'chef_menus':
+                require_once $modules . '39-private-chef/private_chef.php';
+                $photos = chef_menu_photo_map($db);
+                $read = static fn(array $r): array => [$r['title'], $r['description'], $r['price_per_guest'], 'invité', business_media_offer('menu', $r['id']) ?? $photos[$r['public_id']] ?? null];
+                break;
+            case 'rental_items':
+                require_once $modules . '40-item-rental/item_photos.php';
+                $read = static fn(array $r): array => [$r['name'], $r['description'], $r['daily_price'], 'jour', rental_item_photo($r, $publicId)[0] ?? null];
+                break;
+            case 'experiences':
+                require_once $modules . '41-experiences/exp_photos.php';
+                $read = static fn(array $r): array => [$r['title'], $r['description'], $r['price_per_person'], 'personne', exp_activity_photo($typeKey, $r, $publicId)];
+                break;
+            case 'appointment_services':
+                require_once $modules . '42-appointments/place_photos.php';
+                $read = static fn(array $r): array => [$r['name'], $r['description'], $r['price'], '', appt_service_photo($typeKey, $r, $publicId)];
+                break;
+            default:
+                return [];
+        }
+        return array_map(static function (array $row) use ($read): array {
+            [$name, $text, $price, $unit, $photo] = $read($row);
+            return ['name' => (string)$name, 'text' => (string)$text, 'price' => (string)$price, 'unit' => $unit, 'photo' => $photo, 'currency' => (string)($row['currency'] ?? 'MAD')];
+        }, $rows);
+    } catch (Throwable $e) {
+        error_log('SYNKRA site offers could not load: ' . $e->getMessage());
+        return []; // le bouton vers la page du métier reste affiché
+    }
+}
+
+/** Nombre de prestations que les clients peuvent réserver. */
 function pro_offer_count(PDO $db, int $businessId, string $typeKey): int
 {
     [$table, $condition] = pro_trade($typeKey)['offers'];
