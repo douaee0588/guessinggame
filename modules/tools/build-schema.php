@@ -22,7 +22,7 @@ $header = <<<SQL
 -- à la main. La source de chaque service est modules/NN-nom/schema.sql.
 --
 -- À exécuter APRÈS database/install.sql, sur la même base :
---   mysql -u root -p plateforme_saas_v2 < database/services_extension.sql
+--   mysql -u root -p plateforme_saas_v3 < database/services_extension.sql
 -- ou, module par module :
 --   php modules/tools/install.php 14-reviews 15-favorites
 --

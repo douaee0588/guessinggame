@@ -4,7 +4,7 @@
 -- NE JAMAIS charger ce fichier sur un serveur en ligne : les comptes ci-dessous ont
 -- un mot de passe connu de tous.
 --
---   mysql -u root -p plateforme_saas_v2 < database/demo_data.sql
+--   mysql -u root -p plateforme_saas_v3 < database/demo_data.sql
 --
 -- Comptes (mot de passe commun : SynkraDemo2026)
 --   admin@synkra.test   administrateur SYNKRA (valide les dossiers : admin-applications.php)
