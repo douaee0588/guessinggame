@@ -18,7 +18,12 @@ if (!isset($business, $settings, $resources)) {
     http_response_code(500);
     exit;
 }
+require_once dirname(__DIR__) . '/backend/pro_page.php';
+require_once dirname(__DIR__) . '/backend/pro_overview.php';
 $isPrivatePreview = !empty($isPrivatePreview);
+// Hors coworking, les prestations sont sur la page du métier : le site y conduit.
+$offersUrl = pro_public_offers((string)($business['type_key'] ?? 'coworking'), (string)$business['public_id']);
+$offerCount = $offersUrl === null ? count($resources) : pro_offer_count($db, (int)$business['id'], (string)$business['type_key']);
 $variant = isset($templateVariant) && $templateVariant === 'original' ? 'original' : 'studio';
 $publicId = (string)$business['public_id'];
 $hours = isset($businessHours) && is_array($businessHours) ? $businessHours : [];
@@ -30,7 +35,7 @@ $name = (string)$settings['business_name'];
 $initial = mb_strtoupper(mb_substr($name, 0, 1));
 $encodedId = rawurlencode($publicId);
 $cities = array_values(array_unique(array_filter(array_map(static fn(array $r): string => (string)($r['city'] ?? ''), $resources))));
-$weekdayNames = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday'];
+$weekdayNames = [1 => t('Lundi'), 2 => t('Mardi'), 3 => t('Mercredi'), 4 => t('Jeudi'), 5 => t('Vendredi'), 6 => t('Samedi'), 7 => t('Dimanche')];
 $hoursByDay = [];
 foreach ($hours as $row) $hoursByDay[(int)$row['weekday']] = $row;
 $address = trim(implode(', ', array_filter([(string)($business['address_line_1'] ?? ''), (string)($business['address_line_2'] ?? ''), (string)($business['city'] ?? '')])));
@@ -80,7 +85,7 @@ if (!$isPrivatePreview && !headers_sent()) {
 }
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="<?= synkra_lang() ?>" dir="<?= synkra_dir() ?>">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= auth_h($name) ?> · <?= auth_h((string)$settings['tagline']) ?></title>
@@ -100,28 +105,28 @@ if (!$isPrivatePreview && !headers_sent()) {
   <?php endif; ?>
 </head>
 <body class="<?= auth_h($bodyClasses) ?>" style="<?= auth_h($cssVars) ?>">
-<a class="site-skip" href="#spaces">Skip to spaces</a>
-<?php if ($isPrivatePreview): ?><div class="site-preview-ribbon" role="note">Private preview · bookings are disabled</div><?php endif; ?>
+<a class="site-skip" href="#spaces"><?= te('Aller aux prestations') ?></a>
+<?php if ($isPrivatePreview): ?><div class="site-preview-ribbon" role="note"><?= te('Aperçu privé · réservations désactivées') ?></div><?php endif; ?>
 
 <header class="site-header" data-site-header>
-  <a class="site-brand" href="#top" aria-label="<?= auth_h($name) ?> home">
+  <a class="site-brand" href="#top" aria-label="<?= auth_h($name) ?>">
     <span class="site-logo-mark" aria-hidden="true"><span class="site-logo-initial" data-bind-initial><?= auth_h($initial) ?></span><img class="site-logo-ribbon" src="assets/platform/brand/logo-3d-128.png" alt=""></span>
     <span class="site-brand-text"><strong data-bind="business_name"><?= auth_h($name) ?></strong><small data-bind="tagline"><?= auth_h((string)$settings['tagline']) ?></small></span>
   </a>
   <nav class="site-nav" aria-label="Main">
-    <a href="#spaces" data-section-link="resources">Spaces</a>
-    <a href="#about" data-section-link="about">About</a>
-    <a href="#contact" data-section-link="contact">Contact</a>
+    <a href="#spaces" data-section-link="resources"><?= te('Prestations') ?></a>
+    <a href="#about" data-section-link="about"><?= te('À propos') ?></a>
+    <a href="#contact" data-section-link="contact"><?= te('Contact') ?></a>
   </nav>
   <div class="site-account">
     <?php if ($isPrivatePreview): ?>
-      <span class="site-pill">Preview</span>
+      <span class="site-pill"><?= te('Aperçu') ?></span>
     <?php elseif ($viewer): ?>
-      <a class="site-link" href="reservations.php?business=<?= $encodedId ?>">My reservations</a>
-      <a class="site-avatar" href="account.php?business=<?= $encodedId ?>" aria-label="My account"><?= auth_h(mb_strtoupper(mb_substr((string)$viewer['first_name'], 0, 1) . mb_substr((string)$viewer['last_name'], 0, 1))) ?></a>
+      <a class="site-link" href="reservations.php?business=<?= $encodedId ?>"><?= te('Mes réservations') ?></a>
+      <a class="site-avatar" href="account.php?business=<?= $encodedId ?>" aria-label="<?= te('Mon compte') ?>"><?= auth_h(mb_strtoupper(mb_substr((string)$viewer['first_name'], 0, 1) . mb_substr((string)$viewer['last_name'], 0, 1))) ?></a>
     <?php else: ?>
-      <a class="site-link" href="login.php?business=<?= $encodedId ?>">Sign in</a>
-      <a class="site-button site-button-small" href="login.php?mode=signup&amp;business=<?= $encodedId ?>">Join</a>
+      <a class="site-link" href="login.php?business=<?= $encodedId ?>"><?= te('Se connecter') ?></a>
+      <a class="site-button site-button-small" href="login.php?mode=signup&amp;business=<?= $encodedId ?>"><?= te('S’inscrire') ?></a>
     <?php endif; ?>
   </div>
 </header>
@@ -135,32 +140,34 @@ if (!$isPrivatePreview && !headers_sent()) {
       <h1 id="site-hero-title" data-reveal data-split data-bind="hero.headline"><?= auth_h((string)$settings['hero']['headline']) ?></h1>
       <p class="site-hero-lead" data-reveal data-bind="hero.description"><?= auth_h((string)$settings['hero']['description']) ?></p>
       <div class="site-hero-actions" data-reveal>
-        <a class="site-button" href="#spaces" data-bind="hero.cta"><?= auth_h((string)$settings['hero']['cta']) ?></a>
-        <a class="site-button site-button-ghost" href="#about">How it works</a>
+        <a class="site-button" href="<?= $offersUrl !== null && !$isPrivatePreview ? auth_h($offersUrl) : '#spaces' ?>" data-bind="hero.cta"><?= auth_h((string)$settings['hero']['cta']) ?></a>
+        <a class="site-button site-button-ghost" href="#about"><?= te('Comment ça marche') ?></a>
       </div>
     </div>
     <ul class="site-hero-facts" data-reveal>
-      <li><strong data-count="<?= count($resources) ?>"><?= count($resources) ?></strong><span><?= count($resources) === 1 ? 'space' : 'spaces' ?> to book</span></li>
-      <li><strong><?= count($cities) > 1 ? count($cities) : auth_h((string)($business['city'] ?? '—')) ?></strong><span><?= count($cities) > 1 ? 'cities' : 'location' ?></span></li>
+      <li><strong data-count="<?= $offerCount ?>"><?= $offerCount ?></strong><span><?= te($offersUrl === null ? 'salles à réserver' : 'prestations à réserver') ?></span></li>
+      <li><strong><?= count($cities) > 1 ? count($cities) : auth_h((string)($business['city'] ?? '—')) ?></strong><span><?= te(count($cities) > 1 ? 'villes' : 'ville') ?></span></li>
       <li><strong>24 h</strong><span>confirmation</span></li>
     </ul>
   </section>
 
   <section class="site-section site-spaces" id="spaces" data-section="resources" <?= $layout['show_resources'] ? '' : 'hidden' ?> aria-labelledby="spaces-title">
     <div class="site-section-head" data-reveal>
-      <p class="site-eyebrow">Spaces</p>
-      <h2 id="spaces-title">Choose where your day happens.</h2>
-      <p>Pick a space, choose a time and send your request. <span data-bind="business_name"><?= auth_h($name) ?></span> confirms within 24 hours.</p>
+      <p class="site-eyebrow"><?= te($offersUrl === null ? 'Salles' : 'Prestations') ?></p>
+      <h2 id="spaces-title"><?= te($offersUrl === null ? 'Choisissez votre salle.' : 'Choisissez votre prestation.') ?></h2>
+      <p><?= te('Choisissez, donnez votre date et envoyez votre demande.') ?></p>
+      <?php if ($offersUrl !== null): ?><p><a class="site-button" <?= $isPrivatePreview ? 'aria-disabled="true"' : 'href="' . auth_h($offersUrl) . '"' ?>><?= te('Voir les prestations et les prix') ?></a></p><?php endif; ?>
     </div>
-    <?php if (count($cities) > 1 || $variant === 'original'): ?>
-    <div class="site-filters" role="group" aria-label="Filter spaces">
-      <button type="button" class="site-chip is-active" data-filter="all" aria-pressed="true">All</button>
-      <?php foreach (['coworking' => 'Coworking', 'meeting' => 'Meeting rooms'] as $key => $label): ?><button type="button" class="site-chip" data-filter="type:<?= auth_h($key) ?>" aria-pressed="false"><?= auth_h($label) ?></button><?php endforeach; ?>
+    <?php if ($offersUrl === null && (count($cities) > 1 || $variant === 'original')): ?>
+    <div class="site-filters" role="group" aria-label="<?= te('Filtrer') ?>">
+      <button type="button" class="site-chip is-active" data-filter="all" aria-pressed="true"><?= te('Tout') ?></button>
+      <?php foreach (['coworking' => 'Coworking', 'meeting' => t('Salles de réunion')] as $key => $label): ?><button type="button" class="site-chip" data-filter="type:<?= auth_h($key) ?>" aria-pressed="false"><?= auth_h($label) ?></button><?php endforeach; ?>
       <?php foreach ($cities as $city): ?><button type="button" class="site-chip" data-filter="city:<?= auth_h($city) ?>" aria-pressed="false"><?= auth_h($city) ?></button><?php endforeach; ?>
     </div>
     <?php endif; ?>
-    <?php if (!$resources): ?>
-      <div class="site-empty" data-reveal><p class="site-empty-mark" aria-hidden="true">◌</p><h3>Spaces are coming soon.</h3><p>This business is preparing its first bookable spaces. Come back shortly.</p></div>
+    <?php if ($offersUrl !== null): // rien ici : le bouton ouvre la page du métier ?>
+    <?php elseif (!$resources): ?>
+      <div class="site-empty" data-reveal><p class="site-empty-mark" aria-hidden="true">◌</p><h3><?= te('Les prestations arrivent bientôt.') ?></h3><p><?= te('Cette entreprise prépare ses premières prestations. Revenez bientôt.') ?></p></div>
     <?php else: ?>
     <div class="site-grid">
       <?php foreach ($resources as $index => $resource):
@@ -170,11 +177,11 @@ if (!$isPrivatePreview && !headers_sent()) {
       <article class="site-card" data-reveal data-card data-type="<?= auth_h($type) ?>" data-city="<?= auth_h((string)($resource['city'] ?? '')) ?>" style="--i:<?= (int)$index ?>">
         <div class="site-card-media">
           <?php if ($image): ?><img src="<?= auth_h($image) ?>" alt="<?= auth_h((string)$resource['name']) ?>" loading="lazy"><?php else: ?><div class="site-card-placeholder" aria-hidden="true"><?= auth_h(mb_strtoupper(mb_substr((string)$resource['name'], 0, 1))) ?></div><?php endif; ?>
-          <span class="site-card-tag"><?= $type === 'meeting' ? 'Meeting room' : 'Coworking' ?></span>
+          <span class="site-card-tag"><?= $type === 'meeting' ? t('Salle de réunion') : 'Coworking' ?></span>
           <?php if (!empty($resource['preview_panorama'])): $tourId = 'tour-' . (int)$index; $tourFull = synkra_panorama_is_full((string)$resource['preview_panorama']); $tourName = $tourFull ? 'Visite 360°' : 'Visite immersive'; ?>
           <button type="button" class="site-button site-button-small site-tour-button" data-open-3d="<?= $tourId ?>"><?= $tourName ?></button>
           <dialog class="synkra-3d-dialog" id="<?= $tourId ?>" aria-label="<?= auth_h($tourName . ' : ' . (string)$resource['name']) ?>">
-            <div class="synkra-3d-dialog-head"><strong><?= auth_h((string)$resource['name']) ?> · <?= mb_strtolower($tourName) ?></strong><button type="button" class="site-button site-button-small" data-close-3d>Fermer</button></div>
+            <div class="synkra-3d-dialog-head"><strong><?= auth_h((string)$resource['name']) ?> · <?= mb_strtolower($tourName) ?></strong><button type="button" class="site-button site-button-small" data-close-3d><?= te('Fermer') ?></button></div>
             <div class="synkra-3d" data-panorama data-src="<?= auth_h((string)$resource['preview_panorama']) ?>" role="img" aria-label="<?= auth_h(($tourFull ? 'Photo 360° de ' : 'Photo de ') . (string)$resource['name'] . '. Faites glisser pour regarder autour.') ?>"></div>
             <p class="synkra-3d-hint"><?= $tourFull ? 'Faites glisser pour regarder tout autour de la salle' : 'Vraie photo de la salle : faites glisser pour regarder de gauche à droite' ?> ; zoom avec + et −, la molette ou deux doigts.</p>
           </dialog>
@@ -182,11 +189,11 @@ if (!$isPrivatePreview && !headers_sent()) {
         </div>
         <div class="site-card-body">
           <h3><?= auth_h((string)$resource['name']) ?></h3>
-          <p class="site-card-meta"><span><?= auth_h((string)($resource['city'] ?? '')) ?></span><span><?= $capacity === null ? 'Open seating' : 'Up to ' . $capacity . ($capacity === 1 ? ' person' : ' people') ?></span></p>
+          <p class="site-card-meta"><span><?= auth_h((string)($resource['city'] ?? '')) ?></span><span><?= $capacity === null ? t('Places libres') : sprintf(t('%d places'), $capacity) ?></span></p>
           <?php if (!empty($resource['description'])): ?><p class="site-card-text"><?= auth_h(mb_strimwidth((string)$resource['description'], 0, 180, '…')) ?></p><?php endif; ?>
           <div class="site-card-foot">
-            <p class="site-price"><strong><?= auth_h($money($resource['price'], (string)$resource['currency'])) ?></strong><span>/ <?= $resource['pricing_unit'] === 'day' ? 'day' : 'hour' ?></span></p>
-            <button type="button" class="site-button site-button-small" data-book="<?= auth_h((string)($resource['public_id'] ?? '')) ?>" <?= $isPrivatePreview ? 'disabled' : '' ?>>Reserve</button>
+            <p class="site-price"><strong><?= auth_h($money($resource['price'], (string)$resource['currency'])) ?></strong><span>/ <?= $resource['pricing_unit'] === 'day' ? te('jour') : te('heure') ?></span></p>
+            <button type="button" class="site-button site-button-small" data-book="<?= auth_h((string)($resource['public_id'] ?? '')) ?>" <?= $isPrivatePreview ? 'disabled' : '' ?>><?= te('Réserver') ?></button>
           </div>
         </div>
       </article>
@@ -197,35 +204,35 @@ if (!$isPrivatePreview && !headers_sent()) {
 
   <section class="site-section site-about" id="about" data-section="about" <?= $layout['show_about'] ? '' : 'hidden' ?> aria-labelledby="about-title">
     <div class="site-about-copy" data-reveal>
-      <p class="site-eyebrow">About</p>
-      <h2 id="about-title">Made for focused, beautiful work.</h2>
+      <p class="site-eyebrow"><?= te('À propos') ?></p>
+      <h2 id="about-title"><?= te('Bienvenue chez nous.') ?></h2>
       <p data-bind="hero.description"><?= auth_h((string)$settings['hero']['description']) ?></p>
       <?php if (!empty($business['description']) && trim((string)$business['description']) !== trim((string)$settings['hero']['description'])): ?><p><?= nl2br(auth_h((string)$business['description'])) ?></p><?php endif; ?>
     </div>
     <ol class="site-steps" data-reveal>
-      <li><span>01</span><div><h3>Choose a space</h3><p>Compare desks and rooms, with clear prices and capacity.</p></div></li>
-      <li><span>02</span><div><h3>Send your request</h3><p>Your slot is held for you while the team reviews it.</p></div></li>
-      <li><span>03</span><div><h3>Get confirmed</h3><p>You receive an email as soon as the reservation is confirmed.</p></div></li>
+      <li><span>01</span><div><h3><?= te('Choisissez') ?></h3><p><?= te('Comparez les prestations, avec des prix clairs.') ?></p></div></li>
+      <li><span>02</span><div><h3><?= te('Envoyez votre demande') ?></h3><p><?= te('L’équipe la reçoit tout de suite.') ?></p></div></li>
+      <li><span>03</span><div><h3><?= te('Recevez la confirmation') ?></h3><p><?= te('Vous recevez un e-mail dès que c’est confirmé.') ?></p></div></li>
     </ol>
   </section>
 
   <section class="site-section site-contact" id="contact" data-section="contact" <?= $layout['show_contact'] ? '' : 'hidden' ?> aria-labelledby="contact-title">
     <div class="site-contact-card" data-reveal>
       <div>
-        <p class="site-eyebrow">Visit &amp; contact</p>
-        <h2 id="contact-title">We’d love to welcome you.</h2>
+        <p class="site-eyebrow"><?= te('Adresse et contact') ?></p>
+        <h2 id="contact-title"><?= te('Au plaisir de vous accueillir.') ?></h2>
         <ul class="site-contact-list">
-          <?php if ($address !== ''): ?><li><span>Address</span><strong><?= auth_h($address) ?></strong></li><?php endif; ?>
-          <?php if (!empty($business['contact_email'])): ?><li><span>Email</span><a href="mailto:<?= auth_h((string)$business['contact_email']) ?>"><?= auth_h((string)$business['contact_email']) ?></a></li><?php endif; ?>
-          <?php if (!empty($business['contact_phone'])): ?><li><span>Phone</span><a href="tel:<?= auth_h(preg_replace('/[^0-9+]/', '', (string)$business['contact_phone'])) ?>"><?= auth_h((string)$business['contact_phone']) ?></a></li><?php endif; ?>
+          <?php if ($address !== ''): ?><li><span><?= te('Adresse') ?></span><strong><?= auth_h($address) ?></strong></li><?php endif; ?>
+          <?php if (!empty($business['contact_email'])): ?><li><span><?= te('E-mail') ?></span><a href="mailto:<?= auth_h((string)$business['contact_email']) ?>"><?= auth_h((string)$business['contact_email']) ?></a></li><?php endif; ?>
+          <?php if (!empty($business['contact_phone'])): ?><li><span><?= te('Téléphone') ?></span><a href="tel:<?= auth_h(preg_replace('/[^0-9+]/', '', (string)$business['contact_phone'])) ?>"><?= auth_h((string)$business['contact_phone']) ?></a></li><?php endif; ?>
         </ul>
       </div>
       <?php if ($hoursByDay): ?>
       <div class="site-hours">
-        <h3>Opening hours</h3>
+        <h3><?= te('Horaires d’ouverture') ?></h3>
         <dl>
           <?php foreach ($weekdayNames as $day => $label): $row = $hoursByDay[$day] ?? null; ?>
-            <div data-weekday="<?= $day ?>"><dt><?= $label ?></dt><dd><?= !$row || $row['is_closed'] ? 'Closed' : auth_h(substr((string)$row['opens_at'], 0, 5) . ' – ' . substr((string)$row['closes_at'], 0, 5)) ?></dd></div>
+            <div data-weekday="<?= $day ?>"><dt><?= $label ?></dt><dd><?= !$row || $row['is_closed'] ? t('Fermé') : auth_h(substr((string)$row['opens_at'], 0, 5) . ' – ' . substr((string)$row['closes_at'], 0, 5)) ?></dd></div>
           <?php endforeach; ?>
         </dl>
       </div>
@@ -237,8 +244,8 @@ if (!$isPrivatePreview && !headers_sent()) {
 <footer class="site-footer">
   <div class="site-footer-inner">
     <p class="site-footer-brand"><strong data-bind="business_name"><?= auth_h($name) ?></strong><span data-bind="tagline"><?= auth_h((string)$settings['tagline']) ?></span></p>
-    <nav aria-label="Footer"><a href="#spaces">Spaces</a><a href="#about">About</a><a href="#contact">Contact</a><?php if (!$isPrivatePreview): ?><a href="legal/terms.php">Terms</a><a href="legal/privacy.php">Privacy</a><?php endif; ?></nav>
-    <p class="site-powered">Powered by <a href="platform.php">SYNKRA</a></p>
+    <nav aria-label="Footer"><a href="#spaces"><?= te('Prestations') ?></a><a href="#about"><?= te('À propos') ?></a><a href="#contact"><?= te('Contact') ?></a><?php if (!$isPrivatePreview): ?><a href="legal/terms.php"><?= te('Conditions') ?></a><a href="legal/privacy.php"><?= te('Confidentialité') ?></a><?php endif; ?></nav>
+    <p class="site-powered"><?= te('Créé avec') ?> <a href="platform.php">SYNKRA</a></p>
   </div>
 </footer>
 
@@ -246,35 +253,35 @@ if (!$isPrivatePreview && !headers_sent()) {
 <div class="site-drawer" data-drawer hidden>
   <div class="site-drawer-backdrop" data-drawer-close></div>
   <section class="site-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-    <button type="button" class="site-drawer-close" data-drawer-close aria-label="Close">×</button>
-    <p class="site-eyebrow" data-drawer-type>Reservation</p>
-    <h2 id="drawer-title" data-drawer-name>Reserve a space</h2>
+    <button type="button" class="site-drawer-close" data-drawer-close aria-label="<?= te('Fermer') ?>">×</button>
+    <p class="site-eyebrow" data-drawer-type><?= te('Réservation') ?></p>
+    <h2 id="drawer-title" data-drawer-name><?= te('Réserver une salle') ?></h2>
     <p class="site-drawer-meta" data-drawer-meta></p>
     <?php if (!$viewer): ?>
       <div class="site-drawer-gate">
-        <p>Sign in or create a free account to send a reservation request. It takes less than a minute.</p>
-        <a class="site-button" href="login.php?business=<?= $encodedId ?>">Sign in</a>
-        <a class="site-button site-button-ghost" href="login.php?mode=signup&amp;business=<?= $encodedId ?>">Create an account</a>
+        <p><?= te('Connectez-vous ou créez un compte gratuit pour réserver.') ?></p>
+        <a class="site-button" href="login.php?business=<?= $encodedId ?>"><?= te('Se connecter') ?></a>
+        <a class="site-button site-button-ghost" href="login.php?mode=signup&amp;business=<?= $encodedId ?>"><?= te('Créer un compte') ?></a>
       </div>
     <?php else: ?>
     <form class="site-booking" data-booking-form novalidate>
-      <div class="site-field"><label for="booking-date">Date</label><input id="booking-date" name="date" type="date" required></div>
-      <div class="site-field" data-time-field><label for="booking-time">Start time</label><select id="booking-time" name="start_time" required></select><small data-hours-note></small></div>
+      <div class="site-field"><label for="booking-date"><?= te('Date') ?></label><input id="booking-date" name="date" type="date" required></div>
+      <div class="site-field" data-time-field><label for="booking-time"><?= te('Heure de début') ?></label><select id="booking-time" name="start_time" required></select><small data-hours-note></small></div>
       <div class="site-field-row">
-        <div class="site-field"><label for="booking-duration" data-duration-label>Duration</label><select id="booking-duration" name="duration_units" required></select></div>
-        <div class="site-field"><label for="booking-guests">People</label><input id="booking-guests" name="guest_count" type="number" min="1" value="1" required></div>
+        <div class="site-field"><label for="booking-duration" data-duration-label><?= te('Durée') ?></label><select id="booking-duration" name="duration_units" required></select></div>
+        <div class="site-field"><label for="booking-guests"><?= te('Personnes') ?></label><input id="booking-guests" name="guest_count" type="number" min="1" value="1" required></div>
       </div>
-      <div class="site-field"><label for="booking-note">Note for the team <span>(optional)</span></label><textarea id="booking-note" name="note" maxlength="500" rows="2" placeholder="Anything we should prepare?"></textarea></div>
-      <div class="site-total" aria-live="polite"><span>Estimated total</span><strong data-total>—</strong></div>
+      <div class="site-field"><label for="booking-note"><?= te('Message pour l’équipe') ?> <span><?= te('(facultatif)') ?></span></label><textarea id="booking-note" name="note" maxlength="500" rows="2" placeholder="<?= te('Que devons-nous préparer ?') ?>"></textarea></div>
+      <div class="site-total" aria-live="polite"><span><?= te('Total estimé') ?></span><strong data-total>—</strong></div>
       <p class="site-form-message" data-booking-message role="alert" hidden></p>
-      <button type="submit" class="site-button site-button-block" data-booking-submit>Send reservation request</button>
-      <p class="site-fineprint">Your slot is held while the team confirms. You can cancel from <a href="reservations.php?business=<?= $encodedId ?>">My reservations</a>.</p>
+      <button type="submit" class="site-button site-button-block" data-booking-submit><?= te('Envoyer la demande') ?></button>
+      <p class="site-fineprint"><?= te('Vous pouvez annuler votre demande ici :') ?> <a href="reservations.php?business=<?= $encodedId ?>"><?= te('Mes réservations') ?></a>.</p>
     </form>
     <div class="site-success" data-booking-success hidden>
       <div class="site-success-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
-      <h3>Request sent!</h3>
-      <p data-success-text>We’ll email you as soon as it is confirmed.</p>
-      <a class="site-button" href="reservations.php?business=<?= $encodedId ?>">View my reservations</a>
+      <h3><?= te('Demande envoyée !') ?></h3>
+      <p data-success-text><?= te('Vous recevrez un e-mail dès que c’est confirmé.') ?></p>
+      <a class="site-button" href="reservations.php?business=<?= $encodedId ?>"><?= te('Voir mes réservations') ?></a>
     </div>
     <?php endif; ?>
   </section>

@@ -22,6 +22,8 @@ require $root . '/modules/41-experiences/experiences.php';
 require $root . '/modules/42-appointments/appointments.php';
 require $root . '/modules/37-car-rental/car_rental.php';
 require $root . '/modules/38-moroccan-food/moroccan_food.php';
+require $root . '/backend/document_check.php';
+require $root . '/backend/business_details.php';
 
 $passed = 0;
 $failed = [];
@@ -175,6 +177,43 @@ test('conseils santé', static function (): void {
     $errors = [];
     $c = food_read_composition(['ingredients' => 'Poulet', 'allergens' => ['milk', 'x'], 'health_flags' => ['salt']], $errors);
     check('composition lue', ['ingredients' => 'Poulet', 'allergens' => 'milk', 'health_flags' => 'salt'], $c);
+});
+
+// ---------------------------------------------------------------------------
+// Documents légaux : mots-clés marocains et numéros
+// ---------------------------------------------------------------------------
+test('documents légaux', static function (): void {
+    $me = ['ice_identifier' => '001234567000089', 'registration_number' => 'RC 45872', 'legal_name' => 'Atlas Location SARL'];
+    $day = new DateTimeImmutable('2026-12-22');
+    $ok = static fn(string $type, string $text): bool => document_check_analyze($type, $text, $me, $day)['accepted'];
+    $card = "ROYAUME DU MAROC\nCARTE NATIONALE D'IDENTITE\nPrénom YASSINE Né le 04.05.1990\nValable jusqu'au 12.03.2031 N° AB123456";
+    $rc = "Royaume du Maroc\nTribunal de Commerce de Fès\nRegistre de Commerce modèle J\nRaison sociale Atlas Location SARL\nNuméro d'immatriculation : 45 872";
+    $tax = "ROYAUME DU MAROC Direction Générale des Impôts\nAttestation d'inscription à la taxe professionnelle\nICE : 001234567000089";
+    check('CIN acceptée', true, $ok('identity_card', $card));
+    check('CIN expirée refusée', false, $ok('identity_card', str_replace('2031', '2020', $card)));
+    check('RC accepté', true, $ok('commercial_registration', $rc));
+    check('RC mal lu mais accepté', true, $ok('commercial_registration', str_replace(['Registre de Commerce', 'Tribunal de Commerce'], ['Reg1stre de Commerce', 'Tribunal de Cornmerce'], $rc)));
+    check('RC d’une autre entreprise refusé', false, $ok('commercial_registration', str_replace('45 872', '99 113', $rc)));
+    check('Fiscal accepté', true, $ok('tax_certificate', $tax));
+    check('ICE avec espaces accepté', true, $ok('tax_certificate', str_replace('001234567000089', '001 234 567 000 089', $tax)));
+    check('ICE différent refusé', false, $ok('tax_certificate', str_replace('001234567000089', '009998887000011', $tax)));
+    check('Fiscal sans aucun numéro refusé', false, $ok('tax_certificate', str_replace('001234567000089', '', $tax)));
+    check('Fiscal en arabe accepté', true, $ok('tax_certificate', 'المملكة المغربية المديرية العامة للضرائب شهادة التسجيل في الرسم المهني 001234567000089'));
+    check('CIN dans la case RC refusée', true, str_contains(document_check_analyze('commercial_registration', $card, $me, $day)['reason'], 'ressemble plutôt'));
+    check('Papier étranger refusé', false, $ok('commercial_registration', "République française Extrait Kbis Greffe du Tribunal de Commerce de Lyon registre du commerce 45872"));
+    check('Photo sans texte refusée', false, $ok('identity_card', "~ | . ii"));
+    check('Texte quelconque refusé', false, $ok('identity_card', 'Bonjour voici une photo de moi en vacances à la plage avec mes amis cet été'));
+});
+
+test('informations de l’entreprise', static function (): void {
+    $cities = array_merge(...array_values(MOROCCO_REGIONS));
+    check('12 régions', 12, count(MOROCCO_REGIONS));
+    check('villes sans doublon', count($cities), count(array_unique($cities)));
+    $v = ['display_name' => 'Atlas', 'legal_name' => 'Atlas SARL', 'description' => 'Location de voitures à Fès et environs.', 'city' => 'Fès', 'address_line_1' => '12 rue Atlas', 'contact_email' => 'a@b.ma', 'contact_phone' => '06 12 34 56 78'];
+    check('fiche complète', [], business_details_errors($v));
+    foreach (array_keys($v) as $key) check("{$key} vide refusé", [$key], array_keys(business_details_errors([$key => ''] + $v)));
+    check('ville inventée refusée', ['city'], array_keys(business_details_errors(['city' => 'T'] + $v)));
+    foreach (['+212 6 12 34 56 78' => true, '00212612345678' => true, '0522-33-44-55' => true, '+33612345678' => false, '0612' => false] as $phone => $valid) check("téléphone {$phone}", $valid, morocco_phone_is_valid((string)$phone));
 });
 
 /* Résultat -------------------------------------------------------------- */

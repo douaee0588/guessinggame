@@ -1,5 +1,10 @@
 <?php
 declare(strict_types=1);
+/**
+ * Documents légaux d'une entreprise : statut et numéros, papiers obligatoires, récapitulatif et envoi.
+ * Sans les documents acceptés, l'entreprise n'est pas créée : ni page, ni envoi, ni publication.
+ */
+require_once __DIR__ . '/backend/pro_page.php';
 require_once __DIR__ . '/backend/business_verification.php';
 require_once __DIR__ . '/backend/transactional_email.php';
 auth_start_session();
@@ -7,142 +12,174 @@ $user = auth_user();
 if (!$user) auth_redirect('login.php?theme=platform&next=build');
 $userId = (int)$user['id'];
 $publicId = $_GET['business'] ?? $_POST['business'] ?? '';
-if (!is_string($publicId) || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $publicId) !== 1) { http_response_code(404); exit('This business application is not available.'); }
+if (!is_string($publicId) || !synkra_is_uuid(strtolower($publicId))) { http_response_code(404); exit(te('Ce dossier n’est pas disponible.')); }
+$publicId = strtolower($publicId);
 header('Cache-Control: private, no-store, max-age=0');
-header('Pragma: no-cache');
 header('X-Robots-Tag: noindex, nofollow, noarchive');
+$self = 'business-verification.php?business=' . rawurlencode($publicId);
 $errors = [];
-$db = null;
+$errorSlot = '';
 try {
     $db = auth_db();
     if (!auth_user_can_access_professional($db, $userId)) auth_redirect('professional-enrollment.php');
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!auth_verify_csrf()) {
-            $errors[] = 'Your security token expired. Reload this page and try again.';
-            http_response_code(403);
-        } else {
-            $action = is_string($_POST['verification_action'] ?? null) ? $_POST['verification_action'] : '';
-            try {
-                if ($action === 'save_information') {
-                    business_verification_save_information($db, $userId, $publicId, $_POST);
-                    $_SESSION['business_verification_notice'] = 'Your professional registration information has been saved privately.';
-                } elseif ($action === 'upload_document') {
-                    $file = $_FILES['supporting_document'] ?? [];
-                    if (!is_array($file)) throw new BusinessVerificationException('Choose a valid document to upload.');
-                    business_verification_store_document($db, $userId, $publicId, $_POST, $file);
-                    $_SESSION['business_verification_notice'] = 'The document was stored privately and attached to this application.';
-                } elseif ($action === 'submit_application') {
-                    if (($_POST['confirm_accuracy'] ?? '') !== '1') throw new BusinessVerificationException('Confirm that you reviewed the information before submitting.');
-                    $submission = business_verification_submit($db, $userId, $publicId);
-                    synkra_email_after_commit($db, 'application_submitted', static fn(): bool => synkra_email_application_submitted($db, (int)$submission['business_id']));
-                    $_SESSION['business_verification_notice'] = 'Application submitted for administrative review. The business is still inactive and is not published.';
-                } else {
-                    throw new BusinessVerificationException('That verification action is not available.');
-                }
-                auth_redirect('business-verification.php?business=' . rawurlencode(strtolower($publicId)) . '#application');
-            } catch (BusinessVerificationException $e) {
-                $errors[] = $e->getMessage();
-                http_response_code($e->httpStatus);
-            } catch (Throwable $e) {
-                error_log('SYNKRA business verification operation failed.');
-                $errors[] = 'This verification action could not be completed. Please try again.';
-                http_response_code(503);
-            }
-        }
-    } elseif ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-        http_response_code(405);
-        header('Allow: GET, POST');
-        exit('This verification action is not available.');
-    }
+    document_check_ensure_schema($db);
     $business = business_verification_business_id($db, $userId, $publicId);
-    $documentsQuery = $db->prepare('SELECT public_id,document_type,original_filename,mime_type,file_size,status,uploaded_at FROM business_documents WHERE business_id=? ORDER BY uploaded_at DESC,id DESC');
-    $documentsQuery->execute([(int)$business['id']]);
-    $documents = $documentsQuery->fetchAll(PDO::FETCH_ASSOC);
+    $canEdit = static fn(array $b): bool => business_verification_is_editable_status((string)$b['verification_status']) && $b['operational_status'] === 'inactive' && $b['template_key'] === 'reservation';
+    // Les informations d'abord : cette page reste fermée tant qu'il manque un champ.
+    if ($canEdit($business) && !business_details_complete($business)) auth_redirect('business-onboarding.php?draft=' . rawurlencode($publicId) . '&step=details');
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $action = is_string($_POST['verification_action'] ?? null) ? $_POST['verification_action'] : '';
+        $anchor = '#documents';
+        try {
+            if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0 && $_POST === []) throw new BusinessVerificationException('Le fichier dépasse 5 Mo.');
+            if (!auth_verify_csrf()) throw new BusinessVerificationException('Votre session a expiré. Rechargez la page et réessayez.', 403);
+            if ($action === 'save_information') {
+                $resend = business_verification_save_information($db, $userId, $publicId, $_POST);
+                $_SESSION['business_verification_notice'] = $resend ? 'Numéros enregistrés. Renvoyez les documents qui portent l’ancien numéro.' : 'Statut et numéros enregistrés. Ajoutez maintenant vos documents.';
+            } elseif ($action === 'upload_document') {
+                $errorSlot = is_string($_POST['document_type'] ?? null) ? $_POST['document_type'] : '';
+                if (!auth_rate_allowed('business-document-user', (string)$userId, 40, 60)) throw new BusinessVerificationException('Trop d’essais. Attendez un peu avant de renvoyer un document.', 429);
+                $file = $_FILES['document'] ?? [];
+                business_verification_store_document($db, $userId, $publicId, $_POST, is_array($file) ? $file : []);
+                $_SESSION['business_verification_notice'] = $errorSlot === 'supporting_document' ? 'Photo ajoutée au dossier.' : 'Document reconnu et accepté.';
+            } elseif ($action === 'delete_document') {
+                business_verification_delete_document($db, $userId, $publicId, is_string($_POST['document'] ?? null) ? $_POST['document'] : '');
+                $_SESSION['business_verification_notice'] = 'Document retiré du dossier.';
+            } elseif ($action === 'submit_application') {
+                $anchor = '#envoi';
+                if (($_POST['confirm_accuracy'] ?? '') !== '1') throw new BusinessVerificationException('Confirmez que vos informations et vos documents sont exacts.');
+                $submission = business_verification_submit($db, $userId, $publicId);
+                synkra_email_after_commit($db, 'application_submitted', static fn(): bool => synkra_email_application_submitted($db, (int)$submission['business_id']));
+                $_SESSION['business_verification_notice'] = 'Dossier envoyé. L’équipe SYNKRA l’examine et vous répond par e-mail.';
+                $anchor = '';
+            } else {
+                throw new BusinessVerificationException('Cette action n’est pas disponible.');
+            }
+            auth_redirect($self . $anchor);
+        } catch (BusinessVerificationException $e) {
+            $errors[] = t($e->getMessage());
+            http_response_code($e->httpStatus);
+        } catch (Throwable $e) {
+            error_log('SYNKRA business verification operation failed: ' . $e->getMessage());
+            $errors[] = t('Cette action n’a pas pu être terminée. Réessayez.');
+            http_response_code(503);
+        }
+        $business = business_verification_business_id($db, $userId, $publicId);
+    }
+    $query = $db->prepare('SELECT d.public_id, d.document_type, d.original_filename, d.status, c.keywords FROM business_documents d
+        LEFT JOIN business_document_checks c ON c.document_id=d.id WHERE d.business_id=? ORDER BY d.uploaded_at DESC, d.id DESC');
+    $query->execute([(int)$business['id']]);
+    $documents = [];
+    foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) $documents[$row['document_type']][] = $row;
+    $typeQuery = $db->prepare('SELECT type_key FROM business_types WHERE id=?');
+    $typeQuery->execute([(int)$business['business_type_id']]);
+    $tradeHint = DOCUMENT_CHECK_TRADE_HINTS[(string)$typeQuery->fetchColumn()] ?? '';
     $checks = business_verification_completeness($db, $business);
-    $completeCount = count(array_filter($checks, static fn(array $check): bool => $check[1]));
-    $completePercent = (int)round(100 * $completeCount / max(1, count($checks)));
-    $editable = business_verification_is_editable_status((string)$business['verification_status'])
-        && $business['operational_status'] === 'inactive' && $business['template_key'] === 'reservation';
-    $settingsQuery = $db->prepare('SELECT settings_json FROM business_site_settings WHERE business_id=? LIMIT 1');
-    $settingsQuery->execute([(int)$business['id']]);
-    $savedSettings = $settingsQuery->fetchColumn();
-    $settingsValid = false;
-    if (is_string($savedSettings)) { try { business_site_normalize_settings(json_decode($savedSettings, true, 32, JSON_THROW_ON_ERROR), (string)$business['display_name']); $settingsValid = true; } catch (Throwable $e) {} }
+    $documentsDone = business_verification_documents_complete($db, $business);
 } catch (BusinessVerificationException $e) {
     http_response_code($e->httpStatus);
-    exit(auth_h($e->getMessage()));
+    exit(te($e->getMessage()));
 } catch (Throwable $e) {
-    error_log('SYNKRA business verification page could not load.');
+    error_log('SYNKRA business verification page could not load: ' . $e->getMessage());
     http_response_code(503);
-    exit('Business verification is temporarily unavailable.');
+    exit(te('Cette page est momentanément indisponible. Réessayez dans un instant.'));
 }
-$notice = is_string($_SESSION['business_verification_notice'] ?? null) ? $_SESSION['business_verification_notice'] : '';
+$notice = (string)($_SESSION['business_verification_notice'] ?? '');
 unset($_SESSION['business_verification_notice']);
-$structureLabels = [
-    'individual_entrepreneur' => 'Individual entrepreneur', 'sole_proprietorship' => 'Sole proprietorship',
-    'sarl' => 'SARL', 'sarl_au' => 'SARL AU', 'sa' => 'SA', 'partnership' => 'Partnership',
-    'association' => 'Association', 'other' => 'Other', 'not_registered_yet' => 'Not registered yet',
-];
-$documentLabels = ['commercial_registration' => 'Commercial registration', 'professional_certificate' => 'Professional registration certificate', 'supporting_document' => 'Real photo of your place, team or vehicles (JPEG or PNG), or other document'];
-$statusLabel = ucfirst(str_replace('_', ' ', (string)$business['verification_status']));
+$editable = $canEdit($business);
+$legalDone = business_verification_legal_complete($business);
+$status = (string)$business['verification_status'];
+$done = count(array_filter($checks, static fn(array $c): bool => $c[1]));
+$ready = $done === count($checks);
+$pageDone = (bool)end($checks)[1];
+$structures = ['individual_entrepreneur' => 'Auto-entrepreneur', 'sole_proprietorship' => 'Entreprise individuelle (personne physique)', 'sarl' => 'SARL', 'sarl_au' => 'SARL AU (associé unique)',
+    'sa' => 'SA', 'partnership' => 'SNC ou société de personnes', 'association' => 'Association', 'cooperative' => 'Coopérative', 'other' => 'Autre'];
+$csrf = auth_csrf_token();
+$hidden = static fn(string $action): string => '<input type="hidden" name="csrf" value="' . auth_h($csrf) . '"><input type="hidden" name="business" value="' . auth_h($publicId) . '"><input type="hidden" name="verification_action" value="' . $action . '">';
+$posted = static fn(string $key): string => (string)(is_string($_POST[$key] ?? null) ? $_POST[$key] : ($business[$key] ?? ''));
+$slots = DOCUMENT_CHECK_TYPES + ['supporting_document' => ['title' => 'Vraie photo de votre lieu, équipe ou véhicules', 'required' => true,
+    'help' => 'Une photo prise par vous. Elle montre à l’équipe SYNKRA que l’entreprise existe vraiment.', 'examples' => ['Façade, salle, cuisine, véhicules ou équipe au travail']]];
+$missing = array_values(array_filter($checks, static fn(array $c): bool => !$c[1]));
+
+pro_page_start('Documents légaux', 'verification-page', ['css/loading.css?v=chaouen4'], ['js/business-verification.js?v=pro2', 'js/document-reader.js?v=pro2', 'js/loading.js?v=2']);
 ?>
-<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163a5e"><meta name="robots" content="noindex,nofollow,noarchive"><title>Business verification · <?= auth_h((string)$business['display_name']) ?> · SYNKRA</title>
-<link rel="icon" href="assets/platform/brand/logo-3d-128.png"><link rel="stylesheet" href="css/professional-workspace.css?v=chaouen4"><link rel="stylesheet" href="css/business-verification.css?v=chaouen4"><script defer src="assets/platform/vendor/gsap.min.js"></script><script defer src="js/business-verification.js?v=524"></script>  <link rel="stylesheet" href="css/loading.css?v=chaouen4">
-</head>
-<body class="professional-page verification-page">
-<header class="professional-header"><a class="professional-brand" href="platform.php" aria-label="SYNKRA home"><img src="assets/platform/brand/logo-3d-128.png" alt=""><img src="assets/platform/brand/wordmark.svg" alt="SYNKRA"></a><div class="professional-header-actions"><a href="professional-workspace.php">Workspace</a><form method="post" data-loading-form action="logout.php"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="return_to" value="platform"><button class="logout-link" type="submit">Sign out</button></form></div></header>
-<main class="verification-main" id="application">
-  <div class="verification-topline"><div><p class="eyebrow">PROFESSIONAL VERIFICATION · RESERVATION STUDIO</p><h1><?= auth_h((string)$business['display_name']) ?></h1><p class="verification-lead">Submit your business information and relevant supporting documents for review.</p></div><span class="verification-status status-<?= auth_h((string)$business['verification_status']) ?>"><?= auth_h($statusLabel) ?></span></div>
-  <?php if ($notice !== ''): ?><p class="verification-feedback success" role="status"><?= auth_h($notice) ?></p><?php endif; ?>
-  <?php if ($errors): ?><div class="verification-feedback error" role="alert"><strong>We couldn’t complete that action.</strong><ul><?php foreach ($errors as $error): ?><li><?= auth_h($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+<main class="onboarding-main verification-main" id="application">
+  <div class="onboarding-top"><a class="back-link" href="professional-workspace.php"><?= pro_arrow(true) ?> <?= te('Espace pro') ?></a><span class="status-pill status-<?= auth_h($status) ?>"><?= te(['draft' => 'Création non terminée', 'pending' => 'En vérification', 'approved' => 'Approuvée', 'rejected' => 'À corriger', 'suspended' => 'Suspendue'][$status] ?? $status) ?></span></div>
+  <?php if ($editable) pro_creation_steps($documentsDone ? ($pageDone ? 'send' : 'page') : 'documents', $publicId, array_merge(['studio', 'details'], $documentsDone ? ['documents'] : [], $pageDone ? ['page'] : [])); ?>
+  <div class="onboarding-intro"><h1><?= te('Vos documents légaux') ?></h1><p><?= te('Ils sont obligatoires. Sans eux, « %s » n’est pas créée et reste invisible pour les clients.', (string)$business['display_name']) ?></p></div>
+  <?php if ($notice !== ''): ?><p class="feedback success" role="status"><?= te($notice) ?></p><?php endif; ?>
+  <?php if ($errors && $errorSlot === ''): ?><div class="feedback error" role="alert"><?= auth_h(implode(' ', $errors)) ?></div><?php endif; ?>
 
-  <?php if ($business['verification_status'] === 'pending'): ?><section class="verification-banner" role="status"><span class="banner-mark">✓</span><div><strong>Your application is awaiting review.</strong><p>Your submitted information and documents are locked. The business remains inactive, private and unpublished. No approval has been granted yet.</p></div></section>
-  <?php elseif ($business['verification_status'] === 'approved'): ?><section class="verification-banner is-approved"><span class="banner-mark">✓</span><div><strong>This business is approved.</strong><p>Administrative review has marked this business approved. Its operational and publishing controls remain managed separately.</p></div></section>
-  <?php elseif ($business['verification_status'] === 'rejected' && trim((string)($business['review_notes'] ?? '')) !== ''): ?><section class="verification-banner is-rejected"><span class="banner-mark">!</span><div><strong>Corrections are requested.</strong><p><?= nl2br(auth_h((string)$business['review_notes'])) ?></p><small>Update the requested information, replace supporting documents and resubmit when ready.</small></div></section><?php endif; ?>
+  <?php if ($status === 'pending'): ?><section class="pro-banner is-wait" role="status"><strong><?= te('Votre dossier est en cours d’examen.') ?></strong><p><?= te('Vos documents sont verrouillés pendant l’examen. Vous recevrez la réponse par e-mail.') ?></p></section>
+  <?php elseif ($status === 'approved'): ?><section class="pro-banner is-ok"><strong><?= te('Votre entreprise est approuvée.') ?></strong><p><?= te('Vous pouvez maintenant ajouter vos prestations et publier votre page.') ?></p></section>
+  <?php elseif ($status === 'rejected' && trim((string)($business['review_notes'] ?? '')) !== ''): ?><section class="pro-banner is-bad"><strong><?= te('SYNKRA vous demande une correction.') ?></strong><p><?= nl2br(auth_h((string)$business['review_notes'])) ?></p></section><?php endif; ?>
 
-  <section class="verification-card completeness-card" aria-labelledby="completeness-title"><div class="completeness-head"><div><p class="eyebrow">APPLICATION CHECKLIST</p><h2 id="completeness-title">Completeness</h2></div><strong><?= $completePercent ?>%</strong></div><progress max="100" value="<?= $completePercent ?>" aria-label="Application completeness: <?= $completePercent ?> percent"></progress>
-    <ul class="completeness-list"><?php foreach ($checks as [$label, $passed]): ?><li class="<?= $passed ? 'is-complete' : 'is-incomplete' ?>"><span aria-hidden="true"><?= $passed ? '✓' : '○' ?></span><?= auth_h($label) ?><b><?= $passed ? 'Complete' : 'Needed' ?></b></li><?php endforeach; ?></ul>
+  <?php if ($editable): ?>
+  <section class="pro-card" id="statut" aria-labelledby="legal-title">
+    <h2 id="legal-title"><?= te('1. Statut et numéros officiels') ?></h2><p class="pro-help"><?= te('Copiez les numéros écrits sur vos papiers : ils sont comparés aux documents que vous envoyez.') ?></p>
+    <form method="post" action="<?= auth_h($self) ?>#statut" data-loading-form data-loading-message="<?= te('Enregistrement') ?>"><?= $hidden('save_information') ?>
+      <div class="form-grid">
+        <div class="field-block"><label for="legal-structure"><?= te('Statut juridique') ?></label><select id="legal-structure" name="legal_structure" required><option value=""><?= te('Choisissez votre statut') ?></option><?php foreach ($structures as $key => $label): ?><option value="<?= $key ?>"<?= $posted('legal_structure') === $key ? ' selected' : '' ?>><?= te($label) ?></option><?php endforeach; ?></select><small><?= te('Pas encore enregistré ? Le statut d’auto-entrepreneur se demande en ligne au Registre national de l’auto-entrepreneur.') ?></small></div>
+        <div class="field-block" id="other-structure-field"<?= $posted('legal_structure') !== 'other' ? ' hidden' : '' ?>><label for="legal-structure-other"><?= te('Précisez votre statut') ?></label><input id="legal-structure-other" name="legal_structure_other" maxlength="120" value="<?= auth_h($posted('legal_structure_other')) ?>"></div>
+        <div class="field-block"><label for="registration-number"><?= te('Numéro d’enregistrement') ?></label><input id="registration-number" name="registration_number" dir="ltr" required maxlength="80" value="<?= auth_h($posted('registration_number')) ?>"><small><?= te('Registre de commerce, numéro d’auto-entrepreneur ou numéro de récépissé.') ?></small></div>
+        <div class="field-block"><label for="ice-identifier"><?= te('Numéro ICE') ?></label><input id="ice-identifier" name="ice_identifier" dir="ltr" required inputmode="numeric" minlength="15" maxlength="20" value="<?= auth_h($posted('ice_identifier')) ?>"><small><?= te('15 chiffres. Il est sur votre attestation ICE et sur vos factures.') ?></small></div>
+      </div>
+      <div class="wizard-actions"><button class="primary" type="submit"><?= te($legalDone ? 'Mettre à jour' : 'Enregistrer et ouvrir les documents') ?></button></div>
+    </form>
   </section>
+  <?php endif; ?>
 
-  <section class="verification-card business-summary"><div class="verification-section-head"><div><p class="eyebrow">BUSINESS SUMMARY</p><h2>What will be reviewed</h2></div><span class="summary-chip"><?= auth_h((string)$business['category']) ?> · Reservation Studio</span></div>
-    <dl class="verification-summary"><div><dt>Business name</dt><dd><?= auth_h((string)$business['display_name']) ?></dd></div><div><dt>Legal name</dt><dd><?= auth_h((string)$business['legal_name']) ?></dd></div><div><dt>Location</dt><dd><?= auth_h(trim((string)($business['city'] ?? '') . ', ' . (string)$business['country_code'], ', ')) ?></dd></div><div><dt>Professional contact</dt><dd><?= auth_h((string)($business['contact_email'] ?: 'Not provided')) ?><?= $business['contact_phone'] ? ' · ' . auth_h((string)$business['contact_phone']) : '' ?></dd></div><div><dt>Saved website design</dt><dd><?= $settingsValid ? 'Saved and ready' : 'Save your design before submission' ?></dd></div><div><dt>Supporting documents</dt><dd><?= count($documents) ?> attached</dd></div></dl>
-    <?php if ($editable): ?><div class="summary-actions"><a href="business-onboarding.php?draft=<?= rawurlencode((string)$business['public_id']) ?>&amp;step=details">Edit business details</a><?php if ($business['template_key'] === 'reservation'): ?><a href="business-customization.php?business=<?= rawurlencode((string)$business['public_id']) ?>">Continue customization</a><?php endif; ?></div><?php endif; ?>
+  <section class="pro-card" id="documents" aria-labelledby="documents-title">
+    <h2 id="documents-title"><?= te('2. Documents') ?></h2>
+    <p class="pro-help"><?= te('Chaque papier est lu dès que vous le choisissez. Si les mots officiels sont trouvés, il est accepté ; sinon il est refusé et on vous dit pourquoi. PDF, JPEG ou PNG, 5 Mo au maximum.') ?></p>
+    <?php if ($editable && !$legalDone): ?><p class="pro-lock"><?= te('Enregistrez d’abord votre statut et vos numéros ci-dessus pour ouvrir cette partie.') ?></p><?php endif; ?>
+    <div class="document-slots">
+      <?php foreach ($slots as $type => $slot): $files = $documents[$type] ?? []; $isPhoto = $type === 'supporting_document';
+          $accepted = $files !== [] && ($isPhoto || $files[0]['keywords'] !== null); $refused = $errorSlot === $type && $errors; ?>
+      <article class="document-slot <?= $refused ? 'is-refused' : ($accepted ? 'is-accepted' : '') ?>" data-slot="<?= $type ?>">
+        <header><h3><?= te($slot['title']) ?></h3><span class="slot-state"><?= te($accepted ? 'Accepté' : ($slot['required'] ? 'Obligatoire' : 'Conseillé')) ?></span></header>
+        <p><?= te($slot['help']) ?><?php if ($type === 'professional_certificate' && $tradeHint !== ''): ?> <strong><?= te($tradeHint) ?></strong><?php endif; ?></p>
+        <?php if (!$accepted): ?><ul class="slot-examples"><?php foreach ($slot['examples'] as $example): ?><li><?= te($example) ?></li><?php endforeach; ?></ul><?php endif; ?>
+        <?php if ($refused): ?><p class="slot-refusal" role="alert"><strong><?= te('Refusé.') ?></strong> <?= auth_h(implode(' ', $errors)) ?></p><?php endif; ?>
+        <?php foreach ($files as $file): ?><div class="slot-file"><a href="business-document.php?document=<?= rawurlencode((string)$file['public_id']) ?>"><?= auth_h((string)$file['original_filename']) ?></a>
+          <?php if ($editable): ?><form method="post" action="<?= auth_h($self) ?>#documents"><?= $hidden('delete_document') ?><input type="hidden" name="document" value="<?= auth_h((string)$file['public_id']) ?>"><button type="submit"><?= te('Retirer') ?></button></form><?php endif; ?>
+          <?php if ($file['keywords']): ?><p><?= te('Mots trouvés') ?> : <?= auth_h(implode(', ', array_map('t', explode(' | ', (string)$file['keywords'])))) ?></p><?php endif; ?></div><?php endforeach; ?>
+        <?php if ($editable && ($legalDone || $isPhoto)): ?>
+        <form method="post" enctype="multipart/form-data" action="<?= auth_h($self) ?>#documents" data-document-form="<?= $type ?>"><?= $hidden('upload_document') ?>
+          <input type="hidden" name="document_type" value="<?= $type ?>"><input type="hidden" name="document_text" value=""><input type="hidden" name="document_reader" value="">
+          <label class="slot-button"><input type="file" name="document" accept="<?= $isPhoto ? '.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png' ?>"><span><?= te($isPhoto ? 'Ajouter une photo' : ($files ? 'Remplacer le document' : 'Choisir le document')) ?></span></label>
+          <progress max="1" hidden></progress><p class="reader-status" data-reader-status role="status"></p>
+        </form><?php endif; ?>
+      </article>
+      <?php endforeach; ?>
+    </div>
+    <noscript><p class="feedback error"><?= te('Activez JavaScript dans votre navigateur : il est nécessaire pour lire vos documents.') ?></p></noscript>
+    <p class="pro-help"><?= te('La lecture se fait dans votre navigateur : vos papiers ne passent par aucun service extérieur. L’équipe SYNKRA vérifie ensuite le dossier avant de l’approuver.') ?></p>
   </section>
 
   <?php if ($editable): ?>
-  <section class="verification-card" aria-labelledby="registration-title"><div class="verification-section-head"><div><p class="eyebrow">PROFESSIONAL INFORMATION</p><h2 id="registration-title">Registration details</h2></div><span class="step-number">01</span></div><p class="verification-help">Provide the information that applies to your business. The platform stores what you submit but does not officially verify identifiers automatically.</p>
-    <form method="post" data-loading-form action="business-verification.php?business=<?= rawurlencode((string)$business['public_id']) ?>#registration-title" class="verification-form" data-verification-form>
-      <input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="business" value="<?= auth_h((string)$business['public_id']) ?>"><input type="hidden" name="verification_action" value="save_information">
-      <div class="verification-fields"><div class="verification-field"><label for="legal-name">Legal business name <span>Required</span></label><input id="legal-name" name="legal_name" maxlength="190" required value="<?= auth_h((string)$business['legal_name']) ?>"></div>
-        <div class="verification-field"><label for="legal-structure">Legal structure <span>Required</span></label><select id="legal-structure" name="legal_structure" required><option value="">Choose what applies</option><?php foreach($structureLabels as $key=>$label): ?><option value="<?= auth_h($key) ?>"<?= (string)($business['legal_structure'] ?? '') === $key ? ' selected' : '' ?>><?= auth_h($label) ?></option><?php endforeach; ?></select></div>
-        <div class="verification-field" id="other-structure-field"<?= ($business['legal_structure'] ?? '') !== 'other' ? ' hidden' : '' ?>><label for="legal-structure-other">Describe the structure</label><input id="legal-structure-other" name="legal_structure_other" maxlength="120" value="<?= auth_h((string)($business['legal_structure_other'] ?? '')) ?>"></div>
-        <div class="verification-field"><label for="registration-number">Commercial registration number <span>Where applicable</span></label><input id="registration-number" name="registration_number" maxlength="100" value="<?= auth_h((string)($business['registration_number'] ?? '')) ?>"></div>
-        <div class="verification-field"><label for="ice-identifier">ICE identifier <span>Where applicable</span></label><input id="ice-identifier" name="ice_identifier" maxlength="40" value="<?= auth_h((string)($business['ice_identifier'] ?? '')) ?>"></div>
-        <div class="verification-field"><label for="professional-email">Professional contact email <span>Provide email or phone</span></label><input id="professional-email" name="contact_email" type="email" maxlength="190" autocomplete="organization" value="<?= auth_h((string)($business['contact_email'] ?? '')) ?>"></div>
-        <div class="verification-field"><label for="professional-phone">Professional contact telephone</label><input id="professional-phone" name="contact_phone" type="tel" maxlength="30" autocomplete="tel" value="<?= auth_h((string)($business['contact_phone'] ?? '')) ?>"></div>
-      </div><div class="verification-form-actions"><button class="verification-button secondary-button" type="submit">Save registration details</button></div>
-    </form>
+  <section class="pro-card" id="envoi" aria-labelledby="send-title">
+    <h2 id="send-title"><?= te('3. Récapitulatif et envoi') ?></h2>
+    <dl class="review-details">
+      <div><dt><?= te('Entreprise') ?></dt><dd><?= auth_h((string)$business['display_name']) ?></dd></div><div><dt><?= te('Nom légal') ?></dt><dd><?= auth_h((string)$business['legal_name']) ?></dd></div>
+      <div><dt><?= te('Métier') ?></dt><dd><?= te((string)$business['category']) ?></dd></div><div><dt><?= te('Adresse') ?></dt><dd><?= auth_h($business['address_line_1'] . ', ' . $business['city']) ?>, <?= te('Maroc') ?></dd></div>
+      <div><dt><?= te('Contact') ?></dt><dd><bdi><?= auth_h((string)$business['contact_email']) ?></bdi><br><bdi><?= auth_h((string)$business['contact_phone']) ?></bdi></dd></div><div><dt><?= te('Numéro ICE') ?></dt><dd><bdi><?= $legalDone ? auth_h((string)$business['ice_identifier']) : '—' ?></bdi></dd></div>
+    </dl>
+    <ul class="pro-checklist"><?php foreach ($checks as [$label, $passed]): ?><li class="<?= $passed ? 'is-done' : '' ?>"><span aria-hidden="true"><?= $passed ? '✓' : '' ?></span><?= te($label) ?><b><?= te($passed ? 'Fait' : 'À faire') ?></b></li><?php endforeach; ?></ul>
+    <div class="wizard-actions"><a class="secondary-action" href="business-onboarding.php?draft=<?= rawurlencode($publicId) ?>&amp;step=details"><?= te('Modifier les informations') ?></a>
+      <?php if ($documentsDone): ?><a class="<?= $pageDone ? 'secondary-action' : 'primary' ?>" href="business-customization.php?business=<?= rawurlencode($publicId) ?>"><?= te($pageDone ? 'Modifier ma page' : 'Créer ma page') ?></a><?php endif; ?></div>
+    <?php if ($ready): ?>
+    <form method="post" action="<?= auth_h($self) ?>#envoi" class="pro-submit" data-loading-form data-loading-message="<?= te('Envoi du dossier') ?>"><?= $hidden('submit_application') ?>
+      <label><input type="checkbox" name="confirm_accuracy" value="1" required><span><?= te('Je confirme que ces informations et ces documents sont exacts et m’appartiennent.') ?></span></label>
+      <button class="primary" type="submit"><?= te('Créer mon entreprise et envoyer le dossier') ?> <?= pro_arrow() ?></button></form>
+    <?php else: ?><p class="pro-lock"><?= te('L’envoi s’ouvre quand tout est fait. Prochaine étape : %s.', t($missing[0][0])) ?></p><?php endif; ?>
   </section>
-
-  <section class="verification-card" aria-labelledby="documents-title"><div class="verification-section-head"><div><p class="eyebrow">SUPPORTING DOCUMENTS</p><h2 id="documents-title">Add relevant documents</h2></div><span class="step-number">02</span></div><p class="verification-help">To submit, add your registration document and at least one real photo of your place, team or vehicles, taken by you: it shows our team that the business really exists. A file already sent by another business is refused. Files are limited to PDF, JPEG or PNG and 5 MB each; they are stored privately and are not malware-scanned.</p>
-    <form method="post" data-loading-form enctype="multipart/form-data" action="business-verification.php?business=<?= rawurlencode((string)$business['public_id']) ?>#documents-title" class="verification-upload" data-upload-form>
-      <input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="business" value="<?= auth_h((string)$business['public_id']) ?>"><input type="hidden" name="verification_action" value="upload_document"><input type="hidden" name="MAX_FILE_SIZE" value="5242880">
-      <div class="verification-field"><label for="document-type">Document category</label><select id="document-type" name="document_type" required><?php foreach($documentLabels as $key=>$label): ?><option value="<?= auth_h($key) ?>"><?= auth_h($label) ?></option><?php endforeach; ?></select></div>
-      <div class="verification-field upload-file-field"><label for="supporting-document">Choose a document</label><input id="supporting-document" type="file" name="supporting_document" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required><small id="selected-file-name">PDF, JPEG or PNG · maximum 5 MB</small></div>
-      <button class="verification-button secondary-button" type="submit">Upload document</button>
-    </form>
-    <div class="document-list" aria-live="polite"><h3>Attached documents <span><?= count($documents) ?>/10</span></h3><?php if($documents): ?><ul><?php foreach($documents as $document): ?><li><div><strong><?= auth_h($documentLabels[(string)$document['document_type']] ?? 'Supporting document') ?></strong><span><?= auth_h((string)$document['original_filename']) ?> · <?= number_format((int)$document['file_size']/1024, 0) ?> KB · <?= auth_h((string)$document['status']) ?></span></div><a href="business-document.php?document=<?= rawurlencode((string)$document['public_id']) ?>">Download</a></li><?php endforeach; ?></ul><?php else: ?><p>No documents attached yet.</p><?php endif; ?></div>
-  </section>
-
-  <section class="verification-card final-review" aria-labelledby="review-title"><div class="verification-section-head"><div><p class="eyebrow">FINAL CHECK</p><h2 id="review-title">Review before submission</h2></div><span class="step-number">03</span></div><p class="verification-help">The application information and attached documents will be locked while administrators review them. You can still download your own documents. Submission does not publish the business or enable reservations.</p>
-    <div class="submission-review"><strong><?= auth_h((string)$business['legal_name']) ?></strong><span><?= auth_h($structureLabels[(string)($business['legal_structure'] ?? '')] ?? 'Legal structure not selected') ?><?= ($business['legal_structure'] ?? '') === 'other' && $business['legal_structure_other'] ? ' · ' . auth_h((string)$business['legal_structure_other']) : '' ?></span><span><?= count($documents) ?> supporting document(s) · <?= $settingsValid ? 'saved design' : 'design not saved' ?></span></div>
-    <?php if($editable): ?><form method="post" data-loading-form action="business-verification.php?business=<?= rawurlencode((string)$business['public_id']) ?>#review-title" class="verification-submit-form"><input type="hidden" name="csrf" value="<?= auth_h(auth_csrf_token()) ?>"><input type="hidden" name="business" value="<?= auth_h((string)$business['public_id']) ?>"><input type="hidden" name="verification_action" value="submit_application"><label class="verification-confirm"><input type="checkbox" name="confirm_accuracy" value="1" required><span>I have reviewed this information and the documents I attached.</span></label><button class="verification-button submit-button" type="submit" <?= $completePercent < 100 ? 'disabled aria-disabled="true"' : '' ?>>Submit for administrative review <span>→</span></button><?php if($completePercent<100): ?><small>Complete every checklist item to enable submission.</small><?php endif; ?></form><?php endif; ?>
-  </section>
-  <?php else: ?><section class="verification-card read-only-note"><p>This application is read-only in its current status. The business remains private unless a later, separate approval and publishing workflow changes that status.</p></section><?php endif; ?>
-  <a class="verification-back" href="professional-workspace.php">← Return to professional workspace</a>
+  <?php endif; ?>
 </main>
-<footer class="professional-footer"><span>SYNKRA · Business applications are reviewed separately from account verification.</span></footer>
-  <script src="js/loading.js?v=1" defer></script>
-</body></html>
+<script type="application/json" id="document-words"><?= json_encode(array_map('t', [
+    'preparing' => 'Préparation de la lecture…', 'reading' => 'Lecture du document…', 'checking' => 'Recherche des mots officiels…', 'sending' => 'Envoi de la photo…',
+    'format' => 'Choisissez un fichier PDF, JPEG ou PNG.', 'photo' => 'Envoyez une photo JPEG ou PNG.', 'size' => 'Le fichier dépasse 5 Mo.',
+    'failed' => 'Ce fichier n’a pas pu être lu. Essayez une autre photo ou le PDF d’origine.',
+]), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+<?php pro_page_end();

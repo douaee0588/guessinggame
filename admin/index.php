@@ -57,7 +57,8 @@ $documents = [];
 if ($applications) {
     $ids = array_map(static fn(array $a): int => (int)$a['id'], $applications);
     $marks = implode(',', array_fill(0, count($ids), '?'));
-    $docs = $db->prepare("SELECT business_id, public_id, document_type, original_filename, file_size, status FROM business_documents WHERE business_id IN ($marks) ORDER BY uploaded_at");
+    document_check_ensure_schema($db);
+    $docs = $db->prepare("SELECT d.business_id, d.public_id, d.document_type, d.original_filename, d.file_size, d.status, c.keywords, c.notes FROM business_documents d LEFT JOIN business_document_checks c ON c.document_id=d.id WHERE d.business_id IN ($marks) ORDER BY d.uploaded_at");
     $docs->execute($ids);
     foreach ($docs->fetchAll(PDO::FETCH_ASSOC) as $doc) $documents[(int)$doc['business_id']][] = $doc;
 }
@@ -94,7 +95,7 @@ $h = static fn($v): string => auth_h((string)$v);
             <div><dt>Contact</dt><dd><?= $h(trim(($app['contact_email'] ?? '') . ' ' . ($app['contact_phone'] ?? '')) ?: '—') ?></dd></div>
             <div><dt>Submitted</dt><dd><?= $app['submitted_at'] ? $h(gmdate('M j, Y · H:i', strtotime($app['submitted_at'] . ' UTC'))) . ' UTC' : '—' ?></dd></div>
           </dl>
-          <div class="admin-docs"><h3>Supporting documents</h3><?php if ($docsFor): ?><ul><?php foreach ($docsFor as $doc): ?><li><span><?= $h(str_replace('_', ' ', (string)$doc['document_type'])) ?> · <?= $h($doc['original_filename']) ?> · <?= number_format((int)$doc['file_size'] / 1024) ?> KB</span><a href="document.php?document=<?= rawurlencode((string)$doc['public_id']) ?>">Download</a></li><?php endforeach; ?></ul><?php else: ?><p>No documents attached.</p><?php endif; ?></div>
+          <div class="admin-docs"><h3>Supporting documents</h3><?php if ($docsFor): ?><ul><?php foreach ($docsFor as $doc): ?><li><span><strong><?= $h(DOCUMENT_CHECK_TYPES[$doc['document_type']]['title'] ?? 'Photo du lieu, de l’équipe ou des véhicules') ?></strong> · <?= $h($doc['original_filename']) ?> · <?= number_format((int)$doc['file_size'] / 1024) ?> KB<?php if ($doc['keywords']): ?><br>Mots-clés trouvés : <?= $h(str_replace(' | ', ', ', (string)$doc['keywords'])) ?><?php if ($doc['notes']): ?><br><strong><?= $h(str_replace(' | ', ' ', (string)$doc['notes'])) ?></strong><?php endif; ?><?php elseif ($doc['document_type'] !== 'supporting_document'): ?><br>Envoyé avant le contrôle automatique.<?php endif; ?></span><a href="document.php?document=<?= rawurlencode((string)$doc['public_id']) ?>">Download</a></li><?php endforeach; ?></ul><p>Le contrôle automatique reconnaît le type du papier et compare les numéros. Avant d’approuver, ouvrez chaque document et vérifiez que l’ICE et le registre de commerce existent sur les sites officiels (ICE : <a href="https://www.ice.gov.ma" rel="noreferrer">ice.gov.ma</a>, registre : <a href="https://www.directinfo.ma" rel="noreferrer">directinfo.ma</a>).</p><?php else: ?><p>No documents attached.</p><?php endif; ?></div>
           <?php if ($app['review_notes']): ?><p class="admin-notes"><strong>Review notes:</strong> <?= nl2br($h($app['review_notes'])) ?></p><?php endif; ?>
           <?php if ($app['verification_status'] === 'pending'): ?>
           <form class="account-form admin-decision" method="post" action="index.php">

@@ -11,13 +11,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/auth.php';
 require_once __DIR__ . '/i18n.php';
 
-/** @return array{user:?array, links:list<array{0:string,1:string}>, pro:bool, build:string} */
+/** « mine » : entreprises déjà créées par la personne connectée (nom, statut, métier). @return array{user:?array, links:list<array{0:string,1:string}>, pro:bool, build:string, mine:list<array>} */
 function platform_page_context(): array
 {
     auth_start_session();
     $user = auth_user();
     $links = [];
     $pro = false;
+    $mine = [];
     $build = 'login.php?theme=platform&mode=signup&next=build';
     if ($user) {
         try {
@@ -30,6 +31,10 @@ function platform_page_context(): array
                 if (!$pro) $links[] = ['Devenir professionnel', 'professional-enrollment.php'];
             }
             if ($pro) {
+                $query = $db->prepare('SELECT b.public_id, b.display_name, b.city, b.verification_status, b.operational_status, ps.published_at, t.name AS category
+                    FROM businesses b INNER JOIN business_types t ON t.id=b.business_type_id LEFT JOIN business_published_sites ps ON ps.business_id=b.id WHERE b.owner_user_id=? AND b.operational_status<>\'archived\' ORDER BY b.updated_at DESC, b.id DESC');
+                $query->execute([(int)$user['id']]);
+                $mine = $query->fetchAll(PDO::FETCH_ASSOC);
                 $links[] = ['Espace professionnel', 'professional-workspace.php'];
                 if (auth_user_has_role('business_owner')) $links[] = ['Mes entreprises', 'professional-workspace.php#businesses-title'];
             }
@@ -40,7 +45,7 @@ function platform_page_context(): array
             $build = 'professional-enrollment.php';
         }
     }
-    return ['user' => $user, 'links' => $links, 'pro' => $pro, 'build' => $build];
+    return ['user' => $user, 'links' => $links, 'pro' => $pro, 'build' => $build, 'mine' => $mine];
 }
 
 function platform_arrow(): string
@@ -78,7 +83,7 @@ function platform_brand(): string
  * @param list<array{0:string,1:string}> $nav liens de la page
  * @param array{0:string,1:string} $switch lien vers l'autre interface
  */
-function platform_page_header(array $ctx, string $title, string $description, array $nav, array $switch, string $cta, string $ctaHref, string $css = 'home3'): void
+function platform_page_header(array $ctx, string $title, string $description, array $nav, array $switch, string $cta, string $ctaHref, string $css = 'home4'): void
 {
     header('Content-Type: text/html; charset=utf-8');
     header('X-Content-Type-Options: nosniff');

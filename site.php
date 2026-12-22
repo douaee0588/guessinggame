@@ -21,7 +21,7 @@ try {
         INNER JOIN users u ON u.id=b.owner_user_id AND u.status='active' AND u.email_verified_at IS NOT NULL AND u.deleted_at IS NULL
         INNER JOIN user_roles ur ON ur.user_id=u.id AND ur.role_code='business_owner' AND ur.revoked_at IS NULL
         WHERE b.public_id=? AND b.verification_status='approved' AND b.operational_status IN ('active','inactive')
-            AND b.template_key IN ('reservation','reservation_original') AND bt.type_key='coworking' AND bt.is_active=1 LIMIT 1");
+            AND b.template_key IN ('reservation','reservation_original') AND bt.is_active=1 LIMIT 1");
     $query->execute([$publicId]);
     $business = $query->fetch(PDO::FETCH_ASSOC);
 if (!$business) { synkra_render_status_page(404, 'Website unavailable', 'This business website is not available.', [['label'=>'Return to SYNKRA','href'=>'platform.php']]); }

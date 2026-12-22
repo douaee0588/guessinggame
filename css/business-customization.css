@@ -160,3 +160,26 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .studio-toolbar { position: sticky; top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* --- Version claire, comme l'espace pro ---------------------------------- */
+:root { --night: #f6f8fb; --panel: #fff; --surface: #fff; --surface-2: #f1f5f9; --ink: #14263b; --ink-2: #3f5165; --muted: #66768a; --line: #dfe6ee; --line-strong: #c4d0dd;
+  --lilac: #b85a34; --violet: #b85a34; --apricot: #2a71a7; --mint: #1d6643; --amber: #7a4d0a; --rose: #b3261e; --gradient: linear-gradient(#163a5e, #163a5e);
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --serif: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { background: #f6f8fb; }
+.studio-toolbar { background: #fff; }
+.studio-sidebar { background: #f6f8fb; }
+.studio-shell .lang-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+.studio-shell .lang-switch a { padding: .25rem .6rem; border-radius: 999px; color: var(--ink-2); font-size: .78rem; font-weight: 600; text-decoration: none; }
+.studio-shell .lang-switch a[aria-current], .studio-shell .lang-switch a.is-current { background: #163a5e; color: #fff; }
+.studio-stage { background: radial-gradient(#dfe6ee 1px, transparent 1px) 0 0 / 22px 22px, #eef2f7; }
+.studio-field input[type="text"], .studio-field select, .studio-field textarea { background: #fff; }
+.studio-field select option { background: #fff; }
+.studio-device[aria-pressed="true"] { background: #163a5e; color: #fff; box-shadow: none; }
+.studio-save { color: #fff; box-shadow: none; }
+.studio-publish-note { color: #7a4d0a; background: #fdf3e1; border-color: #f0dcb4; }
+.studio-frame-wrap, .studio-frame-wrap[data-device="mobile"] { box-shadow: 0 30px 60px -40px rgba(20, 38, 59, .5); }
+.studio-toast { background: #fff; color: var(--ink); box-shadow: 0 20px 40px -24px rgba(20, 38, 59, .5); }
+.studio-toast[data-tone="error"] { color: #b3261e; }
+.studio-toolbar { grid-template-columns: auto auto 1fr; }
+.studio-toolbar-actions { justify-content: flex-end; }
+@media (min-width: 1100px) { .studio-toolbar-actions { flex-wrap: nowrap; gap: .35rem; } .studio-toolbar-actions .studio-toolbar-button, .studio-toolbar-actions .studio-save { padding-inline: .75rem; white-space: nowrap; } .studio-toolbar-actions .studio-back { white-space: nowrap; } .studio-device { padding-inline: .7rem; } }
