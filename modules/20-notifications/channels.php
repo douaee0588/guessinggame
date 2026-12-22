@@ -32,6 +32,7 @@ function notifications_templates(): array
         ],
         'reservation_confirmed' => ['subject' => '{title}', 'text' => "{body}"],
         'reservation_refused' => ['subject' => '{title}', 'text' => "{body}"],
+        'reservation_tomorrow' => ['subject' => '{title}', 'text' => "{body}"],
         'review_reply' => ['subject' => '{title}', 'text' => "{body}"],
         'waitlist_spot' => ['subject' => '{title}', 'text' => "{body}"],
         'new_reservation_request' => ['subject' => '{title}', 'text' => "{body}"],

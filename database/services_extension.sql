@@ -1157,6 +1157,15 @@ CREATE TABLE IF NOT EXISTS in_app_notifications (
   CONSTRAINT fk_in_app_notifications_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Rappels de la veille déjà envoyés (un seul par commande et par date)
+CREATE TABLE IF NOT EXISTS booking_reminders_sent (
+  kind             VARCHAR(20) NOT NULL,
+  booking_id       INT UNSIGNED NOT NULL,
+  event_day        DATE NOT NULL,
+  created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (kind, booking_id, event_day)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Réglages des rappels par entreprise
 CREATE TABLE IF NOT EXISTS business_reminder_settings (
   business_id      INT UNSIGNED NOT NULL,

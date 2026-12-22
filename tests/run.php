@@ -260,6 +260,19 @@ test('photos : une nouvelle entreprise montre seulement les siennes', static fun
     foreach (['hammam_spa', 'photo_studio', 'driver_service'] as $type) check("lieu {$type}", [null, null], [appt_place_photo($type, $mine), appt_service_photo($type, ['name' => 'Hammam, photo et transfert aéroport'], $mine)]);
 });
 
+test('rappel de la veille', static function (): void {
+    require_once dirname(__DIR__) . '/modules/20-notifications/day_before.php';
+    $now = new DateTimeImmutable('2026-12-22 17:00:00', new DateTimeZone('UTC'));
+    $tz = 'Africa/Casablanca';
+    check('commande de demain', '2026-12-23', day_before_match('2026-12-23 12:00:00', false, $tz, $now)['day'] ?? null);
+    check('commande d’aujourd’hui', null, day_before_match('2026-12-22 19:00:00', false, $tz, $now));
+    check('commande dans deux jours', null, day_before_match('2026-12-24 12:00:00', false, $tz, $now));
+    check('minuit : heure locale de l’entreprise', '2026-12-23', day_before_match('2026-12-22 23:30:00', false, 'Europe/Paris', $now)['day'] ?? null);
+    check('location au jour', '23/12/2026', day_before_match('2026-12-23', true, $tz, $now)['label'] ?? null);
+    check('pas la nuit', null, day_before_match('2026-12-23 12:00:00', false, $tz, $now->setTime(3, 0)));
+    check('message', 'N’oubliez pas : votre commande chez Dar Douae est demain, le 23/12/2026 à 13:00.', day_before_message('food', '', 'Dar Douae', '23/12/2026 à 13:00')['body']);
+});
+
 /* Résultat -------------------------------------------------------------- */
 foreach ($failed as $failure) echo "✗ {$failure}\n";
 echo ($failed === [] ? '✓ ' : '') . "{$passed} vérification(s) réussie(s), " . count($failed) . " échec(s).\n";

@@ -132,6 +132,11 @@ function platform_page_header(array $ctx, string $title, string $description, ar
 
 function platform_page_footer(array $ctx): void
 {
+    // Les visites de l'accueil lancent aussi les rappels de la veille.
+    if (is_file(dirname(__DIR__) . '/modules/20-notifications/day_before.php')) {
+        require_once dirname(__DIR__) . '/modules/_core/bootstrap.php';
+        day_before_on_visit();
+    }
     ?>
 <footer class="site-foot">
   <div class="wrap foot-grid">

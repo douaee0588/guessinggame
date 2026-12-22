@@ -30,6 +30,8 @@ function notifications_events(): array
             'channels' => ['in_app', 'email', 'sms', 'whatsapp'], 'defaults' => ['in_app', 'email']],
         'reservation_reminder' => ['label' => 'Rappel avant ma réservation', 'audience' => 'client',
             'channels' => ['email', 'sms', 'whatsapp'], 'defaults' => ['email']],
+        'reservation_tomorrow' => ['label' => 'Rappel la veille : « c’est demain »', 'audience' => 'client',
+            'channels' => ['in_app', 'email', 'sms', 'whatsapp'], 'defaults' => ['in_app', 'email']],
         'review_reply' => ['label' => 'Une entreprise a répondu à mon avis', 'audience' => 'client',
             'channels' => ['in_app', 'email'], 'defaults' => ['in_app']],
         'waitlist_spot' => ['label' => 'Une place s’est libérée (liste d’attente)', 'audience' => 'client',
@@ -298,15 +300,18 @@ function notifications_schedule_reminders(PDO $db, ?DateTimeImmutable $nowUtc = 
  * @param array<string, callable(string $recipient, array $message): void> $senders
  *        un expéditeur par canal ; il lance une exception en cas d'échec
  * @param int $afterId n'envoie que les messages ajoutés après cet identifiant (0 : tous)
+ * @param string $event seulement ce type de message ('' : tous)
  * @return array{sent:int, retried:int, failed:int}
  */
-function notifications_process_queue(PDO $db, array $senders, int $limit = 50, int $afterId = 0): array
+function notifications_process_queue(PDO $db, array $senders, int $limit = 50, int $afterId = 0, string $event = ''): array
 {
     $stats = ['sent' => 0, 'retried' => 0, 'failed' => 0];
     $due = $db->prepare("SELECT id FROM notification_queue WHERE status = 'queued' AND send_after <= UTC_TIMESTAMP()
-        AND id > ? ORDER BY send_after, id LIMIT ?");
+        AND id > ? AND (? = '' OR event_key = ?) ORDER BY send_after, id LIMIT ?");
     $due->bindValue(1, $afterId, PDO::PARAM_INT);
-    $due->bindValue(2, $limit, PDO::PARAM_INT);
+    $due->bindValue(2, $event);
+    $due->bindValue(3, $event);
+    $due->bindValue(4, $limit, PDO::PARAM_INT);
     $due->execute();
     // send_after prend l'heure de la réservation du message : notifications_release_stuck() s'en sert.
     $claim = $db->prepare("UPDATE notification_queue SET status = 'sending', attempts = attempts + 1, send_after = UTC_TIMESTAMP()
@@ -357,3 +362,4 @@ function notifications_release_stuck(PDO $db): int
 }
 
 require_once __DIR__ . '/channels.php';
+require_once __DIR__ . '/day_before.php';

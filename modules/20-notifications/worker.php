@@ -27,7 +27,7 @@ if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
 
 $db = auth_db();
 $released = notifications_release_stuck($db);
-$reminders = notifications_schedule_reminders($db);
+$reminders = notifications_schedule_reminders($db) + day_before_schedule($db);
 $stats = notifications_process_queue($db, notifications_default_senders(), 100);
 
 fwrite(STDOUT, sprintf("[%s] débloqués: %d · rappels créés: %d · envoyés: %d · à réessayer: %d · échecs définitifs: %d\n",
