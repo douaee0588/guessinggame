@@ -167,7 +167,7 @@ DB_PASSWORD=
 
 ```sql
 CREATE USER 'synkra_app'@'localhost' IDENTIFIED BY 'un-mot-de-passe-long-et-aleatoire';
-GRANT SELECT, INSERT, UPDATE, DELETE ON plateforme_saas_v2.* TO 'synkra_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE ON plateforme_saas_v3.* TO 'synkra_app'@'localhost';
 ```
 
 Ajoute ensuite une phrase dans `.env.example`, par exemple « Ne jamais utiliser root en production ».

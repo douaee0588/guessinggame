@@ -28,7 +28,7 @@ function auth_db(): PDO
     if ($pdo instanceof PDO) return $pdo;
     $host = synkra_env('DB_HOST', '127.0.0.1');
     $port = (int)synkra_env('DB_PORT', '3306');
-    $name = synkra_env('DB_NAME', 'plateforme_saas_v2');
+    $name = synkra_env('DB_NAME', 'plateforme_saas_v3');
     $socket = synkra_env('DB_SOCKET');
     $dsn = $socket !== ''
         ? 'mysql:unix_socket=' . $socket . ';dbname=' . $name . ';charset=utf8mb4'

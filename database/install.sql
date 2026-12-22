@@ -2,10 +2,10 @@
 -- SYNKRA — Base de données du cœur de la plateforme
 -- =====================================================================
 -- À exécuter EN PREMIER sur une base vide (MariaDB 10.4+ ou MySQL 8+) :
---   mysql -u root -p -e "CREATE DATABASE plateforme_saas_v2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
---   mysql -u root -p plateforme_saas_v2 < database/install.sql
---   mysql -u root -p plateforme_saas_v2 < database/services_extension.sql   (services, facultatif)
---   mysql -u root -p plateforme_saas_v2 < database/demo_data.sql            (démo locale, facultatif)
+--   mysql -u root -p -e "CREATE DATABASE plateforme_saas_v3 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+--   mysql -u root -p plateforme_saas_v3 < database/install.sql
+--   mysql -u root -p plateforme_saas_v3 < database/services_extension.sql   (services, facultatif)
+--   mysql -u root -p plateforme_saas_v3 < database/demo_data.sql            (démo locale, facultatif)
 --
 -- Toutes les dates sont en UTC (le backend ouvre chaque connexion avec time_zone='+00:00').
 -- Les identifiants publics (public_id) sont des UUID v4 en minuscules ; l'id numérique

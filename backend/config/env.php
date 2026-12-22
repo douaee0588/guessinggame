@@ -61,7 +61,7 @@ function synkra_dev_db_hint(Throwable $e): string
     $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
     if (PHP_SAPI !== 'cli' && !in_array($ip, ['127.0.0.1', '::1'], true)) return '';
     $message = $e->getMessage();
-    $name = synkra_env('DB_NAME', 'plateforme_saas_v2');
+    $name = synkra_env('DB_NAME', 'plateforme_saas_v3');
     if (str_contains($message, 'could not find driver')) {
         return 'Cause (visible en local seulement) : PHP n’a pas l’extension MySQL. Dans C:\xampp\php\php.ini, retirez le « ; » devant extension=pdo_mysql, puis redémarrez Apache.';
     }
