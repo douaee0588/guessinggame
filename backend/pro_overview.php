@@ -78,7 +78,7 @@ function pro_site_offers(PDO $db, int $businessId, string $publicId, string $typ
                 break;
             case 'food_dishes':
                 require_once $modules . '38-moroccan-food/moroccan_food.php';
-                $read = static fn(array $r): array => [$r['name'], $r['description'], $r['price'], '', business_media_offer('dish', $r['id']) ?? food_dish_photo((string)$r['name'])];
+                $read = static fn(array $r): array => [$r['name'], $r['description'], $r['price'], '', business_media_offer('dish', $r['id']) ?? food_dish_photo((string)$r['name'], $publicId)];
                 break;
             case 'chef_menus':
                 require_once $modules . '39-private-chef/private_chef.php';

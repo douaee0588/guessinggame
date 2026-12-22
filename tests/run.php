@@ -248,6 +248,18 @@ test('assistant : questions libres', static function (): void {
     foreach (['refusal', 'max_tokens', 'schema_enforcement_failed'] as $stop) check("réponse {$stop} ignorée", null, assistant_ai_parse($reply($stop, ['answer' => 'x', 'businesses' => []]), $catalog));
 });
 
+test('photos : une nouvelle entreprise montre seulement les siennes', static function (): void {
+    $root = dirname(__DIR__);
+    require_once $root . '/backend/business_media.php';
+    foreach (['38-moroccan-food/dish_photos.php', '40-item-rental/item_photos.php', '41-experiences/exp_photos.php', '42-appointments/place_photos.php'] as $file) require_once $root . '/modules/' . $file;
+    $mine = '01be53dc-6e80-4f3f-9d65-1a80c0b6932f';
+    check('exemple : photo de la bibliothèque', true, food_dish_photo('Harira', 'dddddddd-0006-4ddd-8ddd-dddddddddddd') !== null);
+    check('plat', null, food_dish_photo('Harira', $mine));
+    foreach (['outfit_rental', 'bike_scooter'] as $type) check("boutique {$type}", null, rental_shop_photo($type, $mine));
+    foreach (['cooking_class', 'desert_tours'] as $type) check("activité {$type}", [null, null], [exp_place_photo($type, $mine), exp_activity_photo($type, ['title' => 'Désert et tajine'], $mine)]);
+    foreach (['hammam_spa', 'photo_studio', 'driver_service'] as $type) check("lieu {$type}", [null, null], [appt_place_photo($type, $mine), appt_service_photo($type, ['name' => 'Hammam, photo et transfert aéroport'], $mine)]);
+});
+
 /* Résultat -------------------------------------------------------------- */
 foreach ($failed as $failure) echo "✗ {$failure}\n";
 echo ($failed === [] ? '✓ ' : '') . "{$passed} vérification(s) réussie(s), " . count($failed) . " échec(s).\n";

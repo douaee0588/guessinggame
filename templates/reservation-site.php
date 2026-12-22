@@ -33,7 +33,8 @@ $palette = $settings['palette'];
 $layout = $settings['layout'];
 // Une photo de couverture envoyée par l'entreprise passe avant la photo choisie dans la liste.
 $ownCover = business_media_cover((string)$business['public_id']);
-$heroPath = $ownCover ?? business_site_hero_path((string)$settings['hero']['image']);
+$usesLibrary = business_media_uses_library((string)$business['public_id']);
+$heroPath = $ownCover ?? ($usesLibrary ? business_site_hero_path((string)$settings['hero']['image']) : null);
 $gallery = business_media_gallery((string)$business['public_id']);
 $siteOffers = $offersUrl === null ? [] : pro_site_offers($db, (int)$business['id'], (string)$business['public_id'], (string)$business['type_key']);
 $name = (string)$settings['business_name'];
@@ -82,7 +83,7 @@ $siteData = [
         'closes' => $h['closes_at'] === null ? null : substr((string)$h['closes_at'], 0, 5),
     ], $hours)),
     'resources' => $resourcePayload,
-    'hero_images' => $ownCover !== null ? [] : array_column(business_site_hero_assets(), 'path', 'key'),
+    'hero_images' => $ownCover !== null || !$usesLibrary ? [] : array_column(business_site_hero_assets(), 'path', 'key'),
 ];
 if (!$isPrivatePreview && !headers_sent()) {
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
@@ -98,7 +99,7 @@ if (!$isPrivatePreview && !headers_sent()) {
   <meta name="theme-color" content="<?= auth_h($palette['background']) ?>">
   <?php if ($isPrivatePreview): ?><meta name="robots" content="noindex,nofollow,noarchive"><?php endif; ?>
   <meta property="og:title" content="<?= auth_h($name) ?>"><meta property="og:description" content="<?= auth_h((string)$settings['tagline']) ?>">
-  <link rel="stylesheet" href="css/business-site-template.css?v=shop2">
+  <link rel="stylesheet" href="css/business-site-template.css?v=shop3">
   <link rel="stylesheet" href="css/moroccan-gate.css?v=chaouen4">
   <script src="js/moroccan-gate.js?v=1"></script>
   <script defer src="js/business-site.js?v=1"></script>
@@ -138,7 +139,7 @@ if (!$isPrivatePreview && !headers_sent()) {
 
 <main id="top">
   <section class="site-hero" aria-labelledby="site-hero-title">
-    <figure class="site-hero-media"><img src="<?= auth_h($heroPath) ?>" alt="" data-bind-hero fetchpriority="high"></figure>
+    <figure class="site-hero-media"><?php if ($heroPath !== null): ?><img src="<?= auth_h($heroPath) ?>" alt="" data-bind-hero fetchpriority="high"><?php endif; ?></figure>
     <div class="site-hero-glow" aria-hidden="true"></div>
     <div class="site-hero-content">
       <p class="site-kicker" data-reveal><span class="site-kicker-dot"></span><span data-bind="tagline"><?= auth_h((string)$settings['tagline']) ?></span></p>

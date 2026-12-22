@@ -332,6 +332,7 @@ function chef_menu_photo_map(PDO $db): array
     $map = [];
     foreach ($rows as $row) {
         if (($sent = business_media_offer('menu', $row['id'])) !== null) { $map[$row['public_id']] = $sent; continue; }
+        if (!business_media_uses_library((string)$row['business'])) { $map[$row['public_id']] = null; continue; }
         $photo = chef_menu_photo((string)$row['title'], (string)$row['description'], (string)$row['business']);
         $own = in_array($photo, array_column(CHEF_BUSINESS_PHOTOS[(string)$row['business']]['menus'] ?? [], 0), true);
         $wanted[$row['public_id']] = [$photo, $own];

@@ -4,6 +4,7 @@ require_once __DIR__ . '/backend/config/auth.php';
 require_once __DIR__ . '/backend/pro_page.php';
 require_once __DIR__ . '/backend/professional.php';
 require_once __DIR__ . '/backend/business_details.php';
+require_once __DIR__ . '/backend/business_media.php';
 require_once __DIR__ . '/backend/status_page.php';
 auth_start_session();
 $user = auth_user();
@@ -119,6 +120,8 @@ foreach (glob(__DIR__ . '/assets/images/*') ?: [] as $file) {
     $images[] = 'assets/images/' . basename($file);
 }
 $panoramas = synkra_panorama_files();
+// Seules les entreprises d'exemple utilisent la bibliothèque : un professionnel envoie ses photos dans « Mes photos ».
+if (!business_media_uses_library((string)$business['public_id'])) $images = [];
 $weekdays = [1 => t('Lundi'), 2 => t('Mardi'), 3 => t('Mercredi'), 4 => t('Jeudi'), 5 => t('Vendredi'), 6 => t('Samedi'), 7 => t('Dimanche')];
 ?>
 <!doctype html>
@@ -186,7 +189,7 @@ $weekdays = [1 => t('Lundi'), 2 => t('Mardi'), 3 => t('Mercredi'), 4 => t('Jeudi
             <div><label for="new-capacity"><?= te('Nombre de places (facultatif)') ?></label><input id="new-capacity" name="capacity" type="number" min="1" max="100000000"></div><div><label for="new-unit"><?= te('Tarif') ?></label><select id="new-unit" name="pricing_unit"><option value="hour"><?= te('À l’heure') ?></option><option value="day"><?= te('À la journée') ?></option></select></div><div><label for="new-price"><?= te('Prix unitaire') ?></label><input id="new-price" name="price" inputmode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" placeholder="0.00" required></div><div><label for="new-currency"><?= te('Monnaie') ?></label><input id="new-currency" name="currency" minlength="3" maxlength="3" pattern="[A-Za-z]{3}" value="MAD" required></div>
             <div><label for="new-month"><?= te('Prix au mois (facultatif)') ?></label><input id="new-month" name="month_price" inputmode="decimal" pattern="[0-9]{1,8}(\.[0-9]{1,2})?" placeholder="0.00"></div>
             <?php if (!empty($amenityOptions)): ?><fieldset class="professional-form-wide"><legend><?= te('Équipements') ?></legend><?php foreach ($amenityOptions as $key => $label): ?><label><input type="checkbox" name="amenities[]" value="<?= professional_page_escape((string)$key) ?>"> <?= te((string)$label) ?></label> <?php endforeach; ?></fieldset><?php endif; ?>
-            <div class="professional-form-wide"><label for="new-image"><?= te('Photo') ?></label><select id="new-image" name="cover_image_path"><option value=""><?= te('Sans photo') ?></option><?php foreach ($images as $image): ?><option value="<?= professional_page_escape($image) ?>"><?= professional_page_escape($image) ?></option><?php endforeach; ?></select><p class="professional-form-note"><?= te('Photos disponibles :') ?> <code>assets/images</code> <?= te('sont utilisables.') ?></p></div>
+            <div class="professional-form-wide"><label for="new-image"><?= te('Photo') ?></label><select id="new-image" name="cover_image_path"><option value=""><?= te('Sans photo') ?></option><?php foreach ($images as $image): ?><option value="<?= professional_page_escape($image) ?>"><?= professional_page_escape($image) ?></option><?php endforeach; ?></select><p class="professional-form-note"><a href="business-photos.php?business=<?= rawurlencode((string)$business['public_id']) ?>#prestations"><?= te('Mettre ma propre photo') ?></a></p></div>
             <div class="professional-form-wide"><label for="new-panorama"><?= te('Photo de visite (360° ou normale)') ?></label><select id="new-panorama" name="panorama_image_path"><option value=""><?= te('Sans visite') ?></option><?php foreach ($panoramas as $panorama): ?><option value="<?= professional_page_escape($panorama) ?>"><?= professional_page_escape($panorama) ?></option><?php endforeach; ?></select><p class="professional-form-note"><?= te('Prenez une photo 360° de la salle, puis placez-la dans') ?> <code>assets/panoramas</code>, <?= te('et choisissez-la ici. Le client peut tourner dans la salle.') ?></p></div><button class="button button-dark professional-form-wide" type="submit"><?= te('Ajouter') ?></button>
           </div>
         </form>

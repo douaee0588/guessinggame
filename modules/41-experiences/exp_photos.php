@@ -309,6 +309,7 @@ function exp_photo_path(string $slug): ?string
 function exp_place_photo(string $typeKey, ?string $businessId = null): ?string
 {
     if (($sent = business_media_cover($businessId)) !== null) return $sent;
+    if (!business_media_uses_library($businessId)) return null;
     $set = exp_photo_set($typeKey, $businessId);
     return $set ? exp_photo_path($set['place']) : null;
 }
@@ -317,6 +318,7 @@ function exp_place_photo(string $typeKey, ?string $businessId = null): ?string
 function exp_activity_photo(string $typeKey, array $experience, ?string $businessId = null): ?string
 {
     if (($sent = business_media_offer('experience', $experience['id'] ?? 0)) !== null) return $sent;
+    if (!business_media_uses_library($businessId)) return null;
     $set = exp_photo_set($typeKey, $businessId);
     if (!$set) return null;
     $plain = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ',
@@ -335,7 +337,7 @@ function exp_activity_photo(string $typeKey, array $experience, ?string $busines
 /** Les galeries du type, en HTML. */
 function exp_galleries(string $typeKey, ?string $businessId = null): string
 {
-    if (business_media_gallery($businessId) !== []) return ''; // sa propre galerie s'affiche en bas de page
+    if (!business_media_uses_library($businessId) || business_media_gallery($businessId) !== []) return ''; // sa propre galerie s'affiche en bas de page
     $html = '';
     foreach (exp_photo_set($typeKey, $businessId)['galleries'] ?? [] as $title => $rows) {
         $html .= '<section class="module-spa-gallery" aria-label="' . module_h($title) . '"><h2 class="module-spa-title">' . module_h($title) . '</h2><div class="module-occasions">';

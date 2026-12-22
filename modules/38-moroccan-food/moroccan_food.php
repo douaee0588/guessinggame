@@ -295,6 +295,7 @@ function food_kitchens(PDO $db, string $city = '', array $types = []): array
 function food_kitchen_photo(string $highlights, ?string $businessId = null): ?string
 {
     if (($sent = business_media_cover($businessId)) !== null) return $sent;
+    if (!business_media_uses_library($businessId)) return null;
     $cover = $businessId !== null ? (FOOD_KITCHEN_COVERS[$businessId] ?? null) : null;
     if ($cover !== null && is_file(__DIR__ . '/../../assets/food/photos/' . $cover . '.webp')) return 'assets/food/photos/' . $cover . '.webp';
     foreach (explode('|', $highlights) as $name) if (($photo = food_dish_photo($name)) !== null) return $photo;

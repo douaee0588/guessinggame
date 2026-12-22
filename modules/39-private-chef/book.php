@@ -39,7 +39,7 @@ if ($chefId === '') {
       <div class="module-favorites">
         <?php foreach ($chefs as $i => $c): $open = (int)$c['is_accepting'] === 1; ?>
           <article class="module-favorite module-tone-<?= ($i + 2) % 4 ?><?= $open ? '' : ' is-off' ?>" data-reveal>
-            <div class="module-favorite-art has-photo" aria-hidden="true"><img src="<?= module_h(module_url((business_media_cover((string)$c['public_id']) ?? CHEF_BUSINESS_PHOTOS[(string)$c['public_id']]['cover'] ?? chef_menu_photo((string)$c['first_menu'], (string)$c['headline'])))) ?>" alt="" loading="lazy"><span class="module-art-label"><?= (int)$c['menus'] ?> menu(s)</span></div>
+            <?php $chefPhoto = business_media_cover((string)$c['public_id']) ?? (business_media_uses_library((string)$c['public_id']) ? CHEF_BUSINESS_PHOTOS[(string)$c['public_id']]['cover'] ?? chef_menu_photo((string)$c['first_menu'], (string)$c['headline']) : null); ?><div class="module-favorite-art<?= $chefPhoto ? ' has-photo' : '' ?>" aria-hidden="true"><?php if ($chefPhoto): ?><img src="<?= module_h(module_url($chefPhoto)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon('chef') ?><?php endif; ?><span class="module-art-label"><?= (int)$c['menus'] ?> menu(s)</span></div>
             <div class="module-favorite-body">
               <div class="module-spread"><h2><?= module_h($c['display_name']) ?></h2><?= $open ? '' : module_status('Complet', 'off') ?></div>
               <?php if ($c['headline']): ?><p><?= module_h($c['headline']) ?></p><?php endif; ?>

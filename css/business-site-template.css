@@ -108,7 +108,7 @@
 
 /* Hero */
 .site-hero { position: relative; min-height: min(100svh, 920px); display: grid; align-content: end; padding: 9rem clamp(1.1rem, 5vw, 4.5rem) 2.5rem; color: #fff; isolation: isolate; overflow: hidden; }
-.site-hero-media { position: absolute; inset: 0; margin: 0; z-index: -2; }
+.site-hero-media { position: absolute; inset: 0; margin: 0; z-index: -2; background: var(--primary); }
 .site-hero-media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); animation: site-ken 18s var(--ease) forwards; }
 .site-hero-media::after { content: ""; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,.1) 35%, rgba(0,0,0,.55) 75%, rgba(0,0,0,.78) 100%),

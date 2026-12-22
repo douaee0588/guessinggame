@@ -348,6 +348,7 @@ function appt_photo_path(array $set, string $slug): ?string
 function appt_place_photo(string $typeKey, string $businessId = ''): ?string
 {
     if (($sent = business_media_cover($businessId)) !== null) return $sent;
+    if (!business_media_uses_library($businessId)) return null;
     $set = appt_photo_set($typeKey, $businessId);
     return $set ? appt_photo_path($set, $set['place']) : null;
 }
@@ -356,6 +357,7 @@ function appt_place_photo(string $typeKey, string $businessId = ''): ?string
 function appt_service_photo(string $typeKey, array $service, string $businessId = ''): ?string
 {
     if (($sent = business_media_offer('service', $service['id'] ?? 0)) !== null) return $sent;
+    if (!business_media_uses_library($businessId)) return null;
     $set = appt_photo_set($typeKey, $businessId);
     if (!$set) return null;
     $plain = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ',
@@ -371,7 +373,7 @@ function appt_service_photo(string $typeKey, array $service, string $businessId 
 /** Les galeries du type (lieux, produits…), en HTML. */
 function appt_galleries(string $typeKey, string $businessId = ''): string
 {
-    if (business_media_gallery($businessId) !== []) return ''; // sa propre galerie s'affiche en bas de page
+    if (!business_media_uses_library($businessId) || business_media_gallery($businessId) !== []) return ''; // sa propre galerie s'affiche en bas de page
     $set = appt_photo_set($typeKey, $businessId);
     if (!$set) return '';
     $html = '';

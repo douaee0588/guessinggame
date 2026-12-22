@@ -184,7 +184,7 @@ if (!$business): ?>
       <?= module_photo_field($dishRow ? business_media_offer('chef_dish', $dishRow['id']) ?? $dishRow['photo_path'] : null, 'dish-photo') ?>
       <div class="module-row">
         <div><label for="dish_name">Nom du plat</label><input id="dish_name" name="dish_name" maxlength="120" required value="<?= module_h((string)($dishRow['name'] ?? '')) ?>" placeholder="Pastilla au poulet et aux amandes"></div>
-        <div><label for="photo_path">Ou une photo de SYNKRA</label><select id="photo_path" name="photo_path"><option value="">Sans photo</option><?php foreach (chef_dish_photo_options() as $ph): ?><option value="<?= module_h($ph) ?>"<?= ($dishRow['photo_path'] ?? '') === $ph ? ' selected' : '' ?>><?= module_h(basename($ph, '.webp')) ?></option><?php endforeach; ?></select></div>
+        <?php if (business_media_uses_library($business['public_id'])): ?><div><label for="photo_path">Ou une photo de SYNKRA</label><select id="photo_path" name="photo_path"><option value="">Sans photo</option><?php foreach (chef_dish_photo_options() as $ph): ?><option value="<?= module_h($ph) ?>"<?= ($dishRow['photo_path'] ?? '') === $ph ? ' selected' : '' ?>><?= module_h(basename($ph, '.webp')) ?></option><?php endforeach; ?></select></div><?php endif; ?>
       </div>
       <label for="composition">Composition</label>
       <input id="composition" name="composition" maxlength="500" value="<?= module_h((string)($dishRow['composition'] ?? '')) ?>" placeholder="Feuilles croustillantes, poulet, amandes, cannelle">

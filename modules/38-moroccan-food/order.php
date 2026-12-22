@@ -133,7 +133,7 @@ module_page_start($business['display_name'], ['shop' => $business['public_id'], 
         <h3><?= module_h(FOOD_CATEGORIES[$category] ?? 'Formules complètes') ?></h3>
         <ul class="module-dishes">
           <?php foreach ($dishes as $dish): $field = 'qty-' . $dish['public_id']; $qty = (string)($quantities[$dish['public_id']] ?? '0'); ?>
-            <?php $photo = business_media_offer('dish', $dish['id'] ?? 0) ?? food_dish_photo((string)$dish['name']); ?>
+            <?php $photo = business_media_offer('dish', $dish['id'] ?? 0) ?? food_dish_photo((string)$dish['name'], $business['public_id']); ?>
             <li class="module-dish<?= $photo ? ' has-photo' : '' ?>" data-dish>
               <?php if ($photo): ?><img class="module-dish-photo" src="<?= module_h(module_url($photo)) ?>" alt="<?= module_h($dish['name']) ?>" loading="lazy" width="96" height="96"><?php endif; ?>
               <div>

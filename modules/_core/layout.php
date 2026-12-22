@@ -59,6 +59,8 @@ function module_page_start(string $title, array $options = []): void
             if ($pagePhoto === null && in_array($current, $navItem['match'], true)) $pagePhoto = MODULE_NAV_PHOTOS[$navItem['label']] ?? null;
         }
     }
+    // Boutique d'un professionnel : sa propre photo, jamais celle du métier.
+    if (isset($options['shop']) && !business_media_uses_library((string)$options['shop'])) $pagePhoto = business_media_cover((string)$options['shop']);
     $GLOBALS['module_page_photo'] = $pagePhoto;
     // Page d'une boutique : ses couleurs, sa photo de couverture et sa galerie.
     $shopId = isset($options['shop']) ? (string)$options['shop'] : null;

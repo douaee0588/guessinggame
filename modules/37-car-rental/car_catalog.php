@@ -558,6 +558,7 @@ function car_color_slug(string $colorName): string
 function car_photo_file(array $vehicle): ?string
 {
     if (($own = business_media_offer('car', $vehicle['id'] ?? 0)) !== null) return $own;
+    if (isset($vehicle['id']) && !car_uses_library((int)$vehicle['id'])) return null;
     $key = (string)($vehicle['catalog_key'] ?? '');
     $color = (string)($vehicle['color_name'] ?? '');
     if (!isset(CAR_CATALOG[$key]) || $color === '') return null;
@@ -574,6 +575,19 @@ const CAR_SCENE_PHOTOS = [
     'goes-terrox--gris', 'kawasaki-kfx-90--noir-et-vert', 'jeep-wrangler-tente--bright-white',
     'can-am-maverick-x3--blanc-et-orange', 'mercedes-classe-s--blanc-diamant', 'mercedes-amg-s-63--blanc-diamant',
 ];
+
+function car_uses_library(int $vehicleId): bool
+{
+    static $owners = null;
+    if ($owners === null) {
+        try {
+            $owners = auth_db()->query('SELECT v.id, b.public_id FROM car_rental_vehicles v INNER JOIN businesses b ON b.id = v.business_id')->fetchAll(PDO::FETCH_KEY_PAIR);
+        } catch (Throwable) {
+            $owners = [];
+        }
+    }
+    return business_media_uses_library($owners[$vehicleId] ?? null);
+}
 
 function car_photo_html(array $vehicle, string $class = 'car-photo'): string
 {
@@ -819,6 +833,7 @@ function car_swatch_style(string $hex, ?string $roof): string
 /** Dossier des médias réels d'une voiture du catalogue, dans sa teinte : <clé>--<teinte>. */
 function car_media_name(array $vehicle): ?string
 {
+    if (isset($vehicle['id']) && !car_uses_library((int)$vehicle['id'])) return null;
     $key = (string)($vehicle['catalog_key'] ?? '');
     $color = (string)($vehicle['color_name'] ?? '');
     return isset(CAR_CATALOG[$key]) && $color !== '' ? $key . '--' . car_color_slug($color) : null;

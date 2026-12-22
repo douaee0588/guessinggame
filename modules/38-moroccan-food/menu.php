@@ -89,7 +89,7 @@ if (!$business): ?>
         <h3><?= module_h(FOOD_CATEGORIES[$category]) ?> <span class="module-chip"><?= count($dishes) ?></span></h3>
         <ul class="module-dishes">
           <?php foreach ($dishes as $dish): $on = (int)$dish['is_available'] === 1; ?>
-            <?php $photo = business_media_offer('dish', $dish['id']) ?? food_dish_photo((string)$dish['name']); ?>
+            <?php $photo = business_media_offer('dish', $dish['id']) ?? food_dish_photo((string)$dish['name'], $business['public_id']); ?>
             <li class="module-dish<?= $photo ? ' has-photo' : '' ?>">
               <?php if ($photo): ?><img class="module-dish-photo" src="<?= module_h(module_url($photo)) ?>" alt="" loading="lazy" width="96" height="96"><?php endif; ?>
               <div>
@@ -145,7 +145,7 @@ if (!$business): ?>
       <h2><?= module_icon($editRow ? 'sliders' : 'plus') ?><?= $editRow ? 'Modifier la fiche' : 'Nouveau plat' ?></h2>
       <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
       <form method="post" enctype="multipart/form-data" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_dish"><?php if ($editRow): ?><input type="hidden" name="edit_id" value="<?= (int)$editRow['id'] ?>"><?php endif; ?>
-      <?= module_photo_field($editRow ? (business_media_offer('dish', $editRow['id']) ?? food_dish_photo((string)$editRow['name'])) : null) ?>
+      <?= module_photo_field($editRow ? (business_media_offer('dish', $editRow['id']) ?? food_dish_photo((string)$editRow['name'], $business['public_id'])) : null) ?>
         <div class="module-row">
           <div><label for="name">Nom</label><input id="name" name="name" maxlength="120" required value="<?= module_h($value('name')) ?>" placeholder="Tajine de poisson à la chermoula"></div>
           <div><label for="category">Catégorie</label><select id="category" name="category"><?php foreach (FOOD_CATEGORIES as $k => $l): ?><option value="<?= $k ?>" <?= $value('category') === $k ? 'selected' : '' ?>><?= module_h($l) ?></option><?php endforeach; ?></select></div>

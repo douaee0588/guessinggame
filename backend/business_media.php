@@ -72,13 +72,22 @@ function business_media_offer(string $kind, mixed $offerId): ?string
 }
 
 /** Photo de couverture envoyée par l'entreprise, ou null. */
+/**
+ * Les photos de la bibliothèque SYNKRA servent seulement aux entreprises d'exemple (données de démonstration,
+ * identifiants fixes). Une entreprise créée par un professionnel montre uniquement les photos qu'il a envoyées.
+ */
+function business_media_uses_library(?string $publicId): bool
+{
+    return $publicId === null || $publicId === '' || preg_match('/\A(?:b0000000|d{8}|e{8})-/i', $publicId) === 1;
+}
+
 function business_media_cover(?string $publicId): ?string
 {
     static $covers = null;
     if ($covers === null) {
         $covers = [];
         try {
-            $covers = auth_db()->query("SELECT b.public_id, p.path FROM business_photos p INNER JOIN businesses b ON b.id=p.business_id WHERE p.kind='cover' ORDER BY p.id")->fetchAll(PDO::FETCH_KEY_PAIR);
+            $covers = auth_db()->query("SELECT b.public_id, p.path FROM business_photos p INNER JOIN businesses b ON b.id=p.business_id ORDER BY FIELD(p.kind,'gallery','cover'), p.id DESC")->fetchAll(PDO::FETCH_KEY_PAIR);
         } catch (Throwable) {
         }
     }
