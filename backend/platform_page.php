@@ -101,7 +101,7 @@ function platform_page_header(array $ctx, string $title, string $description, ar
 <link rel="stylesheet" href="css/synkra-platform.css?v=<?= auth_h($css) ?>">
 <link rel="stylesheet" href="css/assistant.css?v=ia1">
 <script defer src="js/synkra-platform.js?v=<?= auth_h($css) ?>"></script>
-<script defer src="js/assistant.js?v=ia1"></script>
+<script defer src="js/assistant.js?v=ia2"></script>
 </head>
 <body>
 <a class="skip" href="#main"><?= auth_h(t('Aller au contenu')) ?></a>

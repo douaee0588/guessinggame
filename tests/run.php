@@ -228,6 +228,17 @@ test('photos et couleurs de la boutique', static function (): void {
     check('couleur piégée ignorée', '', business_shop_css(['primary' => '#fff;}body{', 'background' => '#ffffff', 'text' => '#000000']));
 });
 
+test('assistant gratuit', static function (): void {
+    require_once dirname(__DIR__) . '/backend/assistant_ai.php';
+    check('budget', 1300.0, assistant_budget('moins de 1 300 dh'));
+    check('budget max', 200.0, assistant_budget('200 mad max'));
+    check('pas de budget', null, assistant_budget('pour 6 personnes'));
+    check('allergie comprise', 'allergy:gluten', assistant_health_topic('plats sans gluten'));
+    check('allergène oublié par la cuisine', true, assistant_mentions('allergy:gluten', 'Harira : farine de blé, tomates'));
+    check('mot sans rapport avec la santé', null, assistant_health_topic('voiture'));
+    check('faute de frappe', ['couscous'], assistant_correct(['couscouss'], ['couscous' => 0]));
+});
+
 test('assistant : questions libres', static function (): void {
     require_once dirname(__DIR__) . '/backend/i18n.php';
     require_once dirname(__DIR__) . '/backend/assistant_ai.php';

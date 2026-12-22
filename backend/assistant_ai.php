@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * Deux moteurs :
  *  1. IA de Claude (API Messages) quand ASSISTANT_API_KEY et ASSISTANT_MODEL sont remplis dans .env ;
- *  2. sinon, ou en cas de panne : recherche dans le catalogue du site, sans service externe.
+ *  2. sinon, ou en cas de panne : moteur gratuit (assistant_local.php) avec les données du site, sans service externe.
  *
  * Seules des informations publiques (entreprises en ligne, prestations, prix) et la question partent vers l'IA :
  * jamais de compte, d'e-mail, de réservation ni de document.
@@ -15,6 +15,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/config/auth.php';
 require_once __DIR__ . '/config/mailer.php';
 require_once __DIR__ . '/pro_overview.php';
+require_once __DIR__ . '/assistant_local.php';
 
 const ASSISTANT_API_URL = 'https://api.anthropic.com/v1/messages';
 const ASSISTANT_GUIDE = <<<'TEXT'
@@ -82,7 +83,13 @@ function assistant_search(array $catalog, string $question): array
         'private_chef' => 'chef domicile diner cuisinier طباخ شاف', 'wedding_caterer' => 'traiteur mariage buffet reception fiancaille aqiqa wedding ممون عرس', 'pastry_orders' => 'patisserie gateau chebakia dessert cake حلويات', 'cooking_class' => 'cour apprendre atelier class درس',
         'hammam_spa' => 'hammam spa massage gommage soin حمام مساج', 'outfit_rental' => 'caftan takchita tenue robe djellaba habit dress قفطان', 'desert_tours' => 'desert excursion voyage circuit atla camp bivouac trip صحراء رحلة', 'bike_scooter' => 'velo scooter trottinette bike دراجة',
         'photo_studio' => 'photo photographe studio portrait shooting صورة تصوير', 'driver_service' => 'chauffeur transfert aeroport taxi driver airport سائق مطار'];
-    $words = assistant_words($question);
+    $vocabulary = array_flip(assistant_words(implode(' ', $trades) . ' ' . implode(' ', array_map(static fn(array $b): string => $b['city'] . ' ' . $b['type_name'] . ' ' . $b['display_name'] . ' ' . implode(' ', array_column($b['offers'], 'name')), $catalog))));
+    $words = assistant_correct(assistant_words($question), $vocabulary);
+    $plain = assistant_plain($question);
+    $budget = assistant_budget($plain);
+    if ($budget !== null) $words = array_values(array_filter($words, static fn(string $w): bool => preg_match('/\A\d+\z/', $w) !== 1));
+    $cheapest = preg_match('/moins cher|pas cher|bon marche|petit prix|economique|cheap|رخيص/u', $plain) === 1;
+    $dearest = preg_match('/plus cher|luxe|haut de gamme|most expensive|luxury|فاخر/u', $plain) === 1;
     // Les mots de ville servent à choisir l'endroit, pas le service.
     $cityWords = array_values(array_intersect($words, assistant_words(implode(' ', array_column($catalog, 'city')))));
     $words = array_values(array_diff($words, $cityWords));
@@ -101,16 +108,38 @@ function assistant_search(array $catalog, string $question): array
             $hits = count(array_intersect($words, assistant_words($offer['name'])));
             if ($hits > 0) $matched[] = ['hits' => $hits] + $offer;
         }
+        // « voiture » dans le nom d'une offre ne la rend pas plus adaptée que les autres voitures.
+        if ($b['type_key'] === 'car_rental' && $subject > 0 && array_diff($words, $trade) === []) $matched = [];
         // Un mot trouvé par hasard dans une longue question ne suffit pas (« coupe du monde » et une voiture coupé).
         $offerWords = assistant_words(implode(' ', array_column($matched, 'name')));
         if ($matched !== [] && ($subject > 0 || count(array_intersect($words, $offerWords)) * 3 > count($words))) $subject += 6;
+        // Mot précis (« massage », « désert ») trouvé dans une offre, et pas seulement le nom du métier.
+        $exact = $matched !== [] && array_diff(array_intersect($words, $offerWords), assistant_words((string)$b['type_name']), $name) !== [];
+        $covered = count(array_intersect($words, array_merge($trade, $name, $offerWords)));
         $here = array_intersect($cityWords, $city) !== [];
         // Une ville seule : on montre ce qui s'y trouve.
         if ($subject === 0 && !($here && $words === [])) continue;
+        if ($budget !== null) {
+            $matched = array_values(array_filter($matched, static fn(array $o): bool => $o['price'] <= $budget));
+            $b['offers'] = array_values(array_filter($b['offers'], static fn(array $o): bool => $o['price'] <= $budget));
+            if ($matched === [] && $b['offers'] === []) continue;
+        }
+        if ($cheapest || $dearest) usort($b['offers'], static fn(array $x, array $y): int => $dearest ? $y['price'] <=> $x['price'] : $x['price'] <=> $y['price']);
         usort($matched, static fn(array $x, array $y): int => [$y['hits'], $x['price']] <=> [$x['hits'], $y['price']]);
-        $scored[] = ['index' => $i, 'score' => $subject, 'here' => $here, 'offers' => array_slice($matched !== [] ? $matched : $b['offers'], 0, 2)];
+        if ($dearest) usort($matched, static fn(array $x, array $y): int => $y['price'] <=> $x['price']);
+        $scored[] = ['index' => $i, 'score' => $subject, 'covered' => $covered, 'type' => $b['type_key'], 'exact' => $exact, 'here' => $here, 'asked_city' => $cityWords !== [], 'offers' => array_slice($matched !== [] ? $matched : $b['offers'], 0, 2)];
     }
     usort($scored, static fn(array $x, array $y): int => [$y['score'], $x['offers'][0]['price'] ?? 0] <=> [$x['score'], $y['offers'][0]['price'] ?? 0]);
+    // Les entreprises qui répondent à toute la question passent avant celles qui n'ont qu'un mot en commun.
+    $most = max([0, ...array_column($scored, 'covered')]);
+    $scored = array_values(array_filter($scored, static fn(array $hit): bool => $hit['covered'] === $most));
+    $exactTypes = array_column(array_filter($scored, static fn(array $hit): bool => $hit['exact']), 'type', 'type');
+    $scored = array_values(array_filter($scored, static fn(array $hit): bool => $hit['exact'] || !isset($exactTypes[$hit['type']])));
+    if ($cheapest || $dearest) {
+        $first = static fn(array $hit): float => (float)($hit['offers'][0]['price'] ?? 0);
+        $scored = array_values(array_filter($scored, static fn(array $hit): bool => $hit['offers'] !== []));
+        usort($scored, static fn(array $x, array $y): int => $dearest ? $first($y) <=> $first($x) : $first($x) <=> $first($y));
+    }
     $local = array_values(array_filter($scored, static fn(array $hit): bool => $hit['here']));
     return array_slice($cityWords !== [] && $local !== [] ? $local : $scored, 0, 4);
 }
@@ -124,12 +153,11 @@ function assistant_local_answer(array $catalog, string $question): ?array
     $links = [];
     foreach ($found as $hit) {
         $b = $catalog[$hit['index']];
-        $offers = array_map(static fn(array $o): string => $o['name'] . ' : ' . number_format($o['price'], 0, ',', ' ') . ' MAD' . ($o['unit'] !== '' ? ' / ' . t($o['unit']) : ''), $hit['offers']);
+        $offers = array_map('assistant_offer_line', $hit['offers']);
         $lines[] = $b['display_name'] . ' (' . $b['city'] . ')' . ($offers !== [] ? ' — ' . implode(', ', $offers) : '');
         $links[] = [(string)$b['display_name'], (string)$b['url']];
     }
-    $cities = assistant_words(implode(' ', array_column($catalog, 'city')));
-    $elsewhere = array_intersect(assistant_words($question), $cities) !== [] && !$found[0]['here'];
+    $elsewhere = $found[0]['asked_city'] && !$found[0]['here'];
     return ['text' => t($elsewhere ? 'Rien dans cette ville pour le moment. Voici ce qui existe ailleurs :' : 'Voici ce que j’ai trouvé sur SYNKRA :') . "\n" . implode("\n", $lines), 'links' => $links];
 }
 

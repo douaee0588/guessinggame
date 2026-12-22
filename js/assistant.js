@@ -147,7 +147,7 @@
       .then(function (r) {
         t.remove();
         if (!r.ok && r.data && r.data.message) { say([{ p: r.data.message }]); return; }
-        var item = r.data.source === 'ai' ? null : match(text);
+        var item = r.data.source === 'ai' || r.data.sure ? null : match(text);
         if (r.ok && r.data.text && !(item && asksHow(text))) {
           var blocks = r.data.text.split(/\n+/).map(function (line) { return { p: line }; });
           (r.data.links || []).forEach(function (l) { blocks.push({ link: l }); });

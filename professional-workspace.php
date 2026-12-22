@@ -95,7 +95,7 @@ $reviewed = array_filter($overviews, static fn(array $o): bool => $o['rating'] !
 $reviewCount = array_sum(array_column($reviewed, 'reviews'));
 $rating = $reviewCount > 0 ? array_sum(array_map(static fn(array $o): float => $o['rating'] * $o['reviews'], $reviewed)) / $reviewCount : null;
 $hasBusiness = $drafts !== [] || $businesses !== [];
-pro_page_start('Espace pro', '', ['css/assistant.css?v=ia1'], ['js/assistant.js?v=ia1']);
+pro_page_start('Espace pro', '', ['css/assistant.css?v=ia1'], ['js/assistant.js?v=ia2']);
 ?>
   <main class="professional-main workspace-main">
     <div class="workspace-heading"><div><h1><?= te('Bienvenue, %s.', trim((string)$user['first_name'])) ?></h1><p class="lead"><?= te($total['pending'] > 0 ? 'Des clients attendent votre réponse.' : ($hasBusiness ? 'Voici votre activité du moment.' : 'Créez votre entreprise, ajoutez vos documents, préparez votre page : tout se fait ici.')) ?></p></div><a class="primary create-business" href="business-onboarding.php"><?= te($hasBusiness ? 'Créer une autre entreprise' : 'Créer une entreprise') ?> <span>+</span></a></div>

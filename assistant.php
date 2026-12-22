@@ -56,7 +56,7 @@ if ($intent === 'question') {
             $answer = assistant_ai_answer($catalog, $question, $history, synkra_lang());
         }
         $source = $answer !== null ? 'ai' : 'search';
-        $answer ??= assistant_local_answer($catalog, $question);
+        $answer ??= assistant_free_answer(auth_db(), $catalog, $question, $history);
         assistant_reply(200, ['source' => $answer === null ? 'none' : $source] + ($answer ?? []));
     } catch (Throwable $e) {
         error_log('SYNKRA assistant question failed: ' . $e->getMessage());

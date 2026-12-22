@@ -87,7 +87,7 @@ function module_page_start(string $title, array $options = []): void
   <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=shop2')) ?>">
   <?php foreach ($options['styles'] ?? [] as $style): ?><link rel="stylesheet" href="<?= module_h(module_url($style)) ?>"><?php endforeach; ?>
   <script defer src="<?= module_h(module_url('js/photo-upload.js?v=1')) ?>"></script>
-  <link rel="stylesheet" href="<?= module_h(module_url('css/assistant.css?v=ia1')) ?>"><script defer src="<?= module_h(module_url('js/assistant.js?v=ia1')) ?>"></script>
+  <link rel="stylesheet" href="<?= module_h(module_url('css/assistant.css?v=ia1')) ?>"><script defer src="<?= module_h(module_url('js/assistant.js?v=ia2')) ?>"></script>
   <?php if ($shop !== null): ?><style><?= business_shop_css($shop['palette']) ?></style><?php endif; ?>
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
   <script defer src="<?= module_h(module_url('modules/_core/module.js?v=shop1')) ?>"></script>
