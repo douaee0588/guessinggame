@@ -113,7 +113,7 @@ $visible = array_values(array_filter($client, static fn($s) => $category === 'al
 $pro = module_user_is_pro() ? array_values(array_filter(SERVICES_PRO, static fn($s) => services_available($s[3]))) : [];
 $activities = count(array_filter($client, static fn($s) => $s[0] !== 'mine'));
 
-module_page_start('Tous les services', ['area' => 'client', 'icon' => 'sparkle',
+module_page_start('Tous les services', ['photo' => 'assets/platform/hero/caravane-dunes.webp', 'area' => 'client', 'icon' => 'sparkle',
     'subtitle' => $activities . ' services à réserver, commander ou louer, et tout votre suivi au même endroit.']);
 ?>
 <section class="module-card">

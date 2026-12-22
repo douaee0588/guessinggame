@@ -199,6 +199,7 @@ $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '
     <link rel="stylesheet" href="css/style.css?v=logo2" />
     <?php if ($platformTheme): ?>
       <link rel="stylesheet" href="css/platform-auth.css?v=net2" />
+      <link rel="stylesheet" href="css/refonte.css?v=1" /><link rel="stylesheet" href="css/refonte-auth.css?v=1" />
       <script src="assets/platform/vendor/gsap.min.js?v=52116"></script>
     <?php else: ?>
       <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
