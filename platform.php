@@ -64,12 +64,14 @@ platform_page_header($ctx, 'SYNKRA — Le Maroc qui vous fait envie, réservé e
           <li><?= platform_icon('bell') ?><?= auth_h(t('Confirmation par e-mail')) ?></li>
         </ul>
       </div>
-      <div class="mosaic" aria-label="<?= auth_h(t('Quelques services')) ?>">
-        <figure><img src="assets/platform/hero/caftan-salon.webp" alt="<?= auth_h(t('Caftan brodé dans un salon marocain')) ?>" width="399" height="501"><figcaption><?= auth_h(t('Caftans')) ?></figcaption></figure>
-        <figure><img src="assets/platform/hero/caravane-dunes.webp" alt="<?= auth_h(t('Caravane de dromadaires dans les dunes')) ?>" width="678" height="452" loading="lazy"><figcaption><?= auth_h(t('Excursions')) ?></figcaption></figure>
-        <figure><img src="assets/food/photos/couscous-7.webp" alt="<?= auth_h(t('Couscous marocain')) ?>" width="600" height="420" loading="lazy"><figcaption><?= auth_h(t('Cuisine')) ?></figcaption></figure>
+      <nav class="arches" aria-label="<?= auth_h(t('Quelques services')) ?>">
+        <a class="arch" href="modules/42-appointments/browse.php?type=hammam_spa"><img src="assets/spa/photos/hammam.webp" alt=""><span><?= auth_h(t('Hammam et spa')) ?></span></a>
+        <a class="arch" href="modules/38-moroccan-food/order.php"><img src="assets/food/photos/couscous-7.webp" alt=""><span><?= auth_h(t('Cuisine')) ?></span></a>
+        <a class="arch" href="modules/41-experiences/browse.php?type=desert_tours"><img src="assets/platform/hero/caravane-dunes.webp" alt=""><span><?= auth_h(t('Excursions')) ?></span></a>
+        <a class="arch" href="modules/40-item-rental/browse.php?type=outfit_rental"><img src="assets/platform/hero/caftan-salon.webp" alt=""><span><?= auth_h(t('Caftans')) ?></span></a>
+        <a class="arch" href="modules/39-private-chef/book.php"><img src="assets/chef/photos/service.webp" alt=""><span><?= auth_h(t('Chef à domicile')) ?></span></a>
         <p class="mosaic-badge"><?= platform_icon('check') ?><?= auth_h(t('Réservation confirmée')) ?></p>
-      </div>
+      </nav>
     </div>
   </section>
 
@@ -78,7 +80,7 @@ platform_page_header($ctx, 'SYNKRA — Le Maroc qui vous fait envie, réservé e
       <div class="section-title"><p class="eyebrow"><?= auth_h(t('Tous les services')) ?></p><h2 id="services-title"><?= auth_h(t('Qu’est-ce qui vous ferait plaisir ?')) ?></h2><p><?= auth_h(t('Quatre familles et seize services, tenus par des professionnels marocains.')) ?></p></div>
       <?php foreach ($families as [$family, $hint, $items]): ?>
         <h3 class="group-title"><?= auth_h(t($family)) ?> <span><?= auth_h(t($hint)) ?></span></h3>
-        <div class="cards">
+        <div class="cards cards-<?= count($items) ?>">
           <?php foreach ($items as [$name, $line, $photo, $fit, $href]): ?>
             <a class="card" href="<?= auth_h($href) ?>">
               <span class="card-photo<?= $fit === 'contain' ? ' is-contain' : '' ?>"><img src="<?= auth_h($photo) ?>" alt="" loading="lazy" width="600" height="412"><span class="card-tag"><?= auth_h(t($family)) ?></span></span>

@@ -76,12 +76,14 @@ platform_page_header($ctx, 'SYNKRA Entreprises — Votre business mérite mieux 
           <li><?= platform_icon('palette') ?><?= auth_h(t('À votre image')) ?></li>
         </ul>
       </div>
-      <div class="mosaic" aria-label="<?= auth_h(t('Des métiers sur SYNKRA')) ?>">
-        <figure><img src="assets/spa/photos/mk-patio-fontaine.webp" alt="<?= auth_h(t('Patio d’un spa à Marrakech')) ?>" width="900" height="1100"><figcaption><?= auth_h(t('Hammam et spa')) ?></figcaption></figure>
-        <figure><img src="assets/chef/photos/service.webp" alt="<?= auth_h(t('Table marocaine servie par un chef')) ?>" width="600" height="420" loading="lazy"><figcaption><?= auth_h(t('Chef à domicile')) ?></figcaption></figure>
-        <figure><img src="assets/platform/hero/salle-reunion.webp" alt="<?= auth_h(t('Salle de réunion')) ?>" width="600" height="420" loading="lazy"><figcaption><?= auth_h(t('Salles')) ?></figcaption></figure>
+      <nav class="arches" aria-label="<?= auth_h(t('Des métiers sur SYNKRA')) ?>">
+        <a class="arch" href="#metiers"><img src="assets/chef/photos/service.webp" alt=""><span><?= auth_h(t('Chef à domicile')) ?></span></a>
+        <a class="arch" href="#metiers"><img src="assets/platform/photos/marchand-epices.webp" alt=""><span><?= auth_h(t('Cuisine')) ?></span></a>
+        <a class="arch" href="#metiers"><img src="assets/spa/photos/mk-patio-fontaine.webp" alt=""><span><?= auth_h(t('Hammam et spa')) ?></span></a>
+        <a class="arch" href="#metiers"><img src="assets/outfits/photos/temara-caftan-vert-sauge.webp" alt=""><span><?= auth_h(t('Caftans')) ?></span></a>
+        <a class="arch" href="#metiers"><img src="assets/platform/hero/salle-reunion.webp" alt=""><span><?= auth_h(t('Salles')) ?></span></a>
         <p class="mosaic-badge"><?= platform_icon('bell') ?><?= auth_h(t('Nouvelle réservation')) ?></p>
-      </div>
+      </nav>
     </div>
   </section>
 

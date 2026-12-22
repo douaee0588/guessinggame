@@ -99,6 +99,7 @@ function platform_page_header(array $ctx, string $title, string $description, ar
 <meta name="description" content="<?= auth_h(t($description)) ?>">
 <link rel="icon" href="assets/platform/brand/logo-3d-128.png">
 <link rel="stylesheet" href="css/synkra-platform.css?v=<?= auth_h($css) ?>">
+<link rel="stylesheet" href="css/refonte.css?v=1"><link rel="stylesheet" href="css/refonte-public.css?v=1">
 <link rel="stylesheet" href="css/assistant.css?v=ia1">
 <script defer src="js/synkra-platform.js?v=<?= auth_h($css) ?>"></script>
 <script defer src="js/assistant.js?v=ia2"></script>

@@ -104,7 +104,7 @@ $itemSpecs = static function (array $item) use ($outfit): string {
     return $li === '' ? '' : '<ul class="module-specs module-rental-specs">' . $li . '</ul>';
 };
 
-module_page_start($business['display_name'], ['shop' => $business['public_id'], 'area' => 'client', 'icon' => $outfit ? 'dress' : 'bike', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
+module_page_start($business['display_name'], ['shop' => $business['public_id'], 'area' => 'client', 'styles' => $outfit ? [] : ['modules/_core/vue-agrandie.css?v=1'], 'scripts' => $outfit ? [] : ['js/car-zoom.js?v=2'], 'icon' => $outfit ? 'dress' : 'bike', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $outfit ? 'Choisissez vos dates : retrait la veille ou le jour même, retour le lendemain de la fête.' : 'Choisissez vos dates : le prix se compte par jour, retrait et retour compris.',
     'back' => $chosen ? ['Tous les articles', 'browse.php?' . http_build_query($query)] : [RENTAL_CATEGORIES[rental_category($shopType)]['title'], 'browse.php?type=' . rental_category($shopType)]]);
 ?>
@@ -138,7 +138,7 @@ module_page_start($business['display_name'], ['shop' => $business['public_id'], 
     <div class="module-favorites">
       <?php foreach ($group as $i => $item): [$kindLabel, $kindIcon] = rental_kinds($outfit)[$item['kind']]; $free = (int)$item['free']; $photo = rental_item_photo($item, (string)$business['public_id']); ?>
         <article class="module-favorite module-tone-<?= $i % 4 ?><?= $free > 0 ? '' : ' is-off' ?>" data-reveal>
-          <div class="module-favorite-art<?= $photo ? ' has-photo ' . ($outfit ? 'module-outfit-art' : 'module-bike-art') . ' is-' . $photo[1] : '' ?>" aria-hidden="true"><?php if ($photo): ?><img src="<?= module_h(module_url($photo[0])) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon($kindIcon) ?><?php endif; ?><span class="module-art-label"><?= module_h($kindLabel) ?></span></div>
+          <div class="module-favorite-art<?= $photo ? ' has-photo ' . ($outfit ? 'module-outfit-art' : 'module-bike-art') . ' is-' . $photo[1] : '' ?>" <?= $photo && !$outfit ? '' : 'aria-hidden="true"' ?>><?php if ($photo): ?><img src="<?= module_h(module_url($photo[0])) ?>"<?= $outfit ? ' alt=""' : ' alt="' . module_h($item['name']) . '" data-large="' . module_h(module_url($photo[0])) . '"' ?> loading="lazy"><?php else: ?><?= module_icon($kindIcon) ?><?php endif; ?><span class="module-art-label"><?= module_h($kindLabel) ?></span></div>
           <div class="module-favorite-body">
             <?= module_popular_badge($item) ?>
             <div class="module-spread"><h2><?= module_h($item['name']) ?></h2><?= $start !== null ? ($free > 0 ? module_status($free . ' libre(s)', 'ok') : module_status('Déjà loué', 'off')) : '' ?></div>
@@ -162,7 +162,7 @@ module_page_start($business['display_name'], ['shop' => $business['public_id'], 
       <?= module_form_tokens() ?><input type="hidden" name="shop" value="<?= module_h($business['public_id']) ?>"><input type="hidden" name="item" value="<?= module_h($chosen['public_id']) ?>">
       <h2><?= module_icon(rental_kinds($outfit)[$chosen['kind']][1]) ?><?= module_h($chosen['name']) ?></h2>
       <p class="module-meta"><?= module_h($kindLabel) ?><?= $chosen['size'] ? ' · taille ' . module_h($chosen['size']) : '' ?><?= $chosen['color'] ? ' · ' . module_h($chosen['color']) : '' ?></p>
-      <?php if ($chosenPhoto): ?><img class="module-outfit-photo<?= $outfit ? '' : ' is-wide' ?> is-<?= module_h($chosenPhoto[1]) ?>" src="<?= module_h(module_url($chosenPhoto[0])) ?>" alt="<?= module_h($chosen['name']) ?>"><?php endif; ?>
+      <?php if ($chosenPhoto): ?><img class="module-outfit-photo<?= $outfit ? '' : ' is-wide' ?> is-<?= module_h($chosenPhoto[1]) ?>" src="<?= module_h(module_url($chosenPhoto[0])) ?>" alt="<?= module_h($chosen['name']) ?>"<?= $outfit ? '' : ' data-large="' . module_h(module_url($chosenPhoto[0])) . '"' ?>><?php endif; ?>
       <?php if ($chosen['description']): ?><p><?= module_h($chosen['description']) ?></p><?php endif; ?>
       <?php if ($chosenInfo !== null): ?><p class="module-meta"><?= module_h($chosenInfo) ?></p><?php endif; ?>
       <?= $itemSpecs($chosen) ?>
