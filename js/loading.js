@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var overlay = null;
-  var DEFAULT_MESSAGE = 'Working on it';
+  var DEFAULT_MESSAGE = ({ en: 'One moment', ar: 'لحظة من فضلك' })[document.documentElement.lang] || 'Un instant';
 
   function build() {
     if (overlay) return overlay;

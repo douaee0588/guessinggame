@@ -15,6 +15,7 @@ declare(strict_types=1);
  * }
  */
 
+require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/config/auth.php';
 
 const BUSINESS_SITE_SCHEMA_VERSION = 1;
@@ -62,6 +63,19 @@ function business_site_hero_assets(): array
         ['key' => 'tanger-salle-spectacle', 'label' => 'Event hall with stage', 'path' => 'assets/images/tanger-salle-spectacle.webp'],
         ['key' => 'tanger-salle-conference', 'label' => 'Conference hall', 'path' => 'assets/images/tanger-salle-conference.webp'],
         ['key' => 'tanger-terrasse-port', 'label' => 'Terrace over the port', 'path' => 'assets/images/tanger-terrasse-port.webp'],
+        // Une photo par métier (clé = type_key) : image de départ du studio hors coworking.
+        ['key' => 'car_rental', 'label' => 'Photo du métier', 'path' => 'assets/cars/photos/ford-bronco--hot-pepper-red.webp'],
+        ['key' => 'moroccan_kitchen', 'label' => 'Photo du métier', 'path' => 'assets/food/photos/couscous-7.webp'],
+        ['key' => 'private_chef', 'label' => 'Photo du métier', 'path' => 'assets/chef/photos/service.webp'],
+        ['key' => 'wedding_caterer', 'label' => 'Photo du métier', 'path' => 'assets/food/photos/nour-buffet-jardin.webp'],
+        ['key' => 'pastry_orders', 'label' => 'Photo du métier', 'path' => 'assets/food/photos/chebakia.webp'],
+        ['key' => 'cooking_class', 'label' => 'Photo du métier', 'path' => 'assets/experiences/photos/cuisine-preparation.webp'],
+        ['key' => 'hammam_spa', 'label' => 'Photo du métier', 'path' => 'assets/spa/photos/hammam.webp'],
+        ['key' => 'outfit_rental', 'label' => 'Photo du métier', 'path' => 'assets/outfits/photos/temara-caftan-blanc.webp'],
+        ['key' => 'desert_tours', 'label' => 'Photo du métier', 'path' => 'assets/experiences/photos/desert-camp-feu.webp'],
+        ['key' => 'bike_scooter', 'label' => 'Photo du métier', 'path' => 'assets/bikes/photos/velos-plage.webp'],
+        ['key' => 'photo_studio', 'label' => 'Photo du métier', 'path' => 'assets/studio/photos/plateau-blanc.webp'],
+        ['key' => 'driver_service', 'label' => 'Photo du métier', 'path' => 'assets/driver/photos/berline-van.webp'],
     ];
 }
 
@@ -71,22 +85,23 @@ function business_site_hero_path(string $key): string
     return 'assets/images/hero-morocco.jpg';
 }
 
-function business_site_default_settings_for_template(string $businessName, string $description = '', string $templateKey = 'reservation'): array
+function business_site_default_settings_for_template(string $businessName, string $description = '', string $templateKey = 'reservation', string $typeKey = 'coworking'): array
 {
-    $name = trim($businessName) === '' || $businessName === 'New business draft' ? 'Your business' : trim($businessName);
+    $trade = $typeKey !== 'coworking' && in_array($typeKey, array_column(business_site_hero_assets(), 'key'), true);
+    $name = trim($businessName) === '' || $businessName === 'New business draft' ? t('Mon entreprise') : trim($businessName);
     $about = trim($description) !== ''
         ? mb_substr(trim(preg_replace('/\s+/u', ' ', $description) ?? ''), 0, 350)
-        : 'Book inspiring spaces in a few clicks: flexible desks, meeting rooms and private offices, ready when you are.';
+        : t('Réservez en quelques clics, nous nous occupons du reste.');
     $original = $templateKey === 'reservation_original';
     return [
         'business_name' => mb_substr($name, 0, 150),
-        'tagline' => $original ? 'Workspaces with Moroccan soul' : 'Spaces to focus, meet and create',
+        'tagline' => $original ? 'Workspaces with Moroccan soul' : t('Réservez en ligne, simplement'),
         'logo' => $original ? 'ribbon' : 'text',
         'hero' => [
-            'headline' => $original ? 'Work beautifully, anywhere in Morocco.' : 'Reserve the right space for your best work.',
+            'headline' => $original ? 'Work beautifully, anywhere in Morocco.' : t($trade ? 'Réservez en quelques clics.' : 'La bonne salle pour bien travailler.'),
             'description' => $about,
-            'cta' => 'Explore spaces',
-            'image' => 'hero-morocco',
+            'cta' => t($trade ? 'Voir nos prestations' : 'Voir les salles'),
+            'image' => $trade ? $typeKey : 'hero-morocco',
         ],
         'palette' => [
             'primary' => '#1f3a5f',

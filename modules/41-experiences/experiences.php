@@ -71,7 +71,7 @@ function exp_includes(?string $includes): array
     return array_values(array_filter(array_map('trim', preg_split('/\R|,/u', (string)$includes) ?: [])));
 }
 
-function exp_add(PDO $db, int $businessId, array $input): int
+function exp_add(PDO $db, int $businessId, array $input, ?int $editId = null): int
 {
     $errors = [];
     $title = module_text($input, 'title', 'Titre', 120, true, $errors);
@@ -93,6 +93,10 @@ function exp_add(PDO $db, int $businessId, array $input): int
     $maxGroup = module_int($input, 'max_group', 'Taille du groupe', 1, 200, true, $errors);
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
+    if ($editId !== null) return module_update_row($db, 'experiences', $businessId, $editId, ['title' => $title, 'kind' => $kind, 'description' => $description ?: null, 'duration_minutes' => $duration,
+        'meeting_point' => $meeting ?: null, 'includes' => $includes ?: null, 'languages' => $languages ?: null, 'price_per_person' => $price, 'max_group' => $maxGroup, 'program' => $program ?: null,
+        'partner_restaurant' => $restaurant ?: null, 'guide_info' => $guide ?: null, 'level' => $level ?: null, 'recipes' => $recipes ?: null,
+        'vegetarian_option' => ($input['vegetarian_option'] ?? '') === '1' ? 1 : 0]);
     $db->prepare('INSERT INTO experiences (public_id, business_id, title, kind, description, duration_minutes, meeting_point, includes,
             languages, price_per_person, max_group, program, partner_restaurant, guide_info, level, recipes, vegetarian_option) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([module_uuid(), $businessId, $title, $kind, $description ?: null, $duration, $meeting ?: null, $includes ?: null,

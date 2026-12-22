@@ -91,7 +91,7 @@ foreach ($slots as $slot) if ($slot['time'] === $time && $slot['free']) $chosen 
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 $link = static fn(array $extra): string => 'browse.php?' . http_build_query(['place' => $business['public_id']] + $extra);
 
-module_page_start($business['display_name'], ['area' => 'client', 'icon' => $vocab['icon'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
+module_page_start($business['display_name'], ['shop' => $business['public_id'], 'area' => 'client', 'icon' => $vocab['icon'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => !$service ? 'Choisissez votre prestation.' : ($chosen ? 'Dernière étape : vos coordonnées.' : 'Choisissez le jour puis l’heure.'),
     'back' => $service ? ['Toutes les prestations', $link([])] : [APPT_CATEGORIES[appt_category($typeKey)]['title'], 'browse.php?type=' . appt_category($typeKey)]]);
 ?>

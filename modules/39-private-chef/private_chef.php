@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__, 2) . '/backend/business_media.php';
+
 /**
  * Module 39 — Chef à domicile : fonctions métier.
  *
@@ -79,7 +81,7 @@ function chef_extras(?string $extras): array
     return $out;
 }
 
-function chef_add_menu(PDO $db, int $businessId, array $input): int
+function chef_add_menu(PDO $db, int $businessId, array $input, ?int $editId = null): int
 {
     $errors = [];
     $title = module_text($input, 'title', 'Nom du menu', 120, true, $errors);
@@ -93,6 +95,9 @@ function chef_add_menu(PDO $db, int $businessId, array $input): int
     $min = module_int($input, 'min_guests', 'Invités minimum', 1, 1000, false, $errors) ?? 2;
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
 
+    if ($editId !== null) return module_update_row($db, 'chef_menus', $businessId, $editId, ['title' => $title, 'cuisine' => $cuisine, 'description' => $description ?: null,
+        'courses' => implode("\n", $courseLines), 'price_per_guest' => $price, 'min_guests' => $min, 'includes_groceries' => ($input['includes_groceries'] ?? '') === '1' ? 1 : 0,
+        'includes_service' => ($input['includes_service'] ?? '') === '1' ? 1 : 0, 'includes_cleanup' => ($input['includes_cleanup'] ?? '') === '1' ? 1 : 0]);
     $db->prepare('INSERT INTO chef_menus (public_id, business_id, title, cuisine, description, courses, price_per_guest, min_guests,
             includes_groceries, includes_service, includes_cleanup) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([module_uuid(), $businessId, $title, $cuisine, $description ?: null, implode("\n", $courseLines), $price, $min,
@@ -258,13 +263,13 @@ function chef_dishes(PDO $db, int $businessId, bool $onlyActive = true): array
         $q = $db->prepare('SELECT id, name, composition, photo_path, is_active FROM chef_dishes WHERE business_id = ?'
             . ($onlyActive ? ' AND is_active = 1' : '') . ' ORDER BY sort_order, id');
         $q->execute([$businessId]);
-        return $q->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(static fn(array $dish): array => ['photo_path' => business_media_offer('chef_dish', $dish['id']) ?? $dish['photo_path']] + $dish, $q->fetchAll(PDO::FETCH_ASSOC));
     } catch (PDOException) {
         return [];
     }
 }
 
-function chef_add_dish(PDO $db, int $businessId, array $input): void
+function chef_add_dish(PDO $db, int $businessId, array $input, ?int $editId = null): int
 {
     $errors = [];
     $name = module_text($input, 'dish_name', 'Nom du plat', 120, true, $errors);
@@ -272,12 +277,14 @@ function chef_add_dish(PDO $db, int $businessId, array $input): void
     $photo = module_input($input, 'photo_path') ?? '';
     if ($photo !== '' && !in_array($photo, chef_dish_photo_options(), true)) $errors[] = 'Choisissez une photo de la liste.';
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
-    $exists = $db->prepare('SELECT 1 FROM chef_dishes WHERE business_id = ? AND name = ?');
-    $exists->execute([$businessId, $name]);
+    $exists = $db->prepare('SELECT 1 FROM chef_dishes WHERE business_id = ? AND name = ? AND id <> ?');
+    $exists->execute([$businessId, $name, $editId ?? 0]);
     if ($exists->fetchColumn()) throw new ModuleException("« {$name} » est déjà dans vos plats.");
+    if ($editId !== null) return module_update_row($db, 'chef_dishes', $businessId, $editId, ['name' => $name, 'composition' => $composition ?: null, 'photo_path' => $photo ?: null]);
     $db->prepare('INSERT INTO chef_dishes (business_id, name, composition, photo_path, sort_order)
         SELECT ?, ?, ?, ?, COALESCE(MAX(sort_order), 0) + 1 FROM chef_dishes WHERE business_id = ?')
         ->execute([$businessId, $name, $composition ?: null, $photo ?: null, $businessId]);
+    return (int)$db->lastInsertId();
 }
 
 function chef_toggle_dish(PDO $db, int $businessId, int $dishId): void
@@ -318,12 +325,14 @@ function chef_menu_photo_map(PDO $db): array
 {
     static $map = null;
     if ($map !== null) return $map;
-    $rows = $db->query('SELECT m.public_id, m.title, m.description, b.public_id AS business
+    $rows = $db->query('SELECT m.id, m.public_id, m.title, m.description, b.public_id AS business
         FROM chef_menus m JOIN businesses b ON b.id = m.business_id WHERE m.is_active = 1 ORDER BY m.business_id, m.price_per_guest, m.id')->fetchAll(PDO::FETCH_ASSOC);
     $used = array_values(array_filter(array_map(static fn(array $c): ?string => $c['cover'] ?? null, CHEF_BUSINESS_PHOTOS)));
     $wanted = [];
     $map = [];
     foreach ($rows as $row) {
+        if (($sent = business_media_offer('menu', $row['id'])) !== null) { $map[$row['public_id']] = $sent; continue; }
+        if (!business_media_uses_library((string)$row['business'])) { $map[$row['public_id']] = null; continue; }
         $photo = chef_menu_photo((string)$row['title'], (string)$row['description'], (string)$row['business']);
         $own = in_array($photo, array_column(CHEF_BUSINESS_PHOTOS[(string)$row['business']]['menus'] ?? [], 0), true);
         $wanted[$row['public_id']] = [$photo, $own];

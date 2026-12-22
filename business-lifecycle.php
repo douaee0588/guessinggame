@@ -5,12 +5,12 @@ auth_start_session();
 $user = auth_user();
 if (!$user) { auth_redirect('login.php?theme=platform&next=professional-workspace'); }
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') { header('Allow: POST'); http_response_code(405); exit('Use the business action in your professional workspace.'); }
-if (!auth_verify_csrf()) { $_SESSION['business_lifecycle_error'] = 'Your security token expired. Reload the workspace and try again.'; header('Location: professional-workspace.php', true, 303); exit; }
+if (!auth_verify_csrf()) { $_SESSION['business_lifecycle_error'] = 'Votre session a expiré. Rechargez la page et réessayez.'; header('Location: professional-workspace.php', true, 303); exit; }
 $publicId = $_POST['business_public_id'] ?? '';
 $action = $_POST['action'] ?? '';
 $typedName = $_POST['confirm_business_name'] ?? '';
 if (!is_string($publicId) || !is_string($action) || !is_string($typedName)) {
-    $_SESSION['business_lifecycle_error'] = 'The requested business action is invalid.';
+    $_SESSION['business_lifecycle_error'] = 'Cette action n’est pas disponible.';
     header('Location: professional-workspace.php', true, 303); exit;
 }
 try {
@@ -25,7 +25,7 @@ try {
 } catch (Throwable $e) {
     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
     error_log('SYNKRA business lifecycle action failed.');
-    $_SESSION['business_lifecycle_error'] = 'The business action could not be completed. Please reload and try again.';
+    $_SESSION['business_lifecycle_error'] = 'Cette action n’a pas pu être terminée. Réessayez.';
 }
 header('Location: professional-workspace.php', true, 303);
 exit;

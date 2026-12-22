@@ -13,6 +13,7 @@ define('SYNKRA_ROOT', dirname(__DIR__, 2));
 
 require_once SYNKRA_ROOT . '/backend/config/auth.php';
 require_once SYNKRA_ROOT . '/backend/status_page.php';
+require_once SYNKRA_ROOT . '/backend/business_media.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/layout.php';
 

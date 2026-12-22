@@ -7,6 +7,9 @@
    Aucun texte saisi n'est inséré comme HTML. */
 (function () {
   'use strict';
+  // Langue de la page : L(français, anglais, arabe).
+  var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  function L(fr, en, ar) { return LANG === 'en' ? en : (LANG === 'ar' ? ar : fr); }
   var shell = document.querySelector('[data-business-studio]');
   if (!shell) return;
   var main = document.querySelector('.studio-main');
@@ -65,10 +68,10 @@
   function setStatus(state, text) { statusEl.setAttribute('data-state', state); statusEl.textContent = text; }
   function refreshState() {
     var dirty = isDirty();
-    if (!busy) setStatus(dirty ? 'dirty' : 'saved', dirty ? (hasSavedSettings ? 'Unsaved changes' : 'Not saved yet') : 'All changes saved');
+    if (!busy) setStatus(dirty ? 'dirty' : 'saved', dirty ? (hasSavedSettings ? L('À enregistrer', 'Unsaved changes', 'تعديلات غير محفوظة') : L('Pas encore enregistré', 'Not saved yet', 'لم يحفظ بعد')) : L('Tout est enregistré', 'All changes saved', 'تم حفظ كل شيء'));
     saveBtn.disabled = busy || !dirty;
     var pending = publishedSite && settingsHash !== publishedHash;
-    if (publishBtn) { publishBtn.disabled = busy || dirty || !pending; publishBtn.setAttribute('data-pending', pending && !dirty ? 'true' : 'false'); publishBtn.title = dirty ? 'Save your changes before publishing.' : (pending ? 'Publish the saved design.' : 'The saved design is already live.'); }
+    if (publishBtn) { publishBtn.disabled = busy || dirty || !pending; publishBtn.setAttribute('data-pending', pending && !dirty ? 'true' : 'false'); publishBtn.title = dirty ? L('Enregistrez avant de publier.', 'Save before publishing.', 'احفظ قبل النشر.') : (pending ? L('Publier le design enregistré.', 'Publish the saved design.', 'نشر التصميم المحفوظ.') : L('Ce design est déjà en ligne.', 'This design is already online.', 'هذا التصميم منشور من قبل.')); }
     if (discardBtn) discardBtn.disabled = busy || !pending;
   }
 
@@ -110,10 +113,10 @@
     Object.keys(data).forEach(function (k) { body.set(k, data[k]); });
     return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body: body })
       .then(function (res) {
-        return res.json().catch(function () { return { ok: false, message: 'The server returned an unexpected response.' }; })
+        return res.json().catch(function () { return { ok: false, message: L('Une erreur est survenue. Réessayez.', 'Something went wrong. Try again.', 'حدث خطأ. حاول من جديد.') }; })
           .then(function (json) { json.httpStatus = res.status; return json; });
       })
-      .catch(function () { return { ok: false, message: 'The connection failed. Check your network and retry.' }; });
+      .catch(function () { return { ok: false, message: L('La connexion a échoué. Réessayez.', 'The connection failed. Try again.', 'فشل الاتصال. حاول من جديد.') }; });
   }
   function toast(message, tone) {
     toastEl.textContent = message; toastEl.setAttribute('data-tone', tone || 'info');
@@ -127,18 +130,18 @@
     var invalid = fields.filter(function (f) { return !validateField(f); });
     if (invalid.length) {
       var group = invalid[0].closest('details'); if (group) group.open = true;
-      invalid[0].focus(); toast('Fill in the highlighted fields before saving.', 'error'); return Promise.resolve(false);
+      invalid[0].focus(); toast(L('Remplissez les champs signalés avant d’enregistrer.', 'Fill in the highlighted fields before saving.', 'املأ الخانات المعلمة قبل الحفظ.'), 'error'); return Promise.resolve(false);
     }
     setBusy(true, 'Saving…');
     return post('business-site-settings.php', { settings: JSON.stringify(settings), expected_settings_hash: settingsHash }).then(function (r) {
       busy = false;
-      if (!r.ok) { setStatus('error', 'Not saved'); refreshState(); setStatus('error', 'Not saved'); toast(r.message || 'Your changes could not be saved.', 'error'); if (r.httpStatus === 401) setTimeout(function () { location.href = 'login.php?theme=platform&next=build'; }, 1500); return false; }
+      if (!r.ok) { setStatus('error', L('Non enregistré', 'Not saved', 'غير محفوظ')); refreshState(); setStatus('error', L('Non enregistré', 'Not saved', 'غير محفوظ')); toast(r.message || L('Vos modifications n’ont pas pu être enregistrées.', 'Your changes could not be saved.', 'تعذر حفظ تعديلاتك.'), 'error'); if (r.httpStatus === 401) setTimeout(function () { location.href = 'login.php?theme=platform&next=build'; }, 1500); return false; }
       if (r.settings) settings = r.settings;
       settingsHash = r.settings_hash; hasSavedSettings = true; savedSnapshot = JSON.stringify(settings);
       main.setAttribute('data-settings-hash', settingsHash);
       if (r.business_name) { var title = document.querySelector('.studio-identity strong'); if (title) title.textContent = r.business_name; }
       fillForm(); refreshState(); pushPreview(true);
-      toast(publishedSite ? 'Saved privately. Publish when you are ready.' : (r.message || 'Website changes saved privately.'), 'success');
+      toast(publishedSite ? L('Enregistré. Publiez quand vous êtes prêt·e.', 'Saved. Publish when you are ready.', 'تم الحفظ. انشر عندما تكون جاهزا.') : (r.message || L('Design enregistré.', 'Design saved.', 'تم حفظ التصميم.')), 'success');
       return true;
     });
   }
@@ -150,41 +153,41 @@
 
   if (publishBtn) publishBtn.addEventListener('click', function () {
     if (busy || isDirty()) return;
-    if (!window.confirm('Publish the saved design? Visitors will see it immediately.')) return;
+    if (!window.confirm(L('Publier ce design ? Les clients le verront tout de suite.', 'Publish this design? Customers will see it right away.', 'نشر هذا التصميم؟ سيراه الزبائن فورا.'))) return;
     setBusy(true, 'Publishing…');
     post('business-publish-changes.php', { expected_settings_hash: settingsHash, expected_published_hash: publishedHash }).then(function (r) {
       busy = false;
-      if (!r.ok) { refreshState(); setStatus('error', 'Not published'); toast(r.message || 'The design could not be published.', 'error'); return; }
+      if (!r.ok) { refreshState(); setStatus('error', L('Non publié', 'Not published', 'غير منشور')); toast(r.message || L('Le design n’a pas pu être publié.', 'The design could not be published.', 'تعذر نشر التصميم.'), 'error'); return; }
       settingsHash = r.settings_hash; publishedHash = r.published_hash;
       main.setAttribute('data-published-hash', publishedHash);
-      refreshState(); toast(r.message || 'Your saved design is now live.', 'success');
+      refreshState(); toast(r.message || L('Votre design est en ligne.', 'Your design is online.', 'تصميمك منشور.'), 'success');
       if (window.gsap) window.gsap.fromTo(publishBtn, { scale: .9 }, { scale: 1, duration: .6, ease: 'elastic.out(1, .4)' });
     });
   });
 
   if (discardBtn) discardBtn.addEventListener('click', function () {
     if (busy) return;
-    if (!window.confirm('Discard every saved change that is not live yet? The studio will return to the published design.')) return;
+    if (!window.confirm(L('Annuler les modifications pas encore publiées ?', 'Discard changes that are not published yet?', 'التراجع عن التعديلات غير المنشورة؟'))) return;
     setBusy(true, 'Restoring…');
     post('business-discard-changes.php', { expected_settings_hash: settingsHash, expected_published_hash: publishedHash }).then(function (r) {
       busy = false;
-      if (!r.ok) { refreshState(); setStatus('error', 'Not restored'); toast(r.message || 'The changes could not be discarded.', 'error'); return; }
+      if (!r.ok) { refreshState(); setStatus('error', L('Non annulé', 'Not restored', 'لم يتم التراجع')); toast(r.message || L('Les modifications n’ont pas pu être annulées.', 'The changes could not be discarded.', 'تعذر التراجع عن التعديلات.'), 'error'); return; }
       settings = r.settings; settingsHash = r.settings_hash; publishedHash = r.published_hash; savedSnapshot = JSON.stringify(settings); hasSavedSettings = true;
-      fillForm(); refreshState(); pushPreview(true); toast(r.message || 'Unpublished changes were discarded.', 'success');
+      fillForm(); refreshState(); pushPreview(true); toast(r.message || L('Modifications annulées.', 'Changes discarded.', 'تم التراجع عن التعديلات.'), 'success');
     });
   });
 
   if (resetBtn) resetBtn.addEventListener('click', function () {
-    if (!window.confirm('Reset the editable design to the template defaults? Nothing is saved until you click Save changes.')) return;
+    if (!window.confirm(L('Revenir au design de départ ? Rien n’est enregistré avant votre clic sur « Enregistrer ».', 'Go back to the original design? Nothing is saved until you click “Save”.', 'العودة إلى التصميم الأصلي؟ لا يحفظ شيء قبل الضغط على «حفظ».'))) return;
     var keepName = settings.business_name;
     settings = clone(defaults);
     if (keepName) settings.business_name = keepName;
     fillForm(); fields.forEach(validateField); refreshState(); pushPreview(true);
-    toast('Design reset. Review it, then save to keep it.', 'info');
+    toast(L('Design de départ remis. Enregistrez pour le garder.', 'Design reset. Save to keep it.', 'تمت العودة إلى التصميم الأصلي. احفظ للاحتفاظ به.'), 'info');
   });
 
   /* --- Taille de l'aperçu -------------------------------------------------- */
-  var SIZES = { desktop: 'Responsive desktop', tablet: 'Tablet · 820 px', mobile: 'Mobile · 390 px' };
+  var SIZES = { desktop: L('Écran d’ordinateur', 'Desktop screen', 'شاشة حاسوب'), tablet: L('Tablette · 820 px', 'Tablet · 820 px', 'لوحة · 820 px'), mobile: L('Téléphone · 390 px', 'Mobile · 390 px', 'هاتف · 390 px') };
   document.querySelectorAll('[data-preview-device]').forEach(function (button) {
     button.addEventListener('click', function () {
       var device = button.getAttribute('data-preview-device');
@@ -196,7 +199,7 @@
 
   if (previewBtn) previewBtn.addEventListener('click', function () {
     // Ouvre l'aperçu privé enregistré dans un nouvel onglet.
-    if (isDirty()) toast('The new tab shows the last saved design. Save to include your latest edits.', 'info');
+    if (isDirty()) toast(L('L’onglet montre le dernier design enregistré.', 'The tab shows the last saved design.', 'تعرض الصفحة آخر تصميم محفوظ.'), 'info');
     window.open('business-site-preview.php?business=' + encodeURIComponent(businessId), '_blank', 'noopener');
   });
   if (liveBtn && liveUrl) liveBtn.addEventListener('click', function () { window.open(liveUrl, '_blank', 'noopener'); });
@@ -209,4 +212,17 @@
     window.gsap.from('.studio-sidebar-head > *, .studio-group', { x: -20, opacity: 0, stagger: .05, duration: .8, ease: 'expo.out', clearProps: 'all' });
     window.gsap.from('.studio-frame-wrap', { y: 30, opacity: 0, scale: .98, duration: 1.1, ease: 'expo.out', clearProps: 'all' });
   }
+
+  /* Couleurs prêtes : remplit les cinq couleurs d'un coup. */
+  document.querySelectorAll('[data-palette]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var colors = JSON.parse(button.dataset.palette);
+      Object.keys(colors).forEach(function (key) {
+        var field = document.querySelector('[data-path="palette.' + key + '"]');
+        if (!field) return;
+        field.value = colors[key];
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+  });
 })();

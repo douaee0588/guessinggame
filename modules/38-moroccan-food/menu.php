@@ -14,17 +14,22 @@ $db = auth_db();
 $errors = [];
 $values = ['category' => 'tajine', 'serves' => '1', 'spice_level' => '0', 'min_notice_hours' => '0'];
 
+$editId = module_input($_POST, 'edit_id') ?? module_input($_GET, 'edit');
+$editRow = $business ? module_edit_row($db, 'food_dishes', $business['id'], $editId) : null;
+if ($editRow) $values = array_map('strval', $editRow);
+
 if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $action = module_choice($_POST, 'action', ['add_dish', 'import', 'toggle', 'price', 'composition', 'settings'], '');
     $back = 'menu.php?business=' . rawurlencode($business['public_id']);
     try {
         module_require_post_csrf();
         if ($action === 'add_dish') {
-            $values = array_merge($values, array_filter($_POST, 'is_string'));
+            $values = array_filter($_POST, 'is_string') + ($editRow ? [] : $values);
             foreach (['allergens', 'health_flags'] as $set) $values[$set] = implode(',', array_filter((array)($_POST[$set] ?? []), 'is_string'));
-            $id = module_transaction($db, static fn(PDO $db) => food_add_dish($db, $business['id'], $_POST));
+            $id = module_transaction($db, static fn(PDO $db) => food_add_dish($db, $business['id'], $_POST, $editRow ? (int)$editRow['id'] : null));
+            module_save_photo($db, $business, 'dish', $id);
             module_audit($db, (int)$user['id'], $business['id'], 'food.dish_added', 'food_dish', $id);
-            module_flash('notice', 'Plat ajouté à votre carte.');
+            module_flash('notice', $editRow ? 'Fiche modifiée : les clients voient le changement tout de suite.' : 'Plat ajouté à votre carte.');
             $back .= '#carte';
         } elseif ($action === 'import') {
             $count = module_transaction($db, static fn(PDO $db) => food_import_catalog($db, $business['id'], (array)($_POST['slugs'] ?? [])));
@@ -84,7 +89,9 @@ if (!$business): ?>
         <h3><?= module_h(FOOD_CATEGORIES[$category]) ?> <span class="module-chip"><?= count($dishes) ?></span></h3>
         <ul class="module-dishes">
           <?php foreach ($dishes as $dish): $on = (int)$dish['is_available'] === 1; ?>
-            <li class="module-dish">
+            <?php $photo = business_media_offer('dish', $dish['id']) ?? food_dish_photo((string)$dish['name'], $business['public_id']); ?>
+            <li class="module-dish<?= $photo ? ' has-photo' : '' ?>">
+              <?php if ($photo): ?><img class="module-dish-photo" src="<?= module_h(module_url($photo)) ?>" alt="" loading="lazy" width="96" height="96"><?php endif; ?>
               <div>
                 <h4><?= module_h($dish['name']) ?> <?= $on ? '' : module_status('Épuisé', 'off') ?></h4>
                 <?php if ($dish['description']): ?><p class="module-meta"><?= module_h($dish['description']) ?></p><?php endif; ?>
@@ -98,6 +105,7 @@ if (!$business): ?>
                 </details>
               </div>
               <div class="module-stack">
+                <?= module_edit_link($business, (int)$dish['id']) ?>
                 <form method="post" class="module-inline"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="price"><input type="hidden" name="dish_id" value="<?= (int)$dish['id'] ?>">
                   <label class="module-sr-only" for="price-<?= (int)$dish['id'] ?>">Prix de <?= module_h($dish['name']) ?></label>
                   <input id="price-<?= (int)$dish['id'] ?>" name="price" inputmode="decimal" size="6" value="<?= module_h(number_format((float)$dish['price'], 2, '.', '')) ?>">
@@ -134,9 +142,10 @@ if (!$business): ?>
 
   <div class="module-two">
     <section class="module-card" id="ajouter">
-      <h2><?= module_icon('plus') ?>Nouveau plat</h2>
+      <h2><?= module_icon($editRow ? 'sliders' : 'plus') ?><?= $editRow ? 'Modifier la fiche' : 'Nouveau plat' ?></h2>
       <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
-      <form method="post" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_dish">
+      <form method="post" enctype="multipart/form-data" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_dish"><?php if ($editRow): ?><input type="hidden" name="edit_id" value="<?= (int)$editRow['id'] ?>"><?php endif; ?>
+      <?= module_photo_field($editRow ? (business_media_offer('dish', $editRow['id']) ?? food_dish_photo((string)$editRow['name'], $business['public_id'])) : null) ?>
         <div class="module-row">
           <div><label for="name">Nom</label><input id="name" name="name" maxlength="120" required value="<?= module_h($value('name')) ?>" placeholder="Tajine de poisson à la chermoula"></div>
           <div><label for="category">Catégorie</label><select id="category" name="category"><?php foreach (FOOD_CATEGORIES as $k => $l): ?><option value="<?= $k ?>" <?= $value('category') === $k ? 'selected' : '' ?>><?= module_h($l) ?></option><?php endforeach; ?></select></div>
@@ -158,7 +167,7 @@ if (!$business): ?>
         </div>
         <label class="module-check"><input type="checkbox" name="is_formula" value="1" <?= $value('is_formula') === '1' ? 'checked' : '' ?>> Formule complète (entrée, plat, dessert, boisson : détaillez-la dans la description)</label>
         <?= food_composition_fields_html($values, 'new-') ?>
-        <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter</button></div>
+        <div class="module-actions"><button class="module-button" type="submit"><?= module_icon($editRow ? 'check' : 'plus') ?><?= $editRow ? 'Enregistrer' : 'Ajouter' ?></button><?php if ($editRow): ?> <a class="module-button module-button-ghost" href="?business=<?= module_h($business['public_id']) ?>">Annuler</a><?php endif; ?></div>
       </form>
     </section>
 

@@ -108,7 +108,7 @@
 
 /* Hero */
 .site-hero { position: relative; min-height: min(100svh, 920px); display: grid; align-content: end; padding: 9rem clamp(1.1rem, 5vw, 4.5rem) 2.5rem; color: #fff; isolation: isolate; overflow: hidden; }
-.site-hero-media { position: absolute; inset: 0; margin: 0; z-index: -2; }
+.site-hero-media { position: absolute; inset: 0; margin: 0; z-index: -2; background: var(--primary); }
 .site-hero-media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); animation: site-ken 18s var(--ease) forwards; }
 .site-hero-media::after { content: ""; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,.1) 35%, rgba(0,0,0,.55) 75%, rgba(0,0,0,.78) 100%),
@@ -135,6 +135,7 @@
 .site-section-head { max-width: 720px; margin-bottom: 2.6rem; }
 .site-section-head h2, .site-about h2, .site-contact h2 { font-size: clamp(2rem, 4.4vw, 3.4rem); text-wrap: balance; }
 .site-section-head p:last-child { margin-top: 1rem; color: var(--muted); font-size: 1.05rem; }
+.site-section-head .site-button { color: #fff; font-size: 1rem; }
 .site-eyebrow { margin-bottom: .9rem; color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
 .density-compact { --pad: clamp(3rem, 6vw, 5rem); --gap: .9rem; }
 
@@ -277,3 +278,9 @@
   .site *, .site *::before, .site *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* Galerie envoyée par l'entreprise */
+.site-gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+.site-gallery-grid figure { margin: 0; }
+.site-gallery-grid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; }
+.site-gallery-grid figcaption { padding: .55rem .2rem 0; font-size: .92rem; opacity: .82; }

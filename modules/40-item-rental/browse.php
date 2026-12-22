@@ -104,7 +104,7 @@ $itemSpecs = static function (array $item) use ($outfit): string {
     return $li === '' ? '' : '<ul class="module-specs module-rental-specs">' . $li . '</ul>';
 };
 
-module_page_start($business['display_name'], ['area' => 'client', 'icon' => $outfit ? 'dress' : 'bike', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
+module_page_start($business['display_name'], ['shop' => $business['public_id'], 'area' => 'client', 'icon' => $outfit ? 'dress' : 'bike', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $outfit ? 'Choisissez vos dates : retrait la veille ou le jour même, retour le lendemain de la fête.' : 'Choisissez vos dates : le prix se compte par jour, retrait et retour compris.',
     'back' => $chosen ? ['Tous les articles', 'browse.php?' . http_build_query($query)] : [RENTAL_CATEGORIES[rental_category($shopType)]['title'], 'browse.php?type=' . rental_category($shopType)]]);
 ?>

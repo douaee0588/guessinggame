@@ -15,16 +15,21 @@ $errors = [];
 $values = ['catalog_key' => 'dacia-logan', 'category' => 'sedan', 'transmission' => 'manual', 'fuel' => 'diesel', 'seats' => '5', 'has_air_conditioning' => '1',
     'min_driver_age' => '21', 'min_license_years' => '2'];
 
+$editId = module_input($_POST, 'edit_id') ?? module_input($_GET, 'edit');
+$editRow = $business ? module_edit_row($db, 'car_rental_vehicles', $business['id'], $editId) : null;
+if ($editRow) $values = array_map('strval', $editRow);
+
 if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $action = module_choice($_POST, 'action', ['add_vehicle', 'set_status', 'set_look', 'settings'], '');
     $back = 'fleet.php?business=' . rawurlencode($business['public_id']);
     try {
         module_require_post_csrf();
         if ($action === 'add_vehicle') {
-            $values = array_merge($values, array_filter($_POST, 'is_string'));
-            $id = module_transaction($db, static fn(PDO $db) => car_add_vehicle($db, $business['id'], $_POST));
+            $values = array_filter($_POST, 'is_string') + ($editRow ? [] : $values);
+            $id = module_transaction($db, static fn(PDO $db) => car_add_vehicle($db, $business['id'], $_POST, $editRow ? (int)$editRow['id'] : null));
             module_audit($db, (int)$user['id'], $business['id'], 'car.vehicle_added', 'car_rental_vehicle', $id);
-            module_flash('notice', 'Voiture ajoutée à votre flotte.');
+            module_save_photo($db, $business, 'car', $id);
+            module_flash('notice', $editRow ? 'Fiche modifiée : les clients voient le changement tout de suite.' : 'Voiture ajoutée à votre flotte.');
         } elseif ($action === 'set_status') {
             $id = module_post_id('vehicle_id') ?? throw new ModuleException('Voiture introuvable.', 404);
             $status = module_choice($_POST, 'status', array_keys(CAR_VEHICLE_STATUS), '');
@@ -106,6 +111,7 @@ if (!$business): ?>
                   <div class="module-actions"><button class="module-button module-button-small" type="submit"><?= module_icon('check') ?>Enregistrer</button></div>
                 </form>
               </details>
+              <?= module_edit_link($business, (int)$car['id'], 'add') ?>
               <form method="post" class="module-inline"><?= module_form_tokens($business) ?>
                 <input type="hidden" name="action" value="set_status"><input type="hidden" name="vehicle_id" value="<?= (int)$car['id'] ?>">
                 <input type="hidden" name="status" value="<?= $available ? 'maintenance' : 'available' ?>">
@@ -120,9 +126,10 @@ if (!$business): ?>
 
   <div class="module-two">
     <section class="module-card" id="add">
-      <h2><?= module_icon('plus') ?>Ajouter une voiture</h2>
+      <h2><?= module_icon($editRow ? 'sliders' : 'plus') ?><?= $editRow ? 'Modifier la fiche' : 'Ajouter une voiture' ?></h2>
       <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
-      <form method="post" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_vehicle">
+      <form method="post" enctype="multipart/form-data" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add_vehicle"><?php if ($editRow): ?><input type="hidden" name="edit_id" value="<?= (int)$editRow['id'] ?>"><?php endif; ?>
+      <?= module_photo_field($editRow ? car_photo_file($editRow) : null) ?>
         <?= car_look_fields_html($values, 'new-') ?>
         <div class="module-row">
           <div><label for="model_year">Année</label><input id="model_year" name="model_year" type="number" min="1990" max="<?= (int)gmdate('Y') + 1 ?>" value="<?= module_h($value('model_year')) ?>"></div>
@@ -148,7 +155,7 @@ if (!$business): ?>
           <div><label for="city">Ville <span class="module-optional">(si autre que l’agence)</span></label><input id="city" name="city" maxlength="100" value="<?= module_h($value('city')) ?>" placeholder="<?= module_h($business['display_name']) ?>"></div>
         </div>
         <label class="module-check"><input type="checkbox" name="has_air_conditioning" value="1" <?= $value('has_air_conditioning') === '1' ? 'checked' : '' ?>> Climatisation</label>
-        <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter à la flotte</button></div>
+        <div class="module-actions"><button class="module-button" type="submit"><?= module_icon($editRow ? 'check' : 'plus') ?><?= $editRow ? 'Enregistrer' : 'Ajouter à la flotte' ?></button><?php if ($editRow): ?> <a class="module-button module-button-ghost" href="?business=<?= module_h($business['public_id']) ?>">Annuler</a><?php endif; ?></div>
       </form>
     </section>
 

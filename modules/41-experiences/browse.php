@@ -84,7 +84,7 @@ foreach ($catalog as $experience) foreach ($experience['sessions'] as $session) 
 }
 $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
-module_page_start($business['display_name'], ['area' => 'client', 'icon' => $tour ? 'compass' : 'tajine', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
+module_page_start($business['display_name'], ['shop' => $business['public_id'], 'area' => 'client', 'icon' => $tour ? 'compass' : 'tajine', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $chosen ? 'Dernière étape : combien serez-vous ?' : 'Choisissez une activité et une date : la place est réservée tout de suite.',
     'back' => $chosen ? ['Toutes les dates', 'browse.php?host=' . $business['public_id']] : [EXP_CATEGORIES[exp_category($hostType)]['title'], 'browse.php?type=' . exp_category($hostType)]]);
 ?>

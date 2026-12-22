@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/backend/business_publication.php';
+require_once __DIR__ . '/backend/business_details.php';
 auth_start_session();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -18,17 +19,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     business_site_json_response(405, ['ok' => false, 'message' => 'Use the save action from the website studio.']);
 }
 $user = auth_user();
-if (!$user) business_site_json_response(401, ['ok' => false, 'message' => 'Sign in again before saving this website.']);
-if (!auth_verify_csrf()) business_site_json_response(403, ['ok' => false, 'message' => 'Your security token expired. Reload the studio and try again.']);
+if (!$user) business_site_json_response(401, ['ok' => false, 'message' => t('Reconnectez-vous avant d’enregistrer.')]);
+if (!auth_verify_csrf()) business_site_json_response(403, ['ok' => false, 'message' => t('Votre session a expiré. Rechargez la page et réessayez.')]);
 $publicId = $_POST['business'] ?? '';
 $serialized = $_POST['settings'] ?? '';
 if (!is_string($publicId) || !business_publication_valid_id($publicId) || !is_string($serialized) || strlen($serialized) > 16000) {
-    business_site_json_response(422, ['ok' => false, 'message' => 'The website changes are not valid.']);
+    business_site_json_response(422, ['ok' => false, 'message' => t('Vérifiez vos modifications, puis réessayez.')]);
 }
 try {
     $input = json_decode($serialized, true, 32, JSON_THROW_ON_ERROR);
     $db = auth_db();
     $settings = business_site_normalize_settings($input, '');
+    if (($problem = business_name_error($settings['business_name'])) !== null) throw new DomainException($problem);
     $db->beginTransaction();
     business_site_lock_editor_account($db, (int)$user['id'], false);
     $business = business_site_lock_editable_business($db, (int)$user['id'], $publicId);
@@ -52,7 +54,7 @@ try {
         'business_name' => $settings['business_name'],
         'settings_hash' => hash('sha256', $json),
         'settings' => $settings,
-        'message' => 'Website changes saved privately.',
+        'message' => t('Design enregistré.'),
     ]);
 } catch (BusinessPublicationException $e) {
     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
@@ -62,9 +64,9 @@ try {
     business_site_json_response(422, ['ok' => false, 'message' => $e->getMessage()]);
 } catch (JsonException $e) {
     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
-    business_site_json_response(422, ['ok' => false, 'message' => 'The website settings are not valid JSON.']);
+    business_site_json_response(422, ['ok' => false, 'message' => t('Vérifiez vos modifications, puis réessayez.')]);
 } catch (Throwable $e) {
     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
     error_log('SYNKRA website settings save failed.');
-    business_site_json_response(503, ['ok' => false, 'message' => 'Your changes could not be saved right now. Please retry.']);
+    business_site_json_response(503, ['ok' => false, 'message' => t('Vos modifications n’ont pas pu être enregistrées. Réessayez.')]);
 }

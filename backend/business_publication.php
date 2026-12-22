@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/business_media.php';
+
 /**
  * Édition et publication du site d'une entreprise.
  * Les fonctions *_lock_* utilisent SELECT … FOR UPDATE : appelez-les dans une transaction.
@@ -8,6 +10,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/config/auth.php';
 require_once __DIR__ . '/business_site_settings.php';
+require_once __DIR__ . '/pro_overview.php';
 
 class BusinessPublicationException extends RuntimeException
 {
@@ -69,7 +72,7 @@ function business_site_locked_settings(PDO $db, array $business): array
     $json = $query->fetchColumn();
     if (!is_string($json)) {
         return ['exists' => false, 'settings' => business_site_default_settings_for_template(
-            (string)$business['display_name'], (string)($business['description'] ?? ''), (string)$business['template_key'])];
+            (string)$business['display_name'], (string)($business['description'] ?? ''), (string)$business['template_key'], (string)($business['type_key'] ?? 'coworking'))];
     }
     return ['exists' => true, 'settings' => business_site_settings_from_json($json, (string)$business['display_name'], (string)($business['description'] ?? ''))];
 }
@@ -135,22 +138,35 @@ function business_operational_readiness(PDO $db, array $business, string $source
     $hoursQuery->execute([$businessId]);
     $openDays = (int)$hoursQuery->fetchColumn();
 
-    $resourceQuery = $db->prepare("SELECT COUNT(*) FROM resources WHERE business_id=? AND status='active'");
-    $resourceQuery->execute([$businessId]);
-    $activeResources = (int)$resourceQuery->fetchColumn();
+    // Les prestations dépendent du métier : salles, véhicules, plats, menus, articles, activités ou soins.
+    $typeKey = (string)($business['type_key'] ?? '');
+    if ($typeKey === '') {
+        $typeQuery = $db->prepare('SELECT t.type_key FROM businesses b INNER JOIN business_types t ON t.id=b.business_type_id WHERE b.id=?');
+        $typeQuery->execute([$businessId]);
+        $typeKey = (string)$typeQuery->fetchColumn();
+    }
+    $activeResources = pro_offer_count($db, $businessId, $typeKey);
+
+    // 2 photos obligatoires avant la première publication ; une page déjà publiée n'est pas bloquée.
+    $photoCount = business_media_count($db, $businessId);
+    $publishedQuery = $db->prepare('SELECT COUNT(*) FROM business_published_sites WHERE business_id=?');
+    $publishedQuery->execute([$businessId]);
+    $wasPublished = (int)$publishedQuery->fetchColumn() > 0;
 
     $approved = ($business['verification_status'] ?? '') === 'approved';
     $items = [
         'approval' => ['label' => 'Approbation SYNKRA', 'required' => true, 'complete' => $approved,
-            'detail' => $approved ? 'Votre entreprise a été approuvée.' : 'Envoyez votre dossier et attendez l’approbation.'],
+            'detail' => $approved ? t('Votre entreprise a été approuvée.') : t('Envoyez votre dossier et attendez l’approbation.')],
         'business_information' => ['label' => 'Informations de l’entreprise', 'required' => true, 'complete' => $hasInfo,
-            'detail' => $hasInfo ? 'Nom, ville et contact sont complets.' : 'Ajoutez le nom, la ville et un e-mail ou un téléphone.'],
+            'detail' => $hasInfo ? t('Nom, ville et contact sont complets.') : t('Ajoutez le nom, la ville et un e-mail ou un téléphone.')],
         'configuration' => ['label' => 'Design de la page', 'required' => true, 'complete' => $configured,
-            'detail' => $configured ? 'Un design est enregistré.' : 'Ouvrez le studio et enregistrez votre design.'],
+            'detail' => $configured ? t('Un design est enregistré.') : t('Ouvrez le studio et enregistrez votre design.')],
+        'photos' => ['label' => 'Photos de votre entreprise', 'required' => !$wasPublished, 'complete' => $photoCount >= BUSINESS_MEDIA_MINIMUM,
+            'detail' => sprintf(t('%d photo(s) envoyée(s), %d au minimum.'), $photoCount, BUSINESS_MEDIA_MINIMUM)],
         'opening_hours' => ['label' => 'Horaires d’ouverture', 'required' => true, 'complete' => $openDays > 0,
-            'detail' => $openDays > 0 ? $openDays . ' jour' . ($openDays > 1 ? 's' : '') . ' ouvert' . ($openDays > 1 ? 's' : '') . ' par semaine.' : 'Ajoutez au moins un jour ouvert.'],
+            'detail' => $openDays > 0 ? sprintf(t('%d jour(s) ouvert(s) par semaine.'), $openDays) : t('Ajoutez au moins un jour ouvert.')],
         'resources' => ['label' => 'Prestations réservables', 'required' => true, 'complete' => $activeResources > 0,
-            'detail' => $activeResources > 0 ? $activeResources . ' prestation' . ($activeResources > 1 ? 's' : '') . ' réservable' . ($activeResources > 1 ? 's' : '') . '.' : 'Créez une prestation et rendez-la active.'],
+            'detail' => $activeResources > 0 ? sprintf(t('%d prestation(s) réservable(s).'), $activeResources) : t('Créez une prestation et rendez-la active.')],
     ];
     $canPublish = true;
     foreach ($items as $item) if ($item['required'] && !$item['complete']) $canPublish = false;
@@ -166,14 +182,14 @@ function business_publish_in_transaction(PDO $db, int $userId, string $publicId)
     business_site_lock_editor_account($db, $userId, true);
     $business = business_site_lock_editable_business($db, $userId, $publicId);
     if ($business['verification_status'] !== 'approved') {
-        throw new BusinessPublicationException('This business must be approved by SYNKRA before its website can be published.', 409);
+        throw new BusinessPublicationException('Votre entreprise doit être approuvée par SYNKRA avant la publication.', 409);
     }
     $published = business_site_locked_publication($db, $business);
     if ($published['exists'] && $business['operational_status'] === 'active') return ['already_published' => true];
 
     $readiness = business_operational_readiness($db, $business, 'saved');
     if (!$readiness['can_publish']) {
-        throw new BusinessPublicationException('Complete the readiness checklist before publishing this website.', 409);
+        throw new BusinessPublicationException('Terminez les points à faire avant de publier votre page.', 409);
     }
     $current = business_site_locked_settings($db, $business);
     $json = business_site_canonical_settings($current['settings'], (string)$business['display_name']);

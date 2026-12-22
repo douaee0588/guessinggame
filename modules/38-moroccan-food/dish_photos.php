@@ -164,8 +164,9 @@ const FOOD_KITCHEN_COVERS = [
 ];
 
 /** Chemin de la photo d'un plat d'après son nom (« Chebakia (500 g) » donne la photo de la chebakia), ou null. */
-function food_dish_photo(string $name): ?string
+function food_dish_photo(string $name, ?string $businessId = null): ?string
 {
+    if (!business_media_uses_library($businessId)) return null;
     $plain = static fn(string $s): string => trim((string)preg_replace('/[^a-z0-9]+/', ' ', strtolower((string)iconv('UTF-8', 'ASCII//TRANSLIT', str_replace(['’', "'"], ' ', $s)))));
     $name = $plain((string)preg_replace('/\s*\(.*\)\s*$/u', '', $name));
     foreach (FOOD_PHOTOS as $slug => $label) {

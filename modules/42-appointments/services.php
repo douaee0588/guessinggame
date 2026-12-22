@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../_core/bootstrap.php';
 require_once __DIR__ . '/appointments.php';
+require_once __DIR__ . '/place_photos.php';
 
 $user = module_require_user();
 $db = auth_db();
@@ -16,6 +17,10 @@ $typeKey = $business ? module_business_type_key($db, $business['id']) : '';
 $vocab = appt_vocab($typeKey);
 $driver = $typeKey === 'driver_service';
 $values = ['duration_minutes' => $driver ? '60' : '60', 'needs_address' => $driver ? '1' : ''];
+
+$editId = module_input($_POST, 'edit_id') ?? module_input($_GET, 'edit');
+$editRow = $business ? module_edit_row($db, 'appointment_services', $business['id'], $editId) : null;
+if ($editRow) $values = array_map('strval', $editRow);
 
 if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $action = module_choice($_POST, 'action', ['settings', 'add', 'toggle'], '');
@@ -27,10 +32,11 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             module_audit($db, (int)$user['id'], $business['id'], 'appointment.settings_saved', 'business', $business['id']);
             module_flash('notice', 'Horaires enregistrés.');
         } elseif ($action === 'add') {
-            $values = array_merge($values, array_filter($_POST, 'is_string'));
-            $id = appt_add_service($db, $business['id'], $_POST);
+            $values = array_filter($_POST, 'is_string') + ($editRow ? [] : $values);
+            $id = appt_add_service($db, $business['id'], $_POST, $editRow ? (int)$editRow['id'] : null);
             module_audit($db, (int)$user['id'], $business['id'], 'appointment.service_added', 'appointment_service', $id);
-            module_flash('notice', 'Prestation ajoutée : elle est réservable en ligne.');
+            module_save_photo($db, $business, 'service', $id);
+            module_flash('notice', $editRow ? 'Fiche modifiée : les clients voient le changement tout de suite.' : 'Prestation ajoutée : elle est réservable en ligne.');
         } else {
             $id = module_post_id('service_id') ?? throw new ModuleException('Prestation introuvable.', 404);
             module_flash('notice', appt_toggle_service($db, $business['id'], $id));
@@ -59,12 +65,13 @@ if (!$business): ?>
       <ul class="module-list">
         <?php foreach ($services as $i => $s): $on = (int)$s['is_active'] === 1; ?>
           <li class="module-list-item<?= $on ? '' : ' is-off' ?>">
-            <span class="module-avatar module-avatar-square module-tone-<?= $i % 4 ?>" aria-hidden="true"><?= module_icon($vocab['icon']) ?></span>
+            <?php if ($photo = appt_service_photo($typeKey, $s, $business['public_id'])): ?><img class="module-spa-photo" src="<?= module_h(module_url($photo)) ?>" alt="" loading="lazy"><?php else: ?><span class="module-avatar module-avatar-square module-tone-<?= $i % 4 ?>" aria-hidden="true"><?= module_icon($vocab['icon']) ?></span><?php endif; ?>
             <div>
               <div class="module-spread"><strong><?= module_h($s['name']) ?></strong><?= $on ? module_status((int)$s['upcoming'] . ' à venir', 'ok') : module_status('Retirée', 'off') ?></div>
               <?php if ($s['description']): ?><p class="module-meta"><?= module_h($s['description']) ?></p><?php endif; ?>
               <ul class="module-specs"><?php if ((int)($s['is_pack'] ?? 0) === 1): ?><li><?= module_icon('sparkle') ?>Pack</li><?php endif; ?><li><?= module_icon('clock') ?><?= (int)$s['duration_minutes'] ?> min</li><li><?= module_h(module_format_money((string)$s['price'], (string)$s['currency'])) ?></li><?php if ((int)$s['needs_address'] === 1): ?><li><?= module_icon('location') ?>Adresse demandée</li><?php endif; ?></ul>
               <form method="post" class="module-actions"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="toggle"><input type="hidden" name="service_id" value="<?= (int)$s['id'] ?>">
+                <?= module_edit_link($business, (int)$s['id']) ?>
                 <button class="module-button module-button-small module-button-ghost" type="submit"><?= $on ? 'Retirer' : 'Proposer' ?></button></form>
             </div>
           </li>
@@ -75,9 +82,10 @@ if (!$business): ?>
 
   <div class="module-two">
     <section class="module-card" id="ajouter">
-      <h2><?= module_icon('plus') ?>Nouvelle prestation</h2>
+      <h2><?= module_icon($editRow ? 'sliders' : 'plus') ?><?= $editRow ? 'Modifier la fiche' : 'Nouvelle prestation' ?></h2>
       <?php if (isset($errors['add'])): ?><ul class="module-errors" role="alert"><li><?= module_h($errors['add']) ?></li></ul><?php endif; ?>
-      <form method="post" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add">
+      <form method="post" enctype="multipart/form-data" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add"><?php if ($editRow): ?><input type="hidden" name="edit_id" value="<?= (int)$editRow['id'] ?>"><?php endif; ?>
+      <?= module_photo_field($editRow ? appt_service_photo($typeKey, $editRow, $business['public_id']) : null) ?>
         <label for="name">Nom</label>
         <input id="name" name="name" maxlength="120" required value="<?= module_h($value('name')) ?>" placeholder="<?= module_h(match ($typeKey) { 'photo_studio' => 'Séance photo famille (20 photos retouchées)', 'driver_service' => 'Transfert aéroport → centre-ville', default => 'Hammam traditionnel + gommage au savon noir' }) ?>">
         <label for="description">Description <span class="module-optional">(facultatif)</span></label>
@@ -97,7 +105,7 @@ if (!$business): ?>
         <label class="module-check"><input type="checkbox" name="is_pack" value="1" <?= $value('is_pack') === '1' ? 'checked' : '' ?>> C’est un pack (plusieurs soins ou services ensemble)</label>
         <?php if ($driver): ?><label for="vehicle">Véhicule <span class="module-optional">(facultatif)</span></label><input id="vehicle" name="vehicle" maxlength="150" value="<?= module_h($value('vehicle')) ?>" placeholder="Mercedes Classe V, 7 places, climatisée"><?php endif; ?>
         <?php if ($driver): ?><label class="module-check"><input type="checkbox" name="needs_address" value="1" <?= $value('needs_address') === '1' ? 'checked' : '' ?>> Demander l’adresse de prise en charge et la destination</label><?php endif; ?>
-        <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter</button></div>
+        <div class="module-actions"><button class="module-button" type="submit"><?= module_icon($editRow ? 'check' : 'plus') ?><?= $editRow ? 'Enregistrer' : 'Ajouter' ?></button><?php if ($editRow): ?> <a class="module-button module-button-ghost" href="?business=<?= module_h($business['public_id']) ?>">Annuler</a><?php endif; ?></div>
       </form>
     </section>
 

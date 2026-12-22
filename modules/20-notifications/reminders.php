@@ -38,6 +38,7 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 module_page_start('Rappels automatiques', ['business' => $business, 'businesses' => $businesses, 'icon' => 'clock',
     'subtitle' => 'Vos clients reçoivent un rappel avant leur réservation confirmée.']);
 
+echo '<p class="module-flash">' . module_icon('bell') . ' La veille, chaque client reçoit déjà un rappel automatique : « N’oubliez pas, c’est demain ». Ici, vous pouvez ajouter d’autres rappels.</p>';
 $channelIcons = ['email' => 'message', 'sms' => 'send', 'whatsapp' => 'message'];
 if (!$business): ?>
   <section class="module-card"><?= module_empty_state('building', 'Choisissez une entreprise', 'Sélectionnez l’entreprise dans le menu.') ?></section>

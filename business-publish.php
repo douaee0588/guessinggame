@@ -21,7 +21,7 @@ try {
             return $publishedBusinessId > 0 ? synkra_email_business_published($db, $publishedBusinessId) : false;
         });
     }
-    $_SESSION['professional_enrollment_notice'] = $result['already_published'] ? 'This website is already published.' : 'Your website is now published.';
+    $_SESSION['professional_enrollment_notice'] = $result['already_published'] ? 'Cette page est déjà en ligne.' : 'Votre page est en ligne.';
     auth_redirect('professional-workspace.php');
 } catch (BusinessPublicationException $e) {
     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
@@ -30,6 +30,6 @@ try {
 } catch (Throwable $e) {
     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
     error_log('SYNKRA business publication failed.');
-    $_SESSION['professional_publication_error'] = 'Publication could not be completed. Refresh and try again.';
+    $_SESSION['professional_publication_error'] = 'La publication n’a pas pu être terminée. Réessayez.';
     auth_redirect('professional-workspace.php');
 }

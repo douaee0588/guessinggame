@@ -1,6 +1,8 @@
 /* SYNKRA — site d'entreprise : animations, filtres, tiroir de réservation et aperçu en direct du studio. */
 (() => {
   'use strict';
+  var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  function L(fr, en, ar) { return LANG === 'en' ? en : (LANG === 'ar' ? ar : fr); }
   const body = document.body;
   const dataNode = document.getElementById('site-data');
   let data = {};
@@ -87,10 +89,10 @@
     time.innerHTML = '';
     const hours = hoursFor(form.elements.date.value);
     if (!hours || hours.closed || !hours.opens || !hours.closes) {
-      note.textContent = form.elements.date.value ? 'Closed on this day — choose another date.' : '';
+      note.textContent = form.elements.date.value ? L('Fermé ce jour-là, choisissez une autre date.', 'Closed on this day, choose another date.', 'مغلق في هذا اليوم، اختر تاريخا آخر.') : '';
       const option = new Option('—', ''); option.disabled = true; time.appendChild(option);
     } else {
-      note.textContent = 'Open ' + hours.opens + ' – ' + hours.closes;
+      note.textContent = L('Ouvert ', 'Open ', 'مفتوح ') + hours.opens + ' – ' + hours.closes;
       for (let m = toMinutes(hours.opens); m + 60 <= toMinutes(hours.closes); m += 30) time.appendChild(new Option(fromMinutes(m), fromMinutes(m)));
     }
     fillDurations();
@@ -124,8 +126,8 @@
     if (!drawer || !current) return;
     lastFocus = document.activeElement;
     drawer.querySelector('[data-drawer-name]').textContent = current.name;
-    drawer.querySelector('[data-drawer-type]').textContent = current.type === 'meeting' ? 'Meeting room' : 'Coworking';
-    drawer.querySelector('[data-drawer-meta]').textContent = [current.city, current.capacity ? 'Up to ' + current.capacity + (current.capacity === 1 ? ' person' : ' people') : 'Open seating',
+    drawer.querySelector('[data-drawer-type]').textContent = current.type === 'meeting' ? L('Salle de réunion', 'Meeting room', 'قاعة اجتماعات') : 'Coworking';
+    drawer.querySelector('[data-drawer-meta]').textContent = [current.city, current.capacity ? current.capacity + L(' places', ' seats', ' مقعد') : L('Places libres', 'Open seating', 'مقاعد حرة'),
       money(current.price, current.currency) + ' / ' + current.pricing_unit].filter(Boolean).join(' · ');
     if (form) {
       form.hidden = false;
@@ -138,7 +140,7 @@
       form.elements.date.min = iso(min); form.elements.date.max = iso(max);
       if (!form.elements.date.value || form.elements.date.value < iso(min)) form.elements.date.value = iso(min);
       form.querySelector('[data-time-field]').hidden = current.pricing_unit === 'day';
-      form.querySelector('[data-duration-label]').textContent = current.pricing_unit === 'day' ? 'Number of days' : 'Duration';
+      form.querySelector('[data-duration-label]').textContent = current.pricing_unit === 'day' ? L('Nombre de jours', 'Number of days', 'عدد الأيام') : L('Durée', 'Duration', 'المدة');
       form.elements.guest_count.max = current.capacity || 50;
       form.elements.guest_count.value = 1;
       idempotencyKey = newKey();
@@ -174,7 +176,7 @@
       event.preventDefault();
       if (!current) return;
       showMessage('');
-      if (current.pricing_unit === 'hour' && !form.elements.start_time.value) { showMessage('Choose an open day and a start time.'); return; }
+      if (current.pricing_unit === 'hour' && !form.elements.start_time.value) { showMessage(L('Choisissez un jour ouvert et une heure.', 'Choose an open day and a start time.', 'اختر يوما مفتوحا ووقتا.')); return; }
       const button = form.querySelector('[data-booking-submit]');
       button.disabled = true; button.classList.add('is-loading');
       const payload = {
@@ -188,7 +190,7 @@
         const response = await fetch('reservation.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
         const result = await response.json().catch(() => ({}));
         if (response.status === 401) { window.location.href = data.login_url; return; }
-        if (!response.ok || !result.success) throw new Error((result.error && result.error.message) || 'The reservation could not be sent. Please try again.');
+        if (!response.ok || !result.success) throw new Error((result.error && result.error.message) || L('La demande n’a pas pu être envoyée. Réessayez.', 'The request could not be sent. Try again.', 'تعذر إرسال الطلب. حاول من جديد.'));
         const r = result.reservation;
         const when = r.pricing_unit === 'day'
           ? new Date(r.local_start_date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + r.duration_units + (r.duration_units === 1 ? ' day' : ' days')

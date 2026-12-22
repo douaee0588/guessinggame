@@ -221,7 +221,7 @@ CREATE TABLE IF NOT EXISTS business_documents (
   public_id CHAR(36) NOT NULL,
   business_id INT UNSIGNED NOT NULL,
   uploaded_by_user_id INT UNSIGNED NOT NULL,
-  document_type ENUM('commercial_registration','professional_certificate','supporting_document') NOT NULL,
+  document_type ENUM('commercial_registration','professional_certificate','supporting_document','identity_card','tax_certificate') NOT NULL,
   storage_filename CHAR(68) NOT NULL,
   original_filename VARCHAR(190) NOT NULL,
   mime_type VARCHAR(100) NOT NULL,
@@ -234,6 +234,19 @@ CREATE TABLE IF NOT EXISTS business_documents (
   KEY idx_business_documents_business (business_id, uploaded_at),
   CONSTRAINT fk_business_documents_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE,
   CONSTRAINT fk_business_documents_user FOREIGN KEY (uploaded_by_user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Base installée avec une version plus ancienne : ajoute les nouveaux types de documents.
+ALTER TABLE business_documents MODIFY document_type
+  ENUM('commercial_registration','professional_certificate','supporting_document','identity_card','tax_certificate') NOT NULL;
+
+CREATE TABLE IF NOT EXISTS business_document_checks (
+  document_id INT UNSIGNED PRIMARY KEY,
+  reader ENUM('pdf','photo') NOT NULL,
+  keywords VARCHAR(500) NOT NULL,
+  notes VARCHAR(1000) NOT NULL DEFAULT '',
+  checked_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_business_document_checks_document FOREIGN KEY (document_id) REFERENCES business_documents(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Historique des décisions de l'équipe SYNKRA sur les dossiers.
@@ -355,4 +368,19 @@ CREATE TABLE IF NOT EXISTS email_delivery_log (
   KEY idx_email_delivery_created (created_at),
   KEY idx_email_delivery_user (user_id),
   CONSTRAINT fk_email_delivery_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Photos envoyées par les entreprises (couverture, galerie, prestations)
+CREATE TABLE IF NOT EXISTS business_photos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  business_id INT UNSIGNED NOT NULL,
+  kind VARCHAR(20) NOT NULL COMMENT 'cover, gallery, ou type de prestation : car, dish, menu, chef_dish, item, experience, service, room',
+  offer_id INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Identifiant de la prestation (0 pour cover et gallery)',
+  path VARCHAR(190) NOT NULL,
+  caption VARCHAR(120) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_business_photos_path (path),
+  KEY idx_business_photos_offer (kind, offer_id),
+  KEY idx_business_photos_business (business_id, kind),
+  CONSTRAINT fk_business_photos_business FOREIGN KEY (business_id) REFERENCES businesses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

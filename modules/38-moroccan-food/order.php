@@ -92,7 +92,7 @@ $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
 $isCaterer = food_list_of(module_business_type_key($db, (int)$business['id'])) === 'traiteur';
 if ($isCaterer) module_nav_type('traiteur');
-module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'tajine',
+module_page_start($business['display_name'], ['shop' => $business['public_id'], 'area' => 'client', 'icon' => 'tajine',
     'styles' => ['css/food-health.css?v=chaouen4'], 'scripts' => ['js/food-health.js'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
     'subtitle' => $settings['delivery_area'] ? 'Livraison : ' . $settings['delivery_area'] : 'Commandez vos plats préférés, préparés le jour même.',
     'back' => $isCaterer ? ['Tous les traiteurs', 'order.php?type=traiteur'] : ['Toutes les cuisines', 'order.php']]);
@@ -133,7 +133,7 @@ module_page_start($business['display_name'], ['area' => 'client', 'icon' => 'taj
         <h3><?= module_h(FOOD_CATEGORIES[$category] ?? 'Formules complètes') ?></h3>
         <ul class="module-dishes">
           <?php foreach ($dishes as $dish): $field = 'qty-' . $dish['public_id']; $qty = (string)($quantities[$dish['public_id']] ?? '0'); ?>
-            <?php $photo = food_dish_photo((string)$dish['name']); ?>
+            <?php $photo = business_media_offer('dish', $dish['id'] ?? 0) ?? food_dish_photo((string)$dish['name'], $business['public_id']); ?>
             <li class="module-dish<?= $photo ? ' has-photo' : '' ?>" data-dish>
               <?php if ($photo): ?><img class="module-dish-photo" src="<?= module_h(module_url($photo)) ?>" alt="<?= module_h($dish['name']) ?>" loading="lazy" width="96" height="96"><?php endif; ?>
               <div>

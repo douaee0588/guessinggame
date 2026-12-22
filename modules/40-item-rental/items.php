@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../_core/bootstrap.php';
 require_once __DIR__ . '/item_rental.php';
+require_once __DIR__ . '/item_photos.php';
 
 $user = module_require_user();
 $db = auth_db();
@@ -14,6 +15,10 @@ $db = auth_db();
 $errors = [];
 $outfit = $business ? rental_is_outfit_shop(module_business_type_key($db, $business['id'])) : true;
 $values = ['kind' => $outfit ? 'caftan' : 'bike', 'stock' => '1', 'min_days' => '1'];
+
+$editId = module_input($_POST, 'edit_id') ?? module_input($_GET, 'edit');
+$editRow = $business ? module_edit_row($db, 'rental_items', $business['id'], $editId) : null;
+if ($editRow) $values = array_map('strval', $editRow);
 
 if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $action = module_choice($_POST, 'action', ['add', 'stock', 'toggle', 'info'], '');
@@ -24,10 +29,11 @@ if ($business && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             rental_save_shop_info($db, $business['id'], $_POST);
             module_flash('notice', 'Informations de la boutique enregistrées.');
         } elseif ($action === 'add') {
-            $values = array_merge($values, array_filter($_POST, 'is_string'));
-            $id = rental_add_item($db, $business['id'], $_POST);
+            $values = array_filter($_POST, 'is_string') + ($editRow ? [] : $values);
+            $id = rental_add_item($db, $business['id'], $_POST, $editRow ? (int)$editRow['id'] : null);
             module_audit($db, (int)$user['id'], $business['id'], 'rental.item_added', 'rental_item', $id);
-            module_flash('notice', 'Article ajouté : vos clients peuvent le réserver.');
+            module_save_photo($db, $business, 'item', $id);
+            module_flash('notice', $editRow ? 'Fiche modifiée : les clients voient le changement tout de suite.' : 'Article ajouté : vos clients peuvent le réserver.');
         } else {
             $id = module_post_id('item_id') ?? throw new ModuleException('Article introuvable.', 404);
             module_flash('notice', rental_update_item($db, $business['id'], $id, $action, $_POST));
@@ -57,7 +63,7 @@ if (!$business): ?>
       <div class="module-favorites">
         <?php foreach ($items as $i => $item): $on = (int)$item['is_active'] === 1; [$kindLabel, $kindIcon] = rental_kinds($outfit)[$item['kind']]; ?>
           <article class="module-favorite module-tone-<?= $i % 4 ?><?= $on ? '' : ' is-off' ?>" data-reveal>
-            <div class="module-favorite-art" aria-hidden="true"><?= module_icon($kindIcon) ?><span class="module-art-label"><?= module_h($kindLabel) ?></span><i></i><i></i></div>
+            <?= module_offer_art(rental_item_photo($item, $business['public_id'])[0] ?? null, $kindIcon, $kindLabel) ?>
             <div class="module-favorite-body">
               <div class="module-spread"><h2><?= module_h($item['name']) ?></h2><?= $on ? module_status('Proposé', 'ok') : module_status('Retiré', 'off') ?></div>
               <?php if ($item['description']): ?><p class="module-meta"><?= module_h($item['description']) ?></p><?php endif; ?>
@@ -72,6 +78,7 @@ if (!$business): ?>
                 <?php if (!empty($item['weekly_price'])): ?><li>Semaine <?= module_h(module_format_money((string)$item['weekly_price'], (string)$item['currency'])) ?></li><?php endif; ?>
               </ul>
               <p class="module-favorite-price"><?= module_h(module_format_money((string)$item['daily_price'], (string)$item['currency'])) ?> <span class="module-meta"><?= $item['kind'] === 'neggafa' ? '/ soirée' : '/ jour' ?> · caution <?= module_h(module_format_money((string)$item['deposit'], (string)$item['currency'])) ?></span></p>
+              <?= module_edit_link($business, (int)$item['id']) ?>
               <div class="module-spread">
                 <form method="post" class="module-inline"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="stock"><input type="hidden" name="item_id" value="<?= (int)$item['id'] ?>">
                   <label class="module-sr-only" for="stock-<?= (int)$item['id'] ?>">Exemplaires</label>
@@ -88,9 +95,10 @@ if (!$business): ?>
   </section>
 
   <section class="module-card" id="ajouter">
-    <h2><?= module_icon('plus') ?>Nouvel article</h2>
+    <h2><?= module_icon($editRow ? 'sliders' : 'plus') ?><?= $editRow ? 'Modifier la fiche' : 'Nouvel article' ?></h2>
     <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
-    <form method="post" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add">
+    <form method="post" enctype="multipart/form-data" class="module-form"><?= module_form_tokens($business) ?><input type="hidden" name="action" value="add"><?php if ($editRow): ?><input type="hidden" name="edit_id" value="<?= (int)$editRow['id'] ?>"><?php endif; ?>
+      <?= module_photo_field($editRow ? (rental_item_photo($editRow, $business['public_id'])[0] ?? null) : null) ?>
       <div class="module-row">
         <div><label for="name">Nom</label><input id="name" name="name" maxlength="120" required value="<?= module_h($value('name')) ?>" placeholder="<?= $outfit ? 'Caftan brodé « Fassi »' : 'Vélo de ville Gazelle' ?>"></div>
         <div><label for="kind">Type</label><select id="kind" name="kind"><?php foreach ($kinds as $k => [$l]): ?><option value="<?= $k ?>" <?= $value('kind') === $k ? 'selected' : '' ?>><?= module_h($l) ?></option><?php endforeach; ?></select></div>
@@ -118,7 +126,7 @@ if (!$business): ?>
       </div>
       <?php endif; ?>
       <?php if (!$outfit): ?><label class="module-check"><input type="checkbox" name="needs_license" value="1" <?= $value('needs_license') === '1' ? 'checked' : '' ?>> Permis de conduire demandé (toujours le cas pour un scooter)</label><?php endif; ?>
-      <div class="module-actions"><button class="module-button" type="submit"><?= module_icon('plus') ?>Ajouter</button></div>
+      <div class="module-actions"><button class="module-button" type="submit"><?= module_icon($editRow ? 'check' : 'plus') ?><?= $editRow ? 'Enregistrer' : 'Ajouter' ?></button><?php if ($editRow): ?> <a class="module-button module-button-ghost" href="?business=<?= module_h($business['public_id']) ?>">Annuler</a><?php endif; ?></div>
     </form>
   </section>
   <?php $info = rental_shop_info($db, $business['id']); ?>

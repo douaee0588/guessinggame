@@ -41,6 +41,8 @@ function t(string $fr): string
     if (!isset($dict[$lang])) {
         $file = __DIR__ . '/lang/' . $lang . '.php';
         $dict[$lang] = is_file($file) ? (array)require $file : [];
+        // Pages professionnelles : un seul fichier, français => [anglais, arabe].
+        foreach ((array)require __DIR__ . '/lang/pro.php' as $source => $pair) $dict[$lang][$source] ??= $pair[$lang === 'en' ? 0 : 1];
     }
     return $dict[$lang][$fr] ?? $fr;
 }

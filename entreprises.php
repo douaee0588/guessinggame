@@ -8,6 +8,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/backend/platform_page.php';
 $ctx = platform_page_context();
 $build = $ctx['build'];
+$mine = $ctx['mine'];
 
 /** clé => [métier, phrase, photo, 'cover'|'contain', nom d'exemple, phrase d'exemple, 3 prestations [nom, prix]] */
 $trades = [
@@ -43,7 +44,7 @@ $models = [
 platform_page_header($ctx, 'SYNKRA Entreprises — Votre business mérite mieux qu’un numéro WhatsApp',
     'Réservations, commandes, rendez-vous et clients réunis sur une seule page, à vos couleurs. Créez votre business sur SYNKRA.',
     [['Métiers', '#metiers'], ['Studio', '#studio'], ['Outils', '#outils'], ['Modèles', '#modeles']], ['Vous êtes client ?', 'platform.php'],
-    $ctx['user'] && $ctx['pro'] ? 'Mon espace pro' : 'Créer mon business', $build);
+    $mine ? 'Gérer mon business' : ($ctx['user'] && $ctx['pro'] ? 'Mon espace pro' : 'Créer mon business'), $build);
 ?>
 <main id="main">
   <section class="hero" aria-labelledby="headline">
@@ -52,10 +53,23 @@ platform_page_header($ctx, 'SYNKRA Entreprises — Votre business mérite mieux 
         <p class="eyebrow"><?= auth_h(t('SYNKRA pour les entreprises')) ?></p>
         <h1 id="headline"><?= auth_h(t('Votre business mérite mieux qu’un')) ?> <span class="strike"><?= auth_h(t('numéro WhatsApp')) ?></span>.</h1>
         <p class="lead"><?= auth_h(t('Réservations, commandes, rendez-vous et clients réunis sur une seule page, à vos couleurs. Vous ouvrez vos portes, SYNKRA s’occupe du reste.')) ?></p>
+        <?php if ($mine): // Le business existe déjà : on montre le sien, avec le bouton pour le gérer. ?>
+        <ul class="my-businesses">
+          <?php foreach (array_slice($mine, 0, 3) as $b): $draftB = $b['verification_status'] === 'draft';
+            $state = $draftB ? 'Création non terminée' : (['pending' => 'En vérification', 'rejected' => 'À corriger', 'suspended' => 'Suspendue'][$b['verification_status']] ?? (empty($b['published_at']) ? 'Page à publier' : ($b['operational_status'] === 'active' ? 'En ligne' : 'Hors ligne'))); ?>
+          <li><div><strong><?= auth_h($b['display_name'] === 'New business draft' ? t('Entreprise sans nom') : (string)$b['display_name']) ?></strong><span><?= auth_h(t((string)$b['category'])) ?><?= $b['city'] ? ' · ' . auth_h((string)$b['city']) : '' ?></span></div><b class="<?= $state === 'En ligne' ? 'is-online' : '' ?>"><?= auth_h(t($state)) ?></b></li>
+          <?php endforeach; ?>
+        </ul>
+        <div class="actions">
+          <a class="btn btn-primary" href="professional-workspace.php"><?= auth_h(t(count($mine) > 1 ? 'Gérer mes entreprises' : 'Gérer mon business')) ?><?= platform_arrow() ?></a>
+          <a class="btn btn-ghost" href="business-onboarding.php"><?= auth_h(t('Créer une autre entreprise')) ?></a>
+        </div>
+        <?php else: ?>
         <div class="actions">
           <a class="btn btn-primary" href="<?= auth_h($build) ?>"><?= auth_h(t('Créer mon business')) ?><?= platform_arrow() ?></a>
           <a class="btn btn-ghost" href="#studio"><?= auth_h(t('Essayer le studio')) ?></a>
         </div>
+        <?php endif; ?>
         <ul class="hero-points">
           <li><?= platform_icon('link') ?><?= auth_h(t('Votre page en ligne')) ?></li>
           <li><?= platform_icon('calendar') ?><?= auth_h(t('Réservations organisées')) ?></li>
@@ -178,7 +192,7 @@ platform_page_header($ctx, 'SYNKRA Entreprises — Votre business mérite mieux 
           <p class="eyebrow"><?= auth_h(t('Prêt ?')) ?></p>
           <h2 id="finale-title"><?= auth_h(t('Vos clients vous cherchent déjà.')) ?> <em><?= auth_h(t('Ouvrez-leur votre porte.')) ?></em></h2>
           <p><?= auth_h(t('Créez votre compte, choisissez votre métier, habillez votre page. Les premières demandes arrivent dans votre espace pro.')) ?></p>
-          <div class="actions"><a class="btn btn-light" href="<?= auth_h($build) ?>"><?= auth_h(t('Créer mon business')) ?><?= platform_arrow() ?></a></div>
+          <div class="actions"><a class="btn btn-light" href="<?= auth_h($build) ?>"><?= auth_h(t($mine ? 'Gérer mon business' : 'Créer mon business')) ?><?= platform_arrow() ?></a></div>
         </div>
         <div class="finale-photo"><img src="assets/platform/photos/commercante-poterie.webp" alt="<?= auth_h(t('Une commerçante dans sa boutique de poterie')) ?>" loading="lazy"></div>
       </div>

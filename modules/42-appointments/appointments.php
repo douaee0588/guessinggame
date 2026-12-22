@@ -122,7 +122,7 @@ function appt_service_specs(array $service): array
     return $specs;
 }
 
-function appt_add_service(PDO $db, int $businessId, array $input): int
+function appt_add_service(PDO $db, int $businessId, array $input, ?int $editId = null): int
 {
     $errors = [];
     $name = module_text($input, 'name', 'Nom', 120, true, $errors);
@@ -135,6 +135,9 @@ function appt_add_service(PDO $db, int $businessId, array $input): int
     $delivery = module_int($input, 'delivery_days', 'Délai de livraison', 0, 120, false, $errors);
     $vehicle = module_text($input, 'vehicle', 'Véhicule', 150, false, $errors);
     if ($errors !== []) throw new ModuleException(implode(' ', $errors));
+    if ($editId !== null) return module_update_row($db, 'appointment_services', $businessId, $editId, ['name' => $name, 'description' => $description ?: null, 'duration_minutes' => $duration,
+        'price' => $price, 'needs_address' => ($input['needs_address'] ?? '') === '1' ? 1 : 0, 'includes' => $includes ?: null, 'is_pack' => ($input['is_pack'] ?? '') === '1' ? 1 : 0,
+        'photos_count' => $photos, 'delivery_days' => $delivery, 'vehicle' => $vehicle ?: null]);
     $db->prepare('INSERT IGNORE INTO appointment_settings (business_id) VALUES (?)')->execute([$businessId]);
     $db->prepare('INSERT INTO appointment_services (public_id, business_id, name, description, duration_minutes, price, needs_address,
             includes, is_pack, photos_count, delivery_days, vehicle) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')

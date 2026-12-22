@@ -184,7 +184,7 @@
 .module-hero .module-eyebrow { margin: 0 0 .3rem; font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; background: linear-gradient(90deg, var(--brand-lilac), var(--brand-apricot)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .module-subtitle { margin: .35rem 0 0; color: #dde9f5; }
 .module-hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.module-back { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: .9rem; color: #dde9f5 !important; text-decoration: none; font-size: .88rem; }
+.module-back { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: .9rem; color: var(--module-accent) !important; text-decoration: none; font-size: .88rem; }
 .module-back .module-icon { transition: transform .3s var(--module-spring); }
 .module-back:hover .module-icon { transform: translateX(-4px); }
 .module-hero .module-button-light { color: #fff; border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.06); }
@@ -1009,3 +1009,14 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 /* Photos du repas chez le partenaire d'une excursion. */
 .module-exp-extras li.module-exp-meal-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
 .module-exp-meal-photos img { display: block; width: 100%; height: 130px; object-fit: cover; border-radius: 10px; }
+
+/* Boutique d'une entreprise : couverture envoyée, photo d'une fiche ---------- */
+.module-shop-cover { position: relative; margin: 0 0 1.25rem; height: clamp(200px, 34vw, 360px); overflow: hidden; border-radius: var(--module-radius); background: #f3f3f1; }
+.module-shop-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.module-shop-cover figcaption { position: absolute; inset: auto 0 0; display: grid; gap: .25rem; padding: 3.5rem 1.4rem 1.2rem; color: #fff; background: linear-gradient(transparent, rgba(10, 16, 24, .78)); }
+.module-shop-cover strong { font-size: clamp(1.25rem, 2.6vw, 1.9rem); line-height: 1.2; }
+.module-shop-cover figcaption span { max-width: 62ch; font-size: .95rem; }
+.module-photo-field { display: flex; gap: .9rem; align-items: center; margin: .9rem 0; }
+.module-photo-field > div { flex: 1; min-width: 0; }
+.module-photo-field img { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; flex: none; }
+.module-photo-field input { max-width: 100%; }
