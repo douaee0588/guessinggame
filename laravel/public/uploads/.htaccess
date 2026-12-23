@@ -1,0 +1,8 @@
+# Photos envoyées par les entreprises : seules des images peuvent sortir d'ici, jamais de programme.
+Options -Indexes -ExecCGI
+<FilesMatch "(?i)^(?!.*\.(?:jpg|png|webp)$)">
+    Require all denied
+</FilesMatch>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>

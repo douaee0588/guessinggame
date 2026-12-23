@@ -1,0 +1,73 @@
+/* =========================================================================
+   SYNKRA — Espace professionnel, thème clair (même style que les autres pages)
+   Chargé après professional-workspace.css, seulement sur professional-workspace.php.
+   ========================================================================= */
+body.workspace-light {
+  --night: #ffffff;
+  --ink: #13263b;
+  --ink-2: #3f4f61;
+  --muted: #6b7889;
+  --line: #e4e9ef;
+  --line-strong: #cfd8e2;
+  --surface: #ffffff;
+  --surface-2: #f2f5f9;
+  --lilac: #c4673f;
+  --apricot: #2f6ea5;
+  --mint: #23784f;
+  --amber: #9a6210;
+  --rose: #b23b2e;
+  --serif: "DM Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #f6f8fb;
+}
+body.workspace-light::before { display: none; }
+body.workspace-light * { animation: none !important; }
+.workspace-light h1, .workspace-light h2, .workspace-light h3 { font-weight: 800; letter-spacing: -.025em; }
+.workspace-light .professional-header { background: rgba(255, 255, 255, .95); border-bottom: 1px solid var(--line); }
+.workspace-light .logout-link:hover { background: #13263b; color: #fff; }
+.workspace-light .primary { background: #163a5e; color: #fff; box-shadow: 0 16px 34px -22px rgba(22, 58, 94, .9); }
+.workspace-light .primary:hover { background: #0f2c4a; }
+
+/* En-tête de page : carte blanche avec zellige, comme les pages de services */
+.workspace-light .workspace-heading { position: relative; overflow: hidden; align-items: center; padding: clamp(1.4rem, 3vw, 2.2rem); background: #fff; border: 1px solid var(--line); border-radius: 26px; }
+.workspace-light .workspace-heading::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 220px; background: url("../assets/platform/zellige-chaouen.svg") center / 72px 72px; opacity: .35; mask-image: linear-gradient(90deg, transparent, #000); pointer-events: none; }
+.workspace-light .workspace-heading > * { position: relative; z-index: 1; }
+.workspace-light .workspace-heading h1 { font-size: clamp(2rem, 4.4vw, 3rem); }
+
+/* Étapes de création */
+.workspace-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 0 0 2.4rem; padding: 0; list-style: none; }
+.workspace-steps li { display: grid; grid-template-columns: 44px 1fr; gap: .8rem; align-items: center; padding: 1rem 1.1rem; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
+.workspace-steps img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
+.workspace-steps strong { display: block; font-size: .95rem; }
+.workspace-steps span { color: var(--muted); font-size: .82rem; line-height: 1.4; }
+
+/* Cartes */
+.workspace-light .workspace-card, .workspace-light .draft-card { background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(19, 38, 59, .04); }
+.workspace-light .workspace-card::before { display: none; }
+.workspace-light .workspace-card:hover { transform: translateY(-3px); box-shadow: 0 28px 50px -38px rgba(19, 38, 59, .5); }
+.workspace-light .workspace-card h3 { font-size: 1.45rem; }
+.workspace-light .card-action { background: #fff; border-color: var(--line); color: var(--ink); font-weight: 600; }
+.workspace-light .card-action:hover { background: #f2f5f9; border-color: var(--line-strong); }
+.workspace-light .card-action-studio { background: #fbefe8; border-color: #f1d3c3; }
+.workspace-light .card-action-studio span { color: #c4673f; }
+.workspace-light .status-pill { background: #f2f5f9; }
+.workspace-light .status-pill.status-approved { background: #e7f5ee; border-color: #bfe3d0; }
+.workspace-light .status-pill.status-pending, .workspace-light .status-pill.status-submitted { background: #fdf3e1; border-color: #f3dcb1; }
+.workspace-light .status-pill.status-rejected, .workspace-light .status-pill.status-suspended { background: #fbeae8; border-color: #f1c6c1; }
+.workspace-light .workspace-readiness { background: #f6f8fb; }
+.workspace-light .readiness-complete .readiness-check { background: #e7f5ee; }
+.workspace-light .readiness-needed .readiness-check { background: #fdf3e1; }
+.workspace-light .feedback.success { background: #e7f5ee; border-color: #bfe3d0; }
+.workspace-light .feedback.error { background: #fbeae8; border-color: #f1c6c1; }
+.workspace-light .workspace-empty { background: #fff; border-color: var(--line); }
+.workspace-light .empty-mark { background: #f2f5f9; }
+.workspace-light .workspace-bottom a:hover { color: #163a5e; }
+.workspace-light .section-count { background: #fff; }
+
+@media (max-width: 900px) { .workspace-steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .workspace-steps { grid-template-columns: 1fr; } }
+.workspace-light .workspace-wordmark { font-weight: 800; letter-spacing: .3em; font-size: .95rem; color: #163a5e; }
+.workspace-step-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fbefe8; color: #c4673f; }
+.workspace-steps li:nth-child(2) .workspace-step-icon { background: #e8f0f8; color: #2f6ea5; }
+.workspace-steps li:nth-child(3) .workspace-step-icon { background: #e6f4ef; color: #2f8f7a; }
+.workspace-steps li:nth-child(4) .workspace-step-icon { background: #f1ecf8; color: #6b4fa0; }
+.workspace-step-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

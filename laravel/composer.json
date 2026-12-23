@@ -1,0 +1,136 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "synkra/plateforme",
+    "type": "project",
+    "description": "SYNKRA — plateforme de réservation et de services, version Laravel.",
+    "keywords": [
+        "laravel",
+        "synkra",
+        "reservation"
+    ],
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "laravel/framework": "^12.0",
+        "laravel/tinker": "^2.10.1"
+    },
+    "require-dev": {
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "phpunit/phpunit": "^11.5.50"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Seeders\\": "database/seeders/"
+        },
+        "files": [
+            "app/Synkra/analytics.php",
+            "app/Synkra/appointments.php",
+            "app/Synkra/assistant_ai.php",
+            "app/Synkra/assistant_local.php",
+            "app/Synkra/auth.php",
+            "app/Synkra/business_details.php",
+            "app/Synkra/business_lifecycle.php",
+            "app/Synkra/business_media.php",
+            "app/Synkra/business_publication.php",
+            "app/Synkra/business_site_settings.php",
+            "app/Synkra/business_verification.php",
+            "app/Synkra/car_catalog.php",
+            "app/Synkra/car_rental.php",
+            "app/Synkra/channels.php",
+            "app/Synkra/charts.php",
+            "app/Synkra/crm.php",
+            "app/Synkra/customer_membership.php",
+            "app/Synkra/day_before.php",
+            "app/Synkra/dish_photos.php",
+            "app/Synkra/document_check.php",
+            "app/Synkra/env.php",
+            "app/Synkra/exp_photos.php",
+            "app/Synkra/experiences.php",
+            "app/Synkra/favorites.php",
+            "app/Synkra/food_health.php",
+            "app/Synkra/helpers.php",
+            "app/Synkra/i18n.php",
+            "app/Synkra/item_photos.php",
+            "app/Synkra/item_rental.php",
+            "app/Synkra/layout.php",
+            "app/Synkra/legal.php",
+            "app/Synkra/mailer.php",
+            "app/Synkra/moroccan_food.php",
+            "app/Synkra/notifications.php",
+            "app/Synkra/pages_analytics.php",
+            "app/Synkra/pages_business.php",
+            "app/Synkra/pages_carrental.php",
+            "app/Synkra/pages_platform.php",
+            "app/Synkra/pages_reservation.php",
+            "app/Synkra/pages_room.php",
+            "app/Synkra/pages_service.php",
+            "app/Synkra/pages_site.php",
+            "app/Synkra/panoramas.php",
+            "app/Synkra/place_photos.php",
+            "app/Synkra/platform_auth.php",
+            "app/Synkra/platform_page.php",
+            "app/Synkra/private_chef.php",
+            "app/Synkra/pro_overview.php",
+            "app/Synkra/pro_page.php",
+            "app/Synkra/professional.php",
+            "app/Synkra/promo_codes.php",
+            "app/Synkra/reservations.php",
+            "app/Synkra/reviews.php",
+            "app/Synkra/special_offers.php",
+            "app/Synkra/status_page.php",
+            "app/Synkra/transactional_email.php",
+            "app/Synkra/turnstile.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "setup": [
+            "composer install",
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php artisan key:generate",
+            "@php artisan migrate --force --seed"
+        ],
+        "test": [
+            "@php artisan config:clear --ansi",
+            "@php artisan test"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": []
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.2.12"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

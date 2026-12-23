@@ -1,0 +1,13 @@
+/* SYNKRA Control — compléments de style pour l'espace administrateur. */
+.admin-badge { display: inline-block; margin-left: .4rem; padding: .2rem .55rem; border-radius: 999px; font: 700 .62rem/1 "DM Sans", system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; vertical-align: middle; background: rgba(244, 180, 138, .16); color: #f4b48a; }
+.admin-list { display: grid; gap: 1.2rem; }
+.admin-application .reservation-details { margin-bottom: 1.2rem; }
+.admin-docs h3 { font-size: 1.2rem; margin-bottom: .6rem; }
+.admin-docs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.admin-docs li { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem .9rem; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); font-size: .88rem; }
+.admin-docs li span { overflow-wrap: anywhere; color: var(--ink-2); }
+.admin-docs a { color: var(--accent); white-space: nowrap; }
+.admin-docs p, .admin-notes { color: var(--muted); font-size: .9rem; }
+.admin-notes { margin-top: 1rem; padding: .8rem 1rem; border-radius: 12px; background: rgba(244, 199, 122, .07); }
+.admin-decision { margin-top: 1.3rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.admin-decision-buttons { display: flex; flex-wrap: wrap; gap: .7rem; }

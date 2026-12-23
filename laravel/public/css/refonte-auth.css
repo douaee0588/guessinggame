@@ -1,0 +1,25 @@
+/* SYNKRA — refonte : connexion et création de compte */
+.platform-auth-page { --accent: #2437c6; --ink: #0c1242; --ink-2: #434a73; --muted: #5a618a; --line: #dfe2f1; --line-strong: #b9bfdd; --sans: "Readex Pro", "Segoe UI", Tahoma, sans-serif; background: #fff; font-family: var(--sans); }
+.platform-auth-page h1, .platform-auth-page h2, .platform-auth-page .auth-card h2 { font-family: var(--sans); font-weight: 650; letter-spacing: -.035em; color: var(--ink); font-size: clamp(2.1rem, 3.6vw, 3.1rem); line-height: 1.05; }
+.platform-auth-page button, .platform-auth-page input { font-family: var(--sans); }
+.platform-auth-page .platform-auth-header { position: absolute; inset: 0 0 auto; background: none; border: 0; z-index: 6; }
+.platform-auth-header .platform-auth-brand { padding: .4rem 1.1rem .4rem .5rem; border-radius: 999px; background: #fff; }
+.platform-auth-layout { min-height: 100vh; }
+.platform-auth-page .auth-visual.auth-brand-visual { margin: 0; border: 0; border-radius: 0; box-shadow: none; min-height: 100vh; place-items: end center; background: linear-gradient(180deg, rgba(12, 18, 66, .1) 35%, rgba(12, 18, 66, .9)), url("../assets/experiences/photos/desert-camp-allee.webp") 50% 40% / cover, #0c1242; }
+.auth-brand { gap: .6rem; padding: 2rem 2rem 4.5rem; }
+.auth-brand-ribbon { width: 130px; margin-bottom: -.4rem; } .auth-brand-word { color: #fff; }
+.auth-brand-phrase { color: #fff; font-size: clamp(1.3rem, 2.2vw, 1.9rem); width: min(34rem, 80vw); }
+.auth-brand-line .auth-brand-chunk:nth-child(3) { color: var(--safran); }
+.platform-auth-page .auth-panel { padding-top: 6rem; }
+.platform-auth-page .auth-card { border: 0; box-shadow: none; padding: 0 1rem; max-width: 500px; }
+.platform-auth-page .auth-card .eyebrow { font: 600 .9rem/1.3 var(--sans); letter-spacing: .02em; color: var(--corail-ink); }
+.platform-auth-page .auth-card label { font-weight: 600; } .platform-auth-page .auth-card .auth-description, .platform-auth-page .auth-card p { color: var(--ink-2); font-weight: 400; }
+.platform-auth-page .auth-card input:not([type="checkbox"]) { min-height: 54px; border-radius: 14px; font-weight: 400; background: #f5f6fd; border-color: var(--line-strong); color: var(--ink); }
+.platform-auth-page .auth-tabs { background: #e9ecfb; } .platform-auth-page .auth-tabs button { font-weight: 600; color: var(--ink-2); }
+.platform-auth-page .auth-tabs button.active { background: var(--majorelle); color: #fff; box-shadow: none; }
+.platform-auth-page .button-dark, .platform-auth-page .button-dark:hover, .platform-auth-page .auth-card .button-dark { min-height: 58px; background: var(--corail); color: var(--nuit); font-weight: 600; box-shadow: none; }
+.platform-auth-page .button-dark:hover { background: #ff9b79; }
+@media (max-width: 960px) {
+  .platform-auth-page .auth-visual.auth-brand-visual { min-height: 330px; } .auth-brand { padding: 5rem 1rem 1.6rem; gap: .2rem; } .auth-brand-ribbon { width: 84px; }
+  .platform-auth-page .auth-panel { padding-top: 2.2rem; } .platform-auth-back { white-space: nowrap; } .platform-auth-page .platform-auth-back { background: #fff; color: #0c1242; }
+}

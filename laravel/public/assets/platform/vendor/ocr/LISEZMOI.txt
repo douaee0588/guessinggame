@@ -1,0 +1,5 @@
+Lecture automatique des documents légaux, dans le navigateur (aucun envoi à un service extérieur) :
+- Tesseract.js 7.0.0 et tesseract.js-core 7.0.0 (reconnaissance de texte), licence Apache 2.0
+- Données de langue française et arabe (tessdata), licence Apache 2.0
+- PDF.js 4.10.38 (Mozilla), licence Apache 2.0
+Utilisé par js/document-reader.js.
