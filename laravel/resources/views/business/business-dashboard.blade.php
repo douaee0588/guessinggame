@@ -64,7 +64,7 @@
         @else
           <div class="owner-reservation-list" aria-live="polite">
             @foreach ($reservations as $reservation)@php
-$zone = owner_reservation_zone((string)$reservation['time_zone_snapshot']);
+$zone = reservation_view_zone((string)$reservation['time_zone_snapshot']);
               $period = owner_reservation_period($reservation, $zone);
               $displayStatus = (string)$reservation['display_status'];
               $statusClass = preg_match('/\A[a-z]+\z/', $displayStatus) ? $displayStatus : 'unknown';
@@ -72,7 +72,7 @@ $zone = owner_reservation_zone((string)$reservation['time_zone_snapshot']);
               $holdActive = $reservation['status'] === 'pending' && (string)$reservation['hold_expires_at'] > $nowUtc && (string)$reservation['starts_at'] > $nowUtc;
               $canDecide = $holdActive;
               $createdAt = (new DateTimeImmutable('@' . (int)$reservation['created_epoch']))->setTimezone($zone);
-              $imagePath = owner_reservation_image($reservation['cover_image_path'] === null ? null : (string)$reservation['cover_image_path']);
+              $imagePath = reservation_view_image($reservation['cover_image_path'] === null ? null : (string)$reservation['cover_image_path']);
               $duration = rtrim(rtrim((string)$reservation['duration_units'], '0'), '.');
               if ($duration === '') $duration = '0';
               $unitLabel = t($reservation['pricing_unit'] === 'day' ? 'jour(s)' : 'heure(s)');
@@ -84,7 +84,7 @@ $zone = owner_reservation_zone((string)$reservation['time_zone_snapshot']);
                   <div class="owner-customer-row"><span>{{ t('Client') }}</span><strong>{{ $reservation['customer_name'] }}</strong></div>
                   <p class="owner-reservation-period">{{ $period['title'] }}</p><p class="reservation-period-detail">{{ $period['detail'] }}</p>
                   <dl class="owner-reservation-details"><div><dt>{{ t('Durée') }}</dt><dd>{{ $duration . ' ' . $unitLabel }}</dd></div><div><dt>{{ t('Personnes') }}</dt><dd>{{ (int)$reservation['guest_count'] }}</dd></div><div><dt>{{ t('Prix unitaire') }}</dt><dd>{{ $reservation['unit_price_snapshot'] }} {{ $reservation['currency'] }} / {{ t($reservation['pricing_unit'] === 'day' ? 'jour' : 'heure') }}</dd></div><div><dt>{{ t('Total') }}</dt><dd>{{ $reservation['total_price'] }} {{ $reservation['currency'] }}</dd></div><div><dt>{{ t('Demandée le') }}</dt><dd>{{ $createdAt->format('d/m/Y') }}</dd></div><div><dt>{{ t('Référence') }}</dt><dd class="reservation-reference">#{{ $reservation['public_id'] }}</dd></div></dl>
-                  @if ($holdActive)<p class="reservation-hold-note">{{ t('Répondez avant le') }} {{ owner_reservation_local_time((string)$reservation['hold_expires_at'], $zone)->format('d/m/Y · H:i') }} {{ t('heure du Maroc.') }}</p>@endif
+                  @if ($holdActive)<p class="reservation-hold-note">{{ t('Répondez avant le') }} {{ reservation_view_local_time((string)$reservation['hold_expires_at'], $zone)->format('d/m/Y · H:i') }} {{ t('heure du Maroc.') }}</p>@endif
                   @if ($canDecide)<form class="owner-decision-form" method="post" data-loading-form action="{{ route('business.dashboard') }}">@csrf<input type="hidden" name="reservation_action" value="decide"><input type="hidden" name="reservation_public_id" value="{{ $reservation['public_id'] }}"><label class="owner-decision-confirm"><input type="checkbox" name="confirm_decision" value="1" required><span>{{ t('J’ai lu cette demande et je confirme ma décision.') }}</span></label><div><button class="owner-confirm-button" type="submit" name="decision" value="confirm" onclick="return confirm('Confirm this reservation? Its time will be blocked for other requests.');">{{ t('Confirmer') }}</button><button class="owner-refuse-button" type="submit" name="decision" value="refuse" onclick="return confirm('Refuse this reservation? The requested time will be released.');">{{ t('Refuser') }}</button></div></form>@endif
                 </div>
               </article>

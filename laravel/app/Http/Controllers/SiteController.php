@@ -95,47 +95,47 @@ class SiteController extends Controller
 
         if (!request()->isMethod('POST')) {
             response_header('Allow: POST');
-            return reservation_http_response(405, ['success' => false, 'error' => ['code' => 'method_not_allowed', 'message' => 'Use POST to submit a reservation.']]);
+            return synkra_json(405, ['success' => false, 'error' => ['code' => 'method_not_allowed', 'message' => 'Use POST to submit a reservation.']]);
         }
 
         $contentType = strtolower(trim(explode(';', (string)(request()->header('Content-Type') ?? ''))[0]));
         if ($contentType !== 'application/json') {
-            return reservation_http_response(415, ['success' => false, 'error' => ['code' => 'json_required', 'message' => 'Send the reservation as JSON.']]);
+            return synkra_json(415, ['success' => false, 'error' => ['code' => 'json_required', 'message' => 'Send the reservation as JSON.']]);
         }
 
         $body = request()->getContent();
         if (!is_string($body) || strlen($body) > 8192) {
-            return reservation_http_response(413, ['success' => false, 'error' => ['code' => 'request_too_large', 'message' => 'The reservation request is too large.']]);
+            return synkra_json(413, ['success' => false, 'error' => ['code' => 'request_too_large', 'message' => 'The reservation request is too large.']]);
         }
 
         try {
             $payload = json_decode($body, true, 8, JSON_THROW_ON_ERROR);
         } catch (JsonException $error) {
-            return reservation_http_response(400, ['success' => false, 'error' => ['code' => 'invalid_json', 'message' => 'The reservation request is not valid JSON.']]);
+            return synkra_json(400, ['success' => false, 'error' => ['code' => 'invalid_json', 'message' => 'The reservation request is not valid JSON.']]);
         }
         if (!is_array($payload)) {
-            return reservation_http_response(400, ['success' => false, 'error' => ['code' => 'invalid_json', 'message' => 'The reservation request is not valid JSON.']]);
+            return synkra_json(400, ['success' => false, 'error' => ['code' => 'invalid_json', 'message' => 'The reservation request is not valid JSON.']]);
         }
 
         $businessPublicId = is_string($payload['business_public_id'] ?? null) ? strtolower(trim($payload['business_public_id'])) : '';
         $siteContext = is_string($payload['site_booking_context'] ?? null) ? $payload['site_booking_context'] : '';
         if ($businessPublicId !== '' || $siteContext !== '') {
             if (!business_publication_valid_id($businessPublicId) || !business_site_booking_context_matches($siteContext, $businessPublicId)) {
-                return reservation_http_response(403, ['success' => false, 'error' => ['code' => 'business_context_invalid', 'message' => 'Reload this business website and try again.']]);
+                return synkra_json(403, ['success' => false, 'error' => ['code' => 'business_context_invalid', 'message' => 'Reload this business website and try again.']]);
             }
             $payload['expected_business_public_id'] = $businessPublicId;
         }
 
         if (!auth_verify_csrf()) {
-            return reservation_http_response(403, ['success' => false, 'error' => ['code' => 'csrf_invalid', 'message' => 'Your security token expired. Reload the page and try again.']]);
+            return synkra_json(403, ['success' => false, 'error' => ['code' => 'csrf_invalid', 'message' => 'Your security token expired. Reload the page and try again.']]);
         }
 
         $user = auth_user();
         if (!$user) {
-            return reservation_http_response(401, ['success' => false, 'error' => ['code' => 'authentication_required', 'message' => 'Sign in with a verified client account to reserve a space.']]);
+            return synkra_json(401, ['success' => false, 'error' => ['code' => 'authentication_required', 'message' => 'Sign in with a verified client account to reserve a space.']]);
         }
         if (!auth_user_has_role('client')) {
-            return reservation_http_response(403, ['success' => false, 'error' => ['code' => 'client_role_required', 'message' => 'An active, verified client account is required to reserve a space.']]);
+            return synkra_json(403, ['success' => false, 'error' => ['code' => 'client_role_required', 'message' => 'An active, verified client account is required to reserve a space.']]);
         }
 
         try {
@@ -146,7 +146,7 @@ class SiteController extends Controller
             if (empty($result['idempotent']) && isset($result['reservation']['public_id'])) {
                 synkra_email_after_commit($db, 'reservation_created', static fn():int=>synkra_email_reservation_notice($db, (string)$result['reservation']['public_id'], 'created'));
             }
-            return reservation_http_response($result['idempotent'] ? 200 : 201, [
+            return synkra_json($result['idempotent'] ? 200 : 201, [
                 'success' => true,
                 'message' => $result['idempotent'] ? 'This reservation request was already received.' : 'Your reservation request is pending.',
                 'idempotent' => $result['idempotent'],
@@ -154,21 +154,21 @@ class SiteController extends Controller
             ]);
         } catch (ReservationEngineException $error) {
             if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
-            return reservation_http_response($error->httpStatus, [
+            return synkra_json($error->httpStatus, [
                 'success' => false,
                 'error' => ['code' => $error->errorCode, 'message' => $error->getMessage()],
             ]);
         } catch (PDOException $error) {
             if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
             if ($error->getCode() === '23000') {
-                return reservation_http_response(409, ['success' => false, 'error' => ['code' => 'reservation_conflict', 'message' => 'That reservation request could not be accepted. Refresh and try again.']]);
+                return synkra_json(409, ['success' => false, 'error' => ['code' => 'reservation_conflict', 'message' => 'That reservation request could not be accepted. Refresh and try again.']]);
             }
             error_log('SYNKRA reservation database operation failed.');
-            return reservation_http_response(503, ['success' => false, 'error' => ['code' => 'reservation_unavailable', 'message' => 'Reservations are temporarily unavailable. Please try again.']]);
+            return synkra_json(503, ['success' => false, 'error' => ['code' => 'reservation_unavailable', 'message' => 'Reservations are temporarily unavailable. Please try again.']]);
         } catch (Throwable $error) {
             if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
             error_log('SYNKRA reservation operation failed.');
-            return reservation_http_response(503, ['success' => false, 'error' => ['code' => 'reservation_unavailable', 'message' => 'Reservations are temporarily unavailable. Please try again.']]);
+            return synkra_json(503, ['success' => false, 'error' => ['code' => 'reservation_unavailable', 'message' => 'Reservations are temporarily unavailable. Please try again.']]);
         }
     }
 
