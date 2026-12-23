@@ -1,0 +1,91 @@
+/* =====================================================================
+   SYNKRA — refonte « Les arches » : pages de modules (client et pro).
+   Se charge après module.css. Les couleurs d'une boutique (business_shop_css)
+   passent encore après et restent prioritaires.
+   ===================================================================== */
+:root {
+  --module-bg: #f3f4fc; --module-surface: #fff; --module-surface-2: #f3f4fc;
+  --module-ink: #0c1242; --module-muted: #535a83; --module-line: #dfe2f1;
+  --module-accent: #2437c6; --module-accent-strong: #17248f; --module-accent-soft: #e9ecfc;
+  --module-gradient: #2437c6; --module-radius: 24px; --module-radius-small: 14px;
+  --module-shadow: none; --module-shadow-hover: 0 22px 44px -28px rgba(12, 18, 66, .45);
+  --module-sidebar-bg: #0c1242; --module-sidebar-ink: #fff; --module-sidebar-muted: #b4bdf2; --module-sidebar-line: rgba(255, 255, 255, .14); --module-sidebar-width: 284px;
+}
+.module-page { font-family: "Readex Pro", "Segoe UI", Tahoma, system-ui, sans-serif; font-weight: 350; font-size: 16px; }
+.module-page h1, .module-page h2, .module-page h3 { letter-spacing: -.03em; font-weight: 600; }
+.module-main { max-width: 1320px; }
+
+/* Menu : nuit */
+.module-sidebar { background: var(--etoiles) 0 0 / 96px, #0c1242; border: 0; scrollbar-color: #3b4699 transparent; scrollbar-width: thin; }
+.module-brand { color: #fff !important; } .module-brand-mark { width: 44px; height: 44px; border-radius: 50%; background: #fff; } .module-brand-mark img { width: 32px; height: 32px; } .module-brand-word { font-weight: 650; }
+.module-nav-group { text-transform: none; letter-spacing: 0; font-size: .9rem; font-weight: 400; }
+.module-nav a { min-height: 44px; font-weight: 400; }
+.module-nav a:hover { background: rgba(255, 255, 255, .1); } .module-nav a:hover .module-icon { color: #fff; }
+.module-nav a.is-active { background: #ff8259; color: #0c1242 !important; font-weight: 600; } .module-nav a.is-active .module-icon { color: #0c1242; } .module-nav a.is-active::before { display: none; }
+.module-nav-photo { border-radius: 50% 50% 8px 8px; box-shadow: none; } .module-nav a.is-active .module-nav-photo { box-shadow: 0 0 0 2px #0c1242; }
+.module-business-card, .module-business-picker select { background: rgba(255, 255, 255, .1); }
+.module-badge { background: #ffc04d; color: #0c1242; }
+
+/* En-tête : bleu Majorelle, la photo du service dans une arche */
+.module-hero { min-height: 270px; display: grid; align-content: center; padding: 2.4rem 2.6rem; background: var(--etoiles) 0 0 / 96px, #2437c6; border: 0; box-shadow: none; color: #fff; border-radius: 32px; }
+.module-hero h1 { color: #fff; font-size: clamp(2.1rem, 4.4vw, 3.7rem); line-height: 1.02; font-weight: 650; }
+.module-hero p, .module-hero .module-hero-text p { color: #e4e8ff; font-size: 1.05rem; max-width: 56ch; }
+.module-hero .module-eyebrow, .module-hero .module-hero-text .module-eyebrow { color: #ffc04d; text-transform: none; letter-spacing: 0; font-size: 1rem; }
+.module-greeting span { font-family: inherit; color: #ffc04d; font-size: 1.25rem; font-weight: 500; } .module-greeting small, .module-hero .module-label { color: #e4e8ff; font-size: .95rem; letter-spacing: 0; }
+.module-hero a.module-back:not(.module-button) { color: #fff !important; justify-self: start; }
+.module-hero .module-button-light, .module-hero .module-button-light:hover, .module-hero .module-hero-actions .module-button-light, .module-hero .module-hero-actions .module-button-light:hover { background: #ff8259 !important; border: 0; color: #0c1242 !important; backdrop-filter: none; }
+.module-hero-art .module-zellige-photo { display: none; }
+.module-hero-art .module-arch { position: absolute; right: 3.4rem; bottom: 0; width: clamp(180px, 19vw, 250px); height: 92%; background: #ff8259; -webkit-mask: var(--arche) 0 0 / 100% 100% no-repeat; mask: var(--arche) 0 0 / 100% 100% no-repeat; }
+.module-hero-art .module-arch img { position: absolute; left: 7px; top: 7px; width: calc(100% - 14px); height: 100%; object-fit: cover; -webkit-mask: var(--arche) 0 0 / 100% 100% no-repeat; mask: var(--arche) 0 0 / 100% 100% no-repeat; }
+.module-hero-art .module-arch.is-objet { background: #f3f3f1; } .module-hero-art .module-arch.is-objet img { object-fit: contain; object-position: 50% 72%; }
+.module-hero-icon.has-photo { display: none; }
+.module-hero-icon { width: 76px; height: 88px; padding-top: 12px; border-radius: 0; font-size: 1.9rem; background: #ffc04d; color: #0c1242; -webkit-mask: var(--arche) 0 0 / 100% 100% no-repeat; mask: var(--arche) 0 0 / 100% 100% no-repeat; }
+@media (min-width: 900px) { .module-hero-row { padding-right: 0; } .module-hero:has(.module-arch) .module-hero-row { padding-right: 300px; } }
+@media (max-width: 899px) { .module-hero { min-height: 0; padding: 1.8rem 1.4rem; } .module-hero-art .module-arch { display: none; } }
+
+/* Composants */
+.module-card { border: 0; padding: 1.7rem; }
+.module-card > .module-filters:last-child { margin-bottom: 0; }
+.module-button, .module-button:hover { background: #ff8259; color: #0c1242 !important; box-shadow: none; font-weight: 600; min-height: 46px; padding-inline: 1.4rem; }
+.module-button:hover { background: #ff9b79; transform: none; } .module-button::after { display: none; }
+.module-button-light, .module-button-light:hover { background: #fff; border-color: #b9bfdd; } .module-button-ghost, .module-button-ghost:hover { background: transparent; color: var(--module-accent) !important; }
+.module-button-danger, .module-button-danger:hover { background: transparent; color: var(--module-err) !important; border-color: currentColor; }
+.module-button-small { min-height: 42px; font-size: .92rem; padding-inline: 1.15rem; }
+.module-segmented { background: none; border: 0; padding: 0; gap: .5rem; }
+.module-segmented a { min-height: 42px; display: inline-flex; align-items: center; padding: 0 1.05rem; background: #fff; font-size: .95rem; color: var(--module-ink) !important; }
+.module-segmented a:hover { background: var(--module-accent-soft); } .module-segmented a.is-active { background: var(--module-accent); color: #fff !important; box-shadow: none; }
+.module-page input:not([type]), .module-page input[type=text], .module-page input[type=tel], .module-page input[type=number], .module-page input[type=email], .module-page input[type=search], .module-page input[type=date], .module-page input[type=datetime-local], .module-page input[type=time], .module-page select, .module-page textarea { min-height: 50px; border-color: #c3c9e4; }
+.module-kpi { border: 0; background: color-mix(in srgb, var(--tone, #ffc04d) 45%, #fff); } .module-kpi::before, .module-kpi::after { display: none; } .module-kpi-value { font-size: 2.1rem; font-weight: 600; } .module-kpi-label, .module-kpi-foot { color: #2c3365; }
+.module-kpi-icon { background: #fff; }
+.module-tone-0 { --tone: #ffc04d; } .module-tone-1 { --tone: #b9cbff; } .module-tone-2 { --tone: #9fe0cf; } .module-tone-3 { --tone: #ffb9b0; }
+.module-empty-icon { width: 104px; height: 124px; padding-top: 16px; border-radius: 0; background: #ffc04d; color: #0c1242; font-size: 2.4rem; animation: none; -webkit-mask: var(--arche) 0 0 / 100% 100% no-repeat; mask: var(--arche) 0 0 / 100% 100% no-repeat; } .module-empty-icon i { display: none; }
+.module-empty-title { font-size: 1.4rem; } .module-empty-text { font-size: 1rem; }
+.module-offer-badge { background: #b8401a; }
+
+/* Cartes : grande photo */
+.module-favorites { gap: 1.3rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.module-favorite { position: relative; display: flex; flex-direction: column; border: 0; border-radius: 28px; }
+.module-favorite:hover { transform: none; }
+.module-favorite-art { height: 250px; flex: none; background: color-mix(in srgb, var(--tone, #b9cbff) 60%, #fff); }
+.module-favorite-art .module-art-label { left: 1rem; bottom: 1rem; padding: .3rem .8rem; font-size: .85rem; letter-spacing: 0; }
+.module-favorite-body { flex: 1; align-content: start; padding: 1.4rem 1.5rem 1.6rem; gap: .5rem; }
+.module-favorite-body h2 { font-size: 1.45rem; }
+.module-favorite-price { font-size: 1.3rem; font-weight: 600; }
+.module-specs li, .module-room-amenities li { border: 0; background: var(--module-surface-2); color: #2c3365; font-size: .86rem; padding: .3rem .75rem; }
+.module-status { font-weight: 500; }
+.module-favorite-art.is-contain { background: #fff; } .module-favorite-art.is-contain img { }
+.module-favorite-art.module-outfit-art { height: 400px; }
+
+/* Véhicules : en très grand, sur le fond neutre de la photo : la teinte de la carrosserie reste exacte */
+.module-favorites:has(.car-photo-art) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+.module-favorite-art.car-photo-art { height: auto; aspect-ratio: 820 / 579; padding: 0; background: #f3f3f3; }
+.module-favorite:has(.car-photo-art) { background: color-mix(in srgb, var(--tone) 42%, #fff); } .module-favorite:has(.car-photo-art) :is(.module-specs li, .module-meta .chip) { background: rgba(255, 255, 255, .75); } .module-favorite:has(.car-photo-art) .module-meta { color: #2c3365; }
+.module-favorite-art.car-photo-art .car-photo { transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.module-favorite:hover .car-photo-art .car-photo { transform: scale(1.04); }
+/* Vue agrandie : la photo pivote en perspective et se zoome */
+
+/* Visite des lieux à 360° */
+
+@media (max-width: 960px) { .module-topbar { background: #2437c6; color: #fff; border: 0; } .module-topbar-brand { color: #fff !important; } }
+@media (max-width: 640px) { .module-hero { border-radius: 26px; } .module-card { padding: 1.2rem; } .module-shell { overflow-x: clip; } .car-show { width: 100vw; height: 100dvh; border-radius: 0; } .car-show .car-show-stage { margin: 0 .8rem; } .car-show header, .car-show footer { padding: .9rem; } .lieu-360 { border-radius: 24px; } }
+@media (prefers-reduced-motion: reduce) { .car-photo-art .car-photo, .car-show-stage img { transition: none !important; } }

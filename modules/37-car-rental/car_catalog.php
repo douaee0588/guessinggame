@@ -595,7 +595,8 @@ function car_photo_html(array $vehicle, string $class = 'car-photo'): string
     if ($file === null) return '';
     if (in_array(pathinfo($file, PATHINFO_FILENAME), CAR_SCENE_PHOTOS, true)) $class .= ' is-scene';
     $alt = car_label($vehicle) . ' ' . (string)$vehicle['color_name'];
-    return '<img class="' . module_h($class) . '" src="' . module_h(module_url($file)) . '" alt="' . module_h($alt) . '" loading="lazy">';
+    // Fichier d'origine, sans retouche ; data-large sert à la vue agrandie (js/car-zoom.js).
+    return '<img class="' . module_h($class) . '" src="' . module_h(module_url($file)) . '" data-large="' . module_h(module_url($file)) . '" alt="' . module_h($alt) . '" loading="lazy">';
 }
 
 /** Caractéristiques du modèle d'un véhicule ('' si le modèle n'est pas décrit). */
@@ -950,7 +951,7 @@ function car_viewer_html(array $vehicle, bool $inDialog, string $id = ''): strin
 /** Feuilles de style et scripts des pages qui montrent une voiture en 3D. */
 const CAR_3D_STYLES = ['css/synkra-3d.css?v=scene1'];
 const CAR_3D_SCRIPTS = ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js',
-    'assets/platform/vendor/three/GLTFLoader.js', 'js/synkra-3d.js?v=chaouen4', 'js/car-360.js?v=chaouen4', 'js/car-fleet.js?v=chaouen4'];
+    'assets/platform/vendor/three/GLTFLoader.js', 'js/synkra-3d.js?v=chaouen4', 'js/car-360.js?v=chaouen4', 'js/car-fleet.js?v=chaouen4', 'js/car-zoom.js?v=2'];
 
 /**
  * Champs « modèle exact + teinte d'usine » du formulaire de l'agence.

@@ -12,6 +12,7 @@ require_once __DIR__ . '/../_core/bootstrap.php';
 require_once SYNKRA_ROOT . '/backend/reservations.php';
 require_once SYNKRA_ROOT . '/backend/transactional_email.php';
 require_once SYNKRA_ROOT . '/backend/business_site_settings.php';
+require_once SYNKRA_ROOT . '/backend/panoramas.php';
 
 $user = module_require_user('modules/43-rooms/browse.php');
 $db = auth_db();
@@ -34,7 +35,7 @@ const ROOM_ERRORS = [
     'slot_unavailable' => 'Ce créneau est déjà pris. Choisissez une autre heure.',
 ];
 
-$spaceSql = "SELECT rs.public_id, rs.resource_type, rs.name, rs.description, rs.cover_image_path, rs.city, rs.capacity, rs.pricing_unit, rs.price, rs.currency, rs.month_price, rs.id AS resource_id,
+$spaceSql = "SELECT rs.public_id, rs.resource_type, rs.name, rs.description, rs.cover_image_path, rs.panorama_image_path, rs.city, rs.capacity, rs.pricing_unit, rs.price, rs.currency, rs.month_price, rs.id AS resource_id,
         b.id AS business_id, b.public_id AS business_public_id, b.display_name AS business_name, b.time_zone
     FROM resources rs
     INNER JOIN businesses b ON b.id=rs.business_id AND b.verification_status='approved' AND b.operational_status='active'
@@ -43,6 +44,16 @@ $spaceSql = "SELECT rs.public_id, rs.resource_type, rs.name, rs.description, rs.
     WHERE rs.status='active'";
 $photos = array_column(business_site_hero_assets(), 'path');
 $photo = static fn(array $s): ?string => business_media_offer('room', $s['resource_id'] ?? 0) ?? (in_array((string)$s['cover_image_path'], $photos, true) ? (string)$s['cover_image_path'] : null);
+/**
+ * Visite d'un espace : [photo, vraie photo 360° ?], ou null sans photo. Uniquement les photos de l'espace :
+ * sa photo 360° (rapport 2:1) si elle existe, sinon sa photo ordinaire, où l'on se déplace en glissant.
+ */
+$tour = static function (array $s) use ($photo): ?array {
+    $file = synkra_panorama_path($s['panorama_image_path'] ?? null);
+    if ($file !== null) return [$file, synkra_panorama_is_full($file)];
+    $file = $photo($s);
+    return $file !== null ? [$file, false] : null;
+};
 $unit = static fn(array $s): string => $s['pricing_unit'] === 'day' ? 'jour' : 'heure';
 /** Équipements de chaque espace (Wi-Fi rapide, imprimante, café et thé…), par id d'espace. */
 $amenitiesFor = static function (PDO $db, array $ids): array {
@@ -96,6 +107,7 @@ if ($spaceId === '') {
           <article class="module-favorite module-tone-<?= $i % 4 ?>">
             <div class="module-favorite-art<?= $img ? ' has-photo is-cover' : '' ?>" aria-hidden="true"><?php if ($img): ?><img src="<?= module_h(module_url($img)) ?>" alt="" loading="lazy"><?php else: ?><?= module_icon('building') ?><?php endif; ?><span class="module-art-label"><?= module_h(ROOM_TYPES[$s['resource_type']] ?? 'Espace') ?></span></div>
             <div class="module-favorite-body">
+              <?php if ($visit = $tour($s)): ?><a class="salle-lien" href="browse.php?space=<?= module_h($s['public_id']) ?>#visite"><?= $visit[1] ? 'Visite 360°' : 'Tourner dans la photo' ?></a><?php endif; ?>
               <h2><?= module_h($s['name']) ?></h2>
               <p class="module-meta"><?= module_h($s['business_name']) ?> · <?= module_icon('location') ?> <?= module_h((string)$s['city']) ?></p>
               <?php if ($s['capacity'] !== null): ?><ul class="module-specs"><li>Jusqu’à <?= (int)$s['capacity'] ?> personne(s)</li></ul><?php endif; ?>
@@ -164,7 +176,9 @@ $v = static fn(string $k): string => (string)$values[$k];
 
 module_page_start($space['name'], ['area' => 'client', 'icon' => 'building', 'eyebrow' => $space['business_name'] . ' · ' . $space['city'],
     'subtitle' => $daily ? 'Choisissez la date et le nombre de jours.' : 'Choisissez la date, l’heure de début et la durée.',
+    'photo' => $img, 'styles' => ['css/synkra-3d.css?v=scene1'], 'scripts' => ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js', 'js/synkra-3d.js?v=chaouen4'],
     'back' => ['Salles et coworking', 'browse.php']]);
+$visit = $tour($space);
 ?>
 <?php if ($errors !== []): ?><ul class="module-errors" role="alert"><?php foreach ($errors as $error): ?><li><?= module_h($error) ?></li><?php endforeach; ?></ul><?php endif; ?>
 <form method="post" class="module-checkout">
@@ -172,7 +186,9 @@ module_page_start($space['name'], ['area' => 'client', 'icon' => 'building', 'ey
     <?= module_form_tokens() ?><input type="hidden" name="space" value="<?= module_h($space['public_id']) ?>">
     <h2><?= module_icon('building') ?><?= module_h($space['name']) ?></h2>
     <p class="module-meta"><?= module_h(ROOM_TYPES[$space['resource_type']] ?? 'Espace') ?><?= $space['capacity'] !== null ? ' · jusqu’à ' . (int)$space['capacity'] . ' personne(s)' : '' ?></p>
-    <?php if ($img): ?><img class="module-outfit-photo is-wide is-cover" src="<?= module_h(module_url($img)) ?>" alt="<?= module_h($space['name']) ?>"><?php endif; ?>
+    <?php if ($visit): ?><div class="salle-vue" id="visite"><div class="synkra-3d" data-panorama data-src="<?= module_h(module_url($visit[0])) ?>" role="img" aria-label="<?= module_h(($visit[1] ? 'Photo 360° de ' : 'Photo de ') . $space['name']) ?>"></div>
+      <p class="module-hint"><?= $visit[1] ? 'Glissez pour regarder tout autour de vous, zoomez avec + et −.' : 'Glissez pour tourner dans la photo, zoomez avec + et −.' ?></p></div>
+    <?php endif; ?>
     <?php if ($space['description']): ?><p><?= module_h((string)$space['description']) ?></p><?php endif; ?>
     <?php if ($spaceAmenities !== []): ?><h3 class="module-room-title">Équipements</h3><?= $amenityChips($spaceAmenities) ?><?php endif; ?>
     <div class="module-row module-form-spaced">

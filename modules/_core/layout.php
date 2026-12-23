@@ -54,6 +54,8 @@ function module_page_start(string $title, array $options = []): void
     $icon = $options['icon'] ?? module_nav_icon_for($groups, $current) ?? 'sparkle';
     // Pages client : la vraie photo du service remplace le symbole (en-tête et écran vide).
     $pagePhoto = $options['photo'] ?? null;
+    // Location de véhicules et salles : vue agrandie des véhicules, photo des salles où l'on tourne.
+    $vueAgrandie = in_array(basename(dirname((string)($_SERVER['SCRIPT_NAME'] ?? ''))), ['37-car-rental', '43-rooms'], true);
     if ($pagePhoto === null && $area === 'client') {
         foreach ($groups as $items) foreach ($items as $navItem) {
             if ($pagePhoto === null && in_array($current, $navItem['match'], true)) $pagePhoto = MODULE_NAV_PHOTOS[$navItem['label']] ?? null;
@@ -81,11 +83,13 @@ function module_page_start(string $title, array $options = []): void
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#1a4268">
+  <meta name="theme-color" content="#2437c6">
   <title><?= module_h($title) ?> · SYNKRA</title>
   <link rel="icon" href="<?= module_h(module_url('assets/platform/brand/logo-3d-128.png')) ?>">
   <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/module.css?v=shop2')) ?>">
+  <link rel="stylesheet" href="<?= module_h(module_url('css/refonte.css?v=1')) ?>">
   <?php foreach ($options['styles'] ?? [] as $style): ?><link rel="stylesheet" href="<?= module_h(module_url($style)) ?>"><?php endforeach; ?>
+  <link rel="stylesheet" href="<?= module_h(module_url('modules/_core/refonte.css?v=1')) ?>"><?php if ($vueAgrandie): ?><link rel="stylesheet" href="<?= module_h(module_url('modules/_core/vue-agrandie.css?v=1')) ?>"><?php endif; ?>
   <script defer src="<?= module_h(module_url('js/photo-upload.js?v=1')) ?>"></script>
   <link rel="stylesheet" href="<?= module_h(module_url('css/assistant.css?v=ia1')) ?>"><script defer src="<?= module_h(module_url('js/assistant.js?v=ia2')) ?>"></script>
   <?php if ($shop !== null): ?><style><?= business_shop_css($shop['palette']) ?></style><?php endif; ?>
@@ -163,7 +167,7 @@ function module_page_start(string $title, array $options = []): void
           <?php if ($shop !== null): ?><figcaption><strong><?= module_h((string)($shop['hero']['headline'] ?? '')) ?></strong><span><?= module_h((string)($shop['hero']['description'] ?? '')) ?></span></figcaption><?php endif; ?></figure>
       <?php endif; ?>
       <header class="module-hero" data-reveal>
-        <div class="module-hero-art" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 80 C 80 20, 160 120, 240 60 S 360 10, 400 50"/><path d="M0 100 C 100 50, 180 130, 260 80 S 360 40, 400 70"/></svg><span class="module-zellige-photo"></span></div>
+        <div class="module-hero-art" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 80 C 80 20, 160 120, 240 60 S 360 10, 400 50"/><path d="M0 100 C 100 50, 180 130, 260 80 S 360 40, 400 70"/></svg><?php if ($pagePhoto): ?><span class="module-arch<?= str_contains((string)$pagePhoto, 'assets/cars/photos/') ? ' is-objet' : '' ?>"><img src="<?= module_h(module_url($pagePhoto)) ?>" alt=""></span><?php endif; ?></div>
         <?php if (!empty($options['back'])): ?>
           <a class="module-back" href="<?= module_h($options['back'][1]) ?>"><?= module_icon('arrow-left') ?><?= module_h($options['back'][0]) ?></a>
         <?php endif; ?>
