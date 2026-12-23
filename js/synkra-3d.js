@@ -212,7 +212,7 @@
     v.controls.enableZoom = false;
     v.controls.rotateSpeed = -0.35;
     v.controls.autoRotate = !reduceMotion;
-    v.controls.autoRotateSpeed = 0.4;
+    v.controls.autoRotateSpeed = 0.9;
     v.controls.addEventListener('start', function () { v.controls.autoRotate = false; });
     // Vraie photo 360° (2:1) : sphère complète. Photo ordinaire : « visite immersive » sur l'arc
     // de vue réel de la photo, sans jamais sortir de l'image.
@@ -270,7 +270,7 @@
         zoomTo(Math.min(75, fovMax * 0.92));
       }
       geo.scale(-1, 1, 1);
-      v.scene.add(new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex })));
+      v.scene.add(new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex, toneMapped: false })));
       host.classList.add('is-loaded');
     }, undefined, function () { fail(host, 'La photo de cette salle n’a pas pu être chargée.'); });
   }
