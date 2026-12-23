@@ -47,7 +47,7 @@
         @else
           <div class="reservation-list" aria-live="polite">
             @foreach ($reservations as $reservation)@php
-$zone = client_reservation_zone((string)$reservation['time_zone_snapshot']);
+$zone = reservation_view_zone((string)$reservation['time_zone_snapshot']);
               $period = client_reservation_period($reservation, $zone);
               $displayStatus = (string)$reservation['display_status'];
               $statusClass = preg_match('/\A[a-z]+\z/', $displayStatus) ? $displayStatus : 'unknown';
@@ -59,7 +59,7 @@ $zone = client_reservation_zone((string)$reservation['time_zone_snapshot']);
                   && (string)$reservation['starts_at'] > $nowUtc
                   && ($reservation['status'] !== 'pending' || $holdActive);
               $createdAt = (new DateTimeImmutable('@' . (int)$reservation['created_epoch']))->setTimezone($zone);
-              $imagePath = client_reservation_image($reservation['cover_image_path'] === null ? null : (string)$reservation['cover_image_path']);
+              $imagePath = reservation_view_image($reservation['cover_image_path'] === null ? null : (string)$reservation['cover_image_path']);
               $locationParts = array_filter([(string)($reservation['address_line_1'] ?? ''), (string)($reservation['address_line_2'] ?? ''), (string)$reservation['city']]);
               $location = implode(', ', $locationParts);
               $durationValue = rtrim(rtrim((string)$reservation['duration_units'], '0'), '.');
@@ -79,7 +79,7 @@ $zone = client_reservation_zone((string)$reservation['time_zone_snapshot']);
                   <div><dt>Requested</dt><dd>{{ $createdAt->format('M j, Y') }}</dd></div>
                   <div><dt>Reference</dt><dd class="reservation-reference">#{{ $reservation['public_id'] }}</dd></div>
                 </dl>
-                @if ($holdActive)<p class="reservation-hold-note">Pending hold expires {{ client_reservation_local_time((string)$reservation['hold_expires_at'], $zone)->format('M j, Y · g:i A') }} local time.</p>@endif
+                @if ($holdActive)<p class="reservation-hold-note">Pending hold expires {{ reservation_view_local_time((string)$reservation['hold_expires_at'], $zone)->format('M j, Y · g:i A') }} local time.</p>@endif
                 @if ($canCancel)
                   <form class="reservation-cancel-form" method="post" data-loading-form action="{{ route('reservations') }}{{ $reservationContextQuery }}">
                     @csrf<input type="hidden" name="reservation_action" value="cancel"><input type="hidden" name="reservation_public_id" value="{{ $reservation['public_id'] }}">@if ($businessPublicId !== '')<input type="hidden" name="business_public_id" value="{{ $businessPublicId }}">@endif

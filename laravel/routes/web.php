@@ -5,15 +5,21 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\CarRentalController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\Entreprise\CreationController;
+use App\Http\Controllers\Entreprise\DashboardController;
+use App\Http\Controllers\Entreprise\DesignController;
+use App\Http\Controllers\Entreprise\PhotoController;
+use App\Http\Controllers\Entreprise\PublicationController;
+use App\Http\Controllers\Entreprise\SettingController;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ItemRentalController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MoroccanFoodController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PlatformController;
 use App\Http\Controllers\PrivateChefController;
 use App\Http\Controllers\ProfessionalController;
@@ -43,8 +49,8 @@ Route::match(['get', 'post'], 'assistant', [PlatformController::class, 'assistan
 // Connexion et inscription
 Route::match(['get', 'post'], 'login', [AuthController::class, 'login'])->name('login');
 Route::match(['get', 'post'], 'logout', [AuthController::class, 'logout'])->name('logout');
-Route::match(['get', 'post'], 'forgot-password', [AuthController::class, 'forgotPassword'])->name('forgot-password');
-Route::match(['get', 'post'], 'reset-password', [AuthController::class, 'resetPassword'])->name('reset-password');
+Route::match(['get', 'post'], 'forgot-password', [PasswordController::class, 'forgotPassword'])->name('forgot-password');
+Route::match(['get', 'post'], 'reset-password', [PasswordController::class, 'resetPassword'])->name('reset-password');
 Route::match(['get', 'post'], 'verify-email', [AuthController::class, 'verifyEmail'])->name('verify-email');
 Route::match(['get', 'post'], 'professional-register', [AuthController::class, 'professionalRegister'])->name('professional-register');
 
@@ -60,22 +66,22 @@ Route::match(['get', 'post'], 'account', [AccountController::class, 'show'])->na
 Route::match(['get', 'post'], 'reservations', [ReservationController::class, 'index'])->name('reservations');
 
 // Espace professionnel
-Route::get('business-analytics', [BusinessController::class, 'analytics'])->name('business.analytics');
-Route::match(['get', 'post'], 'business-customer-enroll', [BusinessController::class, 'customerEnroll'])->name('business.customer-enroll');
-Route::get('business-customization', [BusinessController::class, 'customization'])->name('business.customization');
-Route::match(['get', 'post'], 'business-dashboard', [BusinessController::class, 'dashboard'])->name('business.dashboard');
-Route::match(['get', 'post'], 'business-discard-changes', [BusinessController::class, 'discardChanges'])->name('business.discard-changes');
-Route::get('business-document', [BusinessController::class, 'document'])->name('business.document');
-Route::match(['get', 'post'], 'business-lifecycle', [BusinessController::class, 'lifecycle'])->name('business.lifecycle');
-Route::match(['get', 'post'], 'business-onboarding', [BusinessController::class, 'onboarding'])->name('business.onboarding');
-Route::match(['get', 'post'], 'business-photos', [BusinessController::class, 'photos'])->name('business.photos');
-Route::match(['get', 'post'], 'business-publish-changes', [BusinessController::class, 'publishChanges'])->name('business.publish-changes');
-Route::match(['get', 'post'], 'business-publish', [BusinessController::class, 'publish'])->name('business.publish');
-Route::match(['get', 'post'], 'business-resources', [BusinessController::class, 'resources'])->name('business.resources');
-Route::match(['get', 'post'], 'business-settings', [BusinessController::class, 'settings'])->name('business.settings');
-Route::get('business-site-preview', [BusinessController::class, 'sitePreview'])->name('business.site-preview');
-Route::match(['get', 'post'], 'business-site-settings', [BusinessController::class, 'siteSettings'])->name('business.site-settings');
-Route::match(['get', 'post'], 'business-verification', [BusinessController::class, 'verification'])->name('business.verification');
+Route::get('business-analytics', [DashboardController::class, 'analytics'])->name('business.analytics');
+Route::match(['get', 'post'], 'business-customer-enroll', [SettingController::class, 'customerEnroll'])->name('business.customer-enroll');
+Route::get('business-customization', [DesignController::class, 'customization'])->name('business.customization');
+Route::match(['get', 'post'], 'business-dashboard', [DashboardController::class, 'dashboard'])->name('business.dashboard');
+Route::match(['get', 'post'], 'business-discard-changes', [PublicationController::class, 'discardChanges'])->name('business.discard-changes');
+Route::get('business-document', [CreationController::class, 'document'])->name('business.document');
+Route::match(['get', 'post'], 'business-lifecycle', [PublicationController::class, 'lifecycle'])->name('business.lifecycle');
+Route::match(['get', 'post'], 'business-onboarding', [CreationController::class, 'onboarding'])->name('business.onboarding');
+Route::match(['get', 'post'], 'business-photos', [PhotoController::class, 'photos'])->name('business.photos');
+Route::match(['get', 'post'], 'business-publish-changes', [PublicationController::class, 'publishChanges'])->name('business.publish-changes');
+Route::match(['get', 'post'], 'business-publish', [PublicationController::class, 'publish'])->name('business.publish');
+Route::match(['get', 'post'], 'business-resources', [SettingController::class, 'resources'])->name('business.resources');
+Route::match(['get', 'post'], 'business-settings', [SettingController::class, 'settings'])->name('business.settings');
+Route::get('business-site-preview', [DesignController::class, 'sitePreview'])->name('business.site-preview');
+Route::match(['get', 'post'], 'business-site-settings', [DesignController::class, 'siteSettings'])->name('business.site-settings');
+Route::match(['get', 'post'], 'business-verification', [CreationController::class, 'verification'])->name('business.verification');
 Route::match(['get', 'post'], 'professional-enrollment', [ProfessionalController::class, 'enrollment'])->name('professional-enrollment');
 Route::get('professional-workspace', [ProfessionalController::class, 'workspace'])->name('professional-workspace');
 

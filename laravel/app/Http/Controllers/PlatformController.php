@@ -120,20 +120,20 @@ class PlatformController extends Controller
         response_header('Cache-Control: no-store');
         response_header('X-Content-Type-Options: nosniff');
 
-        if (!request()->isMethod('POST')) return assistant_reply(405, ['error' => 'method_not_allowed']);
-        if (!auth_verify_csrf()) return assistant_reply(403, ['error' => 'csrf', 'message' => 'Your session expired. Reload the page.']);
+        if (!request()->isMethod('POST')) return synkra_json(405, ['error' => 'method_not_allowed']);
+        if (!auth_verify_csrf()) return synkra_json(403, ['error' => 'csrf', 'message' => 'Your session expired. Reload the page.']);
         $user = auth_user();
 
         $raw = substr(request()->getContent(), 0, 20000);
         $input = is_string($raw) ? json_decode($raw, true) : null;
-        if (!is_array($input)) return assistant_reply(400, ['error' => 'invalid_request']);
+        if (!is_array($input)) return synkra_json(400, ['error' => 'invalid_request']);
         $intent = is_string($input['intent'] ?? null) ? $input['intent'] : '';
 
         if ($intent === 'question') {
             $question = trim(is_string($input['question'] ?? null) ? $input['question'] : '');
-            if ($question === '' || mb_strlen($question) > 500) return assistant_reply(422, ['error' => 'invalid_request']);
+            if ($question === '' || mb_strlen($question) > 500) return synkra_json(422, ['error' => 'invalid_request']);
             $who = $user ? 'u' . $user['id'] : 'ip' . auth_client_ip();
-            if (!auth_rate_allowed('assistant_question', $who, 20, 10)) return assistant_reply(429, ['error' => 'rate_limited', 'message' => t('Vous avez posé beaucoup de questions. Attendez quelques minutes.')]);
+            if (!auth_rate_allowed('assistant_question', $who, 20, 10)) return synkra_json(429, ['error' => 'rate_limited', 'message' => t('Vous avez posé beaucoup de questions. Attendez quelques minutes.')]);
             $history = [];
             foreach (array_slice(is_array($input['history'] ?? null) ? $input['history'] : [], -6) as $turn) {
                 if (!is_array($turn) || !in_array($turn['role'] ?? '', ['user', 'assistant'], true) || !is_string($turn['content'] ?? null) || trim($turn['content']) === '') continue;
@@ -151,27 +151,27 @@ class PlatformController extends Controller
                 }
                 $source = $answer !== null ? 'ai' : 'search';
                 $answer ??= assistant_free_answer(auth_db(), $catalog, $question, $history);
-                return assistant_reply(200, ['source' => $answer === null ? 'none' : $source] + ($answer ?? []));
+                return synkra_json(200, ['source' => $answer === null ? 'none' : $source] + ($answer ?? []));
             } catch (Throwable $e) {
                 error_log('SYNKRA assistant question failed: ' . $e->getMessage());
-                return assistant_reply(503, ['error' => 'unavailable', 'message' => t('Je n’arrive pas à répondre pour le moment. Réessayez.')]);
+                return synkra_json(503, ['error' => 'unavailable', 'message' => t('Je n’arrive pas à répondre pour le moment. Réessayez.')]);
             }
         }
-        if (!$user) return assistant_reply(401, ['error' => 'signin_required', 'message' => 'Sign in to see your business summary.']);
+        if (!$user) return synkra_json(401, ['error' => 'signin_required', 'message' => 'Sign in to see your business summary.']);
 
         $publicId = is_string($input['business_public_id'] ?? null) ? strtolower($input['business_public_id']) : '';
-        if ($intent !== 'summary' || !synkra_is_uuid($publicId)) return assistant_reply(422, ['error' => 'invalid_request']);
-        if (!auth_rate_allowed('assistant', (string)$user['id'], 60, 10)) return assistant_reply(429, ['error' => 'rate_limited', 'message' => 'Please wait a moment before asking again.']);
+        if ($intent !== 'summary' || !synkra_is_uuid($publicId)) return synkra_json(422, ['error' => 'invalid_request']);
+        if (!auth_rate_allowed('assistant', (string)$user['id'], 60, 10)) return synkra_json(429, ['error' => 'rate_limited', 'message' => 'Please wait a moment before asking again.']);
 
         try {
             $db = auth_db();
-            if (!auth_user_has_role('business_owner')) return assistant_reply(403, ['error' => 'forbidden']);
+            if (!auth_user_has_role('business_owner')) return synkra_json(403, ['error' => 'forbidden']);
             $query = $db->prepare("SELECT b.*, ps.published_at FROM businesses b
                 LEFT JOIN business_published_sites ps ON ps.business_id=b.id
                 WHERE b.public_id=? AND b.owner_user_id=? LIMIT 1");
             $query->execute([$publicId, (int)$user['id']]);
             $business = $query->fetch(PDO::FETCH_ASSOC);
-            if (!$business) return assistant_reply(404, ['error' => 'not_found']);
+            if (!$business) return synkra_json(404, ['error' => 'not_found']);
 
             $counts = $db->prepare("SELECT
                     SUM(status='pending' AND hold_expires_at>UTC_TIMESTAMP() AND starts_at>UTC_TIMESTAMP()) AS pending,
@@ -190,7 +190,7 @@ class PlatformController extends Controller
             foreach ($readiness['items'] as $key => $item) {
                 if (!$item['complete']) $todo[] = ['key' => $key, 'label' => (string)$item['label'], 'detail' => (string)$item['detail'], 'required' => (bool)$item['required']];
             }
-            return assistant_reply(200, [
+            return synkra_json(200, [
                 'business' => (string)$business['display_name'],
                 'verification' => (string)$business['verification_status'],
                 'operational' => (string)$business['operational_status'],
@@ -206,7 +206,7 @@ class PlatformController extends Controller
             ]);
         } catch (Throwable $e) {
             error_log('SYNKRA assistant summary failed: ' . $e->getMessage());
-            return assistant_reply(503, ['error' => 'unavailable', 'message' => 'The summary is temporarily unavailable.']);
+            return synkra_json(503, ['error' => 'unavailable', 'message' => 'The summary is temporarily unavailable.']);
         }
     }
 }

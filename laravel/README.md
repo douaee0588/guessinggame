@@ -32,20 +32,34 @@ Par défaut, les messages sont écrits dans `storage/logs/laravel.log`. Pour les
 | Dossier | Contenu |
 |---|---|
 | `routes/web.php` | adresses du site |
-| `app/Http/Controllers` | une classe par partie du site |
-| `app/Synkra` | règles des métiers (réservations, prix, photos, documents, assistant) |
+| `app/Http/Controllers` | une classe par partie du site ; `Entreprise/` pour créer et gérer une entreprise |
+| `app/Synkra` | règles du site, un dossier par service (voir dessous) |
 | `app/Models` | tables de la base |
-| `resources/views` | pages (Blade) |
+| `resources/views` | pages (Blade), un dossier par service |
 | `lang/synkra` | traductions |
 | `database/migrations`, `database/sql` | création de la base |
 | `public` | styles, scripts, images, photos envoyées (`uploads`) |
+
+### Dans `app/Synkra`
+
+| Dossier | Contenu |
+|---|---|
+| `Voitures`, `Cuisine`, `Chef`, `Location`, `Activites`, `RendezVous`, `Salles` | un service chacun : prix, disponibilités, réservations |
+| `Entreprise` | création, documents, photos, publication, clients, promotions, statistiques |
+| `Compte` | connexion, sécurité, mentions légales |
+| `Messages` | e-mails, notifications, rappels |
+| `Assistant` | aide SYNKRA |
+| `Commun` | fonctions partagées par tous les services |
+| `Donnees` | listes : modèles de voitures, photos des exemples |
+
+Un nouveau fichier `.php` placé dans un de ces dossiers est chargé tout seul par `app/Synkra/charger.php`.
 
 ## Commandes utiles
 
 ```bash
 php artisan migrate --seed            # base et exemples
 php artisan synkra:admin mail@exemple # donne le rôle administrateur
-php artisan synkra:rappels            # rappels des réservations de demain
+php artisan synkra:rappels            # prépare les rappels et envoie les messages
 ```
 
 ## Avant une mise en ligne
