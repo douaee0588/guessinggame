@@ -1,0 +1,188 @@
+/* =========================================================================
+   SYNKRA — Pages de connexion, thème « plateforme » (sombre)
+   Se charge après style.css et n'en redéfinit que l'apparence.
+   ========================================================================= */
+.platform-auth-page {
+  --paper: #163a5e;
+  --paper-2: rgba(255, 255, 255, .06);
+  --card: rgba(255, 255, 255, .035);
+  --ink: #f7fafd;
+  --ink-2: #dde9f5;
+  --muted: #bcd2e7;
+  --line: rgba(255, 255, 255, .09);
+  --line-strong: rgba(255, 255, 255, .16);
+  --accent: #f4b48a;
+  --accent-soft: rgba(244, 180, 138, .14);
+  --violet: #e8875a;
+  --apricot: #7fb2db;
+  --gradient: linear-gradient(135deg, #f0a477 0%, #f6c7a6 50%, #fdf3ea 100%);
+  --ok: #8fe0b8; --ok-soft: rgba(80, 200, 140, .12);
+  --danger: #ffaaa1; --danger-soft: rgba(255, 110, 95, .12);
+  background:
+    radial-gradient(900px 600px at 12% 20%, rgba(232, 135, 90, .2), transparent 60%),
+    radial-gradient(700px 500px at 88% 90%, rgba(131, 190, 235, .12), transparent 60%),
+    url("../assets/platform/zellige-chaouen.svg") 0 0 / 72px 72px,
+    #163a5e;
+  color: var(--ink);
+}
+.platform-auth-page h1, .platform-auth-page h2 { font-family: "Instrument Serif", "Playfair Display", Georgia, serif; font-weight: 400; letter-spacing: -.01em; }
+.platform-auth-page h1 em, .platform-auth-page h2 em { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.platform-auth-page .eyebrow { color: var(--accent); }
+
+/* --- En-tête ------------------------------------------------------------ */
+.platform-auth-header { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.3rem clamp(1.25rem, 4vw, 3.5rem); }
+.platform-auth-brand { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; }
+.platform-auth-brand img:first-child { width: 34px; height: 34px; animation: brand-ribbon 7s ease-in-out infinite; }
+.platform-auth-brand img + img { height: 16px; width: auto; }
+@keyframes brand-ribbon { 50% { transform: rotate(-8deg) scale(1.06); filter: hue-rotate(25deg); } }
+.platform-auth-back { color: var(--ink-2); text-decoration: none; font-size: .92rem; padding: .55rem 1rem; border: 1px solid var(--line); border-radius: 999px; transition: border-color .2s, color .2s, background .2s; }
+.platform-auth-back:hover { color: var(--ink); border-color: var(--line-strong); background: var(--paper-2); }
+
+/* --- Colonne visuelle --------------------------------------------------- */
+.platform-auth-layout { min-height: calc(100vh - 150px); }
+.platform-auth-page .auth-visual {
+  margin: .4rem 0 1.25rem 1.25rem; background: radial-gradient(120% 90% at 50% 35%, #275b91 0%, #1a4268 70%); border: 1px solid var(--line);
+  display: grid; grid-template-rows: 1fr auto; isolation: isolate;
+}
+.platform-auth-page .auth-visual::after { background: linear-gradient(180deg, transparent 55%, rgba(22, 58, 94, .85)); z-index: 1; }
+.platform-auth-page .auth-visual::before {
+  content: ""; position: absolute; inset: -40%; z-index: 0; opacity: .55;
+  background: conic-gradient(from 0deg, transparent 0 20%, rgba(235, 154, 108, .35) 30%, transparent 45%, rgba(131, 190, 235, .28) 65%, transparent 80%);
+  animation: aurora 22s linear infinite; filter: blur(60px);
+}
+@keyframes aurora { to { transform: rotate(360deg); } }
+.platform-auth-art { position: relative; z-index: 1; display: grid; place-items: center; min-height: 340px; perspective: 1000px; }
+.auth-object-stage { position: relative; width: min(62%, 430px); aspect-ratio: 1; }
+.auth-object {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  opacity: 0; transform: scale(.86) rotate(-10deg); filter: blur(10px) drop-shadow(0 40px 60px rgba(0, 0, 0, .55));
+  transition: opacity 1.1s var(--ease), transform 1.4s var(--ease), filter 1.1s var(--ease);
+}
+.auth-object.is-active { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 40px 60px rgba(0, 0, 0, .55)); animation: object-float 7s ease-in-out infinite; }
+.auth-object.is-leaving { opacity: 0; transform: scale(1.08) rotate(12deg); filter: blur(12px); }
+@keyframes object-float { 50% { translate: 0 -14px; rotate: 3deg; } }
+.platform-auth-visual-copy { position: relative; z-index: 2; padding: 0 clamp(1.5rem, 4vw, 3.5rem) clamp(3.6rem, 7vw, 5rem); }
+.platform-auth-visual-copy h1 { font-size: clamp(2.8rem, 5.2vw, 4.8rem); line-height: 1.02; color: #fff; }
+.platform-auth-visual-copy p:not(.eyebrow) { margin-top: .9rem; color: var(--ink-2); max-width: 34ch; }
+.platform-auth-caption { position: absolute; z-index: 2; left: clamp(1.5rem, 4vw, 3.5rem); bottom: 1.4rem; font-size: .7rem; letter-spacing: .32em; color: var(--muted); }
+
+/* --- Carte du formulaire ------------------------------------------------- */
+.platform-auth-page .auth-card {
+  max-width: 480px; padding: clamp(1.6rem, 3.5vw, 2.6rem); border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
+  border: 1px solid var(--line); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .06);
+  backdrop-filter: blur(18px);
+}
+.platform-auth-page input[type="text"], .platform-auth-page input[type="email"], .platform-auth-page input[type="password"],
+.platform-auth-page input[type="tel"], .platform-auth-page input:not([type]) {
+  background: rgba(255, 255, 255, .04); border-color: var(--line-strong); color: var(--ink);
+}
+.platform-auth-page input::placeholder { color: #a6c0db; }
+.platform-auth-page input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(244, 180, 138, .16); background: rgba(255, 255, 255, .06); }
+.platform-auth-page input:-webkit-autofill { -webkit-text-fill-color: var(--ink); -webkit-box-shadow: 0 0 0 40px #215080 inset; }
+.platform-auth-page input[type="checkbox"] { accent-color: var(--violet); }
+.platform-auth-page .auth-tabs { background: rgba(255, 255, 255, .05); }
+.platform-auth-page .auth-tabs button.active { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+.platform-auth-page .show-password { background: rgba(255, 255, 255, .08); color: var(--ink-2); }
+.platform-auth-page .show-password:hover { background: #fff; color: #163a5e; }
+.platform-auth-page .button-dark {
+  background: var(--gradient); color: #1e4b75; box-shadow: 0 18px 40px -18px rgba(235, 154, 108, .8); background-size: 160% 160%;
+  animation: button-sheen 6s ease-in-out infinite;
+}
+.platform-auth-page .button-dark:hover { background: var(--gradient); background-size: 160% 160%; box-shadow: 0 22px 44px -16px rgba(235, 154, 108, .95); }
+@keyframes button-sheen { 50% { background-position: 100% 50%; } }
+.platform-auth-page .forgot-password-link a, .platform-auth-page .recovery-back a, .platform-auth-page .auth-terms a,
+.platform-auth-page .auth-switch button, .platform-auth-page label a { color: var(--accent); }
+.platform-auth-page .auth-feedback.success { border-color: rgba(143, 224, 184, .25); }
+.platform-auth-page .auth-feedback.error { border-color: rgba(255, 170, 161, .25); }
+
+/* --- Indicateur de robustesse du mot de passe ------------------------------ */
+.platform-password-strength { display: flex; align-items: center; gap: .8rem; margin: -.4rem 0 1.05rem; font-size: .8rem; color: var(--muted); }
+.platform-password-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex: 1; }
+.platform-password-bars span { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .1); transition: background .35s var(--ease), transform .35s var(--ease); transform-origin: left; }
+.platform-password-strength[data-score="1"] span:nth-child(-n+1) { background: #ff8a7a; }
+.platform-password-strength[data-score="2"] span:nth-child(-n+2) { background: #7fb2db; }
+.platform-password-strength[data-score="3"] span:nth-child(-n+3) { background: #f4b48a; }
+.platform-password-strength[data-score="4"] span { background: #8fe0b8; }
+.platform-password-strength output { min-width: 7.5rem; text-align: right; }
+
+/* --- Pied de page --------------------------------------------------------- */
+.platform-auth-page .auth-footer { border-top-color: var(--line); color: var(--muted); }
+.platform-auth-page .auth-footer .platform-auth-brand img:first-child { width: 24px; height: 24px; }
+.platform-auth-page .auth-footer .platform-auth-brand img + img { height: 12px; opacity: .8; }
+
+@media (max-width: 960px) {
+  .platform-auth-page .auth-visual { margin: .4rem 1rem 0; min-height: 360px; }
+  .platform-auth-art { min-height: 240px; }
+  .auth-object-stage { width: min(60%, 300px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-object.is-active, .platform-auth-page .auth-visual::before, .platform-auth-brand img:first-child, .platform-auth-page .button-dark { animation: none; }
+}
+
+/* Porte marocaine qui s'ouvre (vraies photos : assets/platform/gate) */
+.auth-door-stage { width: min(46%, 280px); aspect-ratio: 270 / 560; }
+.auth-door { position: absolute; inset: 0; perspective: 900px; border-radius: 50% 50% 10px 10px / 24% 24% 10px 10px; overflow: hidden;
+  box-shadow: 0 0 0 10px rgba(247, 250, 253, .08), 0 40px 70px -20px rgba(0, 0, 0, .6); }
+.auth-door-light { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 236, 200, .25), transparent 60%), url("../assets/images/salle-reunion-lumineuse.jpg") 50% 50% / cover; }
+.auth-door-leaf { position: absolute; top: 0; bottom: 0; width: 50%; background-size: cover; backface-visibility: hidden;
+  animation: door-cycle 10s cubic-bezier(.6, 0, .3, 1) infinite; box-shadow: inset 0 0 30px rgba(0, 0, 0, .25); }
+.auth-door-leaf.is-left { left: 0; transform-origin: left center; background-image: url("../assets/platform/gate/porte-battant-gauche.jpg"); background-position: right center; --open: -104deg; }
+.auth-door-leaf.is-right { right: 0; transform-origin: right center; background-image: url("../assets/platform/gate/porte-battant-droit.jpg"); background-position: left center; --open: 104deg; }
+@keyframes door-cycle { 0%, 22% { transform: rotateY(0); } 40%, 72% { transform: rotateY(var(--open)); } 90%, 100% { transform: rotateY(0); } }
+@media (prefers-reduced-motion: reduce) { .auth-door-leaf { animation: none; } }
+
+/* ======================================================================
+   Thème clair : comme la page de connexion d'origine, blanc et simple,
+   avec le diaporama d'une photo par service à gauche.
+   ====================================================================== */
+.platform-auth-page {
+  --paper: #f5f8fb; --paper-2: #eef2f6; --card: #ffffff;
+  --ink: #1b2633; --ink-2: #3c4856; --muted: #5d6570;
+  --line: #e2e7ed; --line-strong: #cfd7e0;
+  --accent: #1f5185; --accent-soft: #edf3f9; --violet: #1f5185;
+  --gradient: #1f5185;
+  --ok: #17703f; --ok-soft: #e3f5ea; --danger: #b3261e; --danger-soft: #fdecea;
+  background: #f5f8fb; color: var(--ink); color-scheme: light;
+}
+.platform-auth-page h1 em, .platform-auth-page h2 em { background: none; color: #8ac2ec; -webkit-text-fill-color: currentColor; }
+.platform-auth-page h2, .platform-auth-page .auth-card h2 { color: var(--ink); }
+.platform-auth-header { border-bottom: 1px solid var(--line); background: #f5f8fb; }
+.platform-auth-brand img + img { filter: invert(1) brightness(.35); }
+.platform-auth-brand img:first-child { animation: none; }
+.platform-auth-page .auth-visual { background: #2a241e; border: 0; margin: 1.25rem 0 1.25rem 1.25rem; }
+.platform-auth-page .auth-visual::before { display: none; }
+.platform-auth-page .auth-visual::after { background: linear-gradient(180deg, rgba(20, 16, 12, .05) 30%, rgba(20, 16, 12, .72)); }
+.platform-auth-page .platform-auth-visual-copy .eyebrow { color: #8ac2ec; }
+.platform-auth-page .auth-card { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+.platform-auth-page input[type="text"], .platform-auth-page input[type="email"], .platform-auth-page input[type="password"],
+.platform-auth-page input[type="tel"], .platform-auth-page input:not([type]) { background: #fff; border-color: var(--line-strong); color: var(--ink); }
+.platform-auth-page input::placeholder { color: #8a929c; }
+.platform-auth-page input:focus { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(31, 81, 133, .12); }
+.platform-auth-page input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #fff inset; }
+.platform-auth-page .auth-tabs { background: #e8eef4; }
+.platform-auth-page .auth-tabs button { color: var(--muted); }
+.platform-auth-page .auth-tabs button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px -4px rgba(27, 38, 51, .25); }
+.platform-auth-page .show-password { background: #eef2f6; color: var(--ink-2); }
+.platform-auth-page .show-password:hover { background: var(--accent); color: #fff; }
+.platform-auth-page .button-dark, .platform-auth-page .button-dark:hover { background: #1b2633; color: #fff; box-shadow: 0 10px 24px -14px rgba(27, 38, 51, .7); animation: none; }
+.platform-auth-page .platform-password-bars span { background: #e2e7ed; }
+
+/* --- Lisibilité : carte blanche nette, texte foncé et gras --------------- */
+.platform-auth-page .auth-card {
+  opacity: 1 !important; transform: none !important; filter: none !important;
+  background: #fff; border: 1px solid var(--line-strong); border-radius: 22px;
+  box-shadow: 0 24px 60px -30px rgba(27, 38, 51, .35);
+}
+.platform-auth-page .auth-card * { opacity: 1; }
+.platform-auth-page .auth-card h2 { color: #0f1822; font-weight: 800; }
+.platform-auth-page .auth-card .eyebrow { color: var(--accent); font-weight: 800; }
+.platform-auth-page .auth-card .auth-description, .platform-auth-page .auth-card p { color: #2b3644; font-weight: 500; }
+.platform-auth-page .auth-card label { color: #0f1822; font-weight: 700; }
+.platform-auth-page .auth-card input { color: #0f1822; font-weight: 600; border-width: 1.5px; border-color: #b9c4d0; }
+.platform-auth-page .auth-card input::placeholder { color: #6b7480; font-weight: 400; }
+.platform-auth-page .auth-tabs button { color: #2b3644; font-weight: 700; }
+.platform-auth-page .auth-tabs button.active { color: #0f1822; }
+.platform-auth-page .auth-card .button-dark { font-weight: 800; }
+.platform-auth-page .auth-switch, .platform-auth-page .auth-switch a { color: #1b2633; font-weight: 600; }
+.platform-auth-page .auth-switch a { color: var(--accent); font-weight: 800; }
