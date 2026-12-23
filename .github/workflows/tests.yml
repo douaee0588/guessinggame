@@ -20,7 +20,7 @@ jobs:
           extensions: pdo_sqlite, pdo_mysql, mbstring
           coverage: none
       - name: Syntaxe PHP
-        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+        run: find . -name '*.php' -not -name '*.blade.php' -not -path './vendor/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
       - name: Syntaxe JavaScript
         run: find . -name '*.js' -not -path './node_modules/*' -print0 | xargs -0 -n1 node --check
       - name: Tests des règles métier
@@ -97,3 +97,47 @@ jobs:
           done
           if grep -q "PHP Fatal\|PHP Warning" server.log; then cat server.log; fail=1; fi
           exit $fail
+
+  laravel:
+    name: Version Laravel (installation et pages)
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    defaults:
+      run:
+        working-directory: laravel
+    env:
+      DB_PASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring, curl, fileinfo, gd
+          coverage: none
+      - name: Installation
+        run: |
+          composer install --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --force --seed
+      - name: Syntaxe des pages Blade
+        run: |
+          php artisan view:cache
+          find storage/framework/views -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+      - name: Pages principales
+        run: |
+          php artisan serve --port=8000 > /tmp/serveur.log 2>&1 &
+          sleep 3
+          for page in platform entreprises login "login?mode=signup" legal/privacy up "site?business=b0000000-0000-4000-8000-000000000001"; do
+            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "http://127.0.0.1:8000/$page")
+            echo "$page $code"
+            [ "$code" = 200 ] || { cat storage/logs/laravel.log | head -20; exit 1; }
+          done
