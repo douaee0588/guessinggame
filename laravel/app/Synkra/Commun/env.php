@@ -42,10 +42,10 @@ function synkra_dev_db_hint(Throwable $e): string
         return 'Cause (visible en local seulement) : MySQL ne répond pas. Démarrez MySQL dans XAMPP, puis vérifiez DB_HOST=127.0.0.1 et DB_PORT=3306 dans le fichier .env (le port est affiché à côté de MySQL dans XAMPP).';
     }
     if (preg_match("/Table '[^']*?\\.?([a-z0-9_]+)' doesn't exist/i", $message, $m)) {
-        return "Cause (visible en local seulement) : la table « {$m[1]} » manque dans la base « {$name} ». Solution : double-cliquez sur installer-laravel.bat, ou lancez « php artisan migrate --seed », puis rechargez cette page.";
+        return "Cause (visible en local seulement) : la table « {$m[1]} » manque dans la base « {$name} ». Solution : double-cliquez sur installer.bat, ou lancez « php artisan migrate --seed », puis rechargez cette page.";
     }
     if (preg_match("/Unknown column '([^']+)'/i", $message, $m)) {
-        return "Cause (visible en local seulement) : la colonne « {$m[1]} » manque : la base « {$name} » vient d’une ancienne version. Lancez « php artisan migrate:fresh --seed » (attention : cela efface les données de cette base).";
+        return "Cause (visible en local seulement) : la colonne « {$m[1]} » manque : la base « {$name} » vient d’une ancienne version. Double-cliquez sur installer.bat, puis rechargez cette page. Vos données ne sont pas effacées.";
     }
     return 'Détail (visible en local seulement) : ' . mb_substr($message, 0, 300);
 }

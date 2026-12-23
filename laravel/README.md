@@ -5,14 +5,18 @@ Il fonctionne avec le PHP 8.2 de XAMPP. Composer et Node ne sont pas nécessaire
 
 ## Installer sur Windows (XAMPP)
 
-1. Extrayez tout le zip, par exemple dans `C:\xampp\synkra-laravel`.
-2. Dans XAMPP, démarrez **MySQL**.
-3. Double-cliquez sur `installer-laravel.bat`.
-4. Double-cliquez sur `lancer-laravel.bat` : le site s'ouvre sur http://127.0.0.1:8000
+1. Dans `C:\xampp\htdocs`, renommez l'ancien dossier `syynkra` en `syynkra-ancien` (ne le supprimez pas).
+2. Extrayez le zip dans `C:\xampp\htdocs`. Vous devez obtenir `C:\xampp\htdocs\syynkra\installer.bat`.
+3. Dans XAMPP, démarrez **Apache** et **MySQL**.
+4. Double-cliquez sur `installer.bat`, puis sur `lancer.bat`.
+5. Le site s'ouvre sur http://localhost/syynkra/
 
-L'installation crée une base à part, `synkra_laravel`. L'ancien site et sa base `plateforme_saas_v3` ne changent pas.
+La base est `plateforme_saas_v3`. Si elle existe déjà, vos comptes, entreprises et commandes restent.
+Si elle n'existe pas, elle est créée avec les exemples. Les photos de `syynkra-ancien` sont copiées.
 
 ## Comptes d'exemple (en local seulement)
+
+Présents si la base a été créée avec les exemples.
 
 Mot de passe : `SynkraDemo2026`
 
