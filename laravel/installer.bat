@@ -1,11 +1,11 @@
 @echo off
 setlocal
 rem ==================================================================
-rem  SYNKRA version Laravel - installation sur XAMPP (usage LOCAL)
-rem  Demarrez MySQL dans XAMPP, puis double-cliquez sur ce fichier.
-rem  Il cree sa propre base (synkra_laravel) : votre ancien site et sa
-rem  base plateforme_saas_v3 ne sont pas touches.
-rem  Vous pouvez le relancer sans risque : rien n'est efface.
+rem  SYNKRA (Laravel) - installation sur XAMPP (usage LOCAL)
+rem  Dossier : C:\xampp\htdocs\syynkra
+rem  Demarrez Apache et MySQL dans XAMPP, puis double-cliquez ici.
+rem  Base : plateforme_saas_v3. Si elle existe deja, vos comptes, vos
+rem  entreprises et vos commandes restent : rien n'est efface.
 rem ==================================================================
 cd /d "%~dp0"
 set "PHP=C:\xampp\php\php.exe"
@@ -28,11 +28,27 @@ if errorlevel 1 (
   echo          extension=pdo_mysql   extension=mbstring   extension=fileinfo   extension=openssl
   goto fin
 )
-if not exist ".env" copy /y ".env.example" ".env" >nul
-findstr /r /c:"^APP_KEY=base64" ".env" >nul
+
+rem Un .env de l'ancien site PHP n'a pas de ligne APP_KEY : il est garde sous un autre nom.
+if not exist ".env" goto creer_env
+findstr /b /c:"APP_KEY=" ".env" >nul
+if not errorlevel 1 goto env_pret
+if exist ".env.ancien" goto creer_env
+ren ".env" ".env.ancien"
+echo Ancien fichier .env garde sous le nom .env.ancien
+:creer_env
+copy /y ".env.example" ".env" >nul
+:env_pret
+findstr /b /c:"APP_KEY=base64" ".env" >nul
 if errorlevel 1 "%PHP%" artisan key:generate --force || goto erreur
 
-echo Installation de la base et des exemples ...
+rem Photos envoyees sur l'ancien site : copiees, jamais deplacees ni remplacees.
+if exist "..\syynkra-ancien\uploads\boutiques" (
+  echo Copie des photos de l'ancien site ...
+  robocopy "..\syynkra-ancien\uploads\boutiques" "public\uploads\boutiques" /e /xc /xn /xo /njh /njs /ndl /nfl >nul
+)
+
+echo Installation de la base plateforme_saas_v3 ...
 "%PHP%" artisan migrate --force --seed || goto erreur
 
 "%PHP%" -r "exit(extension_loaded('gd') ? 0 : 1);"
@@ -42,7 +58,7 @@ if errorlevel 1 (
   echo           retirez le ; devant extension=gd
 )
 echo.
-echo [OK] Termine. Double-cliquez maintenant sur lancer-laravel.bat
+echo [OK] Termine. Double-cliquez maintenant sur lancer.bat
 goto fin
 
 :erreur
