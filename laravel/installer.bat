@@ -31,7 +31,8 @@ goto chercher_php
 echo PHP trouve : %PHP%
 "%PHP%" -r "exit(PHP_VERSION_ID >= 80200 ? 0 : 1);"
 if not errorlevel 1 goto version_ok
-echo [ERREUR] Ce PHP est trop ancien. Il faut PHP 8.2 ou plus recent : installez un XAMPP recent.
+echo [ERREUR] Ce PHP est trop ancien ou ne demarre pas. Il faut PHP 8.2 ou plus recent :
+echo          installez un XAMPP recent avec son installateur normal, puis relancez.
 goto fin
 
 :version_ok

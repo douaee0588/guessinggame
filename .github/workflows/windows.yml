@@ -28,7 +28,9 @@ jobs:
         run: |
           curl.exe -sL -o xampp.zip "https://sourceforge.net/projects/xampp/files/XAMPP%20Windows/8.2.12/xampp-portable-windows-x64-8.2.12-0-VS16.zip/download"
           7z x xampp.zip -oC:\ -y | Select-Object -Last 3
-          cmd /c "cd /d C:\xampp && setup_xampp.bat < nul"
+          # La version portable écrit « \xampp » sans disque ; l'installateur normal écrit « C:\xampp ».
+          $ini = 'C:\xampp\php\php.ini'
+          (Get-Content $ini) -replace '(?<![:\w])\\xampp\\', 'C:\xampp\' | Set-Content $ini
           C:\xampp\php\php.exe -v
       - name: MySQL et Apache
         run: |
