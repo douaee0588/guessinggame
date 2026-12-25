@@ -54,7 +54,7 @@
 .module-segmented { background: none; border: 0; padding: 0; gap: .5rem; }
 .module-segmented a { min-height: 42px; display: inline-flex; align-items: center; padding: 0 1.05rem; background: #fff; font-size: .95rem; color: var(--module-ink) !important; }
 .module-segmented a:hover { background: var(--module-accent-soft); } .module-segmented a.is-active { background: var(--module-accent); color: #fff !important; box-shadow: none; }
-.module-page input:not([type]), .module-page input[type=text], .module-page input[type=tel], .module-page input[type=number], .module-page input[type=email], .module-page input[type=search], .module-page input[type=date], .module-page input[type=datetime-local], .module-page input[type=time], .module-page select, .module-page textarea { min-height: 50px; border-color: #c3c9e4; }
+.module-page input:not([type]), .module-page input[type=text], .module-page input[type=tel], .module-page input[type=number], .module-page input[type=email], .module-page input[type=password], .module-page input[type=search], .module-page input[type=date], .module-page input[type=datetime-local], .module-page input[type=time], .module-page select, .module-page textarea { min-height: 50px; border-color: #c3c9e4; }
 .module-kpi { border: 0; background: color-mix(in srgb, var(--tone, #ffc04d) 45%, #fff); } .module-kpi::before, .module-kpi::after { display: none; } .module-kpi-value { font-size: 2.1rem; font-weight: 600; } .module-kpi-label, .module-kpi-foot { color: #2c3365; }
 .module-kpi-icon { background: #fff; }
 .module-tone-0 { --tone: #ffc04d; } .module-tone-1 { --tone: #b9cbff; } .module-tone-2 { --tone: #9fe0cf; } .module-tone-3 { --tone: #ffb9b0; }

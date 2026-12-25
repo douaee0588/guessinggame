@@ -25,9 +25,9 @@ class DatabaseSeeder extends Seeder
         $this->team();
     }
 
-    /** Les 5 administrateurs, seulement dans une base d'exemple (celle qui a le compte admin@synkra.test). */
+    /** Les 5 administrateurs, seulement dans une base d'exemple (celle qui a le premier compte de démonstration). */
     private function team(): void
     {
-        if (DB::table('users')->where('email', 'admin@synkra.test')->exists()) SqlFile::run('demo_equipe.sql');
+        if (DB::table('users')->where('public_id', '6f1c2a10-1111-4a1a-9a01-000000000001')->exists()) SqlFile::run('demo_equipe.sql');
     }
 }
