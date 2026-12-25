@@ -26,8 +26,10 @@ jobs:
         run: composer install --no-dev --no-interaction --no-progress --optimize-autoloader
       - name: XAMPP 8.2
         run: |
-          choco install xampp-82 -y --no-progress
-          if (!(Test-Path C:\xampp\php\php.exe)) { exit 1 }
+          curl.exe -sL -o xampp.zip "https://sourceforge.net/projects/xampp/files/XAMPP%20Windows/8.2.12/xampp-portable-windows-x64-8.2.12-0-VS16.zip/download"
+          7z x xampp.zip -oC:\ -y | Select-Object -Last 3
+          cmd /c "cd /d C:\xampp && setup_xampp.bat < nul"
+          C:\xampp\php\php.exe -v
       - name: MySQL et Apache
         run: |
           Stop-Service W3SVC -ErrorAction SilentlyContinue
