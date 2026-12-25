@@ -12,7 +12,12 @@ Il fonctionne avec le PHP 8.2 de XAMPP. Composer et Node ne sont pas nécessaire
 5. Le site s'ouvre sur http://localhost/syynkra/
 
 La base est `plateforme_saas_v3`. Si elle existe déjà, vos comptes, entreprises et commandes restent.
-Si elle n'existe pas, elle est créée avec les exemples. Les photos de `syynkra-ancien` sont copiées.
+Si elle n'existe pas (sur l'ordinateur d'un collègue), elle est créée avec les exemples. Les photos de `syynkra-ancien` sont copiées.
+
+XAMPP et le dossier peuvent être à un autre endroit : `installer.bat` cherche XAMPP sur tous les disques.
+Si le dossier n'est pas dans `htdocs`, ou si Apache est arrêté, `lancer.bat` ouvre le site sur http://127.0.0.1:8000
+
+**Pour partager le projet**, donnez le zip d'origine, jamais votre propre dossier : il contient votre `.env` et ses mots de passe.
 
 ## Comptes d'exemple (en local seulement)
 
