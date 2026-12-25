@@ -37,6 +37,7 @@ return [
     'professional-enrollment.php' => 'professional-enrollment',
     'professional-workspace.php' => 'professional-workspace',
     'admin/index.php' => 'admin.index',
+    'admin/complaints.php' => 'admin.complaints',
     'admin/document.php' => 'admin.document',
     'legal/terms.php' => 'legal.terms',
     'legal/privacy.php' => 'legal.privacy',
@@ -87,4 +88,5 @@ return [
     'modules/42-appointments/services.php' => 'appointments.services',
     'modules/43-rooms/browse.php' => 'rooms.browse',
     'modules/44-special-offers/manage.php' => 'offers.manage',
+    'modules/45-complaints/index.php' => 'complaints.index',
 ];

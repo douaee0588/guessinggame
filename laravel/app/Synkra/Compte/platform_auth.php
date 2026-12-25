@@ -55,6 +55,8 @@ function platform_auth_destination(string $theme, string $next, string $business
         }
         return route('site') . '?business=' . rawurlencode($business);
     }
+    // Un administrateur arrive directement dans l'administration, sauf s'il a demandé une page précise.
+    if (in_array($next, ['', 'platform', 'services'], true) && auth_user_has_role('synkra_admin')) return route('admin.dashboard');
     if ($next !== '' && isset(PLATFORM_AUTH_NEXT[$next])) {
         $target = PLATFORM_AUTH_NEXT[$next];
         if ($theme === 'platform' && in_array($next, ['reservations', 'account'], true)) $target .= '?theme=platform';

@@ -17,9 +17,17 @@ class DatabaseSeeder extends Seeder
         }
         if (DB::table('businesses')->exists()) {
             $this->command?->info('Cette base contient déjà des entreprises : les exemples ne sont pas ajoutés.');
+            $this->team();
             return;
         }
         SqlFile::run('demo_data.sql');
         SqlFile::run('demo_services.sql');
+        $this->team();
+    }
+
+    /** Les 5 administrateurs, seulement dans une base d'exemple (celle qui a le compte admin@synkra.test). */
+    private function team(): void
+    {
+        if (DB::table('users')->where('email', 'admin@synkra.test')->exists()) SqlFile::run('demo_equipe.sql');
     }
 }

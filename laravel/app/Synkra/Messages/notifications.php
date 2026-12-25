@@ -40,6 +40,12 @@ function notifications_events(): array
             'channels' => ['in_app', 'email', 'sms', 'whatsapp'], 'defaults' => ['in_app', 'email']],
         'new_review' => ['label' => 'Nouvel avis client', 'audience' => 'pro',
             'channels' => ['in_app', 'email'], 'defaults' => ['in_app', 'email']],
+        'complaint_reply' => ['label' => 'Réponse à ma réclamation', 'audience' => 'client',
+            'channels' => ['in_app', 'email'], 'defaults' => ['in_app', 'email']],
+        'account_decision' => ['label' => 'Décision de SYNKRA sur mon entreprise', 'audience' => 'pro',
+            'channels' => ['in_app', 'email'], 'defaults' => ['in_app', 'email']],
+        'new_complaint' => ['label' => 'Nouvelle réclamation', 'audience' => 'admin',
+            'channels' => ['in_app', 'email'], 'defaults' => ['in_app', 'email']],
         'marketing' => ['label' => 'Offres et nouveautés des entreprises', 'audience' => 'client',
             'channels' => ['email', 'sms', 'whatsapp'], 'defaults' => []],
     ];

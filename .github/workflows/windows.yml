@@ -3,7 +3,7 @@ name: Windows et XAMPP
 
 on:
   push:
-    paths: ['laravel/*.bat', 'laravel/outils/**', 'laravel/.htaccess', 'laravel/index.php', '.github/workflows/windows.yml']
+    paths: ['laravel/*.bat', 'laravel/outils/**', 'laravel/database/**', 'laravel/.htaccess', 'laravel/index.php', '.github/workflows/windows.yml']
   workflow_dispatch:
 
 permissions:

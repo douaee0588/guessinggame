@@ -121,7 +121,29 @@ function module_nav_groups(string $area, ?array $business): array
         try { $unread = notifications_unread_count(auth_db(), (int)$user['id']); } catch (Throwable) { $unread = 0; }
     }
 
-    if ($area === 'pro') {
+    if ($area === 'admin') {
+        $admin = static fn(string $name, string $label, string $icon, int $badge = 0, string $detail = ''): array => ['label' => $label, 'href' => route($name), 'icon' => $icon,
+            'badge' => $badge, 'match' => request()->routeIs($name, $detail) ? [module_current_page()] : []];
+        $pending = (int)auth_db()->query("SELECT COUNT(*) FROM businesses WHERE verification_status='pending'")->fetchColumn();
+        admin_ensure_schema(auth_db());
+        $groups = [
+            'Administration' => [
+                $admin('admin.dashboard', 'Statistiques', 'chart'),
+                $admin('admin.index', 'Demandes', 'inbox', $pending),
+                $admin('admin.complaints', 'Réclamations', 'message', complaint_counts(auth_db())['new'] ?? 0),
+                $admin('admin.businesses', 'Entreprises', 'building', 0, 'admin.business'),
+                $admin('admin.users', 'Utilisateurs', 'users', 0, 'admin.user'),
+                $admin('admin.orders', 'Commandes', 'cart'),
+                $admin('admin.team', 'Équipe', 'key'),
+                $admin('admin.journal', 'Journal', 'clock'),
+            ],
+            'Mon espace' => [
+                $item('20-notifications', 'index.php', 'Notifications', 'bell', [], [], $unread),
+                $external(route('platform'), 'Voir la plateforme', 'home'),
+                $external(route('account') . '?theme=platform', 'Mon compte', 'user'),
+            ],
+        ];
+    } elseif ($area === 'pro') {
         // Les pages propres à une activité (voitures, cuisine, chef) n'apparaissent
         // que pour les entreprises de ce type.
         $type = '';
@@ -175,6 +197,7 @@ function module_nav_groups(string $area, ?array $business): array
             'Communication' => [
                 $item('20-notifications', 'reminders.php', 'Rappels', 'clock', $query),
                 $item('20-notifications', 'index.php', 'Notifications', 'bell', [], [], $unread),
+                $item('45-complaints', 'index.php', 'Réclamations', 'message'),
             ],
         ];
     } else {
@@ -211,6 +234,7 @@ function module_nav_groups(string $area, ?array $business): array
             'Messages' => [
                 $item('20-notifications', 'index.php', 'Notifications', 'bell', [], [], $unread),
                 $item('20-notifications', 'preferences.php', 'Préférences', 'sliders'),
+                $item('45-complaints', 'index.php', 'Réclamations', 'message'),
             ],
         ];
     }

@@ -34,7 +34,7 @@ function platform_page_context(): array
                 $links[] = ['Espace professionnel', route('professional-workspace')];
                 if (auth_user_has_role('business_owner')) $links[] = ['Mes entreprises', route('professional-workspace') . '#businesses-title'];
             }
-            if (auth_user_has_role('synkra_admin')) $links[] = ['Administration SYNKRA', route('admin.index')];
+            if (auth_user_has_role('synkra_admin')) $links[] = ['Administration SYNKRA', route('admin.dashboard')];
             $build = $pro ? route('professional-workspace') : route('professional-enrollment');
         } catch (Throwable $e) {
             error_log('SYNKRA professional entry lookup failed: ' . $e->getMessage());

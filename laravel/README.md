@@ -29,7 +29,10 @@ Mot de passe : `SynkraDemo2026`
 |---|---|
 | `client@synkra.test` | client |
 | `pro33@synkra.test` | entreprise Dar Mima Cuisine |
+| `douae@synkra.test`, `aya@synkra.test`, `haitam@synkra.test`, `aymane@synkra.test`, `yahya@synkra.test` | administrateurs (`/admin`) |
 | `admin@synkra.test` | administrateur (`/admin`) |
+
+Un administrateur en ajoute ou en retire un autre dans `/admin/equipe`.
 
 ## E-mails
 
@@ -57,6 +60,7 @@ Par défaut, les messages sont écrits dans `storage/logs/laravel.log`. Pour les
 | `Entreprise` | création, documents, photos, publication, clients, promotions, statistiques |
 | `Compte` | connexion, sécurité, mentions légales |
 | `Messages` | e-mails, notifications, rappels |
+| `Admin` | administration : statistiques, fiches, réclamations, équipe |
 | `Assistant` | aide SYNKRA |
 | `Commun` | fonctions partagées par tous les services |
 | `Donnees` | listes : modèles de voitures, photos des exemples |
