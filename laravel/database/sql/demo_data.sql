@@ -7,7 +7,7 @@
 --   mysql -u root -p plateforme_saas_v3 < database/demo_data.sql
 --
 -- Comptes (mot de passe commun : SynkraDemo2026)
---   admin@synkra.test   administrateur SYNKRA (valide les dossiers : admin-applications.php)
+--   douae@synkra.test   administrateur SYNKRA (valide les dossiers : admin-applications.php)
 --   owner@synkra.test   propriétaire de « SYNKRA Workspaces » et « Atlas Studio Rabat »
 --   client@synkra.test  client
 -- =====================================================================
@@ -16,7 +16,7 @@ SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
 INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
-  (1, '6f1c2a10-1111-4a1a-9a01-000000000001', 'Salma', 'Admin', 'admin@synkra.test', NULL,
+  (1, '6f1c2a10-1111-4a1a-9a01-000000000001', 'Douae', 'SYNKRA', 'douae@synkra.test', NULL,
       '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),
   (2, '6f1c2a10-2222-4a1a-9a01-000000000002', 'Youssef', 'Benali', 'owner@synkra.test', '+212600000002',
       '$2y$10$AtwbEtd3ZkNCkJS.VwEm/OwNm85Aojw5BhSQmhWgnpY7s.Byiv2vK', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()),

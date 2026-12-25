@@ -14,6 +14,8 @@
     <tr><td>Réservations, commandes, locations, rendez-vous, adresses de livraison ou de prise en charge, remarques</td><td>Réaliser le service demandé et en garder la trace</td><td>5 ans (obligations comptables et litiges)</td></tr>
     <tr><td>Numéro de permis (location de voiture ou de scooter)</td><td>Vérification par le loueur</td><td>Durée de la location, puis 1 an</td></tr>
     <tr><td>Documents d’entreprise (professionnels)</td><td>Vérifier que l’entreprise existe</td><td>Tant que l’entreprise est active, puis 1 an</td></tr>
+    <tr><td>Réclamations</td><td>Vous répondre et régler le problème</td><td>Tant que le compte existe</td></tr>
+    <tr><td>Jour de visite, nombre de pages vues et compte connecté (sans adresse IP)</td><td>Mesurer l’utilisation de la plateforme</td><td>Tant que le compte existe</td></tr>
     <tr><td>Avis et favoris</td><td>Les afficher et vous les montrer</td><td>Tant que le compte existe</td></tr>
     <tr><td>Adresse IP, journaux de connexion et de sécurité</td><td>Bloquer les abus, protéger les comptes</td><td>12 mois</td></tr>
   </tbody>

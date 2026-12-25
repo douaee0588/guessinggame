@@ -11,7 +11,7 @@
       <caption class="module-sr-only">Canaux activés pour chaque type de notification</caption>
       <thead><tr><th scope="col">Événement</th>@foreach (NOTIFICATION_CHANNELS as $channel)<th scope="col" class="center">{{ notifications_channel_label($channel) }}</th>@endforeach</tr></thead>
       <tbody>
-      @foreach (notifications_events() as $event => $definition)@continue($definition['audience'] === 'pro' && !$isPro)
+      @foreach (notifications_events() as $event => $definition)@continue(($definition['audience'] === 'pro' && !$isPro) || ($definition['audience'] === 'admin' && !auth_user_has_role('synkra_admin')))
         <tr>
           <th scope="row">{{ $definition['label'] }}@if ($definition['audience'] === 'pro') {!! module_status('Pro', 'info') !!}@endif</th>
           @foreach (NOTIFICATION_CHANNELS as $channel)

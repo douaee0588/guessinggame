@@ -70,7 +70,7 @@
     @if ($user)
       <div class="module-sidebar-user">
         <span class="module-avatar" aria-hidden="true">{{ module_initials((string)$user['first_name'] . ' ' . (string)($user['last_name'] ?? '')) }}</span>
-        <span><strong>{{ $user['first_name'] }}</strong><small>{!! $area === 'pro' ? 'Espace professionnel' : 'Espace client' !!}</small></span>
+        <span><strong>{{ $user['first_name'] }}</strong><small>{{ ['pro' => 'Espace professionnel', 'admin' => 'Administration'][$area] ?? 'Espace client' }}</small></span>
       </div>
     @endif
   </aside>
@@ -127,6 +127,6 @@
   </div>
 </div>
 <div class="module-scrim" data-menu-close hidden></div>
-@include('partials.assistant-widget', ['assistantContext' => 'platform', 'assistantAccent' => '#c4673f', 'assistantCsrf' => csrf_token()])
+@if ($area !== 'admin')@include('partials.assistant-widget', ['assistantContext' => 'platform', 'assistantAccent' => '#c4673f', 'assistantCsrf' => csrf_token()])@endif
 </body>
 </html>

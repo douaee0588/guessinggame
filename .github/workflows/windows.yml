@@ -1,0 +1,100 @@
+# Essai de installer.bat et lancer.bat sur un vrai Windows avec XAMPP, quand ces fichiers changent.
+name: Windows et XAMPP
+
+on:
+  push:
+    paths: ['laravel/*.bat', 'laravel/outils/**', 'laravel/database/**', 'laravel/.htaccess', 'laravel/index.php', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  xampp:
+    name: Installation avec XAMPP
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, fileinfo, curl, openssl, pdo_mysql
+          coverage: none
+      - name: Outils de Laravel (vendor)
+        working-directory: laravel
+        run: composer install --no-dev --no-interaction --no-progress --optimize-autoloader
+      - name: XAMPP 8.2
+        run: |
+          curl.exe -sL -o xampp.zip "https://sourceforge.net/projects/xampp/files/XAMPP%20Windows/8.2.12/xampp-portable-windows-x64-8.2.12-0-VS16.zip/download"
+          7z x xampp.zip -oC:\ -y | Select-Object -Last 3
+          # La version portable écrit « \xampp » sans disque ; l'installateur normal écrit « C:\xampp ».
+          $ini = 'C:\xampp\php\php.ini'
+          (Get-Content $ini) -replace '(?<![:\w])\\xampp\\', 'C:\xampp\' | Set-Content $ini
+          C:\xampp\php\php.exe -v
+      - name: MySQL et Apache
+        run: |
+          Stop-Service W3SVC -ErrorAction SilentlyContinue
+          Start-Process C:\xampp\mysql\bin\mysqld.exe -ArgumentList '--defaults-file=C:\xampp\mysql\bin\my.ini','--standalone' -WorkingDirectory C:\xampp
+          Start-Process C:\xampp\apache\bin\httpd.exe -WorkingDirectory C:\xampp
+          Start-Sleep 12
+          C:\xampp\mysql\bin\mysql.exe -uroot -e "select version()"
+      - name: 'Cas 1 : C:\xampp\htdocs\syynkra, base absente'
+        shell: cmd
+        run: |
+          xcopy laravel C:\xampp\htdocs\syynkra\ /e /q /h
+          cd /d C:\xampp\htdocs\syynkra
+          call installer.bat < nul > %TEMP%\1.txt
+          type %TEMP%\1.txt
+          findstr /c:"[OK] Termine" %TEMP%\1.txt || exit /b 1
+          call cmd /c lancer.bat < nul > %TEMP%\1b.txt
+          type %TEMP%\1b.txt
+          findstr /c:"8000" %TEMP%\1b.txt && exit /b 1
+          curl -sfL http://localhost/syynkra/ -o %TEMP%\page.html || exit /b 1
+          findstr /c:"SYNKRA" %TEMP%\page.html > nul || exit /b 1
+          curl -sf http://localhost/syynkra/css/module.css -o nul || exit /b 1
+          curl -s http://localhost/syynkra/.env | findstr /c:"APP_KEY=" && exit /b 1
+          exit /b 0
+      - name: 'Cas 2 : relancer ne change rien'
+        shell: cmd
+        run: |
+          cd /d C:\xampp\htdocs\syynkra
+          call installer.bat < nul > %TEMP%\2.txt
+          type %TEMP%\2.txt
+          findstr /c:"[OK] Termine" %TEMP%\2.txt || exit /b 1
+      - name: 'Cas 3 : dossier double, avec espaces, hors de htdocs, autre disque'
+        shell: cmd
+        run: |
+          xcopy laravel "D:\Mes projets\syynkra (1)\syynkra\" /e /q /h
+          cd /d "D:\Mes projets\syynkra (1)\syynkra"
+          call installer.bat < nul > %TEMP%\3.txt
+          type %TEMP%\3.txt
+          findstr /c:"[OK] Termine" %TEMP%\3.txt || exit /b 1
+      - name: 'Cas 3 : le site s''ouvre sans Apache'
+        run: |
+          Set-Location 'D:\Mes projets\syynkra (1)\syynkra'
+          Move-Item C:\xampp\htdocs\syynkra C:\xampp\htdocs\autre
+          Start-Process cmd -ArgumentList '/c','lancer.bat' -RedirectStandardOutput "$env:TEMP\3b.txt"
+          Start-Sleep 12
+          Get-Content "$env:TEMP\3b.txt"
+          $r = Invoke-WebRequest http://127.0.0.1:8000/platform -UseBasicParsing
+          if ($r.StatusCode -ne 200) { exit 1 }
+      - name: 'Cas 4 : XAMPP dans un autre dossier'
+        shell: cmd
+        run: |
+          mkdir "D:\Mes outils"
+          mklink /J "D:\Mes outils\xampp" C:\xampp
+          xcopy laravel "D:\Mes outils\xampp\htdocs\syynkra\" /e /q /h
+          cd /d "D:\Mes outils\xampp\htdocs\syynkra"
+          call installer.bat < nul > %TEMP%\4.txt
+          type %TEMP%\4.txt
+          findstr /c:"PHP trouve : D:\Mes outils\xampp\php\php.exe" %TEMP%\4.txt || exit /b 1
+          findstr /c:"[OK] Termine" %TEMP%\4.txt || exit /b 1
+      - name: 'Cas 5 : MySQL arrêté, message clair'
+        shell: cmd
+        run: |
+          taskkill /f /im mysqld.exe
+          cd /d "D:\Mes outils\xampp\htdocs\syynkra"
+          call installer.bat < nul > %TEMP%\5.txt
+          findstr /c:"MySQL est vert" %TEMP%\5.txt || exit /b 1
+          exit /b 0

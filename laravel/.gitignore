@@ -29,3 +29,5 @@ Thumbs.db
 
 # Fichiers SQL des migrations
 !/database/sql/*.sql
+
+/outils/xampp.txt

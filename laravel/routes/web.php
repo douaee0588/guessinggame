@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\AuthController;
@@ -87,6 +88,16 @@ Route::get('professional-workspace', [ProfessionalController::class, 'workspace'
 
 // Administration : réservée au rôle synkra_admin
 Route::middleware(['auth', 'role:synkra_admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('entreprises', [AdminController::class, 'businesses'])->name('businesses');
+    Route::match(['get', 'post'], 'entreprises/{publicId}', [AdminController::class, 'business'])->whereUuid('publicId')->name('business');
+    Route::match(['get', 'post'], 'utilisateurs/{publicId}', [AdminController::class, 'user'])->whereUuid('publicId')->name('user');
+    Route::match(['get', 'post'], 'equipe', [AdminController::class, 'team'])->name('team');
+    Route::get('journal', [AdminController::class, 'journal'])->name('journal');
+    Route::get('utilisateurs', [AdminController::class, 'users'])->name('users');
+    Route::get('commandes', [AdminController::class, 'orders'])->name('orders');
+    Route::match(['get', 'post'], 'reclamations', [AdminController::class, 'complaints'])->name('complaints');
+    Route::get('export', [AdminController::class, 'export'])->name('export');
     Route::match(['get', 'post'], 'demandes', [AdminController::class, 'index'])->name('index');
     Route::get('document', [AdminController::class, 'document'])->name('document');
 });
@@ -115,6 +126,9 @@ Route::middleware('auth')->group(function () {
     Route::prefix('codes-promo')->name('promo.')->group(function () {
         Route::match(['get', 'post'], 'manage', [PromoCodeController::class, 'manage'])->name('manage');
     });
+
+    // Réclamations
+    Route::match(['get', 'post'], 'reclamations', [ComplaintController::class, 'index'])->name('complaints.index');
 
     // Avis
     Route::prefix('avis')->name('reviews.')->group(function () {

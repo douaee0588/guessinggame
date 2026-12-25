@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApplyPageHeaders;
+use App\Http\Middleware\CountPlatformVisit;
 use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [ApplyPageHeaders::class]);
+        $middleware->web(append: [ApplyPageHeaders::class, CountPlatformVisit::class]);
         $middleware->alias(['role' => EnsureUserHasRole::class]);
         // Un visiteur non connecté va à la page de connexion.
         $middleware->redirectGuestsTo(fn (Request $request) => route('login', ['theme' => 'platform', 'next' => 'platform']));

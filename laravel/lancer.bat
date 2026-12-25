@@ -1,16 +1,32 @@
 @echo off
-rem  SYNKRA : ouvre le site. Apache et MySQL doivent etre demarres dans XAMPP.
+setlocal
+rem  SYNKRA : ouvre le site. MySQL doit etre demarre dans XAMPP.
+rem  Avec Apache et le dossier htdocs : http://localhost/syynkra/
+rem  Sinon, le site s'ouvre tout seul sur http://127.0.0.1:8000
 cd /d "%~dp0"
-if not exist ".env" (
-  echo Lancez d'abord installer.bat
-  pause
-  exit /b 1
-)
-if /i "%~dp0"=="C:\xampp\htdocs\syynkra\" goto ouvrir
-echo [ERREUR] Ce dossier doit etre ici : C:\xampp\htdocs\syynkra
-echo          Il est actuellement ici : %~dp0
-pause
-exit /b 1
+if exist ".env" goto chercher_php
+echo Lancez d'abord installer.bat
+goto fin
 
-:ouvrir
-start "" "http://localhost/syynkra/"
+:chercher_php
+call "%~dp0outils\trouver-php.bat"
+if defined PHP goto essayer_apache
+echo [ERREUR] XAMPP est introuvable. Lancez d'abord installer.bat
+goto fin
+
+:essayer_apache
+for %%I in ("%~dp0.") do set "NOM=%%~nxI"
+"%PHP%" "outils\apache-pret.php" "%NOM%"
+if errorlevel 1 goto sans_apache
+start "" "http://localhost/%NOM%/"
+exit /b 0
+
+:sans_apache
+echo Le site s'ouvre ici : http://127.0.0.1:8000
+echo Gardez cette fenetre ouverte. Fermez-la pour arreter le site.
+start "" "http://127.0.0.1:8000"
+"%PHP%" artisan serve --host=127.0.0.1 --port=8000
+
+:fin
+echo.
+pause
