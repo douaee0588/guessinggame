@@ -75,7 +75,7 @@ function day_before_schedule(PDO $db, ?DateTimeImmutable $now = null): int
     $count = 0;
     foreach (day_before_sources() as $kind => [$tables, $date, $item, $statuses, $link, $dateOnly]) {
         try {
-            $query = $db->prepare("SELECT k.id, k.client_user_id, k.business_id, {$date} AS happens_at, {$item} AS item, b.display_name, b.time_zone
+            $query = $db->prepare("SELECT k.id, k.client_user_id, k.business_id, {$date} AS happens_at, {$item} AS item, " . CLIENT_SHOP_NAME . " AS display_name, b.time_zone
                 FROM {$tables} INNER JOIN businesses b ON b.id=k.business_id
                 WHERE k.status IN ('" . implode("','", $statuses) . "') AND {$date} >= ? AND {$date} <= ? ORDER BY {$date} LIMIT 500");
             $query->execute([$from->format($dateOnly ? 'Y-m-d' : 'Y-m-d H:i:s'), $from->modify('+3 days')->format('Y-m-d H:i:s')]);

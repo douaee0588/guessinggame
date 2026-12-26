@@ -27,9 +27,13 @@ abstract class Controller
         return view($view, $data + ['layoutData' => compact('ctx', 'title', 'description', 'nav', 'ctaHref', 'cta', 'switch')]);
     }
 
-    /** Page de l'espace professionnel (création, documents, photos, tableau de bord). */
-    protected function proPage(string $view, array $data, string $title, string $bodyClass = '', array $css = [], array $js = []): View
+    /** Page de l'espace professionnel (création, documents, photos, accueil pro) : même gabarit que les services. */
+    protected function proPage(string $view, array $data, string $title, string $bodyClass = '', array $css = [], array $js = [], array $options = []): View
     {
-        return view($view, $data + ['layoutData' => compact('title', 'bodyClass', 'css', 'js')]);
+        return $this->page($view, t($title), $options + [
+            'area' => 'pro', 'icon' => 'building', 'body' => trim('professional-page workspace-light ' . $bodyClass),
+            'styles' => [...['css/professional-workspace.css?v=sombre1', 'css/pro-workspace-light.css?v=design1'], ...$css, 'css/pro-space.css?v=design1', 'css/gestion.css?v=design1'],
+            'scripts' => $js,
+        ], $data);
     }
 }

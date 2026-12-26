@@ -1,12 +1,11 @@
-@extends('layouts.pro')
+@extends('layouts.module')
 
 @section('content')
-<main class="onboarding-main">
-  <div class="onboarding-top"><a class="back-link" href="{{ route('professional-workspace') }}">{!! pro_arrow(true) !!} {{ t('Espace pro') }}</a>@if ($draft)<span class="saved-indicator"><i></i> {{ t('Brouillon privé') }} · {{ $draftLabel }}</span>@endif</div>
+<div class="onboarding-main">
+  @if ($draft)<p class="saved-indicator"><i></i> {{ t('Brouillon privé') }} · {{ $draftLabel }}</p>@endif
   @php pro_creation_steps($step === 'template' ? 'studio' : 'details', $draftPublicId, $draft ? ['studio'] : []); @endphp
   @if ($errors)<div class="feedback error" role="alert"><ul>@foreach ($errors as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
   @if ($step === 'template')
-    <div class="onboarding-intro"><h1 id="onboarding-title">{{ t('Quel est votre métier ?') }}</h1><p>{{ t('Tous les services de SYNKRA sont ouverts aux professionnels. Choisissez le vôtre : les outils s’adaptent.') }}</p></div>
     <div class="trade-grid">
       @foreach ($categories as $id => $category)@php [$photo, $text] = $tradeCards[$category['type_key']] ?? ['assets/images/hero-morocco.jpg', '']; $selected = $draft && (int)$draft['business_type_id'] === $id; ob_start(); @endphp
         <img src="{{ $photo }}" alt="" width="480" height="300" loading="lazy"><span class="trade-body"><strong>{{ t((string)$category['name']) }}</strong><span>{!! $text !== '' ? te($text) : '' !!}</span><b>{{ t($selected ? 'Votre métier actuel' : 'Choisir') }} {!! pro_arrow() !!}</b></span>
@@ -19,7 +18,6 @@
 @endforeach
     </div>
   @else
-    <div class="onboarding-intro"><h1 id="onboarding-title">{{ t('Présentez votre entreprise.') }}</h1><p>{{ t('Tous les champs sont obligatoires : la page suivante s’ouvre quand tout est rempli. Rien n’est publié pour l’instant.') }}</p></div>
     <form class="business-details-form" method="post" data-loading-form data-loading-message="{{ t('Enregistrement') }}" action="{{ route('business.onboarding') }}?draft={!! rawurlencode($draftPublicId) !!}&amp;step=details">
       @csrf<input type="hidden" name="onboarding_action" value="save_details"><input type="hidden" name="draft" value="{{ $draftPublicId }}">
       <fieldset class="form-part"><legend>{{ t('Votre activité') }}</legend><div class="form-grid">
@@ -40,5 +38,5 @@
       <div class="wizard-actions"><a class="secondary-action" href="{{ route('business.onboarding') }}?draft={!! rawurlencode($draftPublicId) !!}&amp;step=template">{!! pro_arrow(true) !!} {{ t('Changer de métier') }}</a><button class="primary" type="submit">{{ t('Enregistrer et continuer vers les documents') }} {!! pro_arrow() !!}</button></div>
     </form>
   @endif
-</main>
+</div>
 @endsection

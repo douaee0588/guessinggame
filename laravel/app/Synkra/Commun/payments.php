@@ -74,5 +74,5 @@ function payment_received(PDO $db, int $userId, array $order): void
         module_audit($db, $userId, (int)$order['business_id'], 'payment.received', (string)$order['order_kind'], (int)$order['order_id']);
     });
     module_notify($db, (int)$order['client_user_id'], (int)$order['business_id'], 'payment_received', 'Paiement reçu',
-        $order['display_name'] . ' a bien reçu votre paiement de ' . module_format_money((string)$order['amount'], (string)$order['currency']) . '.', route('invoices.mine'));
+        ($order['client_name'] ?? $order['display_name']) . ' : nous avons bien reçu votre paiement de ' . module_format_money((string)$order['amount'], (string)$order['currency']) . '.', route('invoices.mine'));
 }

@@ -64,8 +64,9 @@ Route::match(['get', 'post'], 'inscription-professionnelle', [AuthController::cl
 
 // Site public des entreprises et réservation d’un espace
 Route::get('boutique', [SiteController::class, 'show'])->name('site');
-Route::get('accueil-coworking', [SiteController::class, 'legacy'])->name('site.legacy');
-Route::get('coworking', [SiteController::class, 'legacy'])->name('coworking');
+// Anciennes adresses « SYNKRA Workspaces » : elles mènent à l'accueil de la plateforme.
+Route::redirect('accueil-coworking', 'accueil');
+Route::redirect('coworking', 'accueil');
 Route::match(['get', 'post'], 'reservation', [SiteController::class, 'book'])->name('reservation');
 Route::get('espaces', [SiteController::class, 'resources'])->name('resources');
 

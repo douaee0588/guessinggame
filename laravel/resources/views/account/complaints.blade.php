@@ -9,7 +9,7 @@
     <div><label for="category">De quoi s’agit-il ?</label><select id="category" name="category" required><option value="">Choisir…</option>
       @foreach (COMPLAINT_CATEGORIES as $key => $label)<option value="{{ $key }}"{!! $value('category') === $key ? ' selected' : '' !!}>{{ $label }}</option>@endforeach</select></div>
     @if ($businesses !== [])
-    <div><label for="business">Entreprise <span class="module-optional">(facultatif)</span></label><select id="business" name="business"><option value="">Aucune</option>
+    <div><label for="business">Service ou entreprise <span class="module-optional">(facultatif)</span></label><select id="business" name="business"><option value="">Aucune</option>
       @foreach ($businesses as $id => $name)<option value="{{ $id }}"{!! $value('business') === $id ? ' selected' : '' !!}>{{ $name }}</option>@endforeach</select></div>
     @endif
   </div>

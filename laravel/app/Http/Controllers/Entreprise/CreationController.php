@@ -229,7 +229,10 @@ class CreationController extends Controller
         $csrf = auth_csrf_token();
         $category ??= null;
         return $this->proPage('business.business-onboarding', compact('aria', 'categories', 'category', 'createRequestKey', 'csrf', 'draft', 'draftLabel', 'draftPublicId',
-                    'errors', 'fieldError', 'formValues', 'selectedRegion', 'step', 'tradeCards'), $step === 'template' ? 'Choisissez votre métier' : 'Informations de l’entreprise', 'onboarding-page', ['css/loading.css?v=sombre1'], ['js/business-onboarding.js?v=pro2', 'js/loading.js?v=2']);
+                    'errors', 'fieldError', 'formValues', 'selectedRegion', 'step', 'tradeCards'), $step === 'template' ? 'Quel est votre métier ?' : 'Présentez votre entreprise.', 'onboarding-page', ['css/loading.css?v=sombre1'], ['js/business-onboarding.js?v=pro2', 'js/loading.js?v=2'], [
+            'icon' => 'building', 'back' => ['Espace pro', route('professional-workspace')], 'photo' => $step === 'template' ? 'assets/platform/photos/commercante-poterie.webp' : ($tradeCards[$draft['type_key'] ?? '']['0'] ?? 'assets/platform/photos/commercante-poterie.webp'),
+            'subtitle' => $step === 'template' ? 'Tous les services de SYNKRA sont ouverts aux professionnels. Choisissez le vôtre : les outils s’adaptent.' : 'Tous les champs sont obligatoires : la page suivante s’ouvre quand tout est rempli. Rien n’est publié pour l’instant.',
+        ]);
     }
 
     /**
@@ -341,7 +344,10 @@ class CreationController extends Controller
         $checks ??= null;
         return $this->proPage('business.business-verification', compact('business', 'checks', 'documents', 'documentsDone', 'editable', 'errorSlot', 'errors', 'file', 'hidden',
                     'legalDone', 'missing', 'notice', 'pageDone', 'photosDone', 'posted', 'publicId', 'ready', 'self', 'slots',
-                    'status', 'structures', 'tradeHint'), 'Documents légaux', 'verification-page', ['css/loading.css?v=sombre1'], ['js/business-verification.js?v=pro2', 'js/document-reader.js?v=pro2', 'js/loading.js?v=2']);
+                    'status', 'structures', 'tradeHint'), 'Vos documents légaux', 'verification-page', ['css/loading.css?v=sombre1'], ['js/business-verification.js?v=pro2', 'js/document-reader.js?v=pro2', 'js/loading.js?v=2'], [
+            'icon' => 'key', 'back' => ['Espace pro', route('professional-workspace')], 'photo' => 'assets/platform/photos/commercante-poterie.webp',
+            'subtitle' => sprintf(t('Ils sont obligatoires. Sans eux, « %s » n’est pas créée et reste invisible pour les clients.'), (string)$business['display_name']),
+        ]);
     }
 
     public function document()

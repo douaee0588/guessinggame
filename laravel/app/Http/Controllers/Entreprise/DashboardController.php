@@ -22,6 +22,13 @@ class DashboardController extends Controller
             ], [], true, 'platform');
         }
 
+        // Cette page montre les réservations de salles : les autres métiers vont à la leur (agenda, commandes, locations…).
+        if (request()->isMethod('GET')) {
+            $asked = is_string(request()->query('business')) && synkra_is_uuid(request()->query('business')) ? request()->query('business') : '';
+            $bookings = pro_bookings_url(auth_db(), (int)$user['id'], $asked);
+            if ($bookings !== null) return auth_redirect($bookings);
+        }
+
         $notice = (string)(session('owner_reservation_notice') ?? '');
         session()->forget(['owner_reservation_notice']);
         $errors = [];
@@ -198,7 +205,11 @@ class DashboardController extends Controller
         $filterQuery = ['status' => $statusFilter, 'business' => is_string($businessInput) ? $businessInput : 'all'];
         $businessSelector = is_string($businessInput) ? $businessInput : 'all';
         $businessNavigationQuery = $businessSelector !== 'all' ? '?business=' . rawurlencode($businessSelector) : '';
-        return view('business.business-dashboard', compact('businessNavigationQuery', 'businessSelector', 'businesses', 'databaseNowUtc', 'errors', 'filterQuery',
+        $current = array_values(array_filter($businesses, static fn(array $b): bool => (string)$b['public_id'] === $businessSelector))[0] ?? ($businesses[0] ?? null);
+        $tabType = (string)($current['type_key'] ?? 'coworking');
+        return $this->page('business.business-dashboard', 'Réservations', ['area' => 'pro', 'icon' => 'calendar', 'business' => $current, 'businesses' => $businesses,
+            'subtitle' => 'Les demandes de vos clients et leurs paiements. Répondez avant leur expiration.', 'styles' => ['css/gestion.css?v=design1'], 'scripts' => ['js/loading.js?v=2']],
+            compact('tabType', 'businessNavigationQuery', 'businessSelector', 'businesses', 'databaseNowUtc', 'errors', 'filterQuery',
             'financeByBusiness', 'loadError', 'notice', 'pageNumber', 'reservations', 'statusFilter', 'summary',
             'totalPages', 'user'));
     }

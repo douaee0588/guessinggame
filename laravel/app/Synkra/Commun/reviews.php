@@ -26,7 +26,7 @@ const REVIEW_ORDER_SQL = "((o.order_kind = 'reservations' AND rv.reservation_id 
  */
 function reviews_pending_for_user(PDO $db, int $userId, int $limit = 20): array
 {
-    $query = $db->prepare('SELECT o.order_public_id AS public_id, o.planned_at AS starts_at, o.title AS resource_name, b.display_name AS business_name, b.time_zone
+    $query = $db->prepare('SELECT o.order_public_id AS public_id, o.planned_at AS starts_at, o.title AS resource_name, ' . CLIENT_SHOP_NAME . ' AS business_name, b.time_zone
         FROM ' . admin_orders_sql($db) . ' o INNER JOIN businesses b ON b.id = o.business_id
         WHERE o.client_user_id = ? AND o.finished AND o.planned_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 180 DAY)
           AND NOT EXISTS (SELECT 1 FROM reviews rv WHERE ' . REVIEW_ORDER_SQL . ')
@@ -45,7 +45,7 @@ function reviews_lock_eligible_reservation(PDO $db, int $userId, string $reserva
 {
     if (!module_is_uuid($reservationPublicId)) throw new ModuleException('Réservation introuvable.', 404);
     $query = $db->prepare('SELECT o.order_kind, o.order_id AS id, o.order_public_id AS public_id, o.business_id, o.state, o.finished, o.planned_at AS ends_at, o.title AS resource_name,
-            b.display_name AS business_name, b.owner_user_id, o.planned_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 180 DAY) AS is_recent
+            ' . CLIENT_SHOP_NAME . ' AS business_name, b.owner_user_id, o.planned_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 180 DAY) AS is_recent
         FROM ' . admin_orders_sql($db) . ' o INNER JOIN businesses b ON b.id = o.business_id WHERE o.order_public_id = ? AND o.client_user_id = ?');
     $query->execute([strtolower($reservationPublicId), $userId]);
     $order = $query->fetch(PDO::FETCH_ASSOC);
@@ -135,7 +135,7 @@ function reviews_by_author(PDO $db, int $userId): array
 {
     $query = $db->prepare('SELECT rv.public_id, rv.rating, rv.title, rv.body, rv.owner_reply, rv.owner_replied_at, rv.status, rv.created_at,
             rv.created_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . REVIEW_EDIT_WINDOW_DAYS . ' DAY) AS editable,
-            o.order_public_id AS reservation_public_id, COALESCE(rs.name, rv.order_title) AS resource_name, b.display_name AS business_name
+            o.order_public_id AS reservation_public_id, COALESCE(rs.name, rv.order_title) AS resource_name, ' . CLIENT_SHOP_NAME . ' AS business_name
         FROM reviews rv
         INNER JOIN ' . admin_orders_sql($db) . ' o ON ' . REVIEW_ORDER_SQL . '
         INNER JOIN businesses b ON b.id = rv.business_id
@@ -217,7 +217,7 @@ function reviews_reply(PDO $db, array $business, string $reviewPublicId, string 
 
     if ($reply !== '' && $review['owner_reply'] === null && function_exists('notifications_notify')) {
         notifications_notify($db, (int)$review['author_user_id'], $business['id'], 'review_reply',
-            $business['display_name'] . ' a répondu à votre avis', mb_substr($reply, 0, 200), route('reviews.mine'));
+            (module_business_type_key($db, (int)$business['id']) === 'coworking' ? 'Salles et coworking' : $business['display_name']) . ' a répondu à votre avis', mb_substr($reply, 0, 200), route('reviews.mine'));
     }
 }
 

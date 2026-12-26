@@ -56,6 +56,7 @@ function pro_public_offers(string $typeKey, string $publicId): ?string
         'outfit_rental', 'bike_scooter' => module_url("modules/40-item-rental/browse.php?type={$typeKey}&shop={$id}"),
         'cooking_class', 'desert_tours' => module_url("modules/41-experiences/browse.php?type={$typeKey}&host={$id}"),
         'hammam_spa', 'photo_studio', 'driver_service' => module_url("modules/42-appointments/browse.php?type={$typeKey}&place={$id}"),
+        'coworking' => route('rooms.browse'),
         default => null,
     };
 }

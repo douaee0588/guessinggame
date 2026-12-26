@@ -65,6 +65,9 @@ echo Copie des photos de l'ancien site ...
 robocopy "..\syynkra-ancien\uploads\boutiques" "public\uploads\boutiques" /e /xc /xn /xo /njh /njs /ndl /nfl >nul
 
 :base
+rem Pages gardees en memoire par la version precedente : refaites avec les nouveaux fichiers.
+"%PHP%" artisan view:clear
+if errorlevel 1 goto erreur
 echo Installation de la base plateforme_saas_v3 ...
 "%PHP%" artisan migrate --force --seed
 if errorlevel 1 goto erreur

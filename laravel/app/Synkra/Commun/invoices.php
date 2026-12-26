@@ -22,7 +22,7 @@ function invoice_button(string $kind, array $order): string
 /** Commandes confirmées d'un client ou d'une entreprise. @return array{0:int,1:list<array>} */
 function invoice_list(PDO $db, ?int $userId, ?int $businessId, int $page): array
 {
-    return admin_list($db, 'o.*, b.display_name, u.first_name, u.last_name', admin_orders_sql($db, $businessId) . ' o INNER JOIN businesses b ON b.id=o.business_id INNER JOIN users u ON u.id=o.client_user_id',
+    return admin_list($db, 'o.*, ' . CLIENT_SHOP_NAME . ' AS display_name, u.first_name, u.last_name', admin_orders_sql($db, $businessId) . ' o INNER JOIN businesses b ON b.id=o.business_id INNER JOIN users u ON u.id=o.client_user_id',
         $userId ? ["o.state='done'", 'o.client_user_id=?'] : ["o.state='done'"], $userId ? [$userId] : [], 'o.created_at DESC, o.order_id DESC', $page, 20);
 }
 
@@ -36,7 +36,7 @@ function invoice_load(PDO $db, int $userId, string $kind, string $publicId): ?ar
     if (!$row) return null;
     $businessId = (int)$row['business_id'];
     if ((int)$row['client_user_id'] !== $userId && !in_array($businessId, array_column(module_manageable_businesses($db, $userId), 'id'), true)) return null;
-    $query = $db->prepare('SELECT o.*, u.first_name, u.last_name, u.email, b.display_name, b.legal_name, b.ice_identifier, b.registration_number, b.tax_id, b.address_line_1, b.city, b.contact_phone, b.contact_email, b.time_zone
+    $query = $db->prepare('SELECT o.*, u.first_name, u.last_name, u.email, b.display_name, ' . CLIENT_SHOP_NAME . ' AS client_name, b.legal_name, b.ice_identifier, b.registration_number, b.tax_id, b.address_line_1, b.city, b.contact_phone, b.contact_email, b.time_zone
         FROM ' . admin_orders_sql($db, $businessId) . " o INNER JOIN users u ON u.id=o.client_user_id INNER JOIN businesses b ON b.id=o.business_id WHERE o.order_kind=? AND o.order_id=? AND o.state='done'");
     $query->execute([$kind, $row['id']]);
     $order = $query->fetch(PDO::FETCH_ASSOC);

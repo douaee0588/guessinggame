@@ -36,6 +36,8 @@ class AccountController extends Controller
         if ($businessInput !== '') {
             $businessContext = business_customer_lookup(auth_db(), $businessInput, false);
             if (!$businessContext) return synkra_render_status_page(404, 'Compte indisponible', 'Cette page de compte n’est pas disponible.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]);
+            // Un compte sans rôle client n'a pas d'inscription à faire : son compte s'ouvre directement.
+            if (!auth_user_has_role('client')) return auth_redirect(route('account'));
             if (!business_customer_is_active_member(auth_db(), (int)$user['id'], (int)$businessContext['id'])) {
                 return auth_redirect(route('business.customer-enroll') . '?business=' . rawurlencode($businessInput));
             }
@@ -203,13 +205,15 @@ class AccountController extends Controller
                 'phone' => (string)($account['phone'] ?? ''),
             ];
         }
-        $initials = strtoupper(substr((string)$account['first_name'], 0, 1) . substr((string)$account['last_name'], 0, 1));
         $joined = module_format_datetime((string)$account['created_at'], withTime: false);
-        $logoutReturnTo = $businessPublicId !== '' ? 'business' : ($accountTheme === 'platform' ? 'platform' : 'coworking');
+        $logoutReturnTo = $businessPublicId !== '' ? 'business' : 'platform';
         $reservationsUrl = route('reservations') . ($businessPublicId !== '' ? '?business=' . rawurlencode($businessPublicId) : ($accountTheme === 'platform' ? '?theme=platform' : ''));
-        $account ??= null;
-        return view('account.account', compact('account', 'accountActionUrl', 'accountCanUseProfessional', 'accountCustomerAccess', 'accountIsAdmin',
-            'accountReturnUrl', 'accountTheme', 'businessPublicId', 'errors', 'initials', 'joined', 'logoutReturnTo',
-            'notice', 'profile', 'reservationsUrl'));
+        return $this->page('account.account', 'Mon compte', [
+            'area' => $accountIsAdmin ? 'admin' : (auth_user_has_role('client') ? 'client' : 'auto'), 'icon' => 'user', 'photo' => 'assets/platform/gate/porte-ouverte.jpg',
+            'subtitle' => sprintf(t('Bienvenue, %s. Vos informations, votre sécurité et vos réservations.'), (string)$account['first_name']),
+            'back' => $businessPublicId !== '' ? ['Retour à l’entreprise', $accountReturnUrl] : null,
+            'styles' => ['css/gestion.css?v=design1'],
+        ], compact('account', 'accountActionUrl', 'accountCanUseProfessional', 'accountCustomerAccess', 'accountIsAdmin',
+            'businessPublicId', 'errors', 'joined', 'logoutReturnTo', 'notice', 'profile', 'reservationsUrl'));
     }
 }

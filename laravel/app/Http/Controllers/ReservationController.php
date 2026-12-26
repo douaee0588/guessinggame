@@ -23,13 +23,13 @@ class ReservationController extends Controller
         }
         if (!auth_user_has_role('client') && auth_user_has_role('business_owner')) {
             // Un compte entreprise ne réserve pas : on lui montre les réservations qu'il a reçues.
-            session()->put('owner_reservation_notice', t('Votre compte est un compte entreprise. Voici les réservations reçues par votre entreprise.'));
-            return auth_redirect(route('business.dashboard') . '#reservations');
+            module_flash('notice', t('Votre compte est un compte entreprise. Voici les réservations reçues par votre entreprise.'));
+            return auth_redirect(pro_bookings_url(auth_db(), (int)$user['id']) ?? route('business.dashboard') . '#reservations');
         }
         if (!auth_user_has_role('client')) {
             return synkra_render_status_page(403, 'Réservations non accessibles', 'Connectez-vous avec un compte client pour voir vos réservations.', [
-                ['label' => 'Voir les espaces', 'href' => route('site.legacy') . '#spaces'],
-            ], [], true, 'coworking');
+                ['label' => 'Tous les services', 'href' => route('services.index')],
+            ], [], true, 'platform');
         }
         if ($businessPublicId !== '') {
             if (!business_publication_valid_id($businessPublicId)) {
@@ -49,7 +49,7 @@ class ReservationController extends Controller
             }
         }
 
-        $reservationHome = $platformTheme ? route('platform') . '#main' : ($businessPublicId !== '' ? route('site') . '?business=' . rawurlencode($businessPublicId) : route('site.legacy') . '#spaces');
+        $reservationHome = $platformTheme ? route('platform') . '#main' : ($businessPublicId !== '' ? route('site') . '?business=' . rawurlencode($businessPublicId) : route('services.index'));
         $businessSiteAvailable = $businessPublicId !== '' && ($businessContext['operational_status'] ?? '') === 'active'
             && ($businessContext['verification_status'] ?? '') === 'approved' && !empty($businessContext['published_settings_json']);
         if ($businessPublicId !== '' && !$businessSiteAvailable) $reservationHome = route('platform');
@@ -132,72 +132,41 @@ class ReservationController extends Controller
                 $businessFilterId = $businessLookup->fetchColumn();
                 if (!$businessFilterId) throw new RuntimeException('Business not found.');
             }
-            $summaryQuery = $db->prepare("SELECT
-                    COUNT(*) AS total,
-                    SUM(CASE WHEN status='pending' AND hold_expires_at > UTC_TIMESTAMP() AND starts_at > UTC_TIMESTAMP() THEN 1 ELSE 0 END) AS pending,
-                    SUM(CASE WHEN status='confirmed' THEN 1 ELSE 0 END) AS confirmed,
-                    SUM(CASE WHEN starts_at > UTC_TIMESTAMP() AND (status='confirmed' OR (status='pending' AND hold_expires_at > UTC_TIMESTAMP())) THEN 1 ELSE 0 END) AS upcoming
-                FROM reservations WHERE client_user_id=?");
-            if ($businessFilterId) {
-                $summaryQuery = $db->prepare("SELECT COUNT(*) AS total,
-                    SUM(CASE WHEN status='pending' AND hold_expires_at > UTC_TIMESTAMP() AND starts_at > UTC_TIMESTAMP() THEN 1 ELSE 0 END) AS pending,
-                    SUM(CASE WHEN status='confirmed' THEN 1 ELSE 0 END) AS confirmed,
-                    SUM(CASE WHEN starts_at > UTC_TIMESTAMP() AND (status='confirmed' OR (status='pending' AND hold_expires_at > UTC_TIMESTAMP())) THEN 1 ELSE 0 END) AS upcoming
-                    FROM reservations WHERE client_user_id=? AND business_id=?");
-                $summaryQuery->execute([(int)$user['id'], (int)$businessFilterId]);
-            } else $summaryQuery->execute([(int)$user['id']]);
-            $summary = $summaryQuery->fetch();
-
-            $where = ['r.client_user_id = ?'];
-            $parameters = [(int)$user['id']];
-            if ($businessFilterId) { $where[] = 'r.business_id = ?'; $parameters[] = (int)$businessFilterId; }
-            switch ($statusFilter) {
-                case 'pending':
-                    $where[] = "r.status='pending' AND r.hold_expires_at > UTC_TIMESTAMP() AND r.starts_at > UTC_TIMESTAMP()";
-                    break;
-                case 'confirmed':
-                    $where[] = "r.status='confirmed'";
-                    break;
-                case 'refused':
-                    $where[] = "r.status='refused'";
-                    break;
-                case 'cancelled':
-                    $where[] = "r.status='cancelled' AND (r.cancellation_reason IS NULL OR r.cancellation_reason<>'hold_expired')";
-                    break;
-                case 'expired':
-                    $where[] = "((r.status='pending' AND (r.hold_expires_at <= UTC_TIMESTAMP() OR r.starts_at <= UTC_TIMESTAMP())) OR (r.status='cancelled' AND r.cancellation_reason='hold_expired'))";
-                    break;
-            }
-            if ($periodFilter === 'upcoming') $where[] = 'r.starts_at > UTC_TIMESTAMP()';
-            if ($periodFilter === 'past') $where[] = 'r.starts_at <= UTC_TIMESTAMP()';
+            // Toutes les commandes du client : salles, véhicules, repas, chefs, tenues, activités, rendez-vous.
+            $orders = client_orders_sql($db, (int)$user['id']);
+            $done = CLIENT_ORDER_DONE;
+            $scope = $businessFilterId ? 'o.business_id=' . (int)$businessFilterId : '1=1';
+            $summary = $db->query("SELECT COUNT(*) AS total, COALESCE(SUM(o.status='pending'),0) AS pending, COALESCE(SUM(o.status IN {$done}),0) AS confirmed,
+                    COALESCE(SUM(o.planned_at>UTC_TIMESTAMP() AND (o.status='pending' OR o.status IN {$done})),0) AS upcoming
+                FROM {$orders} o WHERE {$scope}")->fetch();
+            $where = [$scope];
+            if ($statusFilter === 'confirmed') $where[] = "o.status IN {$done}";
+            elseif ($statusFilter !== 'all') $where[] = "o.status='{$statusFilter}'"; // valeur prise dans $allowedStatuses
+            if ($periodFilter === 'upcoming') $where[] = 'o.planned_at > UTC_TIMESTAMP()';
+            if ($periodFilter === 'past') $where[] = 'o.planned_at <= UTC_TIMESTAMP()';
             $whereSql = implode(' AND ', $where);
-            $countQuery = $db->prepare("SELECT COUNT(*) FROM reservations r WHERE {$whereSql}");
-            $countQuery->execute($parameters);
-            $filteredCount = (int)$countQuery->fetchColumn();
+            $filteredCount = (int)$db->query("SELECT COUNT(*) FROM {$orders} o WHERE {$whereSql}")->fetchColumn();
             $totalPages = max(1, (int)ceil($filteredCount / $perPage));
-            if ($pageNumber > $totalPages) $pageNumber = $totalPages;
+            $pageNumber = min($pageNumber, $totalPages);
             $offset = ($pageNumber - 1) * $perPage;
-
-            $listQuery = $db->prepare("SELECT r.public_id, r.status, r.cancellation_reason, r.starts_at, r.ends_at,
-                    r.local_start_date, r.local_end_date, r.time_zone_snapshot, r.duration_units, r.pricing_unit,
-                    r.guest_count, r.unit_price_snapshot, r.total_price, r.currency, r.hold_expires_at,
-                    UNIX_TIMESTAMP(r.created_at) AS created_epoch,
-                    CASE WHEN r.status='cancelled' AND r.cancellation_reason='hold_expired' THEN 'expired'
-                         WHEN r.status='pending' AND (r.hold_expires_at <= UTC_TIMESTAMP() OR r.starts_at <= UTC_TIMESTAMP()) THEN 'expired'
-                         ELSE r.status END AS display_status,
-                    rs.name AS resource_name, rs.cover_image_path, rs.city, rs.address_line_1, rs.address_line_2,
-                    b.display_name AS business_name
-                FROM reservations r
-                INNER JOIN resources rs ON rs.id=r.resource_id AND rs.business_id=r.business_id
-                INNER JOIN businesses b ON b.id=r.business_id
+            $reservations = $db->query("SELECT o.*, b.public_id AS business_public_id, b.display_name AS business_name, b.time_zone, b.city AS business_city, bt.type_key
+                FROM {$orders} o INNER JOIN businesses b ON b.id=o.business_id INNER JOIN business_types bt ON bt.id=b.business_type_id
                 WHERE {$whereSql}
-                ORDER BY (r.starts_at > UTC_TIMESTAMP()) DESC,
-                    CASE WHEN r.starts_at > UTC_TIMESTAMP() THEN r.starts_at END ASC,
-                    CASE WHEN r.starts_at <= UTC_TIMESTAMP() THEN r.starts_at END DESC,
-                    r.created_at DESC
-                LIMIT {$perPage} OFFSET ?");
-            $listQuery->execute(array_merge($parameters, [$offset]));
-            $reservations = $listQuery->fetchAll();
+                ORDER BY (o.planned_at > UTC_TIMESTAMP()) DESC,
+                    CASE WHEN o.planned_at > UTC_TIMESTAMP() THEN o.planned_at END ASC,
+                    CASE WHEN o.planned_at <= UTC_TIMESTAMP() THEN o.planned_at END DESC,
+                    o.created_at DESC
+                LIMIT {$perPage} OFFSET {$offset}")->fetchAll(PDO::FETCH_ASSOC);
+            // Les salles s'annulent ici : on charge leur détail (durée, personnes, délai de réponse).
+            $roomIds = array_column(array_filter($reservations, static fn(array $o): bool => $o['kind'] === 'reservations'), 'public_id');
+            if ($roomIds !== []) {
+                $roomQuery = $db->prepare("SELECT r.public_id, r.status, r.starts_at, r.ends_at, r.local_start_date, r.local_end_date, r.time_zone_snapshot,
+                        r.duration_units, r.pricing_unit, r.guest_count, r.hold_expires_at, rs.id AS resource_id, rs.public_id AS space_public_id, rs.resource_type, rs.cover_image_path, rs.city
+                    FROM reservations r INNER JOIN resources rs ON rs.id=r.resource_id
+                    WHERE r.client_user_id=? AND r.public_id IN (" . implode(',', array_fill(0, count($roomIds), '?')) . ')');
+                $roomQuery->execute(array_merge([(int)$user['id']], $roomIds));
+                $rooms = array_column($roomQuery->fetchAll(PDO::FETCH_ASSOC), null, 'public_id');
+            }
         } catch (Throwable $error) {
             error_log('SYNKRA client reservation list could not be loaded.');
             $loadError = true;
@@ -210,8 +179,17 @@ class ReservationController extends Controller
         if ($businessPublicId !== '') $filterQuery['business'] = $businessPublicId;
         if ($platformTheme) $filterQuery['theme'] = 'platform';
         $businessContext ??= null;
-        return view('reservation.reservations', compact('accountName', 'businessContext', 'businessPublicId', 'businessSiteAvailable', 'databaseNowUtc', 'errors',
-            'filterQuery', 'loadError', 'notice', 'pageNumber', 'periodFilter', 'platformTheme',
-            'reservationContextQuery', 'reservationHome', 'reservations', 'statusFilter', 'summary', 'totalPages'));
+        $rooms ??= [];
+        $shopName = $businessPublicId !== '' ? (string)$businessContext['display_name'] : '';
+        return $this->page('reservation.reservations', 'Mes réservations', [
+            'area' => 'client', 'icon' => 'calendar', 'photo' => 'assets/platform/hero/caravane-dunes.webp',
+            'eyebrow' => $shopName !== '' ? $shopName : null,
+            'subtitle' => $shopName !== '' ? sprintf(t('Bienvenue, %s. Vos réservations chez %s.'), $accountName, $shopName) : sprintf(t('Bienvenue, %s. Toutes vos réservations et vos commandes, au même endroit.'), $accountName),
+            'back' => $shopName !== '' ? [$businessSiteAvailable ? 'Retour à l’entreprise' : 'Retour à SYNKRA', $reservationHome] : null,
+            'actions' => $shopName !== '' ? '<a class="module-button" href="' . auth_h(route('reservations')) . '">Toutes mes réservations</a>'
+                : '<a class="module-button" href="' . auth_h(route('services.index')) . '">Réserver un service</a>',
+            'styles' => ['css/gestion.css?v=design1'],
+        ], compact('businessPublicId', 'databaseNowUtc', 'errors', 'filterQuery', 'loadError', 'notice', 'pageNumber', 'periodFilter',
+            'reservationContextQuery', 'reservations', 'rooms', 'statusFilter', 'summary', 'totalPages'));
     }
 }

@@ -129,7 +129,15 @@ class DesignController extends Controller
                 $resource['preview_panorama'] = synkra_panorama_path(is_string($resource['panorama_image_path']) ? $resource['panorama_image_path'] : null);
                 $resources[] = $resource;
             }
-            $isPrivatePreview = true;
+            $type = (string)$business['type_key'];
+            $offers = $type !== 'coworking' ? pro_site_offers($db, (int)$business['id'], (string)$business['public_id'], $type)
+                : array_map(static fn(array $r): array => ['name' => $r['name'], 'text' => (string)$r['description'], 'price' => $r['price'], 'currency' => $r['currency'],
+                    'unit' => $r['pricing_unit'] === 'day' ? 'jour' : 'heure', 'photo' => $r['preview_image']], $resources);
+            $layoutData = module_layout_data($type === 'coworking' ? 'Salles et coworking' : (string)$business['display_name'], ['area' => 'client', 'shop' => (string)$business['public_id'], 'shop_settings' => $settings,
+                'icon' => 'building', 'no_assistant' => true, 'eyebrow' => $type === 'coworking' ? (string)$settings['business_name'] : module_business_type_name($db, (int)$business['id']) . ' · ' . $business['city'],
+                'scripts' => ['js/studio-preview.js?v=1']]);
+            $photos = business_media_cover((string)$business['public_id']) !== null || !business_media_uses_library((string)$business['public_id']) ? []
+                : array_column(business_site_hero_assets(), 'path', 'key');
         } catch (Throwable $e) {
             if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
             if ($e instanceof BusinessPublicationException) { response_status($e->httpStatus); return response($e->httpStatus === 403 ? 'Un compte professionnel actif et vérifié est nécessaire.' : 'Cet aperçu n’est pas disponible.'); }
@@ -137,7 +145,7 @@ class DesignController extends Controller
             response_status(503);
             return response('L’aperçu est momentanément indisponible.');
         }
-        return view('site.show', compact('business', 'db', 'isPrivatePreview', 'resources', 'settings'));
+        return view('site.preview', compact('layoutData', 'offers', 'photos'));
     }
 
     public function siteSettings()

@@ -36,7 +36,7 @@ function waiting_target(PDO $db, string $kind, int $id): ?array
     if (!isset(WAITING_KINDS[$kind])) return null;
     [$tables, $name, $route, $param] = WAITING_KINDS[$kind];
     $business = $kind === 'chef' ? 't.id' : 't.business_id';
-    $query = $db->prepare("SELECT t.id, t.public_id, {$name} AS name, b.id AS business_id, b.public_id AS business_public_id, b.display_name, b.time_zone
+    $query = $db->prepare("SELECT t.id, t.public_id, {$name} AS name, b.id AS business_id, b.public_id AS business_public_id, " . CLIENT_SHOP_NAME . " AS display_name, b.time_zone
         FROM {$tables} INNER JOIN businesses b ON b.id={$business} WHERE t.id=? AND b.verification_status='approved' AND b.operational_status='active'");
     $query->execute([$id]);
     $row = $query->fetch(PDO::FETCH_ASSOC);
@@ -116,7 +116,7 @@ function waiting_run(PDO $db): int
         $claim->execute([$row['id']]);
         if ($claim->rowCount() !== 1) continue;
         module_notify($db, (int)$row['user_id'], (int)$row['business_id'], 'waitlist_spot', 'C’est libre : ' . $row['label'],
-            'Chez ' . $target['display_name'] . ', ' . booked_label($period) . '. Réservez vite : la première personne qui réserve garde la place.', $target['link']);
+            (str_starts_with($target['display_name'], 'Salles et coworking') ? '' : 'Chez ' . $target['display_name'] . ', ') . booked_label($period) . '. Réservez vite : la première personne qui réserve garde la place.', $target['link']);
         $count++;
     }
     return $count;

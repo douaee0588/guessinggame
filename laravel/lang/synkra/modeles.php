@@ -183,4 +183,7 @@ return [
     'Ce chef se réserve au moins # jour(s) à l’avance : choisissez le *' => ['This chef must be booked at least # day(s) ahead: choose *', 'يحجز هذا الشاف قبل # يوم على الأقل: اختر *'],
     'Annonce envoyée à *' => ['Announcement sent to *', 'تم إرسال الإعلان إلى *'],
     '# à #' => ['# to #', 'من # إلى #'],
+    'Bienvenue, *. Toutes vos réservations et vos commandes, au même endroit.' => ['Welcome, *. All your bookings and orders in one place.', 'مرحبا، *. كل حجوزاتك وطلباتك في مكان واحد.'],
+    'Bienvenue, *. Vos informations, votre sécurité et vos réservations.' => ['Welcome, *. Your details, your security and your bookings.', 'مرحبا، *. معلوماتك وأمانك وحجوزاتك.'],
+    'Demande envoyée pour # ! Vous recevrez un e-mail dès qu’elle sera confirmée.' => ['Request sent for #! You will get an email as soon as it is confirmed.', 'تم إرسال طلب #! ستتلقى رسالة إلكترونية فور تأكيده.'],
 ];

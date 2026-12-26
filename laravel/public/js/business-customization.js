@@ -1,6 +1,6 @@
 /* SYNKRA — Studio de personnalisation du site.
    - Relie chaque champ data-path aux réglages et met à jour l'aperçu (postMessage, même origine).
-   - Enregistre en privé (business-site-settings) avec le hash attendu, pour ne jamais
+   - Enregistre en privé (entreprise-site) avec le hash attendu, pour ne jamais
      écraser le travail d'une autre session.
    - Publie (business-publish-changes) ou annule (business-discard-changes) les
      modifications non publiées d'un site approuvé.
@@ -132,10 +132,10 @@
       var group = invalid[0].closest('details'); if (group) group.open = true;
       invalid[0].focus(); toast(L('Remplissez les champs signalés avant d’enregistrer.', 'Fill in the highlighted fields before saving.', 'املأ الخانات المعلمة قبل الحفظ.'), 'error'); return Promise.resolve(false);
     }
-    setBusy(true, 'Saving…');
-    return post('business-site-settings', { settings: JSON.stringify(settings), expected_settings_hash: settingsHash }).then(function (r) {
+    setBusy(true, L('Enregistrement…', 'Saving…', 'جار الحفظ…'));
+    return post('entreprise-site', { settings: JSON.stringify(settings), expected_settings_hash: settingsHash }).then(function (r) {
       busy = false;
-      if (!r.ok) { setStatus('error', L('Non enregistré', 'Not saved', 'غير محفوظ')); refreshState(); setStatus('error', L('Non enregistré', 'Not saved', 'غير محفوظ')); toast(r.message || L('Vos modifications n’ont pas pu être enregistrées.', 'Your changes could not be saved.', 'تعذر حفظ تعديلاتك.'), 'error'); if (r.httpStatus === 401) setTimeout(function () { location.href = 'login?theme=platform&next=build'; }, 1500); return false; }
+      if (!r.ok) { setStatus('error', L('Non enregistré', 'Not saved', 'غير محفوظ')); refreshState(); setStatus('error', L('Non enregistré', 'Not saved', 'غير محفوظ')); toast(r.message || L('Vos modifications n’ont pas pu être enregistrées.', 'Your changes could not be saved.', 'تعذر حفظ تعديلاتك.'), 'error'); if (r.httpStatus === 401) setTimeout(function () { location.href = 'connexion?theme=platform&next=build'; }, 1500); return false; }
       if (r.settings) settings = r.settings;
       settingsHash = r.settings_hash; hasSavedSettings = true; savedSnapshot = JSON.stringify(settings);
       main.setAttribute('data-settings-hash', settingsHash);
@@ -154,8 +154,8 @@
   if (publishBtn) publishBtn.addEventListener('click', function () {
     if (busy || isDirty()) return;
     if (!window.confirm(L('Publier ce design ? Les clients le verront tout de suite.', 'Publish this design? Customers will see it right away.', 'نشر هذا التصميم؟ سيراه الزبائن فورا.'))) return;
-    setBusy(true, 'Publishing…');
-    post('business-publish-changes', { expected_settings_hash: settingsHash, expected_published_hash: publishedHash }).then(function (r) {
+    setBusy(true, L('Publication…', 'Publishing…', 'جار النشر…'));
+    post('entreprise-publier-modifications', { expected_settings_hash: settingsHash, expected_published_hash: publishedHash }).then(function (r) {
       busy = false;
       if (!r.ok) { refreshState(); setStatus('error', L('Non publié', 'Not published', 'غير منشور')); toast(r.message || L('Le design n’a pas pu être publié.', 'The design could not be published.', 'تعذر نشر التصميم.'), 'error'); return; }
       settingsHash = r.settings_hash; publishedHash = r.published_hash;
@@ -168,8 +168,8 @@
   if (discardBtn) discardBtn.addEventListener('click', function () {
     if (busy) return;
     if (!window.confirm(L('Annuler les modifications pas encore publiées ?', 'Discard changes that are not published yet?', 'التراجع عن التعديلات غير المنشورة؟'))) return;
-    setBusy(true, 'Restoring…');
-    post('business-discard-changes', { expected_settings_hash: settingsHash, expected_published_hash: publishedHash }).then(function (r) {
+    setBusy(true, L('Annulation…', 'Restoring…', 'جار التراجع…'));
+    post('entreprise-annuler-modifications', { expected_settings_hash: settingsHash, expected_published_hash: publishedHash }).then(function (r) {
       busy = false;
       if (!r.ok) { refreshState(); setStatus('error', L('Non annulé', 'Not restored', 'لم يتم التراجع')); toast(r.message || L('Les modifications n’ont pas pu être annulées.', 'The changes could not be discarded.', 'تعذر التراجع عن التعديلات.'), 'error'); return; }
       settings = r.settings; settingsHash = r.settings_hash; publishedHash = r.published_hash; savedSnapshot = JSON.stringify(settings); hasSavedSettings = true;
@@ -200,7 +200,7 @@
   if (previewBtn) previewBtn.addEventListener('click', function () {
     // Ouvre l'aperçu privé enregistré dans un nouvel onglet.
     if (isDirty()) toast(L('L’onglet montre le dernier design enregistré.', 'The tab shows the last saved design.', 'تعرض الصفحة آخر تصميم محفوظ.'), 'info');
-    window.open('business-site-preview?business=' + encodeURIComponent(businessId), '_blank', 'noopener');
+    window.open('entreprise-apercu?business=' + encodeURIComponent(businessId), '_blank', 'noopener');
   });
   if (liveBtn && liveUrl) liveBtn.addEventListener('click', function () { window.open(liveUrl, '_blank', 'noopener'); });
 

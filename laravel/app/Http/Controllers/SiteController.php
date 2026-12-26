@@ -11,6 +11,7 @@ use Throwable;
 
 class SiteController extends Controller
 {
+    /** Adresse courte d'une entreprise : ouvre sa page dans la plateforme, avec le même design que les autres. */
     public function show()
     {
         $publicId = is_string(request()->query('business')) ? strtolower(trim(request()->query('business'))) : '';
@@ -52,39 +53,14 @@ class SiteController extends Controller
                     'accent' => (string)$settings['palette']['accent'],
                 ]);
             }
-            $resourceQuery = $db->prepare("SELECT id,public_id,slug,resource_type,name,description,cover_image_path,panorama_image_path,city,capacity,pricing_unit,price,currency
-                FROM resources WHERE business_id=? AND status='active' ORDER BY name,id");
-            $resourceQuery->execute([(int)$business['id']]);
-            $approvedImages = array_column(business_site_hero_assets(), 'path');
-            $resources = [];
-            foreach ($resourceQuery->fetchAll(PDO::FETCH_ASSOC) as $resource) {
-                $path = is_string($resource['cover_image_path']) ? $resource['cover_image_path'] : '';
-                $resource['preview_image'] = business_media_offer('room', $resource['id']) ?? (in_array($path, $approvedImages, true) ? $path : null);
-                $resource['preview_panorama'] = synkra_panorama_path(is_string($resource['panorama_image_path']) ? $resource['panorama_image_path'] : null);
-                $resources[] = $resource;
-            }
-            $hoursQuery = $db->prepare('SELECT weekday,is_closed,opens_at,closes_at FROM business_hours WHERE business_id=? ORDER BY weekday');
-            $hoursQuery->execute([(int)$business['id']]);
-            $businessHours = [];
-            foreach ($hoursQuery->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                $businessHours[] = ['weekday'=>(int)$row['weekday'],'is_closed'=>(bool)$row['is_closed'],
-                    'opens_at'=>$row['opens_at']===null?null:(string)$row['opens_at'],'closes_at'=>$row['closes_at']===null?null:(string)$row['closes_at']];
-            }
-            $isPrivatePreview = false;
-            $isPublishedSite = true;
-            $businessPublicId = (string)$business['public_id'];
-            $siteBookingContext = business_site_issue_booking_context($businessPublicId);
-            $currentUser = auth_user();
-            $isBusinessCustomer = $currentUser !== null
-                && business_customer_is_active_member($db, (int)$currentUser['id'], (int)$business['id']);
-            $reservationCsrf = auth_csrf_token();
+            // Les salles sont un seul service : toutes les salles sur la même page, sans page par agence.
+            if ($business['type_key'] === 'coworking') return auth_redirect(route('rooms.browse'));
+            return auth_redirect(auth_user() ? pro_public_offers((string)$business['type_key'], $publicId) ?? route('services.index')
+                : route('login') . '?business=' . rawurlencode($publicId));
         } catch (Throwable $e) {
             error_log('SYNKRA public business site could not be loaded.');
         return synkra_render_status_page(503, 'Page momentanément indisponible', 'Cette page est momentanément indisponible. Réessayez plus tard.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]);
         }
-        $templateVariant = $business['template_key'] === 'reservation_original' ? 'original' : 'standard';
-        return view('site.show', compact('business', 'businessHours', 'businessPublicId', 'currentUser', 'db', 'isBusinessCustomer', 'isPrivatePreview',
-            'reservationCsrf', 'resources', 'settings', 'siteBookingContext', 'templateVariant'));
     }
 
     public function book()
@@ -253,7 +229,7 @@ class SiteController extends Controller
                     'country_code' => (string)$row['country_code'],
                     'resource_type' => $kind,
                     'label' => $label,
-                    'description' => (string)($row['description'] ?? ''),
+                    'description' => business_site_french((string)($row['description'] ?? '')),
                     'price' => (string)$row['price'],
                     'pricing_unit' => (string)$row['pricing_unit'],
                     'currency' => (string)$row['currency'],
@@ -278,12 +254,5 @@ class SiteController extends Controller
             error_log('SYNKRA public catalogue request failed.');
             return synkra_json(503, ['error' => 'Les espaces sont momentanément indisponibles.']);
         }
-    }
-
-    /** Site historique « SYNKRA Workspaces » : la première entreprise publiée avec le modèle d'origine. */
-    public function legacy()
-    {
-        request()->query->set('business', business_site_legacy_workspaces_public_id());
-        return $this->show();
     }
 }

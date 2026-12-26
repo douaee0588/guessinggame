@@ -44,9 +44,9 @@ function loyalty_balances(PDO $db, array $program, ?int $userId = null, int $lim
 /** Programmes des entreprises où la personne a déjà commandé, avec ses points. */
 function loyalty_for_client(PDO $db, int $userId): array
 {
-    $query = $db->prepare("SELECT p.*, b.display_name, b.public_id AS business_public_id, bt.type_key FROM loyalty_programs p
+    $query = $db->prepare("SELECT p.*, " . CLIENT_SHOP_NAME . " AS display_name, b.public_id AS business_public_id, bt.type_key FROM loyalty_programs p
         INNER JOIN businesses b ON b.id=p.business_id AND b.operational_status='active' INNER JOIN business_types bt ON bt.id=b.business_type_id
-        WHERE p.is_active=1 AND p.business_id IN (SELECT business_id FROM " . admin_orders_sql($db) . ' o WHERE client_user_id=?) ORDER BY b.display_name');
+        WHERE p.is_active=1 AND p.business_id IN (SELECT business_id FROM " . admin_orders_sql($db) . ' o WHERE client_user_id=?) ORDER BY display_name');
     $query->execute([$userId]);
     $programs = $query->fetchAll(PDO::FETCH_ASSOC);
     foreach ($programs as &$program) $program['points'] = (int)(loyalty_balances($db, $program, $userId)[0]['points'] ?? 0);
@@ -72,7 +72,7 @@ function loyalty_claim(PDO $db, int $userId, string $businessPublicId): string
 /** Cadeaux déjà pris par la personne. */
 function loyalty_rewards_of(PDO $db, int $userId): array
 {
-    $query = $db->prepare("SELECT p.code, p.description, p.discount_value, b.display_name, b.public_id AS business_public_id, bt.type_key,
+    $query = $db->prepare("SELECT p.code, p.description, p.discount_value, " . CLIENT_SHOP_NAME . " AS display_name, b.public_id AS business_public_id, bt.type_key,
             EXISTS (SELECT 1 FROM promo_code_redemptions r LEFT JOIN " . admin_orders_sql($db) . " o ON o.order_kind=r.order_kind AND o.order_id=r.order_id WHERE r.promo_code_id=p.id AND COALESCE(o.state,'done')<>'lost') AS used
         FROM loyalty_rewards l INNER JOIN promo_codes p ON p.id=l.promo_code_id INNER JOIN businesses b ON b.id=l.business_id INNER JOIN business_types bt ON bt.id=b.business_type_id
         WHERE l.user_id=? ORDER BY used, l.created_at DESC LIMIT 50");

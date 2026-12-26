@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="{{ asset('css/refonte.css?v=sombre1') }}"><link rel="stylesheet" href="{{ asset('css/refonte-public.css?v=sombre1') }}">
 <link rel="stylesheet" href="{{ asset('css/assistant.css?v=sombre1') }}">
 <script defer src="{{ asset('js/synkra-platform.js') }}?v={{ $css ?? 'sombre1' }}"></script>
-<script defer src="{{ asset('js/assistant.js?v=langues1') }}"></script>
+<script defer src="{{ asset('js/assistant.js?v=design5') }}"></script>
 </head>
 <body>
 <a class="skip" href="#main">{{ t('Aller au contenu') }}</a>

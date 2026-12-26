@@ -1,15 +1,18 @@
 /* SYNKRA — pages légales (legal/*.php). Lisible avant tout, clair et sombre. */
-:root { --bg: #f4f8fc; --card: #fff; --ink: #275b91; --muted: #5b6778; --line: #e0e6ef; --accent: #c4673f; color-scheme: light; }
+:root { --bg: #f3f4fc; --card: #fff; --ink: #0c1242; --muted: #5a618a; --line: #dfe2f1; --accent: #2437c6; color-scheme: light; }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 "Readex Pro", "Segoe UI", Tahoma, sans-serif; }
 a { color: var(--accent); }
 .legal-top { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; align-items: center; justify-content: space-between; padding: 1rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid var(--line); background: var(--card); }
-.legal-brand { font-weight: 800; letter-spacing: .2em; text-decoration: none; color: var(--ink); }
+.legal-brand { display: flex; align-items: center; gap: .5rem; } .legal-brand img:first-child { width: 36px; height: 36px; } .legal-brand img:last-child { height: 16px; width: auto; filter: invert(1) brightness(.35); }
+.legal-hero { padding: 3.5rem 1rem 5.5rem; background: var(--etoiles), linear-gradient(120deg, var(--majorelle-deep), var(--majorelle)); color: #fff; text-align: center; }
+.legal-hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); font-weight: 650; line-height: 1.1; letter-spacing: -.03em; }
+.legal-hero .legal-updated { margin: .7rem 0 0; color: #dfe5ff; }
 .legal-top nav { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .92rem; }
 .legal-top nav a { text-decoration: none; color: var(--muted); }
 .legal-top nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
-.legal-page { width: min(46rem, calc(100% - 2rem)); margin: 2.5rem auto; padding: 2rem clamp(1.2rem, 4vw, 2.5rem); background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+.legal-page { width: min(46rem, calc(100% - 2rem)); margin: -3rem auto 2.5rem; position: relative; padding: 2rem clamp(1.2rem, 4vw, 2.5rem); background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
 .legal-page h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.2; }
 .legal-page h2 { margin: 2rem 0 .5rem; font-size: 1.15rem; }
 .legal-updated { margin: .3rem 0 1.5rem; color: var(--muted); font-size: .9rem; }
@@ -23,13 +26,14 @@ a { color: var(--accent); }
 @media (max-width: 560px) { .legal-page table, .legal-page thead, .legal-page tbody, .legal-page tr, .legal-page td { display: block; } .legal-page thead { display: none; } .legal-page tr { padding: .5rem 0; border-bottom: 1px solid var(--line); } .legal-page td { border: 0; padding: .15rem 0; } .legal-page td:first-child { font-weight: 600; } .legal-facts { grid-template-columns: 1fr; gap: .1rem; } .legal-facts dd { margin-bottom: .6rem; } }
 
 /* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
-:root[data-theme="dark"] { --bg: #101539; --card: #151b45; --ink: #abc9e8; --muted: #c5cbd3; --line: #2f3975 }
+:root[data-theme="dark"] { --bg: #131941; --card: #151b45; --ink: #f0f3ff; --muted: #c1c4d7; --line: #2f3975 }
 [data-theme="dark"] body { background: var(--bg); color: var(--ink) }
-[data-theme="dark"] a { color: #e6bead }
+[data-theme="dark"] a { color: #a4adef }
 [data-theme="dark"] .legal-top { border-bottom: 1px solid var(--line); background: var(--card) }
-[data-theme="dark"] .legal-brand { text-decoration: none; color: var(--ink) }
+[data-theme="dark"] .legal-hero { background: var(--etoiles), linear-gradient(120deg, var(--majorelle-deep), var(--majorelle)); color: #fff }
+[data-theme="dark"] .legal-hero .legal-updated { color: #dfe5ff }
 [data-theme="dark"] .legal-top nav a { text-decoration: none; color: var(--muted) }
-[data-theme="dark"] .legal-top nav a[aria-current="page"] { color: #e6bead }
+[data-theme="dark"] .legal-top nav a[aria-current="page"] { color: #a4adef }
 [data-theme="dark"] .legal-page { background: var(--card); border: 1px solid var(--line) }
 [data-theme="dark"] .legal-updated { color: var(--muted) }
 [data-theme="dark"] .legal-page th, [data-theme="dark"] .legal-page td { border-bottom: 1px solid var(--line) }

@@ -132,7 +132,7 @@ function assistant_named_business(array $catalog, string $question): ?array
     $best = null;
     foreach ($catalog as $b) {
         $full = trim((string)preg_replace('/[^\p{L}\p{N}]+/u', ' ', assistant_plain((string)$b['display_name'])));
-        $short = implode(' ', array_slice(explode(' ', $full), 0, 2));
+        $short = $b['type_key'] === 'coworking' ? $full : implode(' ', array_slice(explode(' ', $full), 0, 2));
         foreach ([$full, $short] as $name) {
             if (mb_strlen($name) >= 6 && str_contains($plain, ' ' . $name . ' ') && mb_strlen($name) > ($best['length'] ?? 0)) $best = ['length' => mb_strlen($name), 'business' => $b];
         }

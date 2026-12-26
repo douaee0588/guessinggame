@@ -18,7 +18,8 @@
             <div class="module-favorite-body">
               @if ($visit = $tour($s))<a class="salle-lien" href="{{ route('rooms.browse') }}?space={{ $s['public_id'] }}#visite">{!! $visit[1] ? 'Visite 360°' : 'Tourner dans la photo' !!}</a>@endif
               <h2>{{ $s['name'] }}</h2>
-              <p class="module-meta">{{ $s['business_name'] }} · {!! module_icon('location') !!} {{ $s['city'] }}</p>
+              <p class="module-meta">{!! module_icon('tag') !!} Catégorie : <span>{{ ROOM_TYPES[$s['resource_type']] ?? 'Espace' }}</span></p>
+              <p class="module-meta">{!! module_icon('location') !!} {{ $s['city'] }}</p>
               @if ($s['capacity'] !== null)<ul class="module-specs"><li>Jusqu’à {{ (int)$s['capacity'] }} personne(s)</li></ul>@endif
               {!! $amenityChips($amenities[(int)$s['resource_id']] ?? [], 4) !!}
               @if ($s['month_price'] !== null)<p class="module-meta">Aussi au mois : {{ module_format_money((string)$s['month_price'], (string)$s['currency']) }}</p>@endif

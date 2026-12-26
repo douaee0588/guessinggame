@@ -1,9 +1,7 @@
-@extends('layouts.pro')
+@extends('layouts.module')
 
 @section('content')
-<main class="onboarding-main">
-  <div class="onboarding-top"><a class="back-link" href="{{ route('professional-workspace') }}">{!! pro_arrow(true) !!} {{ t('Espace pro') }}</a><a class="back-link" href="{{ route('business.customization') }}?business={!! $id !!}">{{ t('Couleurs et textes de ma page') }} {!! pro_arrow() !!}</a></div>
-  <div class="onboarding-intro"><h1>{{ t('Mes photos') }}</h1><p>{{ t('Mettez vos propres images : votre lieu, votre travail et chaque prestation. Les clients les voient sur votre page.') }}</p></div>
+<div class="onboarding-main">
   @if (is_array($flash))<div class="pro-banner {!! $flash[0] === 'ok' ? 'is-ok' : 'is-bad' !!}" role="{!! $flash[0] === 'ok' ? 'status' : 'alert' !!}">{{ t((string)$flash[1]) }}</div>@endif
   <div class="pro-banner {!! $count >= BUSINESS_MEDIA_MINIMUM ? 'is-ok' : 'is-wait' !!}"><strong>{!! te('%d photo(s) envoyée(s), %d au minimum.', $count, BUSINESS_MEDIA_MINIMUM) !!}</strong> {!! $count >= BUSINESS_MEDIA_MINIMUM ? '' : te('Sans ces photos, votre page ne peut pas être publiée.') !!}</div>
 
@@ -37,5 +35,5 @@
       {!! $offer['photo_id'] ? $remove($offer['kind'], (int)$offer['photo_id']) : '' !!}</article>@endforeach</div>@endif
     <p><a class="photo-link" href="{{ $trade['catalog'] }}?business={!! $id !!}">{{ t($trade['catalog_label']) }} {!! pro_arrow() !!}</a></p>
   </section>
-</main>
+</div>
 @endsection

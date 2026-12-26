@@ -64,15 +64,22 @@ function module_layout_data(string $title, array $options = []): array
     // Boutique d'un professionnel : sa propre photo, jamais celle du métier ; ses couleurs, sa couverture et sa galerie.
     $shopId = isset($options['shop']) ? (string)$options['shop'] : null;
     if ($shopId !== null && !business_media_uses_library($shopId)) $pagePhoto = business_media_cover($shopId);
+    $panel = ($panelId = $options['panel'] ?? $shopId) !== null ? shop_panel(auth_db(), (string)$panelId, $options['room'] ?? null) : null;
+    // Réglages du studio : ceux que l'entreprise a publiés, ou son brouillon dans l'aperçu privé.
+    $shop = $options['shop_settings'] ?? ($shopId !== null ? business_shop_published($shopId) : null);
+    if ($shop !== null) {
+        if ((isset($options['shop_settings']) && $title !== 'Salles et coworking') || $title === ($panel['display_name'] ?? null)) $title = (string)$shop['business_name'];
+        if ($pagePhoto === null || !isset($options['photo'])) $pagePhoto = business_shop_photo((string)$shopId, $shop) ?? $pagePhoto;
+    }
     request()->attributes->set('module_page_photo', $pagePhoto);
     day_before_on_visit();
     return [
         'title' => $title, 'options' => $options, 'area' => $area, 'video' => isset($options['shop']) ? business_video((string)$options['shop']) : null, 'business' => $business,
         'businesses' => $options['businesses'] ?? [], 'user' => auth_user(), 'groups' => $groups, 'current' => $current,
         'icon' => $options['icon'] ?? module_nav_icon_for($groups, $current) ?? 'sparkle', 'pagePhoto' => $pagePhoto,
-        'shop' => $shopId !== null ? business_shop_published($shopId) : null,
+        'shop' => $shop,
         'shopCover' => $shopId !== null ? business_media_cover($shopId) : null,
-        'panel' => ($panelId = $options['panel'] ?? $shopId) !== null ? shop_panel(auth_db(), (string)$panelId) : null,
+        'panel' => $panel,
         'gallery' => $shopId !== null ? business_media_gallery($shopId) : [],
         // Location de véhicules et salles : vue agrandie des véhicules, photo des salles où l'on tourne.
         'vueAgrandie' => request()->routeIs('cars.*', 'rooms.*'),
@@ -115,7 +122,9 @@ function module_nav_groups(string $area, ?array $business): array
         $match = array_merge([$module . '/' . $page . (isset($q['type']) ? '?type=' . $q['type'] : '')], array_map(static fn($p) => $module . '/' . $p, $alsoActive));
         return ['label' => $label, 'href' => module_link($module, $page, $q), 'icon' => $icon, 'badge' => $badge, 'match' => $match];
     };
-    $external = static fn(string $path, string $label, string $icon): array => ['label' => $label, 'href' => $path, 'icon' => $icon, 'badge' => 0, 'match' => []];
+    // Pages hors modules : $names = noms de route qui allument l'entrée du menu.
+    $external = static fn(string $path, string $label, string $icon, string ...$names): array => ['label' => $label, 'href' => $path, 'icon' => $icon, 'badge' => 0,
+        'match' => $names !== [] && request()->routeIs(...$names) ? [module_current_page()] : []];
 
     $unread = 0;
     if (function_exists('notifications_unread_count') && ($user = auth_user())) {
@@ -144,7 +153,7 @@ function module_nav_groups(string $area, ?array $business): array
             'Mon espace' => [
                 $item('20-notifications', 'index.php', 'Notifications', 'bell', [], [], $unread),
                 $external(route('platform'), 'Voir la plateforme', 'home'),
-                $external(route('account') . '?theme=platform', 'Mon compte', 'user'),
+                $external(route('account'), 'Mon compte', 'user', 'account'),
                 $item('49-account', 'security.php', 'Profil et sécurité', 'key'),
             ],
         ];
@@ -157,10 +166,11 @@ function module_nav_groups(string $area, ?array $business): array
         }
         $groups = [
             'Pilotage' => [
-                $external(route('professional-workspace'), 'Espace pro', 'home'),
+                $external(route('professional-workspace'), 'Espace pro', 'home', 'professional-workspace', 'professional-enrollment', 'business.onboarding', 'business.verification'),
                 ...($business ? [
                     $external(route('business.customization') . '?business=' . rawurlencode((string)$business['public_id']), 'Design de ma boutique', 'sliders'),
-                    $external(route('business.photos') . '?business=' . rawurlencode((string)$business['public_id']), 'Mes photos', 'heart'),
+                    $external(route('business.photos') . '?business=' . rawurlencode((string)$business['public_id']), 'Mes photos', 'heart', 'business.photos'),
+                    $external(route('business.settings') . '?business=' . rawurlencode((string)$business['public_id']), 'Infos et horaires', 'clock', 'business.settings'),
                 ] : []),
                 $item('00-services', 'index.php', 'Tous les services', 'sparkle'),
                 $item('36-analytics', 'dashboard.php', 'Statistiques', 'chart', $query),
@@ -178,6 +188,10 @@ function module_nav_groups(string $area, ?array $business): array
             'Activité' => [
                 ...($business && !in_array($type, ['coworking', 'hammam_spa', 'photo_studio', 'driver_service'], true) ? [
                     $item('47-opening', 'manage.php', 'Horaires' . (in_array($type, ['moroccan_kitchen', 'wedding_caterer', 'pastry_orders'], true) ? ' et stock' : ''), 'clock', $query),
+                ] : []),
+                ...($business && $type === 'coworking' ? [
+                    $external(route('business.resources') . '?business=' . rawurlencode((string)$business['public_id']), 'Salles et prix', 'building', 'business.resources'),
+                    $external(route('business.dashboard') . '?business=' . rawurlencode((string)$business['public_id']), 'Réservations', 'calendar', 'business.dashboard'),
                 ] : []),
                 ...($type === 'car_rental' ? [
                     $item('37-car-rental', 'fleet.php', 'Flotte', 'car', $query),
@@ -208,17 +222,24 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('20-notifications', 'reminders.php', 'Rappels', 'clock', $query),
                 $item('20-notifications', 'index.php', 'Notifications', 'bell', [], [], $unread),
                 $item('45-complaints', 'index.php', 'Réclamations', 'message'),
+                $external(route('account'), 'Mon compte', 'user', 'account'),
                 $item('49-account', 'security.php', 'Profil et sécurité', 'key'),
                 $item('49-account', 'help.php', 'Aide', 'message'),
             ],
         ];
+        // Pas encore d'entreprise sur ce compte : seulement les pages qui s'ouvrent déjà.
+        if (!auth_user_has_role('business_owner')) {
+            $groups['Pilotage'] = array_slice($groups['Pilotage'], 0, count($groups['Pilotage']) - 1);
+            array_shift($groups['Communication']);
+            unset($groups['Clientèle'], $groups['Activité']);
+        }
     } else {
         $groups = [
             'Mon espace' => [
                 $item('00-services', 'index.php', 'Tous les services', 'sparkle'),
-                $external(route('account') . '?theme=platform', 'Mon compte', 'user'),
+                $external(route('account'), 'Mon compte', 'user', 'account'),
                 $item('49-account', 'security.php', 'Profil et sécurité', 'key'),
-                $external(route('reservations') . '?theme=platform', 'Mes réservations', 'calendar'),
+                $external(route('reservations'), 'Mes réservations', 'calendar', 'reservations'),
                 $item('15-favorites', 'index.php', 'Favoris', 'heart'),
                 $item('14-reviews', 'mine.php', 'Mes avis', 'star', [], ['write.php']),
                 $item('46-loyalty', 'mine.php', 'Mes points', 'sparkle'),
@@ -263,6 +284,7 @@ const MODULE_NAV_PHOTOS = [
     'Salles et coworking' => 'assets/images/salle-reunion-lumineuse.jpg',
     'Location de véhicules' => 'assets/cars/photos/ford-bronco--hot-pepper-red.webp',
     'Cuisine marocaine' => 'assets/food/photos/couscous-7.webp',
+    'Pâtisserie' => 'assets/food/photos/chebakia.webp',
     'Traiteur et réceptions' => 'assets/food/photos/nour-buffet-jardin.webp',
     'Chef à domicile' => 'assets/chef/photos/service.webp',
     'Caftans et tenues' => 'assets/outfits/photos/temara-caftan-blanc.webp',
