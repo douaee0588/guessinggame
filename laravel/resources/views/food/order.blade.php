@@ -45,6 +45,7 @@
                 {!! module_popular_badge($dish, 'Plat le plus commandé') !!}{!! food_day_badge($dish, (string)$business['time_zone']) !!}
                 <h4><label for="{{ $field }}">{{ $dish['name'] }}</label></h4>
                 @if ($dish['description'])<p class="module-meta">{{ $dish['description'] }}</p>@endif
+                @if ($dish['daily_stock'] !== null)<p class="module-meta">{{ (int)$dish['daily_stock'] }} portion(s) par jour</p>@endif
                 {!! food_badges($dish) !!}
                 {!! food_composition_html($dish) !!}
               </div>
@@ -99,6 +100,7 @@
         <div class="is-total"><dt>Total</dt><dd data-out="total">{{ module_format_money('0', $currency) }}</dd></div>
       </dl>
       @if (module_cents($settings['min_order_amount']) > 0)<p class="module-hint">Commande minimum : {{ module_format_money((string)$settings['min_order_amount'], $currency) }}</p>@endif
+      @include('partials.promo-field')
       <div class="module-actions"><button class="module-button" type="submit" {!! $open && $menu !== [] ? '' : 'disabled' !!}>{!! module_icon('send') !!}Commander</button></div>
       <p class="module-hint">Paiement à la livraison ou au retrait. La cuisine confirme votre commande avant de la préparer.</p>
     </section>

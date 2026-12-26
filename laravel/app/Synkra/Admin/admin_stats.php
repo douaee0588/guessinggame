@@ -8,15 +8,22 @@ declare(strict_types=1);
  * commandes confirmées, en dirhams. SYNKRA n'encaisse pas : c'est le chiffre d'affaires des entreprises.
  */
 
-/** table => [montant, statuts en attente, statuts confirmés, date prévue, intitulé, jointure] */
+/** table => [montant, statuts en attente, statuts confirmés, date prévue, intitulé, jointure, condition « terminée »] */
 const ADMIN_ORDER_TABLES = [
-    'reservations' => ['k.total_price', ['pending'], ['confirmed'], 'k.starts_at', 'rs.name', 'LEFT JOIN resources rs ON rs.id=k.resource_id'],
-    'car_rental_bookings' => ['k.total_price', ['pending'], ['confirmed', 'picked_up', 'returned'], 'k.pickup_at', "CONCAT(v.brand,' ',v.model)", 'LEFT JOIN car_rental_vehicles v ON v.id=k.vehicle_id'],
-    'food_orders' => ['k.total', ['pending'], ['accepted', 'preparing', 'ready', 'on_the_way', 'completed'], 'k.requested_for', "'Commande de repas'", ''],
-    'chef_bookings' => ['k.total_price', ['pending'], ['confirmed', 'completed'], 'k.event_at', 'k.menu_title', ''],
-    'rental_item_bookings' => ['k.total_price', ['pending'], ['confirmed', 'picked_up', 'returned'], 'k.start_date', 'k.item_name', ''],
-    'experience_bookings' => ['k.total_price', [], ['confirmed'], 's.starts_at', 'e.title', 'LEFT JOIN experience_sessions s ON s.id=k.session_id LEFT JOIN experiences e ON e.id=s.experience_id'],
-    'appointments' => ['k.price', ['pending'], ['confirmed', 'completed'], 'k.starts_at', 'k.service_name', ''],
+    'reservations' => ['k.total_price', ['pending'], ['confirmed'], 'k.starts_at', 'rs.name', 'LEFT JOIN resources rs ON rs.id=k.resource_id',
+        "k.status='confirmed' AND k.ends_at<UTC_TIMESTAMP()"],
+    'car_rental_bookings' => ['k.total_price', ['pending'], ['confirmed', 'picked_up', 'returned'], 'k.pickup_at', "CONCAT(v.brand,' ',v.model)", 'LEFT JOIN car_rental_vehicles v ON v.id=k.vehicle_id',
+        "k.status='returned'"],
+    'food_orders' => ['k.total', ['pending'], ['accepted', 'preparing', 'ready', 'on_the_way', 'completed'], 'k.requested_for', "'Commande de repas'", '',
+        "k.status='completed'"],
+    'chef_bookings' => ['k.total_price', ['pending'], ['confirmed', 'completed'], 'k.event_at', 'k.menu_title', '',
+        "k.status='completed' OR (k.status='confirmed' AND k.event_at<UTC_TIMESTAMP() - INTERVAL 6 HOUR)"],
+    'rental_item_bookings' => ['k.total_price', ['pending'], ['confirmed', 'picked_up', 'returned'], 'k.start_date', 'k.item_name', '',
+        "k.status='returned'"],
+    'experience_bookings' => ['k.total_price', [], ['confirmed'], 's.starts_at', 'e.title', 'LEFT JOIN experience_sessions s ON s.id=k.session_id LEFT JOIN experiences e ON e.id=s.experience_id',
+        "k.status='confirmed' AND s.starts_at + INTERVAL e.duration_minutes MINUTE<UTC_TIMESTAMP()"],
+    'appointments' => ['k.price', ['pending'], ['confirmed', 'completed'], 'k.starts_at', 'k.service_name', '',
+        "k.status='completed' OR (k.status='confirmed' AND k.ends_at<UTC_TIMESTAMP())"],
 ];
 const ADMIN_ORDER_STATES = ['pending' => 'En attente', 'done' => 'Confirmée', 'lost' => 'Refusée ou annulée'];
 const ADMIN_BUSINESS_STATES = ['online' => 'En ligne', 'offline' => 'Approuvée, pas en ligne', 'pending' => 'À vérifier',
@@ -50,19 +57,20 @@ function admin_sample_count(PDO $db): int
     return $total;
 }
 
-/** Toutes les commandes (ou celles d'une entreprise), tous services : business_id, client_user_id, amount, currency, state, title, planned_at, created_at. */
+/** Toutes les commandes (ou celles d'une entreprise), tous services : business_id, client_user_id, amount, currency, state, title, planned_at, created_at, order_kind, order_id, order_public_id, finished. */
 function admin_orders_sql(PDO $db, ?int $businessId = null): string
 {
     $quote = static fn(array $list): string => "'" . implode("','", $list) . "'";
     $parts = [];
-    foreach (ADMIN_ORDER_TABLES as $table => [$amount, $pending, $done, $planned, $title, $join]) {
+    foreach (ADMIN_ORDER_TABLES as $table => [$amount, $pending, $done, $planned, $title, $join, $finished]) {
         if (!module_table_exists($db, $table)) continue; // service pas installé dans cette base
         if ($businessId && $table === 'food_orders') $title = "COALESCE((SELECT LEFT(GROUP_CONCAT(CONCAT(i.quantity,' × ',i.dish_name) SEPARATOR ', '),200) FROM food_order_items i WHERE i.order_id=k.id), {$title})";
         $state = "CASE WHEN k.status IN ({$quote($done)}) THEN 'done' " . ($pending ? "WHEN k.status IN ({$quote($pending)}) THEN 'pending' " : '') . "ELSE 'lost' END";
         $where = $businessId ? ["k.business_id={$businessId}"] : [];
         if (!admin_samples() && !in_array($table, ['reservations', 'chef_bookings'], true)) $where[] = 'NOT ' . admin_sample_order_sql();
         $parts[] = "SELECT k.business_id, k.client_user_id, CAST({$amount} AS DECIMAL(12,2)) AS amount, CONVERT(k.currency USING utf8mb4) COLLATE utf8mb4_unicode_ci AS currency,
-            {$state} AS state, CONVERT({$title} USING utf8mb4) COLLATE utf8mb4_unicode_ci AS title, CAST({$planned} AS DATETIME) AS planned_at, k.created_at FROM {$table} k {$join}" . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
+            {$state} AS state, CONVERT({$title} USING utf8mb4) COLLATE utf8mb4_unicode_ci AS title, CAST({$planned} AS DATETIME) AS planned_at, k.created_at,
+            CONVERT('{$table}' USING utf8mb4) COLLATE utf8mb4_unicode_ci AS order_kind, k.id AS order_id, CONVERT(k.public_id USING utf8mb4) COLLATE utf8mb4_unicode_ci AS order_public_id, ({$finished}) AS finished FROM {$table} k {$join}" . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
     }
     return '(' . implode(' UNION ALL ', $parts) . ')';
 }

@@ -6,9 +6,10 @@ declare(strict_types=1);
 /** Réserve un chef. Renvoie le public_id de la réservation. */
 function chef_book(PDO $db, int $userId, array $business, array $input): string
 {
+    // Hors de la transaction : cette ligne prend un verrou partagé qui bloquerait deux demandes l'une contre l'autre.
+    $db->prepare('INSERT IGNORE INTO chef_profiles (business_id) VALUES (?)')->execute([$business['id']]);
     return module_transaction($db, static function (PDO $db) use ($userId, $business, $input): string {
         // Verrouille le profil : deux clients ne peuvent pas prendre la dernière place du même jour
-        $db->prepare('INSERT IGNORE INTO chef_profiles (business_id) VALUES (?)')->execute([$business['id']]);
         $profile = chef_profile($db, $business['id'], true);
         if ((int)$profile['is_accepting'] !== 1) throw new ModuleException('Ce chef ne prend pas de nouvelles réservations pour le moment.');
 
@@ -49,7 +50,8 @@ function chef_book(PDO $db, int $userId, array $business, array $input): string
         $taken = $db->prepare("SELECT COUNT(*) FROM chef_bookings WHERE business_id = ? AND event_day = ? AND status IN ('pending','confirmed')");
         $taken->execute([$business['id'], $eventDay]);
         if ($blocked->fetchColumn() || (int)$taken->fetchColumn() >= (int)$profile['max_events_per_day']) {
-            throw new ModuleException('Le chef n’est plus disponible ce jour-là. Essayez une autre date.', 409);
+            throw new ModuleException(already_booked($userId, $business['id'], (string)$business['display_name'], 'le ' . date('d/m/Y', strtotime($eventDay)),
+                'Choisissez une autre date.', route('chef.book') . '?chef=' . $business['public_id']), 409);
         }
 
         $total = $guests * module_cents($menu['price_per_guest']) + module_cents($profile['travel_fee']);
@@ -62,6 +64,7 @@ function chef_book(PDO $db, int $userId, array $business, array $input): string
                 $profile['currency']]);
         module_notify($db, $business['owner_user_id'], $business['id'], 'new_reservation_request', 'Nouvelle demande de prestation',
             $menu['title'] . ' · ' . $guests . ' invités · ' . CHEF_OCCASIONS[$occasion], route('chef.bookings') . '?business=' . $business['public_id']);
+        promo_apply_order($db, $business['id'], $userId, $input, 'chef_bookings', $publicId);
         return $publicId;
     });
 }
@@ -126,5 +129,6 @@ function chef_update_booking(PDO $db, int $businessId, int $bookingId, string $a
 
     if ($to === 'confirmed') module_notify($db, (int)$booking['client_user_id'], $businessId, 'reservation_confirmed', 'Votre chef a confirmé', $booking['menu_title'] . ($message ? ' · ' . $message : ''), route('chef.mine'));
     if ($to === 'refused') module_notify($db, (int)$booking['client_user_id'], $businessId, 'reservation_refused', 'Demande refusée par le chef', $message ?: $booking['menu_title'], route('chef.mine'));
+    if ($to === 'completed') order_finished_notify($db, (int)$booking['client_user_id'], $businessId, (string)$booking['menu_title']);
     return ['confirmed' => 'Réservation confirmée : le client est prévenu.', 'refused' => 'Demande refusée.', 'completed' => 'Prestation terminée. Bravo !'][$to];
 }

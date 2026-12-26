@@ -274,7 +274,8 @@ function appt_book(PDO $db, int $userId, array $business, array $input): array
         $destination = module_text($input, 'destination', 'Destination', 200, $needsAddress, $errors);
         $notes = module_text($input, 'notes', 'Remarques', 500, false, $errors);
         if ($errors !== []) throw new ModuleException(implode(' ', $errors));
-        if (!$slot['free']) throw new ModuleException('Ce créneau vient d’être pris. Choisissez-en un autre.', 409);
+        if (!$slot['free']) throw new ModuleException(already_booked($userId, $business['id'], (string)$service['name'],
+            'le ' . module_format_datetime($slot['starts_at'], (string)$business['time_zone']), 'Choisissez un autre créneau.', route('appointments.browse') . '?place=' . $business['public_id']), 409);
 
         $status = (int)$settings['auto_confirm'] === 1 ? 'confirmed' : 'pending';
         $publicId = module_uuid();
@@ -287,6 +288,8 @@ function appt_book(PDO $db, int $userId, array $business, array $input): array
             $status === 'confirmed' ? 'Nouveau rendez-vous' : 'Rendez-vous à confirmer', $service['name'] . ' · ' . $when,
             route('appointments.agenda') . '?business=' . $business['public_id']);
         if ($status === 'confirmed') module_notify($db, $userId, $business['id'], 'reservation_confirmed', 'Rendez-vous confirmé', $service['name'] . ' · ' . $when, route('appointments.mine'));
+        trip_save($db, $publicId, $input);
+        promo_apply_order($db, $business['id'], $userId, $input, 'appointments', $publicId);
         return [$publicId, $status];
     });
 }
@@ -355,6 +358,7 @@ function appt_update(PDO $db, int $businessId, int $appointmentId, string $actio
     $body = $appointment['service_name'] . ' · ' . module_format_datetime($appointment['starts_at']) . ($note ? ' · ' . $note : '');
     if ($to === 'confirmed') module_notify($db, (int)$appointment['client_user_id'], $businessId, 'reservation_confirmed', 'Rendez-vous confirmé', $body, route('appointments.mine'));
     if ($to === 'refused') module_notify($db, (int)$appointment['client_user_id'], $businessId, 'reservation_refused', 'Rendez-vous refusé', $body, route('appointments.mine'));
+    if ($to === 'completed') order_finished_notify($db, (int)$appointment['client_user_id'], $businessId, (string)$appointment['service_name']);
     return ['confirmed' => 'Rendez-vous confirmé : le client est prévenu.', 'refused' => 'Demande refusée.',
         'completed' => 'Rendez-vous terminé.', 'no_show' => 'Absence enregistrée.'][$to];
 }

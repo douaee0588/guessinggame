@@ -26,7 +26,9 @@ function rental_book(PDO $db, int $userId, array $business, array $input): strin
 
         $free = (int)$item['stock'] - rental_max_reserved($db, (int)$item['id'], $start, $end);
         if ($quantity > $free) {
-            throw new ModuleException($free > 0 ? "Il ne reste que {$free} exemplaire(s) libre(s) sur ces dates." : 'Cet article est déjà loué sur ces dates. Essayez d’autres dates.', 409);
+            throw new ModuleException($free > 0 ? "Il ne reste que {$free} exemplaire(s) libre(s) sur ces dates." : already_booked($userId, $business['id'], (string)$item['name'],
+                $start === $end ? 'le ' . date('d/m/Y', strtotime($start)) : 'entre le ' . date('d/m/Y', strtotime($start)) . ' et le ' . date('d/m/Y', strtotime($end)),
+                'Choisissez d’autres dates ou un autre article.', route('items.browse') . '?shop=' . $business['public_id']), 409);
         }
         $total = $quantity * rental_total_cents($item, $days);
         $publicId = module_uuid();
@@ -40,6 +42,7 @@ function rental_book(PDO $db, int $userId, array $business, array $input): strin
         module_notify($db, $business['owner_user_id'], $business['id'], 'new_reservation_request', 'Nouvelle demande de location',
             $quantity . ' × ' . $item['name'] . ($extras !== [] ? ' + ' . implode(', ', $extras) : '') . ' · ' . $days . ' jour(s)',
             route('items.rentals') . '?business=' . $business['public_id']);
+        promo_apply_order($db, $business['id'], $userId, $input, 'rental_item_bookings', $publicId);
         return $publicId;
     });
 }
@@ -129,6 +132,8 @@ function rental_shop_update(PDO $db, int $businessId, int $bookingId, string $ac
     if ($query->rowCount() === 0) throw new ModuleException('Cette location a déjà changé d’état. Rechargez la page.', 409);
     if ($to === 'confirmed') module_notify($db, (int)$booking['client_user_id'], $businessId, 'reservation_confirmed', 'Location confirmée', $booking['item_name'] . ($note ? ' · ' . $note : ''), route('items.mine'));
     if ($to === 'refused') module_notify($db, (int)$booking['client_user_id'], $businessId, 'reservation_refused', 'Location refusée', $note ?: $booking['item_name'], route('items.mine'));
+    if ($to === 'picked_up') module_notify($db, (int)$booking['client_user_id'], $businessId, 'reservation_confirmed', 'Article remis', $booking['item_name'] . ' : pensez à la date de retour.', route('items.mine'));
+    if ($to === 'returned') order_finished_notify($db, (int)$booking['client_user_id'], $businessId, (string)$booking['item_name']);
     return ['confirmed' => 'Location confirmée : le client est prévenu.', 'refused' => 'Demande refusée.',
         'picked_up' => 'Article remis au client.', 'returned' => 'Retour enregistré : l’article est de nouveau disponible.'][$to];
 }

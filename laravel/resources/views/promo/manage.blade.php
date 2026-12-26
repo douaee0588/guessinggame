@@ -74,8 +74,8 @@ $active = $promo['state'] === 'active';
         <div><label for="max_per_customer">Par client</label><input id="max_per_customer" name="max_per_customer" type="number" min="1" max="100" value="{{ $value('max_per_customer') }}"></div>
       </div>
       <div class="module-row">
-        <div><label for="starts_at">Début (UTC) <span class="module-optional">(facultatif)</span></label><input id="starts_at" name="starts_at" type="datetime-local" value="{{ $value('starts_at') }}"></div>
-        <div><label for="ends_at">Fin (UTC) <span class="module-optional">(facultatif)</span></label><input id="ends_at" name="ends_at" type="datetime-local" value="{{ $value('ends_at') }}"></div>
+        <div><label for="starts_at">Début <span class="module-optional">(facultatif, heure UTC)</span></label><input id="starts_at" name="starts_at" type="datetime-local" value="{{ $value('starts_at') }}"></div>
+        <div><label for="ends_at">Fin <span class="module-optional">(facultatif, heure UTC)</span></label><input id="ends_at" name="ends_at" type="datetime-local" value="{{ $value('ends_at') }}"></div>
       </div>
       <label class="module-check"><input type="checkbox" name="first_booking_only" value="1" {!! $value('first_booking_only') === '1' ? 'checked' : '' !!}> Réservé à la première réservation d’un client</label>
       <div class="module-actions"><button class="module-button" type="submit">{!! module_icon('sparkle') !!}Créer le code</button></div>

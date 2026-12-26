@@ -89,4 +89,8 @@ return [
     'modules/43-rooms/browse.php' => 'rooms.browse',
     'modules/44-special-offers/manage.php' => 'offers.manage',
     'modules/45-complaints/index.php' => 'complaints.index',
+    'modules/46-loyalty/mine.php' => 'loyalty.mine',
+    'modules/46-loyalty/manage.php' => 'loyalty.manage',
+    'modules/47-opening/manage.php' => 'opening.manage',
+    'modules/48-waiting/index.php' => 'waiting.index',
 ];

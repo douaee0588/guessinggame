@@ -22,7 +22,7 @@ class FavoriteController extends Controller
     /**
     * Module 15 — Ajouter / retirer un favori (POST uniquement).
     *
-    * Champs : csrf, business (uuid), resource (uuid, facultatif), return=site|favorites
+    * Champs : csrf, business (uuid), resource (uuid, facultatif), return=site|favorites|shop
     * Réponse JSON si l'en-tête Accept contient application/json, sinon redirection.
     * La redirection ne vise que des pages internes connues (pas d'URL libre).
     */
@@ -30,10 +30,12 @@ class FavoriteController extends Controller
     {
         $wantsJson = str_contains((string)(request()->header('Accept') ?? ''), 'application/json');
         $businessId = module_input(request()->post(), 'business') ?? '';
-        $return = module_choice(request()->post(), 'return', ['site', 'favorites'], 'favorites');
+        $return = module_choice(request()->post(), 'return', ['site', 'favorites', 'shop'], 'favorites');
         $back = $return === 'site' && module_is_uuid($businessId)
             ? module_url('site.php?business=' . rawurlencode(strtolower($businessId)))
             : route('favorites.index');
+        // Page d'où l'on vient, si elle est bien sur ce site.
+        if ($return === 'shop' && str_starts_with(url()->previous(), url('/') . '/')) $back = url()->previous();
 
         $user = auth_user();
         if (!$user) {

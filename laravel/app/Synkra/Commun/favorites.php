@@ -62,6 +62,7 @@ function favorites_is_favorite(PDO $db, int $userId, int $businessId, int $resou
 function favorites_list(PDO $db, int $userId): array
 {
     $query = $db->prepare("SELECT f.created_at, b.public_id AS business_public_id, b.display_name, b.city,
+            (SELECT type_key FROM business_types WHERE id = b.business_type_id) AS type_key,
             (b.verification_status = 'approved' AND b.operational_status = 'active') AS is_available,
             r.public_id AS resource_public_id, r.name AS resource_name, r.price, r.pricing_unit, r.currency,
             (r.id IS NULL OR r.status = 'active') AS resource_available
@@ -87,7 +88,7 @@ function favorites_button(bool $isFavorite, string $businessPublicId, ?string $r
 {
     return '<form method="post" action="' . module_h($toggleUrl) . '" class="module-inline">'
         . module_form_tokens()
-        . '<input type="hidden" name="business" value="' . module_h($businessPublicId) . '">'
+        . '<input type="hidden" name="return" value="shop"><input type="hidden" name="business" value="' . module_h($businessPublicId) . '">'
         . ($resourcePublicId ? '<input type="hidden" name="resource" value="' . module_h($resourcePublicId) . '">' : '')
         . '<button type="submit" class="module-heart' . ($isFavorite ? ' is-on' : '') . '" aria-pressed="' . ($isFavorite ? 'true' : 'false') . '">'
         . module_icon('heart') . '<span>' . ($isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris') . '</span></button></form>';

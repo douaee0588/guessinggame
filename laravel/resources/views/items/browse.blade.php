@@ -44,6 +44,7 @@
             {!! offer_badge_html($item) !!}
             <p class="module-favorite-price">{!! offer_old_price_html($item, (string)$item['currency']) !!}{{ module_format_money((string)$item['daily_price'], (string)$item['currency']) }} <span class="module-meta">{!! $item['kind'] === 'neggafa' ? '/ soirée' : '/ jour' !!}{!! $days > 0 && $item['kind'] !== 'neggafa' ? ' · ' . module_h(module_format_money(module_from_cents(rental_total_cents($item, $days)), (string)$item['currency'])) . ' au total' : '' !!}</span></p>
             @if ($free > 0 && $start !== null)<a class="module-button module-button-small" href="{{ route('items.browse') }}?{{ http_build_query($query + ['item' => $item['public_id']]) }}">Réserver{!! module_icon('arrow-right') !!}</a>@endif
+            @if ($free < 1 && $start !== null){!! waiting_button('item', (int)$item['id'], $value('start_date') . 'T00:00', date('Y-m-d', strtotime($value('end_date') . ' +1 day')) . 'T00:00', 'Me prévenir si ça se libère') !!}@endif
           </div>
         </article>
       @endforeach
@@ -68,6 +69,7 @@
         <div><label for="end_date">Retour</label><input id="end_date" name="end_date" type="date" required value="{{ $value('end_date') }}"></div>
         <div><label for="quantity">Quantité</label><input id="quantity" name="quantity" type="number" min="1" max="{!! max(1, (int)$chosen['free']) !!}" required value="{{ $value('quantity') }}"></div>
       </div>
+      {!! booked_card(auth_db(), 'item', (int)$chosen['id'], (string)$business['time_zone']) !!}
       @php
 $extraItems = $outfit && !in_array($chosen['kind'], RENTAL_EXTRA_KINDS, true)
           ? array_values(array_filter($items, static fn(array $i): bool => in_array($i['kind'], RENTAL_EXTRA_KINDS, true) && (int)$i['free'] > 0)) : [];
@@ -106,6 +108,7 @@ $extraItems = $outfit && !in_array($chosen['kind'], RENTAL_EXTRA_KINDS, true)
           <div class="is-total"><dt>Total (1 exemplaire)</dt><dd>{{ module_format_money(module_from_cents(rental_total_cents($chosen, $days)), (string)$chosen['currency']) }}</dd></div>
         </dl>
         <ul class="module-specs"><li>Caution : {{ module_format_money((string)$chosen['deposit'], (string)$chosen['currency']) }} par exemplaire</li>@if ($extraItems !== [])<li>Accessoires cochés : en plus, au prix affiché</li>@endif<li>{{ (int)$chosen['free'] }} libre(s) sur ces dates</li></ul>
+        @include('partials.promo-field')
         <div class="module-actions"><button class="module-button" type="submit">{!! module_icon('send') !!}Envoyer la demande</button></div>
         <p class="module-hint">La boutique confirme puis vous attend au retrait. Paiement et caution sur place.</p>
       </section>

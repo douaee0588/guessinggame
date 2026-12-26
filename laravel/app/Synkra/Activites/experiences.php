@@ -257,7 +257,8 @@ function exp_book(PDO $db, int $userId, array $business, array $input): string
         $taken->execute([$session['id']]);
         $left = (int)$session['capacity'] - (int)$taken->fetchColumn();
         if ($participants > $left) {
-            throw new ModuleException($left > 0 ? "Il ne reste que {$left} place(s) pour cette séance." : 'Cette séance est complète. Choisissez une autre date.', 409);
+            throw new ModuleException($left > 0 ? "Il ne reste que {$left} place(s) pour cette séance." : already_booked($userId, $business['id'], (string)$session['title'],
+                'le ' . module_format_datetime($session['starts_at'], (string)$business['time_zone']) . ' : la séance est complète', 'Choisissez une autre date.', route('experiences.browse') . '?host=' . $business['public_id']), 409);
         }
         $mine = $db->prepare("SELECT COUNT(*) FROM experience_bookings WHERE session_id = ? AND client_user_id = ? AND status = 'confirmed'");
         $mine->execute([$session['id'], $userId]);
@@ -273,6 +274,7 @@ function exp_book(PDO $db, int $userId, array $business, array $input): string
         module_notify($db, $business['owner_user_id'], $business['id'], 'new_reservation_request', 'Nouvelle inscription',
             $participants . ' pers. · ' . $session['title'] . ' · ' . $when, route('experiences.participants') . '?business=' . $business['public_id']);
         module_notify($db, $userId, $business['id'], 'reservation_confirmed', 'Place réservée', $session['title'] . ' · ' . $when, route('experiences.mine'));
+        promo_apply_order($db, $business['id'], $userId, $input, 'experience_bookings', $publicId);
         return $publicId;
     });
 }

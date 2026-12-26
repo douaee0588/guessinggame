@@ -20,7 +20,6 @@ const ROOM_ERRORS = [
     'outside_opening_hours' => 'Choisissez un créneau pendant les heures d’ouverture.',
     'start_too_soon' => 'Choisissez un début au moins 30 minutes après maintenant (demain pour une réservation à la journée).',
     'start_too_far' => 'Les réservations ouvrent jusqu’à 180 jours à l’avance.',
-    'slot_unavailable' => 'Ce créneau est déjà pris. Choisissez une autre heure.',
 ];
 
 

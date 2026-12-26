@@ -97,7 +97,7 @@ function promo_list(PDO $db, int $businessId): array
                  WHEN p.max_redemptions IS NOT NULL AND COUNT(r.id) >= p.max_redemptions THEN 'exhausted'
                  ELSE 'active' END AS state
         FROM promo_codes p LEFT JOIN promo_code_redemptions r ON r.promo_code_id = p.id
-        WHERE p.business_id = ?
+        WHERE p.business_id = ? AND p.id NOT IN (SELECT promo_code_id FROM loyalty_rewards)
         GROUP BY p.id ORDER BY p.is_active DESC, p.created_at DESC");
     $query->execute([$businessId]);
     return $query->fetchAll(PDO::FETCH_ASSOC);
@@ -128,7 +128,7 @@ function promo_describe(array $promo): string
  * @return array{promo_id:int, code:string, discount_amount:string, final_amount:string, label:string}
  */
 function promo_quote(PDO $db, int $businessId, int $userId, string $rawCode, string $orderAmount, string $currency,
-    string $itemType = 'resources', bool $lock = false): array
+    ?string $itemType = null, bool $lock = false): array
 {
     $code = promo_normalize_code($rawCode);
     if (!promo_is_valid_code_format($code)) throw new ModuleException('Ce code promo n’est pas valide.');
@@ -142,7 +142,7 @@ function promo_quote(PDO $db, int $businessId, int $userId, string $rawCode, str
     $now = gmdate('Y-m-d H:i:s');
     if ($promo['starts_at'] !== null && $promo['starts_at'] > $now) throw new ModuleException('Ce code promo n’est pas encore actif.');
     if ($promo['ends_at'] !== null && $promo['ends_at'] <= $now) throw new ModuleException('Ce code promo a expiré.');
-    if ($promo['applies_to'] !== 'all' && $promo['applies_to'] !== $itemType) throw new ModuleException('Ce code ne s’applique pas à ce type de réservation.');
+    if ($itemType !== null && $promo['applies_to'] !== 'all' && $promo['applies_to'] !== $itemType) throw new ModuleException('Ce code ne s’applique pas à ce type de réservation.');
 
     $orderCents = promo_to_cents($orderAmount);
     if ($orderCents <= 0) throw new ModuleException('Montant de commande invalide.');
@@ -152,16 +152,26 @@ function promo_quote(PDO $db, int $businessId, int $userId, string $rawCode, str
         throw new ModuleException('Ce code demande un montant minimum de ' . module_format_money((string)$promo['min_order_amount'], $currency) . '.');
     }
 
-    $used = $db->prepare('SELECT COUNT(*) AS total, SUM(user_id = ?) AS mine FROM promo_code_redemptions WHERE promo_code_id = ?');
+    // Un cadeau de fidélité ne sert qu'à la personne qui l'a gagné.
+    $owner = $db->prepare('SELECT user_id FROM loyalty_rewards WHERE promo_code_id = ?');
+    $owner->execute([(int)$promo['id']]);
+    if (!in_array($owner->fetchColumn(), [false, $userId, (string)$userId], true)) throw new ModuleException('Ce code promo n’est pas valide.');
+
+    // Une commande refusée ou annulée rend son code.
+    $orders = admin_orders_sql($db, $businessId);
+    $used = $db->prepare("SELECT COUNT(*) AS total, SUM(r.user_id = ?) AS mine FROM promo_code_redemptions r
+        LEFT JOIN {$orders} o ON o.order_kind = COALESCE(r.order_kind, 'reservations') AND o.order_id = COALESCE(r.order_id, r.reservation_id)
+        WHERE r.promo_code_id = ? AND COALESCE(o.state, 'done') <> 'lost'");
     $used->execute([$userId, (int)$promo['id']]);
     $usage = $used->fetch(PDO::FETCH_ASSOC);
     if ($promo['max_redemptions'] !== null && (int)$usage['total'] >= (int)$promo['max_redemptions']) throw new ModuleException('Ce code promo a atteint sa limite d’utilisation.');
     if ((int)$usage['mine'] >= (int)$promo['max_per_customer']) throw new ModuleException('Vous avez déjà utilisé ce code promo.');
 
     if ((int)$promo['first_booking_only'] === 1) {
-        $previous = $db->prepare("SELECT 1 FROM reservations WHERE business_id = ? AND client_user_id = ? AND status IN ('pending','confirmed') LIMIT 1");
-        $previous->execute([$businessId, $userId]);
-        if ($previous->fetchColumn()) throw new ModuleException('Ce code est réservé à une première réservation.');
+        $previous = $db->prepare("SELECT COUNT(*) FROM {$orders} o WHERE client_user_id = ? AND state <> 'lost'");
+        $previous->execute([$userId]);
+        // Avec $lock, la commande en cours est déjà enregistrée : elle ne compte pas.
+        if ((int)$previous->fetchColumn() > ($lock ? 1 : 0)) throw new ModuleException('Ce code est réservé à une première réservation.');
     }
 
     $discountCents = $promo['discount_type'] === 'percent'
@@ -188,12 +198,12 @@ function promo_quote(PDO $db, int $businessId, int $userId, string $rawCode, str
  *          total_price = $promo['final_amount'] WHERE id = $reservationId
  */
 function promo_redeem(PDO $db, int $businessId, int $userId, string $rawCode, string $orderAmount, string $currency,
-    ?int $reservationId, ?int $paymentId = null, string $itemType = 'resources'): array
+    ?int $reservationId, ?int $paymentId = null, ?string $itemType = null, array $order = [null, null]): array
 {
     if (!$db->inTransaction()) throw new LogicException('promo_redeem() doit être appelée dans une transaction.');
     $quote = promo_quote($db, $businessId, $userId, $rawCode, $orderAmount, $currency, $itemType, true);
-    $db->prepare('INSERT INTO promo_code_redemptions (promo_code_id, user_id, reservation_id, payment_id, discount_amount) VALUES (?, ?, ?, ?, ?)')
-        ->execute([$quote['promo_id'], $userId, $reservationId, $paymentId, $quote['discount_amount']]);
+    $db->prepare('INSERT INTO promo_code_redemptions (promo_code_id, user_id, reservation_id, payment_id, discount_amount, order_kind, order_id) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        ->execute([$quote['promo_id'], $userId, $reservationId, $paymentId, $quote['discount_amount'], $order[0], $order[1]]);
     return $quote;
 }
 
@@ -201,4 +211,23 @@ function promo_redeem(PDO $db, int $businessId, int $userId, string $rawCode, st
 function promo_release_for_reservation(PDO $db, int $reservationId): void
 {
     $db->prepare('DELETE FROM promo_code_redemptions WHERE reservation_id = ?')->execute([$reservationId]);
+}
+
+/**
+ * Applique le code écrit dans le formulaire (champ promo_code) à la commande qui vient d'être enregistrée.
+ * À appeler en dernier dans la transaction : un code refusé annule toute la commande, et le client voit pourquoi.
+ */
+function promo_apply_order(PDO $db, int $businessId, int $userId, array $input, string $table, string $publicId): void
+{
+    $code = trim(module_input($input, 'promo_code') ?? '');
+    if ($code === '' || !isset(ADMIN_ORDER_TABLES[$table])) return;
+    $column = ['food_orders' => 'subtotal', 'appointments' => 'price'][$table] ?? 'total_price';
+    $query = $db->prepare("SELECT id, {$column} AS amount, currency FROM {$table} WHERE public_id = ?");
+    $query->execute([$publicId]);
+    $order = $query->fetch(PDO::FETCH_ASSOC);
+    $promo = promo_redeem($db, $businessId, $userId, $code, (string)$order['amount'], (string)$order['currency'],
+        $table === 'reservations' ? (int)$order['id'] : null, null, null, [$table, (int)$order['id']]);
+    $total = $table === 'food_orders' ? ', total = subtotal + delivery_fee' : '';
+    $db->prepare("UPDATE {$table} SET {$column} = ?{$total} WHERE id = ?")->execute([$promo['final_amount'], $order['id']]);
+    module_flash('notice', 'Code ' . $promo['code'] . ' appliqué : ' . module_format_money($promo['discount_amount'], (string)$order['currency']) . ' de remise.');
 }

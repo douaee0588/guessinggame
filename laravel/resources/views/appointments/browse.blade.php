@@ -67,6 +67,12 @@
         @endforeach
       </div>
     @endif
+    @if (count($free) < count($slots))
+      <details class="slot-wait"><summary>Une heure déjà réservée vous intéresse ? Demandez à être prévenu</summary><div>
+        @foreach ($slots as $slot)@continue($slot['free'])
+          {!! waiting_button('slot', (int)$service['id'], $date . 'T' . $slot['time'], (new DateTimeImmutable($date . 'T' . $slot['time']))->modify('+' . (int)$service['duration_minutes'] . ' minutes')->format('Y-m-d\TH:i'), $slot['time']) !!}
+        @endforeach</div></details>
+    @endif
   </section>
 
 @else
@@ -79,8 +85,9 @@
       <p class="module-meta">{!! module_icon('calendar') !!} {{ module_format_datetime($chosen['starts_at'], $tz) }} → {{ substr(module_format_datetime($chosen['ends_at'], $tz), -5) }} · <a href="{{ $link(['service' => $service['public_id'], 'date' => $date]) }}">changer</a></p>
       <div class="module-form module-form-spaced">
         @if ($needsAddress)
-          <label for="pickup_address">Adresse de prise en charge</label><input id="pickup_address" name="pickup_address" maxlength="200" required value="{{ $value('pickup_address') }}" placeholder="Aéroport Marrakech-Menara, terminal 1">
-          <label for="destination">Destination</label><input id="destination" name="destination" maxlength="200" required value="{{ $value('destination') }}" placeholder="Riad Dar Anika, Médina">
+          <label for="pickup_address">Adresse de prise en charge</label><input id="pickup_address" name="pickup_address" list="trip-places" maxlength="200" required value="{{ $value('pickup_address') }}" placeholder="Aéroport Marrakech-Menara, terminal 1">
+          <label for="destination">Destination</label><input id="destination" name="destination" list="trip-places" maxlength="200" required value="{{ $value('destination') }}" placeholder="Riad Dar Anika, Médina">
+          @include('partials.trip-form')
         @endif
         <div class="module-row">
           <div><label for="people">{{ $vocab['people'] }}</label><input id="people" name="people" type="number" min="1" max="20" value="{{ $value('people') }}"></div>
@@ -97,6 +104,7 @@
           <div><dt>Durée</dt><dd>{{ (int)$service['duration_minutes'] }} min</dd></div>
           <div class="is-total"><dt>Prix</dt><dd>{{ module_format_money((string)$service['price'], (string)$service['currency']) }}</dd></div>
         </dl>
+        @include('partials.promo-field')
         <div class="module-actions"><button class="module-button" type="submit">{!! module_icon('send') !!}{{ (int)$settings['auto_confirm'] === 1 ? 'Réserver' : 'Envoyer la demande' }}</button></div>
         <p class="module-hint">{{ (int)$settings['auto_confirm'] === 1 ? 'Confirmation immédiate.' : 'L’établissement confirme votre rendez-vous.' }} Paiement sur place. Annulation en ligne jusqu’à {!! APPT_CANCEL_HOURS !!} h avant.</p>
       </section>

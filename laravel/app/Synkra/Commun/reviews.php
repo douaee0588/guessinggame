@@ -5,7 +5,8 @@ declare(strict_types=1);
  * Module 14 — Avis et notes : fonctions métier.
  *
  * Règles :
- *  - seul le client d'une réservation CONFIRMÉE et TERMINÉE peut laisser un avis ;
+ *  - tous les services : seul le client d'une commande TERMINÉE peut laisser un avis ;
+ *  - une salle garde reservation_id ; les autres commandes ont order_kind (table) et order_id ;
  *  - un seul avis par réservation (contrainte UNIQUE en base) ;
  *  - le client peut modifier son avis pendant 14 jours ;
  *  - l'entreprise peut répondre publiquement et masquer un avis (l'avis reste en base) ;
@@ -16,6 +17,8 @@ const REVIEW_EDIT_WINDOW_DAYS = 14;
 const REVIEW_TITLE_MAX = 150;
 const REVIEW_BODY_MAX = 3000;
 const REVIEW_REPLY_MAX = 2000;
+/** Avis rv de la commande o (admin_orders_sql). */
+const REVIEW_ORDER_SQL = "((o.order_kind = 'reservations' AND rv.reservation_id = o.order_id) OR (rv.order_kind = o.order_kind AND rv.order_id = o.order_id))";
 
 /**
  * Réservations terminées du client qui n'ont pas encore d'avis.
@@ -23,15 +26,11 @@ const REVIEW_REPLY_MAX = 2000;
  */
 function reviews_pending_for_user(PDO $db, int $userId, int $limit = 20): array
 {
-    $query = $db->prepare("SELECT r.public_id, r.starts_at, r.ends_at, rs.name AS resource_name,
-            b.display_name AS business_name, b.time_zone
-        FROM reservations r
-        INNER JOIN resources rs ON rs.id = r.resource_id
-        INNER JOIN businesses b ON b.id = r.business_id
-        LEFT JOIN reviews rv ON rv.reservation_id = r.id
-        WHERE r.client_user_id = ? AND r.status = 'confirmed' AND r.ends_at < UTC_TIMESTAMP()
-          AND r.ends_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 180 DAY) AND rv.id IS NULL
-        ORDER BY r.ends_at DESC LIMIT ?");
+    $query = $db->prepare('SELECT o.order_public_id AS public_id, o.planned_at AS starts_at, o.title AS resource_name, b.display_name AS business_name, b.time_zone
+        FROM ' . admin_orders_sql($db) . ' o INNER JOIN businesses b ON b.id = o.business_id
+        WHERE o.client_user_id = ? AND o.finished AND o.planned_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 180 DAY)
+          AND NOT EXISTS (SELECT 1 FROM reviews rv WHERE ' . REVIEW_ORDER_SQL . ')
+        ORDER BY o.planned_at DESC LIMIT ?');
     $query->bindValue(1, $userId, PDO::PARAM_INT);
     $query->bindValue(2, $limit, PDO::PARAM_INT);
     $query->execute();
@@ -45,21 +44,19 @@ function reviews_pending_for_user(PDO $db, int $userId, int $limit = 20): array
 function reviews_lock_eligible_reservation(PDO $db, int $userId, string $reservationPublicId): array
 {
     if (!module_is_uuid($reservationPublicId)) throw new ModuleException('Réservation introuvable.', 404);
-    $query = $db->prepare("SELECT r.id, r.public_id, r.business_id, r.resource_id, r.staff_id, r.client_user_id, r.status, r.ends_at,
-            rs.name AS resource_name, b.display_name AS business_name, b.owner_user_id,
-            r.ends_at < UTC_TIMESTAMP() AS is_finished,
-            r.ends_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 180 DAY) AS is_recent
-        FROM reservations r
-        INNER JOIN resources rs ON rs.id = r.resource_id
-        INNER JOIN businesses b ON b.id = r.business_id
-        WHERE r.public_id = ? AND r.client_user_id = ? FOR UPDATE");
+    $query = $db->prepare('SELECT o.order_kind, o.order_id AS id, o.order_public_id AS public_id, o.business_id, o.state, o.finished, o.planned_at AS ends_at, o.title AS resource_name,
+            b.display_name AS business_name, b.owner_user_id, o.planned_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 180 DAY) AS is_recent
+        FROM ' . admin_orders_sql($db) . ' o INNER JOIN businesses b ON b.id = o.business_id WHERE o.order_public_id = ? AND o.client_user_id = ?');
     $query->execute([strtolower($reservationPublicId), $userId]);
-    $reservation = $query->fetch(PDO::FETCH_ASSOC);
-    if (!$reservation) throw new ModuleException('Réservation introuvable.', 404);
-    if ($reservation['status'] !== 'confirmed') throw new ModuleException('Seule une réservation confirmée peut recevoir un avis.');
-    if ((int)$reservation['is_finished'] !== 1) throw new ModuleException('Vous pourrez laisser un avis après la fin de votre réservation.');
-    if ((int)$reservation['is_recent'] !== 1) throw new ModuleException('Le délai pour évaluer cette réservation (180 jours) est dépassé.');
-    return $reservation;
+    $order = $query->fetch(PDO::FETCH_ASSOC);
+    if (!$order) throw new ModuleException('Réservation introuvable.', 404);
+    if ($order['state'] !== 'done') throw new ModuleException('Seule une réservation confirmée peut recevoir un avis.');
+    if ((int)$order['finished'] !== 1) throw new ModuleException('Vous pourrez laisser un avis après la fin de votre réservation.');
+    if ((int)$order['is_recent'] !== 1) throw new ModuleException('Le délai pour évaluer cette réservation (180 jours) est dépassé.');
+    $isRoom = $order['order_kind'] === 'reservations';
+    $lock = $db->prepare('SELECT ' . ($isRoom ? 'resource_id, staff_id' : 'NULL AS resource_id, NULL AS staff_id') . " FROM {$order['order_kind']} WHERE id = ? FOR UPDATE");
+    $lock->execute([$order['id']]);
+    return $order + $lock->fetch(PDO::FETCH_ASSOC);
 }
 
 /** Valide le formulaire d'avis. @return array{rating:int, rating_cleanliness:?int, rating_comfort:?int, rating_value:?int, title:?string, body:?string} */
@@ -92,7 +89,7 @@ function reviews_save(PDO $db, int $userId, string $reservationPublicId, array $
     $data = reviews_validate_input($input);
 
     $existing = $db->prepare('SELECT id, public_id, created_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . REVIEW_EDIT_WINDOW_DAYS . ' DAY) AS editable, status
-        FROM reviews WHERE reservation_id = ? FOR UPDATE');
+        FROM reviews WHERE ' . ($reservation['order_kind'] === 'reservations' ? 'reservation_id = ?' : 'order_id = ? AND order_kind = ' . $db->quote($reservation['order_kind'])) . ' FOR UPDATE');
     $existing->execute([(int)$reservation['id']]);
     $review = $existing->fetch(PDO::FETCH_ASSOC);
 
@@ -105,12 +102,13 @@ function reviews_save(PDO $db, int $userId, string $reservationPublicId, array $
     }
 
     $publicId = module_uuid();
+    $isRoom = $reservation['order_kind'] === 'reservations';
     $db->prepare("INSERT INTO reviews (public_id, business_id, resource_id, staff_id, reservation_id, author_user_id,
-            rating, rating_cleanliness, rating_comfort, rating_value, title, body, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published')")
-        ->execute([$publicId, (int)$reservation['business_id'], (int)$reservation['resource_id'],
-            $reservation['staff_id'] === null ? null : (int)$reservation['staff_id'], (int)$reservation['id'], $userId,
-            $data['rating'], $data['rating_cleanliness'], $data['rating_comfort'], $data['rating_value'], $data['title'], $data['body']]);
+            rating, rating_cleanliness, rating_comfort, rating_value, title, body, order_kind, order_id, order_title, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published')")
+        ->execute([$publicId, (int)$reservation['business_id'], $reservation['resource_id'], $reservation['staff_id'], $isRoom ? $reservation['id'] : null, $userId,
+            $data['rating'], $data['rating_cleanliness'], $data['rating_comfort'], $data['rating_value'], $data['title'], $data['body'],
+            $isRoom ? null : $reservation['order_kind'], $isRoom ? null : $reservation['id'], mb_substr((string)$reservation['resource_name'], 0, 200)]);
 
     if (function_exists('notifications_notify')) {
         notifications_notify($db, (int)$reservation['owner_user_id'], (int)$reservation['business_id'], 'new_review',
@@ -126,8 +124,8 @@ function reviews_for_reservation(PDO $db, int $userId, string $reservationPublic
 {
     if (!module_is_uuid($reservationPublicId)) return null;
     $query = $db->prepare('SELECT rv.*, rv.created_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . REVIEW_EDIT_WINDOW_DAYS . ' DAY) AS editable
-        FROM reviews rv INNER JOIN reservations r ON r.id = rv.reservation_id
-        WHERE r.public_id = ? AND rv.author_user_id = ?');
+        FROM reviews rv INNER JOIN ' . admin_orders_sql($db) . ' o ON ' . REVIEW_ORDER_SQL . '
+        WHERE o.order_public_id = ? AND rv.author_user_id = ?');
     $query->execute([strtolower($reservationPublicId), $userId]);
     return $query->fetch(PDO::FETCH_ASSOC) ?: null;
 }
@@ -137,9 +135,9 @@ function reviews_by_author(PDO $db, int $userId): array
 {
     $query = $db->prepare('SELECT rv.public_id, rv.rating, rv.title, rv.body, rv.owner_reply, rv.owner_replied_at, rv.status, rv.created_at,
             rv.created_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . REVIEW_EDIT_WINDOW_DAYS . ' DAY) AS editable,
-            r.public_id AS reservation_public_id, rs.name AS resource_name, b.display_name AS business_name
+            o.order_public_id AS reservation_public_id, COALESCE(rs.name, rv.order_title) AS resource_name, b.display_name AS business_name
         FROM reviews rv
-        INNER JOIN reservations r ON r.id = rv.reservation_id
+        INNER JOIN ' . admin_orders_sql($db) . ' o ON ' . REVIEW_ORDER_SQL . '
         INNER JOIN businesses b ON b.id = rv.business_id
         LEFT JOIN resources rs ON rs.id = rv.resource_id
         WHERE rv.author_user_id = ? ORDER BY rv.created_at DESC LIMIT 100');
@@ -165,7 +163,7 @@ function reviews_list_for_business(PDO $db, int $businessId, string $filter, int
     $count->execute([$businessId]);
     $query = $db->prepare("SELECT rv.public_id, rv.rating, rv.rating_cleanliness, rv.rating_comfort, rv.rating_value,
             rv.title, rv.body, rv.owner_reply, rv.owner_replied_at, rv.status, rv.created_at,
-            u.first_name, u.last_name, rs.name AS resource_name
+            u.first_name, u.last_name, COALESCE(rs.name, rv.order_title) AS resource_name
         FROM reviews rv
         INNER JOIN users u ON u.id = rv.author_user_id
         LEFT JOIN resources rs ON rs.id = rv.resource_id
@@ -197,7 +195,7 @@ function reviews_summary(PDO $db, int $businessId): array
 function reviews_lock_business_review(PDO $db, int $businessId, string $reviewPublicId): array
 {
     if (!module_is_uuid($reviewPublicId)) throw new ModuleException('Avis introuvable.', 404);
-    $query = $db->prepare("SELECT rv.id, rv.public_id, rv.status, rv.author_user_id, rv.owner_reply, rs.name AS resource_name
+    $query = $db->prepare("SELECT rv.id, rv.public_id, rv.status, rv.author_user_id, rv.owner_reply, COALESCE(rs.name, rv.order_title) AS resource_name
         FROM reviews rv LEFT JOIN resources rs ON rs.id = rv.resource_id
         WHERE rv.public_id = ? AND rv.business_id = ? AND rv.status <> 'removed' FOR UPDATE");
     $query->execute([strtolower($reviewPublicId), $businessId]);
@@ -249,7 +247,7 @@ function reviews_public_business(PDO $db, string $businessPublicId): ?array
 function reviews_public_list(PDO $db, int $businessId, int $page, int $perPage = 10): array
 {
     $query = $db->prepare("SELECT rv.public_id, rv.rating, rv.title, rv.body, rv.owner_reply, rv.owner_replied_at, rv.created_at,
-            u.first_name, u.last_name, rs.name AS resource_name
+            u.first_name, u.last_name, COALESCE(rs.name, rv.order_title) AS resource_name
         FROM reviews rv INNER JOIN users u ON u.id = rv.author_user_id
         LEFT JOIN resources rs ON rs.id = rv.resource_id
         WHERE rv.business_id = ? AND rv.status = 'published'

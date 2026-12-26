@@ -17,6 +17,7 @@ function admin_ensure_schema(PDO $db): void
         App\Support\SqlFile::run('admin_plateforme.sql');
         App\Support\SqlFile::run('visites_entreprises.sql');
     }
+    if (!$db->query("SHOW TABLES LIKE 'appointment_routes'")->fetchColumn()) App\Support\SqlFile::run('avis_fidelite_trajets.sql');
     $ready = true;
 }
 

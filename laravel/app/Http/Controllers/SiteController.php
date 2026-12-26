@@ -140,9 +140,7 @@ class SiteController extends Controller
 
         try {
             $db = auth_db();
-            $db->beginTransaction();
-            $result = reservation_create_in_transaction($db, (int)$user['id'], $payload);
-            $db->commit();
+            $result = module_transaction($db, static fn(PDO $db): array => reservation_create_in_transaction($db, (int)$user['id'], $payload));
             if (empty($result['idempotent']) && isset($result['reservation']['public_id'])) {
                 synkra_email_after_commit($db, 'reservation_created', static fn():int=>synkra_email_reservation_notice($db, (string)$result['reservation']['public_id'], 'created'));
             }
@@ -156,7 +154,7 @@ class SiteController extends Controller
             if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
             return synkra_json($error->httpStatus, [
                 'success' => false,
-                'error' => ['code' => $error->errorCode, 'message' => $error->getMessage()],
+                'error' => ['code' => $error->errorCode, 'message' => ROOM_ERRORS[$error->errorCode] ?? $error->getMessage()],
             ]);
         } catch (PDOException $error) {
             if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();

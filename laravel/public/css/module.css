@@ -616,7 +616,7 @@ button.module-tag[aria-pressed="false"]:hover { opacity: 1; }
 
 /* Formulaire + récapitulatif côte à côte */
 .module-checkout { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); align-items: start; }
-.module-checkout > aside { position: sticky; top: 1rem; display: grid; gap: .9rem; }
+.module-checkout > aside { position: sticky; top: 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; }
 @media (max-width: 960px) { .module-checkout { grid-template-columns: 1fr; } .module-checkout > aside { position: static; } }
 
 /* Lignes de menu avec quantité */
@@ -1020,3 +1020,22 @@ body.module-page, .module-page { background: var(--module-bg); color: var(--modu
 .module-photo-field > div { flex: 1; min-width: 0; }
 .module-photo-field img { width: 84px; height: 84px; border-radius: 12px; object-fit: cover; flex: none; }
 .module-photo-field input { max-width: 100%; }
+
+/* Page d'une entreprise : ouvert ou fermé, avis, favori. Dates déjà réservées. Horaires ------------- */
+.shop-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 0 0 1.1rem; }
+.shop-bar .module-inline { margin-left: auto; }
+.booked { margin: 1rem 0; padding: .9rem 1rem; border: 1px solid var(--module-line); border-radius: 14px; }
+.booked h3 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .4rem; font-size: 1rem; }
+.booked ul { margin: 0; padding-left: 1.1rem; columns: 2 260px; font-size: .92rem; }
+.booked p { margin: .3rem 0 0; }
+.booked-alert { color: #a3271c; font-weight: 600; }
+.booked-wait { margin-top: .6rem; }
+.slot-wait { margin-top: 1rem; }
+.slot-wait > div { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.opening-day { display: grid; grid-template-columns: 7rem auto auto 1fr; align-items: center; gap: .5rem 1rem; }
+.opening-day label { display: flex; align-items: center; gap: .4rem; margin: 0; }
+.opening-day input[type=time] { width: 8rem; }
+.module-form .opening-stock { width: 7rem; flex: none; }
+@media (max-width: 600px) { .opening-day { grid-template-columns: 1fr 1fr; padding-bottom: .6rem; border-bottom: 1px solid var(--module-line); } }
+@media (prefers-color-scheme: dark) { .booked-alert { color: #ff9c8f; } }
+.promo-field { margin: 1rem 0; gap: .35rem; }

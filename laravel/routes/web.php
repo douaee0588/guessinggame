@@ -31,6 +31,9 @@ use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SpecialOfferController;
+use App\Http\Controllers\LoyaltyController;
+use App\Http\Controllers\OpeningController;
+use App\Http\Controllers\WaitingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -129,6 +132,13 @@ Route::middleware('auth')->group(function () {
 
     // Réclamations
     Route::match(['get', 'post'], 'reclamations', [ComplaintController::class, 'index'])->name('complaints.index');
+
+    // Points de fidélité, horaires, liste d'attente
+    Route::match(['get', 'post'], 'fidelite/mes-points', [LoyaltyController::class, 'mine'])->name('loyalty.mine');
+    Route::match(['get', 'post'], 'fidelite/programme', [LoyaltyController::class, 'manage'])->name('loyalty.manage');
+    Route::match(['get', 'post'], 'horaires', [OpeningController::class, 'manage'])->name('opening.manage');
+    Route::match(['get', 'post'], 'liste-attente', [WaitingController::class, 'index'])->name('waiting.index');
+    Route::post('liste-attente/ajouter', [WaitingController::class, 'join'])->name('waiting.join');
 
     // Avis
     Route::prefix('avis')->name('reviews.')->group(function () {

@@ -196,7 +196,8 @@ function reservation_create_in_transaction(PDO $db, int $userId, array $payload)
     reservation_expire_holds($db, (int)$resource['id']);
     $overlap = $db->prepare('SELECT 1 FROM reservations r WHERE r.resource_id=? AND r.starts_at < ? AND r.ends_at > ? AND ' . RESERVATION_BLOCKING_SQL . ' LIMIT 1');
     $overlap->execute([(int)$resource['id'], $endsUtc->format('Y-m-d H:i:s'), $startsUtc->format('Y-m-d H:i:s')]);
-    if ($overlap->fetchColumn()) throw new ReservationEngineException(409, 'slot_unavailable', 'This time is no longer available. Choose another slot.');
+    if ($overlap->fetchColumn()) throw new ReservationEngineException(409, 'slot_unavailable', already_booked($userId, $businessId, (string)$resource['name'],
+        booked_label([$startLocal->format('Y-m-d\TH:i'), $endLocal->format('Y-m-d\TH:i')]), 'Choisissez une autre date ou un autre espace.', route('rooms.browse') . '?space=' . $resource['public_id']));
 
     $hold = min($now->modify('+' . RESERVATION_HOLD_HOURS . ' hours')->getTimestamp(), $startsUtc->getTimestamp());
     $unitPrice = round((float)$resource['price'], 2);
@@ -212,6 +213,11 @@ function reservation_create_in_transaction(PDO $db, int $userId, array $payload)
             $units, $pricingUnit, $guests, $unitPrice, $total, (string)$resource['currency'], $note !== '' ? $note : null,
             gmdate('Y-m-d H:i:s', $hold), $idempotencyHash,
         ]);
+    try {
+        promo_apply_order($db, $businessId, $userId, $payload, 'reservations', $publicId);
+    } catch (ModuleException $e) {
+        throw new ReservationEngineException(422, 'promo_invalid', $e->getMessage());
+    }
     $row = $db->prepare('SELECT * FROM reservations WHERE public_id=? LIMIT 1');
     $row->execute([$publicId]);
     return ['idempotent' => false, 'reservation' => reservation_public_view($row->fetch(), (string)$resource['name'])];

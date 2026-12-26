@@ -72,6 +72,7 @@ function module_layout_data(string $title, array $options = []): array
         'icon' => $options['icon'] ?? module_nav_icon_for($groups, $current) ?? 'sparkle', 'pagePhoto' => $pagePhoto,
         'shop' => $shopId !== null ? business_shop_published($shopId) : null,
         'shopCover' => $shopId !== null ? business_media_cover($shopId) : null,
+        'panel' => ($panelId = $options['panel'] ?? $shopId) !== null ? shop_panel(auth_db(), (string)$panelId) : null,
         'gallery' => $shopId !== null ? business_media_gallery($shopId) : [],
         // Location de véhicules et salles : vue agrandie des véhicules, photo des salles où l'on tourne.
         'vueAgrandie' => request()->routeIs('cars.*', 'rooms.*'),
@@ -164,11 +165,15 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('21-crm', 'customers.php', 'Clients', 'users', $query, ['customer.php']),
                 $item('14-reviews', 'manage.php', 'Avis', 'star', $query),
                 $item('12-promo-codes', 'manage.php', 'Codes promo', 'tag', $query),
+                $item('46-loyalty', 'manage.php', 'Fidélité', 'sparkle', $query),
                 ...(in_array($type, ['car_rental', 'outfit_rental', 'bike_scooter', 'hammam_spa', 'photo_studio', 'driver_service', 'moroccan_kitchen', 'wedding_caterer', 'pastry_orders'], true) ? [
                     $item('44-special-offers', 'manage.php', 'Offres spéciales', 'sparkle', $query),
                 ] : []),
             ],
             'Activité' => [
+                ...($business && !in_array($type, ['coworking', 'hammam_spa', 'photo_studio', 'driver_service'], true) ? [
+                    $item('47-opening', 'manage.php', 'Horaires' . (in_array($type, ['moroccan_kitchen', 'wedding_caterer', 'pastry_orders'], true) ? ' et stock' : ''), 'clock', $query),
+                ] : []),
                 ...($type === 'car_rental' ? [
                     $item('37-car-rental', 'fleet.php', 'Flotte', 'car', $query),
                     $item('37-car-rental', 'rentals.php', 'Locations', 'key', $query),
@@ -208,6 +213,8 @@ function module_nav_groups(string $area, ?array $business): array
                 $external(route('reservations') . '?theme=platform', 'Mes réservations', 'calendar'),
                 $item('15-favorites', 'index.php', 'Favoris', 'heart'),
                 $item('14-reviews', 'mine.php', 'Mes avis', 'star', [], ['write.php']),
+                $item('46-loyalty', 'mine.php', 'Mes points', 'sparkle'),
+                $item('48-waiting', 'index.php', 'Liste d’attente', 'clock'),
             ],
             'Réserver et commander' => [
                 $item('43-rooms', 'browse.php', 'Salles et coworking', 'building'),
