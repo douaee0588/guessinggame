@@ -102,7 +102,7 @@
       @if (module_cents($settings['min_order_amount']) > 0)<p class="module-hint">Commande minimum : {{ module_format_money((string)$settings['min_order_amount'], $currency) }}</p>@endif
       @include('partials.promo-field')
       <div class="module-actions"><button class="module-button" type="submit" {!! $open && $menu !== [] ? '' : 'disabled' !!}>{!! module_icon('send') !!}Commander</button></div>
-      <p class="module-hint">Paiement à la livraison ou au retrait. La cuisine confirme votre commande avant de la préparer.</p>
+      <p class="module-hint">Paiement à la livraison, au retrait ou en ligne (démonstration). La cuisine confirme votre commande avant de la préparer.</p>
     </section>
   </aside>
 </form>

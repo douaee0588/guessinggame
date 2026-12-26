@@ -136,7 +136,7 @@ jobs:
         run: |
           php artisan serve --port=8000 > /tmp/serveur.log 2>&1 &
           sleep 3
-          for page in platform entreprises login "login?mode=signup" legal/privacy up "site?business=b0000000-0000-4000-8000-000000000001"; do
+          for page in accueil entreprises connexion "connexion?mode=signup" admin/connexion legal/privacy up "boutique?business=1"; do
             code=$(curl -s -o /tmp/page.html -w '%{http_code}' "http://127.0.0.1:8000/$page")
             echo "$page $code"
             [ "$code" = 200 ] || { cat storage/logs/laravel.log | head -20; exit 1; }

@@ -247,7 +247,7 @@ class AdminController extends Controller
          * Réservé au rôle synkra_admin. Pour accorder ce rôle : php artisan synkra:grant-admin email@exemple.com
          */
         $user = auth_user();
-        if (!$user) return auth_redirect(route('login') . '?theme=platform&next=platform');
+        if (!$user) return auth_redirect(route('admin.login'));
         $db = auth_db();
         if (!auth_user_has_role('synkra_admin')) {
             return synkra_render_status_page(403, 'Administrator access required', 'SYNKRA Control is reserved for platform administrators.', [['label' => 'Back to SYNKRA', 'href' => route('platform')]], [], true, 'platform');
@@ -304,7 +304,7 @@ class AdminController extends Controller
     {
         /* SYNKRA Control — téléchargement d'une pièce justificative par un administrateur. */
         $user = auth_user();
-        if (!$user) return auth_redirect(route('login') . '?theme=platform&next=platform');
+        if (!$user) return auth_redirect(route('admin.login'));
         if (!auth_user_has_role('synkra_admin')) return synkra_render_status_page(403, 'Administrator access required', 'This document is reserved for platform administrators.', [['label' => 'Back to SYNKRA', 'href' => route('platform')]]);
         $publicId = request()->query('document') ?? '';
         if (!is_string($publicId) || !synkra_is_uuid(strtolower($publicId))) return synkra_render_status_page(404, 'Document unavailable', 'This document is not available.', [['label' => 'Back to applications', 'href' => route('admin.index')]]);

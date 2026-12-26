@@ -106,7 +106,7 @@
         </dl>
         @include('partials.promo-field')
         <div class="module-actions"><button class="module-button" type="submit">{!! module_icon('send') !!}{{ (int)$settings['auto_confirm'] === 1 ? 'Réserver' : 'Envoyer la demande' }}</button></div>
-        <p class="module-hint">{{ (int)$settings['auto_confirm'] === 1 ? 'Confirmation immédiate.' : 'L’établissement confirme votre rendez-vous.' }} Paiement sur place. Annulation en ligne jusqu’à {!! APPT_CANCEL_HOURS !!} h avant.</p>
+        <p class="module-hint">{{ (int)$settings['auto_confirm'] === 1 ? 'Confirmation immédiate.' : 'L’établissement confirme votre rendez-vous.' }} Paiement sur place ou en ligne (démonstration). Annulation en ligne jusqu’à {!! APPT_CANCEL_HOURS !!} h avant.</p>
       </section>
     </aside>
   </form>

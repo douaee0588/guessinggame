@@ -1050,3 +1050,5 @@ img.module-avatar { object-fit: cover; padding: 0; }
 .help-item:last-child { border-bottom: 0; }
 .help-item summary { cursor: pointer; font-weight: 600; }
 .shop-video video { width: 100%; max-height: 520px; border-radius: 16px; background: #000; }
+.payment-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.25rem; }
+.payment-total { font-size: 1.35rem; }

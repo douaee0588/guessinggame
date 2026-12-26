@@ -15,7 +15,8 @@ function invoice_number(string $kind, int $id, string $createdAt): string
 function invoice_button(string $kind, array $order): string
 {
     if (!in_array($order['status'], ADMIN_ORDER_TABLES[$kind][2], true)) return '';
-    return '<p><a class="module-button module-button-small module-button-light" href="' . module_h(route('invoices.show', [$kind, $order['public_id']])) . '">' . module_icon('download') . 'Facture</a></p>';
+    return '<p class="module-actions"><a class="module-button module-button-small module-button-light" href="' . module_h(route('invoices.show', [ADDRESS_ORDERS[$kind], $order['public_id']])) . '">' . module_icon('download') . 'Facture</a>
+        <a class="module-button module-button-small module-button-light" href="' . module_h(route('payments.show', [ADDRESS_ORDERS[$kind], $order['public_id']])) . '">Paiement</a></p>';
 }
 
 /** Commandes confirmées d'un client ou d'une entreprise. @return array{0:int,1:list<array>} */
@@ -43,6 +44,8 @@ function invoice_load(PDO $db, int $userId, string $kind, string $publicId): ?ar
     $discount = $db->prepare("SELECT COALESCE(SUM(discount_amount),0) FROM promo_code_redemptions WHERE COALESCE(order_kind,'reservations')=? AND COALESCE(order_id,reservation_id)=?");
     $discount->execute([$kind, $row['id']]);
     $order['discount'] = (float)$discount->fetchColumn();
+    $order['delivery'] = ($row['fulfillment'] ?? '') === 'delivery';
+    $order['payment'] = payment_for($db, $order);
     if ($kind === 'food_orders') {
         $lines = $db->prepare('SELECT dish_name AS label, quantity, unit_price, line_total AS total FROM food_order_items WHERE order_id=? ORDER BY id');
         $lines->execute([$row['id']]);
@@ -75,7 +78,7 @@ function invoice_pdf(array $o): FPDF
     $legal = static fn(string $label, ?string $value): string => trim((string)$value) === '' ? '' : "{$label} : {$value}";
     $left = $block(18, 'Entreprise', [(string)$o['display_name'], $o['legal_name'] !== $o['display_name'] ? (string)$o['legal_name'] : '', trim($o['address_line_1'] . ' ' . $o['city']),
         (string)$o['contact_phone'], (string)$o['contact_email'], $legal('ICE', $o['ice_identifier']), $legal('RC', $o['registration_number']), $legal('IF', $o['tax_id'])]);
-    $right = $block(108, 'Client', [trim($o['first_name'] . ' ' . $o['last_name']), (string)$o['email'], 'Prévu le ' . $local]);
+    $right = $block(108, 'Client', [trim($o['first_name'] . ' ' . $o['last_name']), (string)$o['email'], 'Prévu le ' . $local, 'Paiement : ' . payment_label($o['payment'] ?? null, !empty($o['delivery']))[0]]);
     $pdf->SetXY(18, max($left, $right) + 6);
     pdf_table($pdf, [90, 20, 32, 32], ['Prestation', 'Qté', 'Prix', 'Total'], array_map(static fn(array $l): array => [$l['label'], $l['quantity'], $money($l['unit_price']), $money($l['total'])], $o['lines']));
     if ($o['discount'] > 0) pdf_total($pdf, 'Remise (code promo)', '- ' . $money($o['discount']), false);
@@ -83,7 +86,8 @@ function invoice_pdf(array $o): FPDF
     $pdf->Ln(10);
     $pdf->SetFont('Helvetica', '', 9);
     $pdf->SetTextColor(90, 95, 120);
-    $pdf->MultiCell(0, 5, pdf_text('Le paiement se fait directement à l’entreprise. SYNKRA n’encaisse rien. Pour une facture fiscale avec le détail de la TVA, demandez-la à l’entreprise.'));
+    $pdf->MultiCell(0, 5, pdf_text((($o['payment']['method'] ?? '') === 'online_demo' ? 'Paiement de démonstration (' . $o['payment']['reference'] . ') : aucun argent n’a été versé. '
+        : (empty($o['delivery']) ? 'Le paiement se fait sur place, directement à l’entreprise. ' : 'Le paiement se fait à la livraison, à la personne qui livre. ')) . 'Pour une facture fiscale avec le détail de la TVA, demandez-la à l’entreprise.'));
     return $pdf;
 }
 

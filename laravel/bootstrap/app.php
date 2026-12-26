@@ -3,6 +3,7 @@
 use App\Http\Middleware\ApplyPageHeaders;
 use App\Http\Middleware\CountPlatformVisit;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\ReadableAddresses;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,10 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [ApplyPageHeaders::class, CountPlatformVisit::class]);
+        $middleware->web(append: [ReadableAddresses::class, ApplyPageHeaders::class, CountPlatformVisit::class]);
         $middleware->alias(['role' => EnsureUserHasRole::class]);
-        // Un visiteur non connecté va à la page de connexion.
-        $middleware->redirectGuestsTo(fn (Request $request) => route('login', ['theme' => 'platform', 'next' => 'platform']));
+        // Un visiteur non connecté va à la page de connexion ; l'administration a la sienne.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*') ? route('admin.login') : route('login', ['theme' => 'platform', 'next' => 'platform']));
         // Les formulaires font leur propre nettoyage : un mot de passe garde ses espaces, un champ vide reste ''.
         $middleware->remove([TrimStrings::class, ConvertEmptyStringsToNull::class]);
         // La langue est lue aussi par le navigateur : ce cookie n'est pas chiffré.

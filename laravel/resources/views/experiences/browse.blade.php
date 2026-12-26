@@ -86,7 +86,7 @@
         </dl>
         @include('partials.promo-field')
         <div class="module-actions"><button class="module-button" type="submit">{!! module_icon('check') !!}Réserver ma place</button></div>
-        <p class="module-hint">Réservation immédiate. Paiement sur place. Annulation gratuite jusqu’à {!! EXP_CANCEL_HOURS !!} h avant.</p>
+        <p class="module-hint">Réservation immédiate. Paiement sur place ou en ligne (démonstration). Annulation gratuite jusqu’à {!! EXP_CANCEL_HOURS !!} h avant.</p>
       </section>
     </aside>
   </form>

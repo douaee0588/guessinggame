@@ -16,7 +16,7 @@
 <h2>3. Réservations, commandes et annulations</h2>
 <ul>
   <li>Une demande devient ferme lorsque le professionnel la confirme, ou immédiatement quand la page l’indique.</li>
-  <li>Les règles d’annulation sont affichées avant chaque réservation. Sauf mention contraire, le paiement se fait sur place auprès du professionnel.</li>
+  <li>Les règles d’annulation sont affichées avant chaque réservation. Sauf mention contraire, le paiement se fait sur place auprès du professionnel. Le paiement en ligne proposé est une démonstration : aucun argent n’est prélevé.</li>
   <li>Une caution peut être demandée pour une location ; elle est rendue au retour de l’article en bon état.</li>
 </ul>
 

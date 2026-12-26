@@ -19,6 +19,7 @@ function admin_ensure_schema(PDO $db): void
     }
     if (!$db->query("SHOW TABLES LIKE 'appointment_routes'")->fetchColumn()) App\Support\SqlFile::run('avis_fidelite_trajets.sql');
     if (!$db->query("SHOW TABLES LIKE 'user_photos'")->fetchColumn()) App\Support\SqlFile::run('compte_annonces_videos.sql');
+    if (!$db->query("SHOW TABLES LIKE 'order_payments'")->fetchColumn()) App\Support\SqlFile::run('paiements_commandes.sql');
     $ready = true;
 }
 

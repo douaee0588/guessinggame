@@ -35,7 +35,7 @@
       </dl>
       @include('partials.promo-field')
       <div class="module-actions"><button class="module-button" type="submit">{!! module_icon('send') !!}Envoyer la demande</button></div>
-      <p class="module-hint">L’espace confirme votre demande par e-mail. Paiement sur place.</p>
+      <p class="module-hint">L’espace confirme votre demande par e-mail. Paiement sur place ou en ligne (démonstration).</p>
     </section>
     <section class="module-card">
       <h2>{!! module_icon('calendar') !!}Formules</h2>

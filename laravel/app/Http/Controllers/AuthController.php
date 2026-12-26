@@ -143,13 +143,7 @@ class AuthController extends Controller
                         }
 
                         if (!$errors) {
-                            $query = auth_db()->prepare("SELECT id, first_name, last_name, email, password_hash, status, email_verified_at
-                                FROM users WHERE email=? AND deleted_at IS NULL LIMIT 1");
-                            $query->execute([$email]);
-                            $account = $query->fetch();
-                            // Toujours vérifier un mot de passe, même sans compte : le temps de réponse ne révèle pas quels e-mails existent.
-                            $dummyHash = '$2y$10$slm10B2xDDg7S03zERNxEeWYqoK1pLgbqmCwwTAhf.aT63y65ChF.';
-                            $passwordOk = password_verify($password, is_array($account) ? (string)$account['password_hash'] : $dummyHash);
+                            [$account, $passwordOk] = $this->checkPassword($email, $password);
                             if (!$account || !$passwordOk) {
                                 $errors[] = 'Email address or password is incorrect.';
                             } elseif ($account['status'] === 'pending' || ($account['status'] === 'active' && empty($account['email_verified_at']))) {
@@ -157,6 +151,9 @@ class AuthController extends Controller
                                 $showVerifyLink = true;
                             } elseif ($account['status'] !== 'active') {
                                 $errors[] = 'Email address or password is incorrect.';
+                            } elseif (in_array('synkra_admin', auth_active_roles_for_user_id(auth_db(), (int)$account['id']), true)) {
+                                // Les administrateurs ont leur propre page de connexion.
+                                return auth_redirect(route('admin.login'));
                             } else {
                                 $db = auth_db();
                                 if (password_needs_rehash($account['password_hash'], PASSWORD_DEFAULT)) {
@@ -209,13 +206,60 @@ class AuthController extends Controller
             'showVerifyLink', 'turnstileSiteKey', 'values'));
     }
 
+    /** @return array{0:array|false,1:bool} compte trouvé et mot de passe bon */
+    private function checkPassword(string $email, string $password): array
+    {
+        $query = auth_db()->prepare("SELECT id, first_name, last_name, email, password_hash, status, email_verified_at
+            FROM users WHERE email=? AND deleted_at IS NULL LIMIT 1");
+        $query->execute([$email]);
+        $account = $query->fetch();
+        // Toujours vérifier un mot de passe, même sans compte : le temps de réponse ne révèle pas quels e-mails existent.
+        $dummyHash = '$2y$10$slm10B2xDDg7S03zERNxEeWYqoK1pLgbqmCwwTAhf.aT63y65ChF.';
+        return [$account, password_verify($password, is_array($account) ? (string)$account['password_hash'] : $dummyHash)];
+    }
+
+    /** Connexion réservée aux administrateurs. Un autre compte reçoit le même message qu'un mauvais mot de passe. */
+    public function adminLogin()
+    {
+        if (auth_user_has_role('synkra_admin')) return auth_redirect(route('admin.dashboard'));
+        $errors = [];
+        $email = strtolower(trim(post_text('email')));
+        $notice = (string)session()->pull('auth_notice', '');
+        if (request()->isMethod('POST')) {
+            try {
+                module_require_post_csrf();
+                if (!auth_rate_allowed('signin-ip', auth_client_ip(), 12, 15) || !auth_rate_allowed('signin-account', $email, 8, 15)) throw new ModuleException('Trop d’essais. Réessayez dans 15 minutes.', 429);
+                [$account, $passwordOk] = $this->checkPassword($email, (string)request()->post('password'));
+                $db = auth_db();
+                if (!$account || !$passwordOk || $account['status'] !== 'active' || empty($account['email_verified_at'])
+                    || !in_array('synkra_admin', auth_active_roles_for_user_id($db, (int)$account['id']), true)) throw new ModuleException('E-mail ou mot de passe incorrect.');
+                if (two_factor_enabled($db, (int)$account['id'])) {
+                    session()->regenerate();
+                    if (!two_factor_send($db, (int)$account['id'], 'login', ['remember' => false, 'theme' => 'platform', 'next' => '', 'business' => ''])) session()->put('auth_notice', 'L’e-mail n’est pas parti. Utilisez un code de secours ou réessayez dans un instant.');
+                    return auth_redirect(route('two-factor'));
+                }
+                if (!auth_login($account, false)) throw new ModuleException('E-mail ou mot de passe incorrect.');
+                return auth_redirect(route('admin.dashboard'));
+            } catch (ModuleException $e) {
+                $errors[] = $e->getMessage();
+            } catch (PDOException $e) {
+                error_log('SYNKRA admin login error: ' . $e->getMessage());
+                $errors[] = 'La base de données ne répond pas. Réessayez dans un moment.';
+            }
+        }
+        return view('auth.admin-login', compact('errors', 'email', 'notice'));
+    }
+
     /** Page à ouvrir juste après la connexion. */
     private function afterLogin(PDO $db, int $userId, string $theme, string $next, string $business)
     {
+        if (auth_user_has_role('synkra_admin')) return auth_redirect(route('admin.dashboard'));
         session()->put('auth_notice', 'Welcome back. You are signed in.');
         if ($theme === 'platform' && $business === '') {
             session()->forget(['auth_notice']);
-            return auth_redirect(auth_user_can_access_professional($db, $userId) ? route('professional-workspace') : route('professional-enrollment'));
+            if (auth_user_can_access_professional($db, $userId)) return auth_redirect(route('professional-workspace'));
+            // Un client va vers les services, sauf s'il a demandé à créer une entreprise.
+            return auth_redirect(in_array($next, ['build', 'professional-workspace'], true) ? route('professional-enrollment') : route('services.index'));
         }
         return auth_redirect(platform_auth_destination($theme, $next, $business));
     }

@@ -110,7 +110,7 @@ $extraItems = $outfit && !in_array($chosen['kind'], RENTAL_EXTRA_KINDS, true)
         <ul class="module-specs"><li>Caution : {{ module_format_money((string)$chosen['deposit'], (string)$chosen['currency']) }} par exemplaire</li>@if ($extraItems !== [])<li>Accessoires cochés : en plus, au prix affiché</li>@endif<li>{{ (int)$chosen['free'] }} libre(s) sur ces dates</li></ul>
         @include('partials.promo-field')
         <div class="module-actions"><button class="module-button" type="submit">{!! module_icon('send') !!}Envoyer la demande</button></div>
-        <p class="module-hint">La boutique confirme puis vous attend au retrait. Paiement et caution sur place.</p>
+        <p class="module-hint">La boutique confirme puis vous attend au retrait. Paiement sur place ou en ligne (démonstration), caution sur place.</p>
       </section>
       @foreach (['included', 'services'] as $key)@continue($shopInfo[$key] === [])
       <section class="module-card module-rental-info is-aside">
