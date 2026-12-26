@@ -136,8 +136,13 @@ jobs:
         run: |
           php artisan serve --port=8000 > /tmp/serveur.log 2>&1 &
           sleep 3
-          for page in accueil entreprises connexion "connexion?mode=signup" admin/connexion legal/privacy up "boutique?business=1"; do
+          for page in accueil entreprises connexion "connexion?mode=signup" admin/connexion legal/privacy up; do
             code=$(curl -s -o /tmp/page.html -w '%{http_code}' "http://127.0.0.1:8000/$page")
             echo "$page $code"
             [ "$code" = 200 ] || { cat storage/logs/laravel.log | head -20; exit 1; }
           done
+          # L'adresse d'une entreprise ouvre sa page dans la plateforme : un visiteur passe d'abord par la connexion.
+          result=$(curl -sL -o /tmp/page.html -w '%{http_code} %{url_effective}' "http://127.0.0.1:8000/boutique?business=1")
+          echo "boutique $result"
+          case "$result" in "200 "*/connexion\?business=*) ;; *) head -20 storage/logs/laravel.log; exit 1;; esac
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8000/boutique?business=99999')" = 404
