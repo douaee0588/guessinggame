@@ -8,7 +8,7 @@
 --
 -- Comptes (mot de passe commun : SynkraDemo2026)
 --   douae@synkra.test   administrateur SYNKRA (valide les dossiers : admin-applications.php)
---   owner@synkra.test   propriétaire de « SYNKRA Workspaces » et « Atlas Studio Rabat »
+--   owner@synkra.test   propriétaire de « Salles Casablanca » et « Salles Rabat »
 --   client@synkra.test  client
 -- =====================================================================
 
@@ -29,7 +29,7 @@ INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (1, 'enroll
 INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
-SELECT 1, 'b0000000-0000-4000-8000-000000000001', 2, bt.id, 'SYNKRA Workspaces', 'SYNKRA Workspaces SARL', 'sarl', 'RC-CASA-000001',
+SELECT 1, 'b0000000-0000-4000-8000-000000000001', 2, bt.id, 'Salles Casablanca', 'Salles Casablanca', 'sarl', 'RC-CASA-000001',
     'Inspiring coworking spaces and meeting rooms across Morocco, from the Casablanca corniche to the Marrakech medina.',
     'MA', 'Casablanca', '12 Boulevard de la Corniche', '20180', 'hello@synkra.test', '+212522000001', 'Africa/Casablanca',
     'reservation_original', 'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
@@ -38,8 +38,8 @@ FROM business_types bt WHERE bt.type_key='coworking';
 INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
-SELECT 2, 'b0000000-0000-4000-8000-000000000002', 2, bt.id, 'Atlas Studio Rabat', 'Atlas Studio SARL AU', 'sarl_au', 'RC-RABAT-000002',
-    'A calm creative studio in the heart of Agdal: bright desks, a podcast room and a boardroom with a view.',
+SELECT 2, 'b0000000-0000-4000-8000-000000000002', 2, bt.id, 'Salles Rabat', 'Salles Rabat', 'sarl_au', 'RC-RABAT-000002',
+    'Salles de réunion et bureaux lumineux à l’Agdal, à Rabat.',
     'MA', 'Rabat', '7 Avenue de France, Agdal', '10090', 'studio@synkra.test', '+212537000002', 'Africa/Casablanca',
     'reservation', 'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='coworking';
@@ -88,8 +88,8 @@ UPDATE resources SET cover_image_path='assets/images/salle-formation-informatiqu
 UPDATE resources SET cover_image_path='assets/images/salle-conseil-bois.jpg' WHERE public_id='c0000000-0000-4000-8000-000000000007' AND cover_image_path='assets/images/boardroom.jpg';
 
 INSERT IGNORE INTO business_site_settings (business_id, settings_json) VALUES
-  (1, '{"business_name":"SYNKRA Workspaces","tagline":"Workspaces with Moroccan soul","logo":"ribbon","hero":{"headline":"Work beautifully, anywhere in Morocco.","description":"Coworking desks and meeting rooms in Casablanca and Marrakech — book by the hour or by the day, confirmed by our hosts within 24 hours.","cta":"Explore spaces","image":"hero-morocco"},"palette":{"primary":"#1f3a5f","secondary":"#d9a441","background":"#f8f5ef","text":"#29231f","accent":"#8c72c6"},"theme":"modern","font_pair":"playfair-dm","layout":{"navigation":"split","density":"comfortable","card_style":"image","footer":"dark","show_resources":true,"show_about":true,"show_contact":true}}'),
-  (2, '{"business_name":"Atlas Studio Rabat","tagline":"Create in the light of Agdal","logo":"initial","hero":{"headline":"A studio that makes ideas happen.","description":"Bright desks, a boardroom and a calm atmosphere in Agdal. Reserve in seconds, our team confirms within the day.","cta":"Book a space","image":"creative"},"palette":{"primary":"#0f4c45","secondary":"#e07a5f","background":"#fbf7f2","text":"#1d2624","accent":"#e07a5f"},"theme":"elegant","font_pair":"georgia-system","layout":{"navigation":"centered","density":"comfortable","card_style":"editorial","footer":"light","show_resources":true,"show_about":true,"show_contact":true}}');
+  (1, '{"business_name":"Salles Casablanca","tagline":"Workspaces with Moroccan soul","logo":"ribbon","hero":{"headline":"Work beautifully, anywhere in Morocco.","description":"Coworking desks and meeting rooms in Casablanca and Marrakech — book by the hour or by the day, confirmed by our hosts within 24 hours.","cta":"Explore spaces","image":"hero-morocco"},"palette":{"primary":"#1f3a5f","secondary":"#d9a441","background":"#f8f5ef","text":"#29231f","accent":"#8c72c6"},"theme":"modern","font_pair":"playfair-dm","layout":{"navigation":"split","density":"comfortable","card_style":"image","footer":"dark","show_resources":true,"show_about":true,"show_contact":true}}'),
+  (2, '{"business_name":"Salles Rabat","tagline":"Salles et bureaux à l’Agdal","logo":"initial","hero":{"headline":"Des salles et des bureaux à Rabat.","description":"Réservez une salle ou un bureau, à l’heure ou à la journée.","cta":"Book a space","image":"creative"},"palette":{"primary":"#0f4c45","secondary":"#e07a5f","background":"#fbf7f2","text":"#1d2624","accent":"#e07a5f"},"theme":"elegant","font_pair":"georgia-system","layout":{"navigation":"centered","density":"comfortable","card_style":"editorial","footer":"light","show_resources":true,"show_about":true,"show_contact":true}}');
 
 INSERT IGNORE INTO business_published_sites (business_id, published_settings_json, published_by_user_id)
 SELECT business_id, settings_json, 2 FROM business_site_settings WHERE business_id IN (1, 2);
