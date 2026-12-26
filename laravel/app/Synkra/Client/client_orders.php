@@ -26,6 +26,9 @@ function client_order_service(string $typeKey): array
     };
 }
 
+/** Nom montré au client : les salles sont un seul service, « Salles et coworking », sans nom d'agence. */
+const CLIENT_SHOP_NAME = "(CASE WHEN b.business_type_id=(SELECT id FROM business_types WHERE type_key='coworking') THEN CONCAT('Salles et coworking', IF(COALESCE(b.city,'')='','',CONCAT(' · ',b.city))) ELSE b.display_name END)";
+
 /** États affichés : [texte, couleur]. */
 const CLIENT_ORDER_STATUS = [
     'pending' => ['En attente', 'warn'], 'confirmed' => ['Confirmée', 'ok'], 'accepted' => ['Acceptée', 'ok'], 'preparing' => ['En préparation', 'info'],

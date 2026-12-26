@@ -8,7 +8,11 @@
   <section class="module-card">
     @csrf<input type="hidden" name="space" value="{{ $space['public_id'] }}">
     <h2>{!! module_icon('building') !!}{{ $space['name'] }}</h2>
-    <p class="module-meta">{{ ROOM_TYPES[$space['resource_type']] ?? 'Espace' }}{!! $space['capacity'] !== null ? ' · jusqu’à ' . (int)$space['capacity'] . ' personne(s)' : '' !!}</p>
+    <dl class="module-summary">
+      <div><dt>Catégorie</dt><dd>{{ ROOM_TYPES[$space['resource_type']] ?? 'Espace' }}</dd></div>
+      <div><dt>Ville</dt><dd>{{ $space['city'] }}</dd></div>
+      @if ($space['capacity'] !== null)<div><dt>Capacité</dt><dd>Jusqu’à {{ (int)$space['capacity'] }} personne(s)</dd></div>@endif
+    </dl>
     @if ($visit)<div class="salle-vue" id="visite"><div class="synkra-3d" data-panorama data-src="{{ module_url($visit[0]) }}" role="img" aria-label="{{ ($visit[1] ? 'Photo 360° de ' : 'Photo de ') . $space['name'] }}"></div>
       <p class="module-hint">{!! $visit[1] ? 'Glissez pour regarder tout autour de vous, zoomez avec + et −.' : 'Glissez pour tourner dans la photo, zoomez avec + et −.' !!}</p></div>
     @endif
@@ -45,6 +49,13 @@
         @if ($space['month_price'] !== null)<div><dt>Au mois</dt><dd>{{ module_format_money((string)$space['month_price'], (string)$space['currency']) }}</dd></div>@endif
       </dl>
       @if ($space['month_price'] !== null)<p class="module-hint">Pour l’abonnement au mois, réservez le premier jour et écrivez « abonnement au mois » dans les remarques : l’espace vous confirme le contrat.</p>@endif
+    </section>
+    <section class="module-card">
+      <h2>{!! module_icon('location') !!}Adresse et contact</h2>
+      @foreach ($about as $text)<p>{{ $text }}</p>@endforeach
+      <p class="module-meta">{!! module_icon('location') !!} {{ $space['city'] === $space['business_city'] ? implode(', ', array_filter([$space['address_line_1'], $space['address_line_2'], $space['city']])) : $space['city'] }}</p>
+      @if ($space['contact_phone'])<p class="module-meta"><a href="tel:{{ preg_replace('/[^0-9+]/', '', (string)$space['contact_phone']) }}">{{ $space['contact_phone'] }}</a></p>@endif
+      @if ($space['contact_email'])<p class="module-meta"><a href="mailto:{{ $space['contact_email'] }}">{{ $space['contact_email'] }}</a></p>@endif
     </section>
   </aside>
 </form>

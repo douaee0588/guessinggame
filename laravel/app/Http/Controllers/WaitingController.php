@@ -23,7 +23,7 @@ class WaitingController extends Controller
             }
             return module_redirect_after_post(route('waiting.index'));
         }
-        $query = $db->prepare('SELECT w.*, b.display_name FROM waiting_requests w INNER JOIN businesses b ON b.id=w.business_id WHERE w.user_id=? AND w.ends_local>=CURRENT_DATE() ORDER BY w.starts_local LIMIT 100');
+        $query = $db->prepare('SELECT w.*, ' . CLIENT_SHOP_NAME . ' AS display_name FROM waiting_requests w INNER JOIN businesses b ON b.id=w.business_id WHERE w.user_id=? AND w.ends_local>=CURRENT_DATE() ORDER BY w.starts_local LIMIT 100');
         $query->execute([$user['id']]);
         $list = array_map(static fn(array $row): array => $row + ['target' => waiting_target($db, $row['kind'], (int)$row['target_id']),
             'when' => booked_label([str_replace(' ', 'T', substr($row['starts_local'], 0, 16)), str_replace(' ', 'T', substr($row['ends_local'], 0, 16))])], $query->fetchAll(PDO::FETCH_ASSOC));

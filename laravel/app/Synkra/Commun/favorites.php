@@ -61,7 +61,7 @@ function favorites_is_favorite(PDO $db, int $userId, int $businessId, int $resou
 /** Favoris de l'utilisateur ; les entreprises dépubliées sont signalées mais gardées. @return list<array> */
 function favorites_list(PDO $db, int $userId): array
 {
-    $query = $db->prepare("SELECT f.created_at, b.public_id AS business_public_id, b.display_name, b.city,
+    $query = $db->prepare("SELECT f.created_at, b.public_id AS business_public_id, " . CLIENT_SHOP_NAME . " AS display_name, COALESCE(r.city, b.city) AS city,
             (SELECT type_key FROM business_types WHERE id = b.business_type_id) AS type_key,
             (b.verification_status = 'approved' AND b.operational_status = 'active') AS is_available,
             r.public_id AS resource_public_id, r.name AS resource_name, r.price, r.pricing_unit, r.currency,

@@ -31,7 +31,7 @@ function complaint_badge(string $status): string
 /** Entreprises que la personne peut choisir : celles où elle a commandé. @return array<string,string> */
 function complaint_businesses(PDO $db, int $userId): array
 {
-    $query = $db->prepare('SELECT DISTINCT b.public_id, b.display_name FROM ' . admin_orders_sql($db) . ' o INNER JOIN businesses b ON b.id=o.business_id WHERE o.client_user_id=? ORDER BY b.display_name');
+    $query = $db->prepare('SELECT DISTINCT b.public_id, ' . CLIENT_SHOP_NAME . ' AS display_name FROM ' . admin_orders_sql($db) . ' o INNER JOIN businesses b ON b.id=o.business_id WHERE o.client_user_id=? ORDER BY display_name');
     $query->execute([$userId]);
     return $query->fetchAll(PDO::FETCH_KEY_PAIR);
 }
@@ -63,7 +63,7 @@ function complaint_create(PDO $db, int $userId, array $input): void
 /** @return list<array> réclamations d'une personne, la plus récente d'abord */
 function complaint_mine(PDO $db, int $userId): array
 {
-    $query = $db->prepare('SELECT c.*, b.display_name FROM complaints c LEFT JOIN businesses b ON b.id=c.business_id WHERE c.user_id=? ORDER BY c.id DESC LIMIT 50');
+    $query = $db->prepare('SELECT c.*, ' . CLIENT_SHOP_NAME . ' AS display_name FROM complaints c LEFT JOIN businesses b ON b.id=c.business_id WHERE c.user_id=? ORDER BY c.id DESC LIMIT 50');
     $query->execute([$userId]);
     return $query->fetchAll(PDO::FETCH_ASSOC);
 }

@@ -161,7 +161,7 @@ class ReservationController extends Controller
             $roomIds = array_column(array_filter($reservations, static fn(array $o): bool => $o['kind'] === 'reservations'), 'public_id');
             if ($roomIds !== []) {
                 $roomQuery = $db->prepare("SELECT r.public_id, r.status, r.starts_at, r.ends_at, r.local_start_date, r.local_end_date, r.time_zone_snapshot,
-                        r.duration_units, r.pricing_unit, r.guest_count, r.hold_expires_at, rs.id AS resource_id, rs.cover_image_path, rs.city
+                        r.duration_units, r.pricing_unit, r.guest_count, r.hold_expires_at, rs.id AS resource_id, rs.public_id AS space_public_id, rs.resource_type, rs.cover_image_path, rs.city
                     FROM reservations r INNER JOIN resources rs ON rs.id=r.resource_id
                     WHERE r.client_user_id=? AND r.public_id IN (" . implode(',', array_fill(0, count($roomIds), '?')) . ')');
                 $roomQuery->execute(array_merge([(int)$user['id']], $roomIds));

@@ -108,7 +108,7 @@ function synkra_email_reservation_notice(PDO $db, string $reservationPublicId, s
 {
     $query = $db->prepare('SELECT r.public_id, r.starts_at, r.ends_at, r.pricing_unit, r.local_start_date, r.local_end_date, r.time_zone_snapshot,
             r.duration_units, r.total_price, r.currency, r.guest_count,
-            rs.name AS resource_name, b.public_id AS business_public_id, b.display_name AS business_name,
+            rs.name AS resource_name, b.public_id AS business_public_id, ' . CLIENT_SHOP_NAME . ' AS business_name,
             c.id AS client_id, c.first_name AS client_first_name, c.email AS client_email, c.deleted_at AS client_deleted,
             o.id AS owner_id, o.first_name AS owner_first_name, o.email AS owner_email, o.deleted_at AS owner_deleted
         FROM reservations r INNER JOIN resources rs ON rs.id=r.resource_id INNER JOIN businesses b ON b.id=r.business_id
@@ -131,11 +131,11 @@ function synkra_email_reservation_notice(PDO $db, string $reservationPublicId, s
         $end = (new DateTimeImmutable((string)$row['ends_at'], new DateTimeZone('UTC')))->setTimezone($zone);
         $when = french_day($start) . ', ' . $start->format('H:i') . ' – ' . $end->format('H:i');
     }
-    $summary = $row['resource_name'] . ' chez ' . $row['business_name'] . ' · ' . $when . ' · '
+    $summary = $row['resource_name'] . ' · ' . $row['business_name'] . ' · ' . $when . ' · '
         . number_format((float)$row['total_price'], 2, ',', ' ') . ' ' . $row['currency'];
     $client = ['id' => (int)$row['client_id'], 'first_name' => $row['client_first_name'], 'email' => $row['client_email']];
     $owner = ['id' => (int)$row['owner_id'], 'first_name' => $row['owner_first_name'], 'email' => $row['owner_email']];
-    $clientUrl = synkra_app_url(route('reservations') . '?business=' . rawurlencode((string)$row['business_public_id']));
+    $clientUrl = synkra_app_url(route('reservations'));
     $ownerUrl = synkra_app_url(route('business.dashboard'));
     $sent = 0;
     $toClient = static function (string $subject, string $title, string $line) use ($db, $client, $row, $summary, $clientUrl, &$sent): void {
@@ -148,14 +148,14 @@ function synkra_email_reservation_notice(PDO $db, string $reservationPublicId, s
     };
     switch ($event) {
         case 'created':
-            $toClient('Demande reçue : ' . $row['resource_name'], 'Votre demande est en attente', 'Votre demande est envoyée. L’entreprise répond dans les 24 heures.');
+            $toClient('Demande reçue : ' . $row['resource_name'], 'Votre demande est en attente', 'Votre demande est envoyée. La réponse arrive dans les 24 heures.');
             $toOwner('Nouvelle demande : ' . $row['resource_name'], 'Nouvelle demande de réservation', 'Un client demande une réservation. Répondez dans les 24 heures, sinon la demande expire.');
             break;
         case 'confirmed':
             $toClient('Confirmée : ' . $row['resource_name'], 'Votre réservation est confirmée', 'Bonne nouvelle : votre réservation est confirmée.');
             break;
         case 'refused':
-            $toClient('Refusée : ' . $row['resource_name'], 'Votre demande est refusée', 'L’entreprise n’a pas pu accepter cette demande. Vous pouvez choisir un autre moment.');
+            $toClient('Refusée : ' . $row['resource_name'], 'Votre demande est refusée', 'Cette demande n’a pas pu être acceptée. Vous pouvez choisir un autre moment.');
             break;
         case 'cancelled':
             $toOwner('Annulée : ' . $row['resource_name'], 'Une réservation est annulée', 'Le client a annulé cette réservation. Le créneau est de nouveau libre.');

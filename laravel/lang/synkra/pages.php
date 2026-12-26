@@ -2540,4 +2540,11 @@ return [
     'Tableau blanc' => ['Whiteboard', 'سبورة بيضاء'],
     'Coin cuisine' => ['Kitchenette', 'ركن المطبخ'],
     'Domiciliation d’entreprise' => ['Business address service', 'توطين المقاولات'],
+    'Voir la salle' => ['See the room', 'عرض القاعة'],
+    'Entreprise' => ['Business', 'المقاولة'],
+    'Ville' => ['City', 'المدينة'],
+    'Catégorie :' => ['Category:', 'الفئة:'],
+    'Toutes les salles' => ['All rooms', 'كل القاعات'],
+    'Service ou entreprise' => ['Service or business', 'الخدمة أو المقاولة'],
+    'Votre demande est envoyée. La réponse arrive dans les # heures.' => ['Your request has been sent. You will get an answer within 24 hours.', 'تم إرسال طلبك. ستتلقى الرد خلال 24 ساعة.'],
 ];

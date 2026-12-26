@@ -262,7 +262,7 @@ function notifications_schedule_reminders(PDO $db, ?DateTimeImmutable $nowUtc = 
 {
     $now = ($nowUtc ?? new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
     $query = $db->prepare("SELECT r.id, r.public_id, r.client_user_id, r.business_id, r.starts_at,
-            rs.name AS resource_name, b.display_name AS business_name, b.time_zone,
+            rs.name AS resource_name, " . CLIENT_SHOP_NAME . " AS business_name, b.time_zone,
             s.channel, s.hours_before
         FROM business_reminder_settings s
         INNER JOIN reservations r ON r.business_id = s.business_id

@@ -47,7 +47,20 @@ function assistant_catalog(PDO $db): array
         $row['offers'] = $offers[pro_trade((string)$row['type_key'])['offers'][0]][(int)$row['id']] ?? [];
         $row['url'] = pro_public_offers((string)$row['type_key'], (string)$row['public_id']) ?? route('site') . '?business=' . rawurlencode((string)$row['public_id']);
     }
-    return $rows;
+    unset($row);
+    // Les salles sont un seul service : on les range par ville, sans nom d'agence.
+    $rooms = $places = [];
+    foreach ($rows as $i => $row) if ($row['type_key'] === 'coworking') { $places[(int)$row['id']] = $row; unset($rows[$i]); }
+    if ($places !== []) {
+        $query = $db->query("SELECT business_id, name, price, pricing_unit, city FROM resources WHERE status='active' AND business_id IN (" . implode(',', array_keys($places)) . ') ORDER BY city, id');
+        foreach ($query as $r) {
+            $key = (string)$r['city'];
+            $rooms[$key] ??= ['display_name' => 'Salles à ' . $key, 'city' => $key, 'offers' => [], 'url' => route('rooms.browse') . '?city=' . rawurlencode($key)] + $places[(int)$r['business_id']];
+            if ($places[(int)$r['business_id']]['city'] === $key) [$rooms[$key]['id'], $rooms[$key]['public_id']] = [(int)$r['business_id'], $places[(int)$r['business_id']]['public_id']];
+            $rooms[$key]['offers'][] = ['name' => (string)$r['name'], 'price' => (float)$r['price'], 'unit' => $r['pricing_unit'] === 'day' ? 'jour' : 'heure'];
+        }
+    }
+    return [...array_values($rows), ...array_values($rooms)];
 }
 
 /** Catalogue en texte pour l'IA. Les lignes sont écrites par les entreprises : ce sont des données, pas des consignes. */

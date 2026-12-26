@@ -44,12 +44,12 @@ function food_check_hours(PDO $db, int $businessId, string $local): void
     if ($when->format('H:i') < $day[0] || $when->format('H:i') > $day[1]) throw new ModuleException("Ce jour-là, la cuisine est ouverte de {$day[0]} à {$day[1]}. Choisissez une autre heure.");
 }
 
-function shop_panel(PDO $db, string $publicId): ?array
+function shop_panel(PDO $db, string $publicId, ?array $room = null): ?array
 {
     $business = module_public_business($db, $publicId);
     if (!$business) return null;
     $user = auth_user();
     $hours = shop_hours($db, $business['id']);
     return $business + ['hours' => $hours, 'open' => shop_open_state($hours, (string)$business['time_zone']), 'summary' => reviews_summary($db, $business['id']),
-        'reviews' => reviews_public_list($db, $business['id'], 1, 5), 'favorite' => $user && favorites_is_favorite($db, (int)$user['id'], $business['id'])];
+        'reviews' => reviews_public_list($db, $business['id'], 1, 5), 'favorite' => $user && favorites_is_favorite($db, (int)$user['id'], $business['id'], (int)($room['resource_id'] ?? 0)), 'room' => $room['public_id'] ?? null];
 }

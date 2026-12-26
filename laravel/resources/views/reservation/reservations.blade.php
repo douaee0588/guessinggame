@@ -47,9 +47,10 @@
       <article class="module-card order-card" id="r-{{ $order['public_id'] }}">
         <img class="order-photo" src="{{ module_url((string)$photo) }}" alt="" loading="lazy">
         <div class="order-body">
-          <div class="module-spread"><p class="order-service">{{ $service }}</p>{!! module_status($statusLabel, $tone) !!}</div>
+          <div class="module-spread"><p class="order-service">{{ $service }}@if ($room !== null) · {{ t(ROOM_TYPES[$room['resource_type']] ?? 'Espace') }}@endif</p>{!! module_status($statusLabel, $tone) !!}</div>
           <h2>{{ $order['title'] }}</h2>
-          <p class="module-meta">{!! module_icon('building') !!} {{ $order['business_name'] }} · {{ $room['city'] ?? $order['business_city'] }}</p>
+          @if ($room !== null)<p class="module-meta">{!! module_icon('location') !!} {{ $room['city'] }}</p>
+          @else<p class="module-meta">{!! module_icon('building') !!} @if ($shopUrl = pro_public_offers((string)$order['type_key'], (string)$order['business_public_id']))<a href="{{ $shopUrl }}">{{ $order['business_name'] }}</a>@else{{ $order['business_name'] }}@endif · {{ $order['business_city'] }}</p>@endif
           <p class="module-meta">{!! module_icon('calendar') !!} @if ($room !== null){{ $period['title'] }} · {{ $period['detail'] }}@elseif ($order['kind'] === 'rental_item_bookings'){{ module_format_datetime($order['planned_at'], 'UTC', false) }}@else{{ module_format_datetime($order['planned_at'], (string)$order['time_zone']) }}@endif</p>
           @if ($room !== null)<p class="module-meta">{!! module_icon('users') !!} {{ (int)$room['guest_count'] }} pers. · {{ $units }} {{ $room['pricing_unit'] === 'day' ? t('jour(s)') : t('heure(s)') }}</p>@endif
           @if ($room !== null && $holdActive)<p class="module-note">{{ t('Demande valable jusqu’au') }} {{ reservation_view_local_time((string)$room['hold_expires_at'], $zone)->format('d/m/Y H:i') }}.</p>@endif
@@ -61,6 +62,7 @@
                 <label><input type="checkbox" name="confirm_cancel" value="1" required> <span>Je veux annuler cette réservation.</span></label>
                 <button class="module-button module-button-small module-button-light" type="submit">Annuler la réservation</button>
               </form>
+            @else<a class="module-button module-button-small" href="{{ route('rooms.browse') }}?space={{ $room['space_public_id'] }}">Voir la salle</a>
             @endif
           </div>
         </div>

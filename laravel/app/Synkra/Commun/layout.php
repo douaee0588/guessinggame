@@ -64,11 +64,11 @@ function module_layout_data(string $title, array $options = []): array
     // Boutique d'un professionnel : sa propre photo, jamais celle du métier ; ses couleurs, sa couverture et sa galerie.
     $shopId = isset($options['shop']) ? (string)$options['shop'] : null;
     if ($shopId !== null && !business_media_uses_library($shopId)) $pagePhoto = business_media_cover($shopId);
-    $panel = ($panelId = $options['panel'] ?? $shopId) !== null ? shop_panel(auth_db(), (string)$panelId) : null;
+    $panel = ($panelId = $options['panel'] ?? $shopId) !== null ? shop_panel(auth_db(), (string)$panelId, $options['room'] ?? null) : null;
     // Réglages du studio : ceux que l'entreprise a publiés, ou son brouillon dans l'aperçu privé.
     $shop = $options['shop_settings'] ?? ($shopId !== null ? business_shop_published($shopId) : null);
     if ($shop !== null) {
-        if (isset($options['shop_settings']) || $title === ($panel['display_name'] ?? null)) $title = (string)$shop['business_name'];
+        if ((isset($options['shop_settings']) && $title !== 'Salles et coworking') || $title === ($panel['display_name'] ?? null)) $title = (string)$shop['business_name'];
         if ($pagePhoto === null || !isset($options['photo'])) $pagePhoto = business_shop_photo((string)$shopId, $shop) ?? $pagePhoto;
     }
     request()->attributes->set('module_page_photo', $pagePhoto);

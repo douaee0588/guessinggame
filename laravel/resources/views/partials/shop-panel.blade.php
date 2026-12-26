@@ -11,6 +11,6 @@
     <li><p>{!! module_stars((float)$review['rating']) !!} <strong>{{ $review['title'] ?? '' }}</strong></p>
       <p class="module-meta">{{ $review['author'] }} · {{ $review['resource'] }} · {{ module_format_datetime($review['created_at'], 'Africa/Casablanca', false) }}</p>
       @if ($review['body'])<p>{!! nl2br(module_h($review['body'])) !!}</p>@endif
-      @if ($review['reply'])<div class="module-quote"><strong>Réponse de {{ $panel['display_name'] }}</strong>{!! nl2br(module_h($review['reply']['body'])) !!}</div>@endif</li>
+      @if ($review['reply'])<div class="module-quote"><strong>{{ $panel['room'] ? 'Réponse' : 'Réponse de ' . $panel['display_name'] }}</strong>{!! nl2br(module_h($review['reply']['body'])) !!}</div>@endif</li>
   @endforeach</ul>@endif
 </section>

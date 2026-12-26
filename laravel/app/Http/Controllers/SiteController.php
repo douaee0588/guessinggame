@@ -53,6 +53,8 @@ class SiteController extends Controller
                     'accent' => (string)$settings['palette']['accent'],
                 ]);
             }
+            // Les salles sont un seul service : toutes les salles sur la même page, sans page par agence.
+            if ($business['type_key'] === 'coworking') return auth_redirect(route('rooms.browse'));
             return auth_redirect(auth_user() ? pro_public_offers((string)$business['type_key'], $publicId) ?? route('services.index')
                 : route('login') . '?business=' . rawurlencode($publicId));
         } catch (Throwable $e) {

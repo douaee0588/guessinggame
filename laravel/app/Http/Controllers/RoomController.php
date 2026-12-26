@@ -24,7 +24,8 @@ class RoomController extends Controller
         $db = auth_db();
 
         $spaceSql = "SELECT rs.public_id, rs.resource_type, rs.name, rs.description, rs.cover_image_path, rs.panorama_image_path, rs.city, rs.capacity, rs.pricing_unit, rs.price, rs.currency, rs.month_price, rs.id AS resource_id,
-                b.id AS business_id, b.public_id AS business_public_id, b.display_name AS business_name, b.time_zone
+                b.id AS business_id, b.public_id AS business_public_id, b.display_name AS business_name, b.time_zone, b.city AS business_city,
+                b.address_line_1, b.address_line_2, b.contact_email, b.contact_phone
             FROM resources rs
             INNER JOIN businesses b ON b.id=rs.business_id AND b.verification_status='approved' AND b.operational_status='active'
             INNER JOIN business_types bt ON bt.id=b.business_type_id AND bt.type_key='coworking' AND bt.is_active=1
@@ -70,30 +71,13 @@ class RoomController extends Controller
         /* Tous les espaces ------------------------------------------------------- */
         if ($spaceId === '') {
             $city = mb_substr(trim(module_input(request()->query(), 'city') ?? ''), 0, 100);
-            // Page d'une seule entreprise : ses salles, ses photos, ses horaires et ses avis.
-            $shopId = strtolower(trim(module_input(request()->query(), 'business') ?? ''));
-            $shop = null;
-            if ($shopId !== '') {
-                if (module_is_uuid($shopId)) {
-                    $q = $db->prepare("SELECT b.public_id,b.display_name,b.description,b.city,b.address_line_1,b.address_line_2,b.contact_email,b.contact_phone
-                        FROM businesses b INNER JOIN business_types bt ON bt.id=b.business_type_id AND bt.type_key='coworking' AND bt.is_active=1
-                        INNER JOIN business_published_sites ps ON ps.business_id=b.id
-                        WHERE b.public_id=? AND b.verification_status='approved' AND b.operational_status='active'");
-                    $q->execute([$shopId]);
-                    $shop = $q->fetch(PDO::FETCH_ASSOC) ?: null;
-                }
-                if (!$shop) return synkra_render_status_page(404, 'Page indisponible', 'La page de cette entreprise n’est pas disponible.', [['label' => 'Salles et coworking', 'href' => route('rooms.browse')]]);
-            }
-            $q = $db->prepare($spaceSql . ($shop ? ' AND b.public_id=?' : '') . ($city !== '' ? ' AND rs.city LIKE ?' : '') . ' ORDER BY rs.city, rs.name, rs.id');
-            $q->execute([...($shop ? [$shopId] : []), ...($city !== '' ? ['%' . $city . '%'] : [])]);
+            if (request()->query('business') !== null) return auth_redirect(route('rooms.browse'));
+            $q = $db->prepare($spaceSql . ($city !== '' ? ' AND rs.city LIKE ?' : '') . ' ORDER BY rs.city, rs.name, rs.id');
+            $q->execute($city !== '' ? ['%' . $city . '%'] : []);
             $spaces = $q->fetchAll(PDO::FETCH_ASSOC);
             $amenities = $amenitiesFor($db, array_column($spaces, 'resource_id'));
-            $contact = $shop;
-            if ($shop) return $this->page('rooms.browse-list', $shop['display_name'], ['shop' => $shopId, 'area' => 'client', 'icon' => 'building',
-                'eyebrow' => 'Salles et coworking · ' . $shop['city'], 'subtitle' => 'Choisissez votre salle.', 'back' => ['Salles et coworking', route('rooms.browse')]],
-                compact('amenities', 'amenityChips', 'city', 'contact', 'photo', 'spaces', 'tour', 'unit'));
             return $this->page('rooms.browse-list', 'Salles et coworking', ['area' => 'client', 'icon' => 'building',
-                'subtitle' => 'Bureaux, salles de réunion et postes de coworking, à l’heure ou à la journée.'], compact('amenities', 'amenityChips', 'city', 'contact', 'photo', 'spaces', 'tour', 'unit'));
+                'subtitle' => 'Bureaux, salles de réunion et postes de coworking, à l’heure ou à la journée.'], compact('amenities', 'amenityChips', 'city', 'photo', 'spaces', 'tour', 'unit'));
         }
 
         /* Un espace -------------------------------------------------------------- */
@@ -121,7 +105,7 @@ class RoomController extends Controller
                 if (isset($result['reservation']['public_id'])) {
                     synkra_email_after_commit($db, 'reservation_created', static fn(): int => synkra_email_reservation_notice($db, (string)$result['reservation']['public_id'], 'created'));
                 }
-                module_flash('notice', 'Demande envoyée à ' . $space['business_name'] . ' ! Vous recevrez un e-mail dès qu’elle sera confirmée.');
+                module_flash('notice', 'Demande envoyée pour ' . $space['name'] . ' ! Vous recevrez un e-mail dès qu’elle sera confirmée.');
                 return module_redirect_after_post(module_url('reservations.php?theme=platform'));
             } catch (ReservationEngineException $e) {
                 $errors[] = in_array($e->errorCode, ['slot_unavailable', 'promo_invalid'], true) ? $e->getMessage() : ROOM_ERRORS[$e->errorCode] ?? 'La réservation n’a pas pu être envoyée. Réessayez.';
@@ -138,11 +122,14 @@ class RoomController extends Controller
         $img = $photo($space);
         $spaceAmenities = $amenitiesFor($db, [(int)$space['resource_id']])[(int)$space['resource_id']] ?? [];
         $v = static fn(string $k): string => (string)$values[$k];
+        // Texte écrit dans le studio, sans nom d'agence.
+        $place = business_shop_published((string)$space['business_public_id'])['hero'] ?? [];
+        $about = array_filter([(string)($place['headline'] ?? ''), (string)($place['description'] ?? '')], static fn(string $text): bool => trim($text) !== '' && mb_stripos($text, (string)$space['business_name']) === false);
 
-        return $this->page('rooms.browse', $space['name'], ['panel' => $space['business_public_id'], 'area' => 'client', 'icon' => 'building', 'eyebrow' => $space['business_name'] . ' · ' . $space['city'],
+        return $this->page('rooms.browse', $space['name'], ['panel' => $space['business_public_id'], 'room' => $space, 'area' => 'client', 'icon' => 'building', 'eyebrow' => (ROOM_TYPES[$space['resource_type']] ?? 'Espace') . ' · ' . $space['city'],
             'subtitle' => $daily ? 'Choisissez la date et le nombre de jours.' : 'Choisissez la date, l’heure de début et la durée.',
             'photo' => $img, 'styles' => ['css/synkra-3d.css?v=sombre1'], 'scripts' => ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js', 'js/synkra-3d.js?v=langues1'],
-            'back' => ['Salles et coworking', route('rooms.browse')]], compact('amenityChips', 'daily', 'errors', 'space', 'spaceAmenities', 'times', 'tour', 'unit',
+            'back' => ['Salles et coworking', route('rooms.browse')]], compact('about', 'amenityChips', 'daily', 'errors', 'space', 'spaceAmenities', 'times', 'tour', 'unit',
                     'v'));
     }
 }

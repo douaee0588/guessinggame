@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#2437c6">
   <title>{{ $title }} · SYNKRA</title>
   <link rel="icon" href="{{ asset('assets/platform/brand/logo-3d-128.png') }}">
-  <link rel="stylesheet" href="{{ asset('css/module.css?v=design5') }}">
+  <link rel="stylesheet" href="{{ asset('css/module.css?v=design8') }}">
   <link rel="stylesheet" href="{{ asset('css/refonte.css?v=sombre1') }}">
   @foreach ($options['styles'] ?? [] as $style)<link rel="stylesheet" href="{{ module_url($style) }}">@endforeach
   <link rel="stylesheet" href="{{ asset('css/module-refonte.css?v=design1') }}">@if ($vueAgrandie)<link rel="stylesheet" href="{{ asset('css/vue-agrandie.css?v=sombre1') }}">@endif
@@ -98,8 +98,8 @@
           @if ($pagePhoto)<span class="module-hero-icon has-photo" aria-hidden="true"><img src="{{ module_url($pagePhoto) }}" alt="" width="56" height="56"></span>@else<span class="module-hero-icon" aria-hidden="true">{!! module_icon($icon) !!}</span>@endif
           <div class="module-hero-text">
             @php $eyebrow = $options['eyebrow'] ?? ($business['display_name'] ?? null); @endphp
-@if ($eyebrow)<p class="module-eyebrow">{{ $eyebrow }}</p>@endif
-            <h1 data-bind="business_name">{{ $title }}</h1>
+@if ($eyebrow)<p class="module-eyebrow"{!! $shop !== null && $eyebrow === $shop['business_name'] ? ' data-bind="business_name"' : '' !!}>{{ $eyebrow }}</p>@endif
+            <h1{!! $shop !== null && $title === $shop['business_name'] ? ' data-bind="business_name"' : '' !!}>{{ $title }}</h1>
             @if (!empty($options['subtitle']))<p class="module-subtitle">{{ $options['subtitle'] }}</p>@endif
             @php [$greetingAr, $greetingFr] = module_moroccan_greeting(); @endphp<p class="module-greeting"><span lang="ar" dir="rtl">{{ $greetingAr }}</span><small>{{ $greetingFr }}</small></p>
           </div>
@@ -125,7 +125,7 @@
         <div class="shop-bar">
           @if ($panel['open'] !== null){!! module_status($panel['open'][0], $panel['open'][1] ? 'ok' : 'off') !!}@endif
           <a href="#avis">{!! $panel['summary']['count'] > 0 ? module_stars($panel['summary']['average']) . ' ' . (int)$panel['summary']['count'] . ' avis' : 'Pas encore d’avis' !!}</a>
-          {!! favorites_button($panel['favorite'], (string)$panel['public_id'], null, route('favorites.toggle')) !!}
+          {!! favorites_button($panel['favorite'], (string)$panel['public_id'], $panel['room'], route('favorites.toggle')) !!}
         </div>
       @endif
 

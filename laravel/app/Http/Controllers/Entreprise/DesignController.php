@@ -133,8 +133,8 @@ class DesignController extends Controller
             $offers = $type !== 'coworking' ? pro_site_offers($db, (int)$business['id'], (string)$business['public_id'], $type)
                 : array_map(static fn(array $r): array => ['name' => $r['name'], 'text' => (string)$r['description'], 'price' => $r['price'], 'currency' => $r['currency'],
                     'unit' => $r['pricing_unit'] === 'day' ? 'jour' : 'heure', 'photo' => $r['preview_image']], $resources);
-            $layoutData = module_layout_data((string)$business['display_name'], ['area' => 'client', 'shop' => (string)$business['public_id'], 'shop_settings' => $settings,
-                'icon' => 'building', 'no_assistant' => true, 'eyebrow' => module_business_type_name($db, (int)$business['id']) . ' · ' . $business['city'],
+            $layoutData = module_layout_data($type === 'coworking' ? 'Salles et coworking' : (string)$business['display_name'], ['area' => 'client', 'shop' => (string)$business['public_id'], 'shop_settings' => $settings,
+                'icon' => 'building', 'no_assistant' => true, 'eyebrow' => $type === 'coworking' ? (string)$settings['business_name'] : module_business_type_name($db, (int)$business['id']) . ' · ' . $business['city'],
                 'scripts' => ['js/studio-preview.js?v=1']]);
             $photos = business_media_cover((string)$business['public_id']) !== null || !business_media_uses_library((string)$business['public_id']) ? []
                 : array_column(business_site_hero_assets(), 'path', 'key');

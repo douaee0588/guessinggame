@@ -2,7 +2,7 @@
 
 @section('content')
 @php [$label, $color] = payment_label($payment, $o['delivery']); $paid = ($payment['status'] ?? '') === 'paid'; @endphp
-<section class="module-card"><div class="module-card-head"><h2>{{ $o['display_name'] }}</h2>{!! module_status($label, $color) !!}</div>
+<section class="module-card"><div class="module-card-head"><h2>{{ $o['client_name'] }}</h2>{!! module_status($label, $color) !!}</div>
   <ul class="module-list">@foreach ($o['lines'] as $line)<li class="module-spread"><span>{{ (int)$line['quantity'] }} × {{ $line['label'] }}</span><strong>{{ module_format_money((string)$line['total'], (string)$o['currency']) }}</strong></li>@endforeach
     @if ($o['discount'] > 0)<li class="module-spread"><span>Remise (code promo)</span><strong>− {{ module_format_money((string)$o['discount'], (string)$o['currency']) }}</strong></li>@endif
     <li class="module-spread"><strong>Total</strong><strong class="payment-total">{{ module_format_money((string)$o['amount'], (string)$o['currency']) }}</strong></li></ul>
