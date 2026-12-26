@@ -24,8 +24,8 @@ const HELP_TOPICS = [
     'account' => ['Compte et sécurité', 'key', [
         ['Comment mieux protéger mon compte ?', 'Dans « Profil et sécurité », activez la connexion en deux étapes : un code vous est envoyé par e-mail à chaque connexion.'],
         ['Quelqu’un utilise-t-il mon compte ?', 'Regardez l’historique dans « Profil et sécurité ». Si un appareil n’est pas à vous, déconnectez-le et changez votre mot de passe.'],
-        ['J’ai oublié mon mot de passe.', 'Sur la page de connexion, choisissez « Forgot password? » : un lien vous est envoyé par e-mail.'],
-        ['Comment supprimer mon compte ?', 'Ouvrez « Mon compte », puis « Delete account ». C’est définitif.'],
+        ['J’ai oublié mon mot de passe.', 'Sur la page de connexion, choisissez « Mot de passe oublié ? » : un lien vous est envoyé par e-mail.'],
+        ['Comment supprimer mon compte ?', 'Ouvrez « Mon compte », puis « Supprimer le compte ». C’est définitif.'],
         ['J’ai un problème avec une entreprise.', 'Écrivez-nous dans « Réclamations ». L’équipe SYNKRA vous répond.'],
     ]],
 ];

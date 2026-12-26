@@ -21,26 +21,31 @@ class ReservationController extends Controller
             $loginUrl = $businessPublicId !== '' ? route('login') . '?business=' . rawurlencode($businessPublicId) : ($platformTheme ? route('login') . '?theme=platform&next=platform' : route('login'));
             return auth_redirect($loginUrl);
         }
+        if (!auth_user_has_role('client') && auth_user_has_role('business_owner')) {
+            // Un compte entreprise ne réserve pas : on lui montre les réservations qu'il a reçues.
+            session()->put('owner_reservation_notice', t('Votre compte est un compte entreprise. Voici les réservations reçues par votre entreprise.'));
+            return auth_redirect(route('business.dashboard') . '#reservations');
+        }
         if (!auth_user_has_role('client')) {
-            return synkra_render_status_page(403, 'Reservation history is restricted', 'Sign in with an active, verified customer account to view reservation history.', [
-                ['label' => 'Browse spaces', 'href' => route('site.legacy') . '#spaces'],
+            return synkra_render_status_page(403, 'Réservations non accessibles', 'Connectez-vous avec un compte client pour voir vos réservations.', [
+                ['label' => 'Voir les espaces', 'href' => route('site.legacy') . '#spaces'],
             ], [], true, 'coworking');
         }
         if ($businessPublicId !== '') {
             if (!business_publication_valid_id($businessPublicId)) {
-                return synkra_render_status_page(404, 'Reservation history unavailable', 'This business reservation view is not available.', [['label'=>'Return to SYNKRA','href'=>route('platform')]]);
+                return synkra_render_status_page(404, 'Réservations indisponibles', 'Les réservations de cette entreprise ne sont pas disponibles.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]);
             }
             try {
                 $businessDb = auth_db();
                 $businessContext = business_customer_lookup($businessDb, $businessPublicId, false);
-                if (!$businessContext) return synkra_render_status_page(404, 'Reservation history unavailable', 'This business reservation view is not available.', [['label'=>'Return to SYNKRA','href'=>route('platform')]]);
+                if (!$businessContext) return synkra_render_status_page(404, 'Réservations indisponibles', 'Les réservations de cette entreprise ne sont pas disponibles.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]);
                 if (!business_customer_is_active_member($businessDb, (int)$user['id'], (int)$businessContext['id'])) {
                     if (request()->isMethod('GET')) return auth_redirect(route('business.customer-enroll') . '?business=' . rawurlencode($businessPublicId));
-                    return synkra_render_status_page(403, 'Business membership required', 'Register with this business before managing its reservations.', [['label'=>'Join this business','href'=>route('business.customer-enroll') . '?business=' . rawurlencode($businessPublicId)]]);
+                    return synkra_render_status_page(403, 'Inscription nécessaire', 'Inscrivez-vous chez cette entreprise pour gérer vos réservations.', [['label'=>'Devenir client','href'=>route('business.customer-enroll') . '?business=' . rawurlencode($businessPublicId)]]);
                 }
             } catch (Throwable $error) {
                 error_log('SYNKRA customer membership check failed.');
-                return synkra_render_status_page(503, 'Reservation history unavailable', 'We could not verify this business membership. Please try again.', [['label'=>'Try again','href'=>route('reservations') . '?business=' . rawurlencode($businessPublicId)]]);
+                return synkra_render_status_page(503, 'Réservations indisponibles', 'Votre inscription n’a pas pu être vérifiée. Réessayez.', [['label'=>'Réessayer','href'=>route('reservations') . '?business=' . rawurlencode($businessPublicId)]]);
             }
         }
 
@@ -54,21 +59,21 @@ class ReservationController extends Controller
         $errors = [];
         if (request()->isMethod('POST')) {
             if (!auth_verify_csrf()) {
-                $errors[] = 'Your security token expired. Reload the page and try again.';
+                $errors[] = 'Votre session a expiré. Rechargez la page et réessayez.';
             } elseif (!is_string(request()->post('reservation_action')) || request()->post('reservation_action') !== 'cancel') {
-                $errors[] = 'That reservation action is not available.';
+                $errors[] = 'Cette action n’est pas disponible.';
             } elseif (!is_string(request()->post('confirm_cancel')) || request()->post('confirm_cancel') !== '1') {
-                $errors[] = 'Confirm that you want to cancel this reservation.';
+                $errors[] = 'Cochez la case pour confirmer l’annulation.';
             } else {
                 $db = null;
                 try {
                     $db = auth_db();
                     if ($businessPublicId !== '') {
-                        if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $businessPublicId)) throw new ReservationEngineException(404, 'business_not_found', 'This business reservation view is not available.');
+                        if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $businessPublicId)) throw new ReservationEngineException(404, 'business_not_found', 'Les réservations de cette entreprise ne sont pas disponibles.');
                         $businessLookup = $db->prepare('SELECT id FROM businesses WHERE public_id=? LIMIT 1');
                         $businessLookup->execute([$businessPublicId]);
                         $businessFilterId = $businessLookup->fetchColumn();
-                        if (!$businessFilterId) throw new ReservationEngineException(404, 'business_not_found', 'This business reservation view is not available.');
+                        if (!$businessFilterId) throw new ReservationEngineException(404, 'business_not_found', 'Les réservations de cette entreprise ne sont pas disponibles.');
                     }
                     $db->beginTransaction();
                     $result = reservation_cancel_for_client_in_transaction(
@@ -81,8 +86,8 @@ class ReservationController extends Controller
                     $db->commit();
                     if ($result['outcome'] === 'cancelled') synkra_email_after_commit($db, 'reservation_cancelled', static fn():int=>synkra_email_reservation_notice($db, $cancelledReservationPublicId, 'cancelled'));
                     session()->put('reservation_notice', $result['outcome'] === 'expired'
-                        ? 'This pending hold had already expired and no longer blocks availability.'
-                        : 'Your reservation was cancelled. It no longer holds that time slot.');
+                        ? 'Cette demande avait déjà expiré. Le créneau est libre.'
+                        : 'Votre réservation est annulée. Le créneau est libre.');
                     return auth_redirect(route('reservations') . $reservationContextQuery);
                 } catch (ReservationEngineException $error) {
                     if ($db instanceof PDO && $db->inTransaction()) $db->rollBack();
@@ -90,11 +95,11 @@ class ReservationController extends Controller
                 } catch (PDOException $error) {
                     if ($db instanceof PDO && $db->inTransaction()) $db->rollBack();
                     error_log('SYNKRA client reservation cancellation database operation failed.');
-                    $errors[] = 'Your cancellation could not be completed. Please refresh and try again.';
+                    $errors[] = 'L’annulation n’a pas abouti. Rechargez la page et réessayez.';
                 } catch (Throwable $error) {
                     if ($db instanceof PDO && $db->inTransaction()) $db->rollBack();
                     error_log('SYNKRA client reservation cancellation failed.');
-                    $errors[] = 'Your cancellation could not be completed. Please refresh and try again.';
+                    $errors[] = 'L’annulation n’a pas abouti. Rechargez la page et réessayez.';
                 }
             }
         }

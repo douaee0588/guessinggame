@@ -195,7 +195,7 @@
         const when = r.pricing_unit === 'day'
           ? new Date(r.local_start_date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + r.duration_units + (r.duration_units === 1 ? ' day' : ' days')
           : new Date(r.starts_at).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: r.time_zone });
-        drawer.querySelector('[data-success-text]').textContent = r.resource_name + ' · ' + when + ' · ' + money(r.total_price, r.currency) + '. We’ll email you as soon as it is confirmed.';
+        drawer.querySelector('[data-success-text]').textContent = r.resource_name + ' · ' + when + ' · ' + money(r.total_price, r.currency) + L('. Vous recevrez un e-mail dès la confirmation.', '. We’ll email you as soon as it is confirmed.', '. ستصلك رسالة بمجرد التأكيد.');
         form.hidden = true;
         drawer.querySelector('[data-booking-success]').hidden = false;
         idempotencyKey = newKey();

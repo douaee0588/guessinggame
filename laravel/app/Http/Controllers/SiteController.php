@@ -14,7 +14,7 @@ class SiteController extends Controller
     public function show()
     {
         $publicId = is_string(request()->query('business')) ? strtolower(trim(request()->query('business'))) : '';
-        if (!business_publication_valid_id($publicId)) { return synkra_render_status_page(404, 'Website unavailable', 'This business website is not available.', [['label'=>'Return to SYNKRA','href'=>route('platform')]]); }
+        if (!business_publication_valid_id($publicId)) { return synkra_render_status_page(404, 'Page indisponible', 'La page de cette entreprise n’est pas disponible.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]); }
         response_header('Cache-Control: private, no-store, max-age=0');
         response_header('X-Content-Type-Options: nosniff');
         response_header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -32,17 +32,17 @@ class SiteController extends Controller
                     AND b.template_key IN ('reservation','reservation_original') AND bt.is_active=1 LIMIT 1");
             $query->execute([$publicId]);
             $business = $query->fetch(PDO::FETCH_ASSOC);
-        if (!$business) { return synkra_render_status_page(404, 'Website unavailable', 'This business website is not available.', [['label'=>'Return to SYNKRA','href'=>route('platform')]]); }
-        if ((int)$business['schema_version'] !== 1) { return synkra_render_status_page(503, 'Website temporarily unavailable', 'This website is temporarily unavailable. Please check back later.', [['label'=>'Try again','href'=>route('site') . '?business=' . rawurlencode($publicId)]]); }
+        if (!$business) { return synkra_render_status_page(404, 'Page indisponible', 'La page de cette entreprise n’est pas disponible.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]); }
+        if ((int)$business['schema_version'] !== 1) { return synkra_render_status_page(503, 'Page momentanément indisponible', 'Cette page est momentanément indisponible. Revenez plus tard.', [['label'=>'Réessayer','href'=>route('site') . '?business=' . rawurlencode($publicId)]]); }
             try {
                 $settings = business_site_normalize_settings(json_decode((string)$business['published_settings_json'], true, 32, JSON_THROW_ON_ERROR), (string)$business['display_name']);
             } catch (Throwable $e) {
                 error_log('SYNKRA published configuration failed validation.');
-        return synkra_render_status_page(503, 'Website temporarily unavailable', 'This website is temporarily unavailable. Please check back later.', [['label'=>'Try again','href'=>route('site') . '?business=' . rawurlencode($publicId)]]);
+        return synkra_render_status_page(503, 'Page momentanément indisponible', 'Cette page est momentanément indisponible. Revenez plus tard.', [['label'=>'Réessayer','href'=>route('site') . '?business=' . rawurlencode($publicId)]]);
             }
             if ((string)$business['operational_status'] === 'inactive') {
-                return synkra_render_status_page(503, 'We’ll be back soon', 'This website is temporarily unavailable. Please check back later.', [
-                    ['label' => 'Try again', 'href' => route('site') . '?business=' . rawurlencode($publicId)],
+                return synkra_render_status_page(503, 'Nous revenons bientôt', 'Cette page est momentanément indisponible. Revenez plus tard.', [
+                    ['label' => 'Réessayer', 'href' => route('site') . '?business=' . rawurlencode($publicId)],
                 ], [
                     'kind' => 'business',
                     'name' => (string)$business['display_name'],
@@ -80,7 +80,7 @@ class SiteController extends Controller
             $reservationCsrf = auth_csrf_token();
         } catch (Throwable $e) {
             error_log('SYNKRA public business site could not be loaded.');
-        return synkra_render_status_page(503, 'Website temporarily unavailable', 'This website is temporarily unavailable. Please try again later.', [['label'=>'Return to SYNKRA','href'=>route('platform')]]);
+        return synkra_render_status_page(503, 'Page momentanément indisponible', 'Cette page est momentanément indisponible. Réessayez plus tard.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]);
         }
         $templateVariant = $business['template_key'] === 'reservation_original' ? 'original' : 'standard';
         return view('site.show', compact('business', 'businessHours', 'businessPublicId', 'currentUser', 'db', 'isBusinessCustomer', 'isPrivatePreview',
@@ -95,47 +95,47 @@ class SiteController extends Controller
 
         if (!request()->isMethod('POST')) {
             response_header('Allow: POST');
-            return synkra_json(405, ['success' => false, 'error' => ['code' => 'method_not_allowed', 'message' => 'Use POST to submit a reservation.']]);
+            return synkra_json(405, ['success' => false, 'error' => ['code' => 'method_not_allowed', 'message' => 'Envoyez la réservation depuis le formulaire.']]);
         }
 
         $contentType = strtolower(trim(explode(';', (string)(request()->header('Content-Type') ?? ''))[0]));
         if ($contentType !== 'application/json') {
-            return synkra_json(415, ['success' => false, 'error' => ['code' => 'json_required', 'message' => 'Send the reservation as JSON.']]);
+            return synkra_json(415, ['success' => false, 'error' => ['code' => 'json_required', 'message' => 'Envoyez la réservation depuis le formulaire.']]);
         }
 
         $body = request()->getContent();
         if (!is_string($body) || strlen($body) > 8192) {
-            return synkra_json(413, ['success' => false, 'error' => ['code' => 'request_too_large', 'message' => 'The reservation request is too large.']]);
+            return synkra_json(413, ['success' => false, 'error' => ['code' => 'request_too_large', 'message' => 'La demande est trop longue.']]);
         }
 
         try {
             $payload = json_decode($body, true, 8, JSON_THROW_ON_ERROR);
         } catch (JsonException $error) {
-            return synkra_json(400, ['success' => false, 'error' => ['code' => 'invalid_json', 'message' => 'The reservation request is not valid JSON.']]);
+            return synkra_json(400, ['success' => false, 'error' => ['code' => 'invalid_json', 'message' => 'La demande n’est pas valide.']]);
         }
         if (!is_array($payload)) {
-            return synkra_json(400, ['success' => false, 'error' => ['code' => 'invalid_json', 'message' => 'The reservation request is not valid JSON.']]);
+            return synkra_json(400, ['success' => false, 'error' => ['code' => 'invalid_json', 'message' => 'La demande n’est pas valide.']]);
         }
 
         $businessPublicId = is_string($payload['business_public_id'] ?? null) ? strtolower(trim($payload['business_public_id'])) : '';
         $siteContext = is_string($payload['site_booking_context'] ?? null) ? $payload['site_booking_context'] : '';
         if ($businessPublicId !== '' || $siteContext !== '') {
             if (!business_publication_valid_id($businessPublicId) || !business_site_booking_context_matches($siteContext, $businessPublicId)) {
-                return synkra_json(403, ['success' => false, 'error' => ['code' => 'business_context_invalid', 'message' => 'Reload this business website and try again.']]);
+                return synkra_json(403, ['success' => false, 'error' => ['code' => 'business_context_invalid', 'message' => 'Rechargez la page et réessayez.']]);
             }
             $payload['expected_business_public_id'] = $businessPublicId;
         }
 
         if (!auth_verify_csrf()) {
-            return synkra_json(403, ['success' => false, 'error' => ['code' => 'csrf_invalid', 'message' => 'Your security token expired. Reload the page and try again.']]);
+            return synkra_json(403, ['success' => false, 'error' => ['code' => 'csrf_invalid', 'message' => 'Votre session a expiré. Rechargez la page et réessayez.']]);
         }
 
         $user = auth_user();
         if (!$user) {
-            return synkra_json(401, ['success' => false, 'error' => ['code' => 'authentication_required', 'message' => 'Sign in with a verified client account to reserve a space.']]);
+            return synkra_json(401, ['success' => false, 'error' => ['code' => 'authentication_required', 'message' => 'Connectez-vous avec un compte client pour réserver.']]);
         }
         if (!auth_user_has_role('client')) {
-            return synkra_json(403, ['success' => false, 'error' => ['code' => 'client_role_required', 'message' => 'An active, verified client account is required to reserve a space.']]);
+            return synkra_json(403, ['success' => false, 'error' => ['code' => 'client_role_required', 'message' => 'Il faut un compte client vérifié pour réserver.']]);
         }
 
         try {
@@ -146,7 +146,7 @@ class SiteController extends Controller
             }
             return synkra_json($result['idempotent'] ? 200 : 201, [
                 'success' => true,
-                'message' => $result['idempotent'] ? 'This reservation request was already received.' : 'Your reservation request is pending.',
+                'message' => $result['idempotent'] ? 'Cette demande est déjà reçue.' : 'Votre demande est en attente.',
                 'idempotent' => $result['idempotent'],
                 'reservation' => $result['reservation'],
             ]);
@@ -159,14 +159,14 @@ class SiteController extends Controller
         } catch (PDOException $error) {
             if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
             if ($error->getCode() === '23000') {
-                return synkra_json(409, ['success' => false, 'error' => ['code' => 'reservation_conflict', 'message' => 'That reservation request could not be accepted. Refresh and try again.']]);
+                return synkra_json(409, ['success' => false, 'error' => ['code' => 'reservation_conflict', 'message' => 'Votre demande n’a pas pu être acceptée. Rechargez la page et réessayez.']]);
             }
             error_log('SYNKRA reservation database operation failed.');
-            return synkra_json(503, ['success' => false, 'error' => ['code' => 'reservation_unavailable', 'message' => 'Reservations are temporarily unavailable. Please try again.']]);
+            return synkra_json(503, ['success' => false, 'error' => ['code' => 'reservation_unavailable', 'message' => 'Les réservations sont momentanément indisponibles. Réessayez.']]);
         } catch (Throwable $error) {
             if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
             error_log('SYNKRA reservation operation failed.');
-            return synkra_json(503, ['success' => false, 'error' => ['code' => 'reservation_unavailable', 'message' => 'Reservations are temporarily unavailable. Please try again.']]);
+            return synkra_json(503, ['success' => false, 'error' => ['code' => 'reservation_unavailable', 'message' => 'Les réservations sont momentanément indisponibles. Réessayez.']]);
         }
     }
 
@@ -178,12 +178,12 @@ class SiteController extends Controller
 
         if (!request()->isMethod('GET')) {
             response_header('Allow: GET');
-            return synkra_json(405, ['error' => 'Method not allowed.']);
+            return synkra_json(405, ['error' => 'Action non autorisée.']);
         }
 
         $businessPublicId = is_string(request()->query('business')) ? strtolower(trim(request()->query('business'))) : '';
         if (!preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $businessPublicId)) {
-            return synkra_json(400, ['error' => 'A valid business identifier is required.']);
+            return synkra_json(400, ['error' => 'Entreprise introuvable.']);
         }
 
         try {
@@ -221,8 +221,8 @@ class SiteController extends Controller
                 $kind = (string)$row['resource_type'];
                 $capacity = $row['capacity'] === null ? null : (int)$row['capacity'];
                 $capacityLabel = $capacity !== null
-                    ? 'Up to ' . $capacity . ' people'
-                    : ($kind === 'coworking' ? 'Open desks' : 'Capacity not specified');
+                    ? 'Jusqu’à ' . $capacity . ' personnes'
+                    : ($kind === 'coworking' ? 'Postes libres' : 'Capacité non précisée');
 
                 $image = (string)($row['cover_image_path'] ?? '');
                 $publicImage = null;
@@ -240,7 +240,7 @@ class SiteController extends Controller
 
                 $label = match ($kind) {
                     'coworking' => 'Coworking',
-                    'meeting' => 'Meeting room',
+                    'meeting' => 'Salle de réunion',
                     default => ucwords(str_replace('_', ' ', $kind)),
                 };
                 $name = (string)$row['name'];
@@ -268,7 +268,7 @@ class SiteController extends Controller
                     ]],
                     'image' => $publicImage,
                     'panorama' => synkra_panorama_path($row['panorama_image_path'] === null ? null : (string)$row['panorama_image_path']),
-                    'alt' => $name . ' in ' . $city,
+                    'alt' => $name . ' à ' . $city,
                 ];
             }
 
@@ -276,7 +276,7 @@ class SiteController extends Controller
             return synkra_json(200, ['business_public_id' => $businessPublicId, 'resources' => $resources])->header('Cache-Control', 'public, max-age=60');
         } catch (Throwable $error) {
             error_log('SYNKRA public catalogue request failed.');
-            return synkra_json(503, ['error' => 'The workspace catalogue is temporarily unavailable.']);
+            return synkra_json(503, ['error' => 'Les espaces sont momentanément indisponibles.']);
         }
     }
 

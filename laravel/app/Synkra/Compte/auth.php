@@ -82,12 +82,12 @@ function auth_verify_csrf(): bool
 /** Règle des mots de passe : 10 caractères minimum, au moins une lettre et un chiffre. */
 function auth_password_error(string $password): ?string
 {
-    if (strlen($password) < 10) return 'Use a password of at least 10 characters.';
-    if (strlen($password) > 72) return 'Use a password of 72 characters or fewer.';
+    if (strlen($password) < 10) return 'Le mot de passe doit avoir au moins 10 caractères.';
+    if (strlen($password) > 72) return 'Le mot de passe doit avoir 72 caractères maximum.';
     if (preg_match('/\p{L}/u', $password) !== 1 || preg_match('/\d/', $password) !== 1) {
-        return 'Use at least one letter and one number in your password.';
+        return 'Mettez au moins une lettre et un chiffre dans le mot de passe.';
     }
-    if (preg_match('/\A(.)\1+\z/su', $password) === 1) return 'Choose a less predictable password.';
+    if (preg_match('/\A(.)\1+\z/su', $password) === 1) return 'Choisissez un mot de passe plus difficile à deviner.';
     return null;
 }
 
@@ -246,7 +246,7 @@ function auth_soft_delete_user(PDO $db, int $userId): void
     $lookup = $db->prepare('SELECT public_id FROM users WHERE id=? AND deleted_at IS NULL LIMIT 1 FOR UPDATE');
     $lookup->execute([$userId]);
     $publicId = $lookup->fetchColumn();
-    if (!is_string($publicId)) throw new DomainException('This account is no longer available.');
+    if (!is_string($publicId)) throw new DomainException('Ce compte n’est plus disponible.');
 
     $db->prepare("UPDATE users SET first_name='Deleted', last_name='member', email=?, phone=NULL, password_hash=?,
             status='deleted', email_verified_at=NULL, deleted_at=UTC_TIMESTAMP() WHERE id=?")

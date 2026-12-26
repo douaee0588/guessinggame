@@ -87,13 +87,13 @@ function reservation_create_in_transaction(PDO $db, int $userId, array $payload)
     $client = $db->prepare("SELECT u.id FROM users u INNER JOIN user_roles ur ON ur.user_id=u.id AND ur.role_code='client' AND ur.revoked_at IS NULL
         WHERE u.id=? AND u.status='active' AND u.email_verified_at IS NOT NULL AND u.deleted_at IS NULL LIMIT 1 FOR UPDATE");
     $client->execute([$userId]);
-    if (!$client->fetchColumn()) throw new ReservationEngineException(403, 'client_role_required', 'An active, verified client account is required to reserve a space.');
+    if (!$client->fetchColumn()) throw new ReservationEngineException(403, 'client_role_required', 'Il faut un compte client vérifié pour réserver.');
 
     $idempotencyHash = null;
     $key = $payload['idempotency_key'] ?? null;
     if ($key !== null) {
         if (!is_string($key) || preg_match('/\A[A-Za-z0-9_-]{8,64}\z/D', $key) !== 1) {
-            throw new ReservationEngineException(422, 'invalid_request', 'The reservation request is not valid. Reload the page and try again.');
+            throw new ReservationEngineException(422, 'invalid_request', 'La demande n’est pas valide. Rechargez la page et réessayez.');
         }
         $idempotencyHash = hash('sha256', $key);
         $existing = $db->prepare('SELECT r.*, rs.name AS resource_name FROM reservations r INNER JOIN resources rs ON rs.id=r.resource_id
@@ -103,7 +103,7 @@ function reservation_create_in_transaction(PDO $db, int $userId, array $payload)
     }
 
     $resourcePublicId = is_string($payload['resource_public_id'] ?? null) ? strtolower(trim($payload['resource_public_id'])) : '';
-    if (!synkra_is_uuid($resourcePublicId)) throw new ReservationEngineException(422, 'resource_required', 'Choose a space to reserve.');
+    if (!synkra_is_uuid($resourcePublicId)) throw new ReservationEngineException(422, 'resource_required', 'Choisissez un espace.');
     $resourceQuery = $db->prepare("SELECT rs.*, b.public_id AS business_public_id, b.owner_user_id, b.time_zone, b.display_name AS business_name
         FROM resources rs
         INNER JOIN businesses b ON b.id=rs.business_id
@@ -113,13 +113,13 @@ function reservation_create_in_transaction(PDO $db, int $userId, array $payload)
         LIMIT 1 FOR UPDATE");
     $resourceQuery->execute([$resourcePublicId]);
     $resource = $resourceQuery->fetch();
-    if (!$resource) throw new ReservationEngineException(404, 'resource_unavailable', 'This space is not available for reservations right now.');
+    if (!$resource) throw new ReservationEngineException(404, 'resource_unavailable', 'Cet espace n’est pas disponible pour le moment.');
     $expectedBusiness = $payload['expected_business_public_id'] ?? null;
     if (is_string($expectedBusiness) && !hash_equals((string)$resource['business_public_id'], $expectedBusiness)) {
-        throw new ReservationEngineException(403, 'business_context_invalid', 'Reload this business website and try again.');
+        throw new ReservationEngineException(403, 'business_context_invalid', 'Rechargez la page et réessayez.');
     }
     if ((int)$resource['owner_user_id'] === $userId) {
-        throw new ReservationEngineException(403, 'owner_cannot_reserve', 'You cannot reserve a space in your own business.');
+        throw new ReservationEngineException(403, 'owner_cannot_reserve', 'Vous ne pouvez pas réserver dans votre propre entreprise.');
     }
     $businessId = (int)$resource['business_id'];
 
@@ -137,21 +137,21 @@ function reservation_create_in_transaction(PDO $db, int $userId, array $payload)
     }
     $date = is_string($payload['date'] ?? null) ? $payload['date'] : '';
     if (preg_match('/\A\d{4}-\d{2}-\d{2}\z/D', $date) !== 1 || !checkdate((int)substr($date, 5, 2), (int)substr($date, 8, 2), (int)substr($date, 0, 4))) {
-        throw new ReservationEngineException(422, 'date_required', 'Choose a valid date.');
+        throw new ReservationEngineException(422, 'date_required', 'Choisissez une date valide.');
     }
     $units = filter_var($payload['duration_units'] ?? null, FILTER_VALIDATE_INT);
     $guests = filter_var($payload['guest_count'] ?? 1, FILTER_VALIDATE_INT);
     $pricingUnit = (string)$resource['pricing_unit'];
     $maxUnits = $pricingUnit === 'day' ? RESERVATION_MAX_DAYS : RESERVATION_MAX_HOURS;
     if (!is_int($units) || $units < 1 || $units > $maxUnits) {
-        throw new ReservationEngineException(422, 'duration_invalid', 'Choose a duration between 1 and ' . $maxUnits . ($pricingUnit === 'day' ? ' days.' : ' hours.'));
+        throw new ReservationEngineException(422, 'duration_invalid', 'Choisissez une durée entre 1 et ' . $maxUnits . ($pricingUnit === 'day' ? ' jours.' : ' heures.'));
     }
     $capacity = $resource['capacity'] === null ? 50 : (int)$resource['capacity'];
     if (!is_int($guests) || $guests < 1 || $guests > max(1, $capacity)) {
-        throw new ReservationEngineException(422, 'guest_count_invalid', 'This space welcomes up to ' . max(1, $capacity) . ' people.');
+        throw new ReservationEngineException(422, 'guest_count_invalid', 'Cet espace accueille au maximum ' . max(1, $capacity) . ' personnes.');
     }
     $note = $payload['note'] ?? '';
-    if (!is_string($note) || mb_strlen($note) > 500) throw new ReservationEngineException(422, 'note_invalid', 'Keep your note under 500 characters.');
+    if (!is_string($note) || mb_strlen($note) > 500) throw new ReservationEngineException(422, 'note_invalid', 'Votre message doit faire moins de 500 caractères.');
     $note = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $note) ?? '');
 
     $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
@@ -165,32 +165,32 @@ function reservation_create_in_transaction(PDO $db, int $userId, array $payload)
         for ($day = $startLocal; $day < $endLocal; $day = $day->modify('+1 day')) {
             $hours = reservation_hours_for_day($db, $businessId, (int)$day->format('N'));
             if ($hours !== null && $hours['closed']) {
-                throw new ReservationEngineException(409, 'business_closed', 'This business is closed on ' . $day->format('l, F j') . '.');
+                throw new ReservationEngineException(409, 'business_closed', 'L’entreprise est fermée le ' . french_day($day) . '.');
             }
         }
     } else {
         $time = is_string($payload['start_time'] ?? null) ? $payload['start_time'] : '';
-        if (preg_match('/\A([01]\d|2[0-3]):(00|30)\z/D', $time) !== 1) throw new ReservationEngineException(422, 'time_required', 'Choose a start time on the hour or half hour.');
+        if (preg_match('/\A([01]\d|2[0-3]):(00|30)\z/D', $time) !== 1) throw new ReservationEngineException(422, 'time_required', 'Choisissez une heure pile ou une demi-heure.');
         $startLocal = new DateTimeImmutable($date . ' ' . $time . ':00', $zone);
         $endLocal = $startLocal->modify('+' . $units . ' hours');
         $hours = reservation_hours_for_day($db, $businessId, (int)$startLocal->format('N'));
-        if ($hours === null) throw new ReservationEngineException(409, 'hours_unavailable', 'Opening hours are not available for this day yet.');
-        if ($hours['closed']) throw new ReservationEngineException(409, 'business_closed', 'This business is closed on ' . $startLocal->format('l') . 's.');
+        if ($hours === null) throw new ReservationEngineException(409, 'hours_unavailable', 'Les horaires de ce jour ne sont pas encore indiqués.');
+        if ($hours['closed']) throw new ReservationEngineException(409, 'business_closed', 'L’entreprise est fermée le ' . french_day($startLocal) . '.');
         $opens = new DateTimeImmutable($date . ' ' . $hours['opens'], $zone);
         $closes = new DateTimeImmutable($date . ' ' . $hours['closes'], $zone);
         if ($startLocal < $opens || $endLocal > $closes) {
             throw new ReservationEngineException(409, 'outside_opening_hours',
-                'Choose a time between ' . $opens->format('H:i') . ' and ' . $closes->format('H:i') . ' on that day.');
+                'Choisissez une heure entre ' . $opens->format('H:i') . ' et ' . $closes->format('H:i') . ' ce jour-là.');
         }
     }
     $startsUtc = $startLocal->setTimezone(new DateTimeZone('UTC'));
     $endsUtc = $endLocal->setTimezone(new DateTimeZone('UTC'));
     if ($startsUtc < $now->modify('+' . RESERVATION_MIN_LEAD_MINUTES . ' minutes')) {
         throw new ReservationEngineException(422, 'start_too_soon', $pricingUnit === 'day'
-            ? 'Daily reservations start tomorrow at the earliest.' : 'Choose a start time at least ' . RESERVATION_MIN_LEAD_MINUTES . ' minutes from now.');
+            ? 'Les réservations à la journée commencent demain au plus tôt.' : 'Choisissez une heure de début dans au moins ' . RESERVATION_MIN_LEAD_MINUTES . ' minutes.');
     }
     if ($startsUtc > $now->modify('+' . RESERVATION_MAX_ADVANCE_DAYS . ' days')) {
-        throw new ReservationEngineException(422, 'start_too_far', 'Reservations open up to ' . RESERVATION_MAX_ADVANCE_DAYS . ' days in advance.');
+        throw new ReservationEngineException(422, 'start_too_far', 'Les réservations sont ouvertes jusqu’à ' . RESERVATION_MAX_ADVANCE_DAYS . ' jours à l’avance.');
     }
 
     reservation_expire_holds($db, (int)$resource['id']);
@@ -227,7 +227,7 @@ function reservation_create_in_transaction(PDO $db, int $userId, array $payload)
 function reservation_cancel_for_client_in_transaction(PDO $db, int $userId, string $reservationPublicId, string $businessPublicId = ''): array
 {
     $reservationPublicId = strtolower(trim($reservationPublicId));
-    if (!synkra_is_uuid($reservationPublicId)) throw new ReservationEngineException(404, 'reservation_not_found', 'This reservation is not available.');
+    if (!synkra_is_uuid($reservationPublicId)) throw new ReservationEngineException(404, 'reservation_not_found', 'Cette réservation n’est pas disponible.');
     $sql = 'SELECT r.id, r.status, r.hold_expires_at, r.starts_at, r.hold_expires_at <= UTC_TIMESTAMP() AS hold_over, r.starts_at <= UTC_TIMESTAMP() AS started
         FROM reservations r INNER JOIN businesses b ON b.id=r.business_id WHERE r.public_id=? AND r.client_user_id=?';
     $params = [$reservationPublicId, $userId];
@@ -238,9 +238,9 @@ function reservation_cancel_for_client_in_transaction(PDO $db, int $userId, stri
     $query = $db->prepare($sql . ' LIMIT 1 FOR UPDATE');
     $query->execute($params);
     $reservation = $query->fetch();
-    if (!$reservation) throw new ReservationEngineException(404, 'reservation_not_found', 'This reservation is not available.');
+    if (!$reservation) throw new ReservationEngineException(404, 'reservation_not_found', 'Cette réservation n’est pas disponible.');
     if ($reservation['status'] === 'confirmed' && (int)$reservation['started'] === 1) {
-        throw new ReservationEngineException(409, 'reservation_started', 'This reservation has already started and can no longer be cancelled.');
+        throw new ReservationEngineException(409, 'reservation_started', 'Cette réservation a déjà commencé : elle ne peut plus être annulée.');
     }
     if ($reservation['status'] === 'pending' && ((int)$reservation['hold_over'] === 1 || (int)$reservation['started'] === 1)) {
         $db->prepare("UPDATE reservations SET status='cancelled', cancellation_reason='hold_expired', cancelled_at=UTC_TIMESTAMP() WHERE id=?")
@@ -248,7 +248,7 @@ function reservation_cancel_for_client_in_transaction(PDO $db, int $userId, stri
         return ['outcome' => 'expired'];
     }
     if (!in_array($reservation['status'], ['pending', 'confirmed'], true)) {
-        throw new ReservationEngineException(409, 'reservation_closed', 'This reservation can no longer be cancelled.');
+        throw new ReservationEngineException(409, 'reservation_closed', 'Cette réservation ne peut plus être annulée.');
     }
     $db->prepare("UPDATE reservations SET status='cancelled', cancellation_reason='client_cancelled', cancelled_at=UTC_TIMESTAMP() WHERE id=?")
         ->execute([(int)$reservation['id']]);
@@ -258,26 +258,26 @@ function reservation_cancel_for_client_in_transaction(PDO $db, int $userId, stri
 /** Décision du propriétaire : $decision = confirm | refuse. Renvoie ['outcome' => 'confirmed'|'refused'|'expired']. */
 function reservation_decide_for_owner_in_transaction(PDO $db, int $ownerUserId, string $reservationPublicId, string $decision): array
 {
-    if (!in_array($decision, ['confirm', 'refuse'], true)) throw new ReservationEngineException(422, 'decision_invalid', 'Choose to confirm or refuse this reservation.');
+    if (!in_array($decision, ['confirm', 'refuse'], true)) throw new ReservationEngineException(422, 'decision_invalid', 'Choisissez de confirmer ou de refuser.');
     $reservationPublicId = strtolower(trim($reservationPublicId));
-    if (!synkra_is_uuid($reservationPublicId)) throw new ReservationEngineException(404, 'reservation_not_found', 'This reservation is not available.');
+    if (!synkra_is_uuid($reservationPublicId)) throw new ReservationEngineException(404, 'reservation_not_found', 'Cette réservation n’est pas disponible.');
     $owner = $db->prepare("SELECT u.id FROM users u INNER JOIN user_roles ur ON ur.user_id=u.id AND ur.role_code='business_owner' AND ur.revoked_at IS NULL
         WHERE u.id=? AND u.status='active' AND u.deleted_at IS NULL LIMIT 1 FOR UPDATE");
     $owner->execute([$ownerUserId]);
-    if (!$owner->fetchColumn()) throw new ReservationEngineException(403, 'owner_required', 'Business-owner access is required.');
+    if (!$owner->fetchColumn()) throw new ReservationEngineException(403, 'owner_required', 'Il faut un compte entreprise.');
 
     $lookup = $db->prepare('SELECT r.id, r.resource_id FROM reservations r INNER JOIN businesses b ON b.id=r.business_id
         WHERE r.public_id=? AND b.owner_user_id=? LIMIT 1');
     $lookup->execute([$reservationPublicId, $ownerUserId]);
     $found = $lookup->fetch();
-    if (!$found) throw new ReservationEngineException(404, 'reservation_not_found', 'This reservation is not available.');
+    if (!$found) throw new ReservationEngineException(404, 'reservation_not_found', 'Cette réservation n’est pas disponible.');
     // Même ordre de verrouillage que la création : l'espace puis la réservation.
     $db->prepare('SELECT id FROM resources WHERE id=? FOR UPDATE')->execute([(int)$found['resource_id']]);
     $query = $db->prepare('SELECT id, status, hold_expires_at <= UTC_TIMESTAMP() AS hold_over, starts_at <= UTC_TIMESTAMP() AS started
         FROM reservations WHERE id=? FOR UPDATE');
     $query->execute([(int)$found['id']]);
     $reservation = $query->fetch();
-    if ($reservation['status'] !== 'pending') throw new ReservationEngineException(409, 'reservation_closed', 'This reservation was already ' . $reservation['status'] . '.');
+    if ($reservation['status'] !== 'pending') throw new ReservationEngineException(409, 'reservation_closed', 'Vous avez déjà répondu à cette réservation, ou elle est annulée.');
     if ((int)$reservation['hold_over'] === 1 || (int)$reservation['started'] === 1) {
         $db->prepare("UPDATE reservations SET status='cancelled', cancellation_reason='hold_expired', cancelled_at=UTC_TIMESTAMP() WHERE id=?")
             ->execute([(int)$reservation['id']]);

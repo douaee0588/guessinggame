@@ -250,7 +250,7 @@ class AdminController extends Controller
         if (!$user) return auth_redirect(route('admin.login'));
         $db = auth_db();
         if (!auth_user_has_role('synkra_admin')) {
-            return synkra_render_status_page(403, 'Administrator access required', 'SYNKRA Control is reserved for platform administrators.', [['label' => 'Back to SYNKRA', 'href' => route('platform')]], [], true, 'platform');
+            return synkra_render_status_page(403, 'Accès administrateur nécessaire', 'Cette page est réservée aux administrateurs SYNKRA.', [['label' => 'Retour à SYNKRA', 'href' => route('platform')]], [], true, 'platform');
         }
 
         $notice = (string)(session('admin_notice') ?? '');
@@ -305,9 +305,9 @@ class AdminController extends Controller
         /* SYNKRA Control — téléchargement d'une pièce justificative par un administrateur. */
         $user = auth_user();
         if (!$user) return auth_redirect(route('admin.login'));
-        if (!auth_user_has_role('synkra_admin')) return synkra_render_status_page(403, 'Administrator access required', 'This document is reserved for platform administrators.', [['label' => 'Back to SYNKRA', 'href' => route('platform')]]);
+        if (!auth_user_has_role('synkra_admin')) return synkra_render_status_page(403, 'Accès administrateur nécessaire', 'Ce document est réservé aux administrateurs SYNKRA.', [['label' => 'Retour à SYNKRA', 'href' => route('platform')]]);
         $publicId = request()->query('document') ?? '';
-        if (!is_string($publicId) || !synkra_is_uuid(strtolower($publicId))) return synkra_render_status_page(404, 'Document unavailable', 'This document is not available.', [['label' => 'Back to applications', 'href' => route('admin.index')]]);
+        if (!is_string($publicId) || !synkra_is_uuid(strtolower($publicId))) return synkra_render_status_page(404, 'Document indisponible', 'Ce document n’est pas disponible.', [['label' => 'Retour aux demandes', 'href' => route('admin.index')]]);
         response_header('Cache-Control: private, no-store, max-age=0');
         response_header('X-Content-Type-Options: nosniff');
         response_header('Referrer-Policy: no-referrer');
@@ -315,13 +315,13 @@ class AdminController extends Controller
             $query = auth_db()->prepare('SELECT storage_filename, original_filename, mime_type, file_size FROM business_documents WHERE public_id=? LIMIT 1');
             $query->execute([strtolower($publicId)]);
             $document = $query->fetch(PDO::FETCH_ASSOC);
-            if (!$document || !in_array($document['mime_type'], ['application/pdf', 'image/jpeg', 'image/png'], true)) throw new BusinessVerificationException('Document unavailable.', 404);
+            if (!$document || !in_array($document['mime_type'], ['application/pdf', 'image/jpeg', 'image/png'], true)) throw new BusinessVerificationException('Document indisponible.', 404);
             $path = business_verification_document_path((string)$document['storage_filename']);
             $fallback = preg_replace('/[^A-Za-z0-9._-]/', '_', (string)$document['original_filename']) ?: 'business-document';
             return response()->download($path, str_replace(['/', '\\'], '_', (string)$document['original_filename']), ['Content-Type' => $document['mime_type']],
                 request()->query('voir') === '1' ? 'inline' : 'attachment');
         } catch (Throwable $e) {
-            return synkra_render_status_page(404, 'Document unavailable', 'This document is not available.', [['label' => 'Back to applications', 'href' => route('admin.index')]]);
+            return synkra_render_status_page(404, 'Document indisponible', 'Ce document n’est pas disponible.', [['label' => 'Retour aux demandes', 'href' => route('admin.index')]]);
         }
     }
 }

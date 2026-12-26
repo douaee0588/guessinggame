@@ -93,7 +93,7 @@ if (!$isPrivatePreview && !headers_sent()) {
   <link rel="stylesheet" href="{{ asset('css/business-site-template.css?v=shop3') }}">
   <link rel="stylesheet" href="{{ asset('css/moroccan-gate.css?v=chaouen4') }}">
   <script src="{{ asset('js/moroccan-gate.js?v=1') }}"></script>
-  <script defer src="{{ asset('js/business-site.js?v=1') }}"></script>
+  <script defer src="{{ asset('js/business-site.js?v=2') }}"></script>
   @if (array_filter(array_column($resources, 'preview_panorama')))
   <link rel="stylesheet" href="{{ asset('css/synkra-3d.css?v=chaouen4') }}">
   <script defer src="{{ asset('assets/platform/vendor/three/three.min.js') }}"></script>

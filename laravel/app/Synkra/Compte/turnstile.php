@@ -22,7 +22,7 @@ function turnstile_secret_key(): string
 function turnstile_configuration_error(): ?string
 {
     if (turnstile_site_key() === '' || turnstile_secret_key() === '') {
-        return 'Bot protection is not configured. Add TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY to the project .env file.';
+        return 'La protection anti-robot n’est pas configurée. Ajoutez TURNSTILE_SITE_KEY et TURNSTILE_SECRET_KEY dans le fichier .env.';
     }
     if (synkra_is_production() && in_array(turnstile_secret_key(), TURNSTILE_TEST_SECRETS, true)) {
         return 'Bot protection still uses Cloudflare test keys. Add real Turnstile keys before going live.';

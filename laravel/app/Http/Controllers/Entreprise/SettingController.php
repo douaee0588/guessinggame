@@ -248,18 +248,18 @@ class SettingController extends Controller
         $businessPublicId = is_string(request()->post('business_public_id') ?? request()->query('business'))
             ? strtolower(trim((string)(request()->post('business_public_id') ?? request()->query('business')))) : '';
         if (!business_publication_valid_id($businessPublicId)) {
-            return synkra_render_status_page(404, 'Business unavailable', 'This business website is not available.', [['label'=>'Return to SYNKRA','href'=>route('platform')]]);
+            return synkra_render_status_page(404, 'Entreprise indisponible', 'La page de cette entreprise n’est pas disponible.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]);
         }
 
         $user = auth_user();
         if (!$user) return auth_redirect(route('login') . '?business=' . rawurlencode($businessPublicId));
         if (!auth_user_has_role('client')) {
-            return synkra_render_status_page(403, 'Customer access unavailable', 'This account is not enabled for customer reservations. Business-owner and administrator access remain separate.', [['label'=>'Return to business website','href'=>route('site') . '?business=' . rawurlencode($businessPublicId)]]);
+            return synkra_render_status_page(403, 'Accès client indisponible', 'Ce compte est un compte entreprise. Pour réserver, utilisez un compte client.', [['label'=>'Retour à la page de l’entreprise','href'=>route('site') . '?business=' . rawurlencode($businessPublicId)]]);
         }
 
         $db = auth_db();
         $business = business_customer_lookup($db, $businessPublicId, false);
-        if (!$business) return synkra_render_status_page(404, 'Business unavailable', 'This business website is not available.', [['label'=>'Return to SYNKRA','href'=>route('platform')]]);
+        if (!$business) return synkra_render_status_page(404, 'Entreprise indisponible', 'La page de cette entreprise n’est pas disponible.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]);
         if (business_customer_is_active_member($db, (int)$user['id'], (int)$business['id'])) {
             return auth_redirect(route('reservations') . '?business=' . rawurlencode($businessPublicId));
         }
@@ -269,19 +269,19 @@ class SettingController extends Controller
         $notice = '';
         if (request()->isMethod('POST')) {
             if (!hash_equals($businessPublicId, strtolower(trim(post_text('business_public_id'))))) {
-                $errors[] = 'The business context changed. Reload this page and try again.';
+                $errors[] = 'L’entreprise a changé. Rechargez la page et réessayez.';
             } elseif (!auth_verify_csrf()) {
-                $errors[] = 'Your security token expired. Reload the page and try again.';
+                $errors[] = 'Votre session a expiré. Rechargez la page et réessayez.';
             } elseif ($membershipStatus === 'suspended') {
-                $errors[] = 'Your membership is not active. Contact this business for assistance.';
+                $errors[] = 'Votre inscription n’est pas active. Contactez l’entreprise.';
             } elseif (!auth_rate_allowed('business-customer-enroll', (string)$user['id'] . ':' . (string)$business['id'], 8, 60)) {
-                $errors[] = 'Too many enrollment attempts. Wait a moment before trying again.';
+                $errors[] = 'Trop d’essais. Attendez un moment avant de réessayer.';
             } else {
                 try {
                     $db->beginTransaction();
                     business_customer_enroll($db, (int)$user['id'], (int)$business['id']);
                     $db->commit();
-                    session()->put('business_customer_notice', 'You are now registered with ' . (string)$business['display_name'] . '.');
+                    session()->put('business_customer_notice', 'Vous êtes maintenant client de ' . (string)$business['display_name'] . '.');
                     return auth_redirect(route('reservations') . '?business=' . rawurlencode($businessPublicId));
                 } catch (DomainException $error) {
                     if ($db->inTransaction()) $db->rollBack();
@@ -289,7 +289,7 @@ class SettingController extends Controller
                 } catch (Throwable $error) {
                     if ($db->inTransaction()) $db->rollBack();
                     error_log('SYNKRA business customer enrollment failed.');
-                    $errors[] = 'Enrollment could not be completed. Please try again.';
+                    $errors[] = 'L’inscription n’a pas abouti. Réessayez.';
                 }
             }
         }

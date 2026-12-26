@@ -23,18 +23,18 @@ class PasswordController extends Controller
         if (request()->isMethod('POST')) {
             $email = strtolower(trim(post_text('email')));
             if (!auth_verify_csrf()) {
-                $errors[] = 'Your security token expired. Reload the page and try again.';
+                $errors[] = 'Votre session a expiré. Rechargez la page et réessayez.';
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
-                $errors[] = 'Enter a valid email address.';
+                $errors[] = 'Entrez une adresse e-mail valide.';
             } else {
                 try {
                     if (!auth_rate_allowed('password-reset-ip', auth_client_ip(), 8, 60)
                         || !auth_rate_allowed('password-reset-email', $email, 3, 60)) {
-                        $errors[] = 'Too many reset requests. Wait before trying again.';
+                        $errors[] = 'Trop de demandes. Attendez avant de réessayer.';
                     } else {
                         $missing = mailer_missing_configuration();
                         if ($missing) {
-                            $errors[] = 'Email delivery is not configured. Add these settings to the project .env file: ' . implode(', ', $missing) . '.';
+                            $errors[] = 'L’envoi d’e-mails n’est pas configuré. Ajoutez ces réglages dans le fichier .env : ' . implode(', ', $missing) . '.';
                         } else {
                             $db = auth_db();
                             $find = $db->prepare("SELECT id, first_name, email FROM users WHERE email=? AND status='active' AND deleted_at IS NULL LIMIT 1");
@@ -51,13 +51,13 @@ class PasswordController extends Controller
 
                                 synkra_email_after_commit($db, 'password_recovery', static fn(): bool => synkra_email_password_reset($db, (int)$account['id'], $token, $authTheme, $authNext, $authBusiness));
                             }
-                            if (!$errors) $notice = 'If an account uses that email, a reset link will arrive shortly. Check your inbox and spam folder.';
+                            if (!$errors) $notice = 'Si un compte utilise cet e-mail, un lien arrive dans un instant. Regardez aussi les courriers indésirables.';
                         }
                     }
                 } catch (Throwable $e) {
                     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
                     error_log('SYNKRA password reset request failed.');
-                    $errors[] = 'Password recovery is temporarily unavailable. Check the database connection and try again.';
+                    $errors[] = 'La récupération du mot de passe est momentanément indisponible. Réessayez dans un moment.';
                     if (($hint = synkra_dev_db_hint($e)) !== '') $errors[] = $hint;
                 }
             }
@@ -89,23 +89,23 @@ class PasswordController extends Controller
                 $resetAccount = $lookup->fetch() ?: null;
             } catch (Throwable $e) {
                 error_log('SYNKRA reset link lookup failed: ' . $e->getMessage());
-                $errors[] = 'Password recovery is temporarily unavailable. Check the database connection and try again.';
+                $errors[] = 'La récupération du mot de passe est momentanément indisponible. Réessayez dans un moment.';
                 if (($hint = synkra_dev_db_hint($e)) !== '') $errors[] = $hint;
             }
         }
 
         if (request()->isMethod('POST')) {
             if (!auth_verify_csrf()) {
-                $errors[] = 'Your security token expired. Reload the page and try again.';
+                $errors[] = 'Votre session a expiré. Rechargez la page et réessayez.';
             } elseif (!auth_rate_allowed('password-reset-complete-ip', auth_client_ip(), 10, 15)) {
-                $errors[] = 'Too many password reset attempts. Wait 15 minutes and try again.';
+                $errors[] = 'Trop d’essais. Réessayez dans 15 minutes.';
             } elseif (!$tokenFormatValid || !$resetAccount) {
-                $errors[] = 'This reset link is invalid, expired, or already used. Request a new link.';
+                $errors[] = 'Ce lien n’est plus valable ou a déjà servi. Demandez un nouveau lien.';
             } else {
                 $password = post_text('password');
                 $confirmation = post_text('password_confirm');
                 if ($passwordError = auth_password_error($password)) $errors[] = $passwordError;
-                if ($password !== $confirmation) $errors[] = 'Passwords do not match.';
+                if ($password !== $confirmation) $errors[] = 'Les deux mots de passe sont différents.';
                 if (!$errors) {
                     try {
                         $db->beginTransaction();
@@ -116,7 +116,7 @@ class PasswordController extends Controller
                         $lockedToken = $lock->fetch();
                         if (!$lockedToken) {
                             $db->rollBack();
-                            $errors[] = 'This reset link is invalid, expired, or already used. Request a new link.';
+                            $errors[] = 'Ce lien n’est plus valable ou a déjà servi. Demandez un nouveau lien.';
                         } else {
                             $userId = (int)$lockedToken['user_id'];
                             $db->prepare('UPDATE users SET password_hash=?, password_changed_at=UTC_TIMESTAMP() WHERE id=?')
@@ -128,13 +128,13 @@ class PasswordController extends Controller
                             $db->commit();
                             session()->forget(['user_id', 'auth_session_hash']);
                             auth_cookie('synkra_remember', '', time() - 3600);
-                            session()->put('auth_notice', 'Password reset. Sign in with your new password.');
+                            session()->put('auth_notice', 'Mot de passe changé. Connectez-vous avec le nouveau.');
                             return auth_redirect(platform_auth_url(route('login'), $authTheme, $authNext, ['business' => $authBusiness]));
                         }
                     } catch (Throwable $e) {
                         if ($db instanceof PDO && $db->inTransaction()) $db->rollBack();
                         error_log('SYNKRA password reset completion failed: ' . $e->getMessage());
-                        $errors[] = 'Your new password could not be saved. Please try again.';
+                        $errors[] = 'Le nouveau mot de passe n’a pas pu être enregistré. Réessayez.';
                     }
                 }
             }

@@ -35,7 +35,7 @@ function synkra_email_user(PDO $db, int $userId): ?array
 
 function synkra_email_deliver(PDO $db, string $key, array $user, string $subject, string $title, array $lines, ?string $buttonLabel = null, ?string $buttonUrl = null): bool
 {
-    $text = implode("\n\n", $lines) . ($buttonUrl !== null ? "\n\n" . $buttonLabel . ': ' . $buttonUrl : '') . "\n\n— SYNKRA";
+    $text = implode("\n\n", $lines) . ($buttonUrl !== null ? "\n\n" . $buttonLabel . ' : ' . $buttonUrl : '') . "\n\n— SYNKRA";
     $html = mailer_html_layout($title, $lines, $buttonLabel, $buttonUrl);
     $sent = synkra_mail_send((string)$user['email'], $subject, $text, $html);
     synkra_email_log($db, $key, (string)$user['email'], (int)$user['id'], $sent ? 'sent' : 'failed');
@@ -47,11 +47,11 @@ function synkra_email_password_reset(PDO $db, int $userId, string $token, string
     $user = synkra_email_user($db, $userId);
     if (!$user) return false;
     $link = synkra_app_url(platform_auth_url(route('reset-password'), $theme, $next, ['token' => $token, 'business' => $business]));
-    return synkra_email_deliver($db, 'password_recovery', $user, 'Reset your SYNKRA password', 'Reset your password', [
-        'Hello ' . $user['first_name'] . ',',
-        'We received a request to reset your SYNKRA password. This link works once and expires in 30 minutes.',
-        'If you did not ask for this, ignore this email: your password stays the same.',
-    ], 'Choose a new password', $link);
+    return synkra_email_deliver($db, 'password_recovery', $user, 'Changer votre mot de passe SYNKRA', 'Changer votre mot de passe', [
+        'Bonjour ' . $user['first_name'] . ',',
+        'Vous avez demandé à changer votre mot de passe SYNKRA. Ce lien sert une seule fois et expire dans 30 minutes.',
+        'Si ce n’est pas vous, ignorez cet e-mail : votre mot de passe ne change pas.',
+    ], 'Choisir un nouveau mot de passe', $link);
 }
 
 function synkra_email_business_owner(PDO $db, int $businessId): ?array
@@ -67,11 +67,11 @@ function synkra_email_application_submitted(PDO $db, int $businessId): bool
 {
     $owner = synkra_email_business_owner($db, $businessId);
     if (!$owner) return false;
-    return synkra_email_deliver($db, 'application_submitted', $owner, 'Application received: ' . $owner['display_name'], 'Your application is under review', [
-        'Hello ' . $owner['first_name'] . ',',
-        'We received the application for “' . $owner['display_name'] . '”. The SYNKRA team will review it and email you with the decision.',
-        'Your business stays private and offline during the review.',
-    ], 'Open my workspace', synkra_app_url(route('professional-workspace')));
+    return synkra_email_deliver($db, 'application_submitted', $owner, 'Demande reçue : ' . $owner['display_name'], 'Votre demande est en vérification', [
+        'Bonjour ' . $owner['first_name'] . ',',
+        'Nous avons reçu la demande pour « ' . $owner['display_name'] . ' ». L’équipe SYNKRA la vérifie et vous répond par e-mail.',
+        'Votre entreprise reste privée pendant la vérification.',
+    ], 'Ouvrir mon espace', synkra_app_url(route('professional-workspace')));
 }
 
 function synkra_email_application_decided(PDO $db, int $businessId, string $outcome): bool
@@ -80,13 +80,13 @@ function synkra_email_application_decided(PDO $db, int $businessId, string $outc
     if (!$owner) return false;
     $approved = $outcome === 'approved';
     return synkra_email_deliver($db, 'application_' . $outcome, $owner,
-        ($approved ? 'Approved: ' : 'Changes requested: ') . $owner['display_name'],
-        $approved ? 'Your business is approved' : 'Your application needs changes', [
-        'Hello ' . $owner['first_name'] . ',',
+        ($approved ? 'Acceptée : ' : 'À corriger : ') . $owner['display_name'],
+        $approved ? 'Votre entreprise est acceptée' : 'Votre demande est à corriger', [
+        'Bonjour ' . $owner['first_name'] . ',',
         $approved
-            ? '“' . $owner['display_name'] . '” was approved. Finish the readiness checklist and publish your website when you are ready.'
-            : 'The SYNKRA team asked for changes to “' . $owner['display_name'] . '”. Open the application to read the notes and submit it again.',
-    ], $approved ? 'Open my workspace' : 'Review the application',
+            ? '« ' . $owner['display_name'] . ' » est acceptée. Terminez la liste de préparation, puis publiez votre page.'
+            : 'L’équipe SYNKRA demande des corrections pour « ' . $owner['display_name'] . ' ». Ouvrez la demande pour lire les remarques, puis renvoyez-la.',
+    ], $approved ? 'Ouvrir mon espace' : 'Voir la demande',
         synkra_app_url($approved ? route('professional-workspace') : route('business.verification') . '?business=' . rawurlencode((string)$owner['public_id'])));
 }
 
@@ -94,10 +94,10 @@ function synkra_email_business_published(PDO $db, int $businessId): bool
 {
     $owner = synkra_email_business_owner($db, $businessId);
     if (!$owner) return false;
-    return synkra_email_deliver($db, 'website_published', $owner, 'Your website is live: ' . $owner['display_name'], 'Your website is live', [
-        'Hello ' . $owner['first_name'] . ',',
-        '“' . $owner['display_name'] . '” is now online. Share the link with your customers so they can reserve your spaces.',
-    ], 'View my website', synkra_app_url(route('site') . '?business=' . rawurlencode((string)$owner['public_id'])));
+    return synkra_email_deliver($db, 'website_published', $owner, 'Votre page est en ligne : ' . $owner['display_name'], 'Votre page est en ligne', [
+        'Bonjour ' . $owner['first_name'] . ',',
+        '« ' . $owner['display_name'] . ' » est en ligne. Partagez le lien avec vos clients pour qu’ils réservent.',
+    ], 'Voir ma page', synkra_app_url(route('site') . '?business=' . rawurlencode((string)$owner['public_id'])));
 }
 
 /**
@@ -125,14 +125,14 @@ function synkra_email_reservation_notice(PDO $db, string $reservationPublicId, s
     if ($row['pricing_unit'] === 'day' && $row['local_start_date']) {
         $start = new DateTimeImmutable((string)$row['local_start_date'], $zone);
         $last = (new DateTimeImmutable((string)$row['local_end_date'], $zone))->modify('-1 day');
-        $when = $start->format('l j F Y') . ($last > $start ? ' – ' . $last->format('l j F Y') : '');
+        $when = french_day($start) . ($last > $start ? ' – ' . french_day($last) : '');
     } else {
         $start = (new DateTimeImmutable((string)$row['starts_at'], new DateTimeZone('UTC')))->setTimezone($zone);
         $end = (new DateTimeImmutable((string)$row['ends_at'], new DateTimeZone('UTC')))->setTimezone($zone);
-        $when = $start->format('l j F Y, H:i') . ' – ' . $end->format('H:i') . ' (' . $zone->getName() . ')';
+        $when = french_day($start) . ', ' . $start->format('H:i') . ' – ' . $end->format('H:i');
     }
-    $summary = $row['resource_name'] . ' at ' . $row['business_name'] . ' · ' . $when . ' · '
-        . number_format((float)$row['total_price'], 2, '.', ' ') . ' ' . $row['currency'];
+    $summary = $row['resource_name'] . ' chez ' . $row['business_name'] . ' · ' . $when . ' · '
+        . number_format((float)$row['total_price'], 2, ',', ' ') . ' ' . $row['currency'];
     $client = ['id' => (int)$row['client_id'], 'first_name' => $row['client_first_name'], 'email' => $row['client_email']];
     $owner = ['id' => (int)$row['owner_id'], 'first_name' => $row['owner_first_name'], 'email' => $row['owner_email']];
     $clientUrl = synkra_app_url(route('reservations') . '?business=' . rawurlencode((string)$row['business_public_id']));
@@ -140,25 +140,25 @@ function synkra_email_reservation_notice(PDO $db, string $reservationPublicId, s
     $sent = 0;
     $toClient = static function (string $subject, string $title, string $line) use ($db, $client, $row, $summary, $clientUrl, &$sent): void {
         if ($row['client_deleted'] !== null) return;
-        if (synkra_email_deliver($db, 'reservation_client', $client, $subject, $title, ['Hello ' . $client['first_name'] . ',', $line, $summary], 'View my reservations', $clientUrl)) $sent++;
+        if (synkra_email_deliver($db, 'reservation_client', $client, $subject, $title, ['Bonjour ' . $client['first_name'] . ',', $line, $summary], 'Voir mes réservations', $clientUrl)) $sent++;
     };
     $toOwner = static function (string $subject, string $title, string $line) use ($db, $owner, $row, $summary, $ownerUrl, &$sent): void {
         if ($row['owner_deleted'] !== null) return;
-        if (synkra_email_deliver($db, 'reservation_owner', $owner, $subject, $title, ['Hello ' . $owner['first_name'] . ',', $line, $summary], 'Open the reservation dashboard', $ownerUrl)) $sent++;
+        if (synkra_email_deliver($db, 'reservation_owner', $owner, $subject, $title, ['Bonjour ' . $owner['first_name'] . ',', $line, $summary], 'Voir les réservations reçues', $ownerUrl)) $sent++;
     };
     switch ($event) {
         case 'created':
-            $toClient('Request received: ' . $row['resource_name'], 'Your request is pending', 'Your reservation request was sent. The business will confirm it within 24 hours.');
-            $toOwner('New reservation request: ' . $row['resource_name'], 'New reservation request', 'A customer requested a reservation. Confirm or refuse it within 24 hours, otherwise the hold expires.');
+            $toClient('Demande reçue : ' . $row['resource_name'], 'Votre demande est en attente', 'Votre demande est envoyée. L’entreprise répond dans les 24 heures.');
+            $toOwner('Nouvelle demande : ' . $row['resource_name'], 'Nouvelle demande de réservation', 'Un client demande une réservation. Répondez dans les 24 heures, sinon la demande expire.');
             break;
         case 'confirmed':
-            $toClient('Confirmed: ' . $row['resource_name'], 'Your reservation is confirmed', 'Good news: your reservation is confirmed.');
+            $toClient('Confirmée : ' . $row['resource_name'], 'Votre réservation est confirmée', 'Bonne nouvelle : votre réservation est confirmée.');
             break;
         case 'refused':
-            $toClient('Not available: ' . $row['resource_name'], 'Your request was declined', 'The business could not accept this request. The time is free again for another choice.');
+            $toClient('Refusée : ' . $row['resource_name'], 'Votre demande est refusée', 'L’entreprise n’a pas pu accepter cette demande. Vous pouvez choisir un autre moment.');
             break;
         case 'cancelled':
-            $toOwner('Cancelled: ' . $row['resource_name'], 'A reservation was cancelled', 'The customer cancelled this reservation. The time slot is available again.');
+            $toOwner('Annulée : ' . $row['resource_name'], 'Une réservation est annulée', 'Le client a annulé cette réservation. Le créneau est de nouveau libre.');
             break;
     }
     return $sent;

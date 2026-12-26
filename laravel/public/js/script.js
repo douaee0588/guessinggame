@@ -14,7 +14,7 @@
       if (!input) return;
       var reveal = input.type === 'password';
       input.type = reveal ? 'text' : 'password';
-      button.textContent = reveal ? 'Hide' : 'Show';
+      button.textContent = reveal ? 'Masquer' : 'Afficher';
       button.setAttribute('aria-pressed', reveal ? 'true' : 'false');
       input.focus({ preventScroll: true });
     });
@@ -61,11 +61,11 @@
   var platform = document.body.classList.contains('platform-auth-page');
   var copy = {
     login: platform
-      ? { eyebrow: 'SYNKRA ACCOUNT', title: 'Your next move starts here.', description: 'Sign in to access your professional workspace.', submit: 'Log in', switchCopy: 'New to SYNKRA?', switchLabel: 'Create an account', visual: 'Build what comes<br><em>next.</em>' }
-      : { eyebrow: 'WELCOME BACK', title: 'Good to see you.', description: 'Log in to manage your reservations and find your next space.', submit: 'Log in', switchCopy: 'New to SYNKRA?', switchLabel: 'Create an account' },
+      ? { eyebrow: 'COMPTE SYNKRA', title: 'Connectez-vous.', description: 'Pour les clients et les entreprises.', submit: 'Se connecter', switchCopy: 'Pas encore de compte ?', switchLabel: 'Créer un compte' }
+      : { eyebrow: 'BIENVENUE', title: 'Connectez-vous.', description: 'Pour les clients et les entreprises.', submit: 'Se connecter', switchCopy: 'Pas encore de compte ?', switchLabel: 'Créer un compte' },
     signup: platform
-      ? { eyebrow: 'START YOUR BUSINESS', title: 'Create your account.', description: 'Create your SYNKRA account and enroll for professional tools. Business ownership and administrator access require separate authorization.', submit: 'Enroll and create account', switchCopy: 'Already have an account?', switchLabel: 'Log in', visual: 'Bring your next<br><em>business to life.</em>' }
-      : { eyebrow: 'YOUR SPACE, YOUR WAY', title: 'Let’s get you settled.', description: 'Create an account to keep your reservations and spaces in one place.', submit: 'Create account', switchCopy: 'Already have an account?', switchLabel: 'Log in' }
+      ? { eyebrow: 'CRÉEZ VOTRE ENTREPRISE', title: 'Créez votre compte.', description: 'Un compte SYNKRA pour gérer votre entreprise. Elle sera vérifiée par notre équipe avant d’être en ligne.', submit: 'Créer mon compte', switchCopy: 'Déjà un compte ?', switchLabel: 'Se connecter' }
+      : { eyebrow: 'VOTRE ESPACE', title: 'Créez votre compte.', description: 'Un compte pour retrouver toutes vos réservations.', submit: 'Créer mon compte', switchCopy: 'Déjà un compte ?', switchLabel: 'Se connecter' }
   };
 
   function setText(id, value, html) {
@@ -98,7 +98,7 @@
     setText('auth-eyebrow', c.eyebrow); setText('auth-title', c.title); setText('auth-description', c.description);
     setText('submit-label', c.submit); setText('switch-copy', c.switchCopy); setText('switch-mode', c.switchLabel);
     if (c.visual) setText('auth-visual-title', c.visual, true);
-    document.title = (signup ? 'Create account' : 'Sign in') + ' | SYNKRA';
+    document.title = (signup ? 'Créer un compte' : 'Connexion') + ' | SYNKRA';
     var message = document.getElementById('auth-message'); if (message) message.textContent = '';
     if (signup) {
       renderTurnstile(document.getElementById('signup-turnstile'));
@@ -125,13 +125,13 @@
     var email = document.getElementById('email');
     var password = document.getElementById('password');
     if (signup) {
-      if (!document.getElementById('first-name').value.trim() || !document.getElementById('last-name').value.trim()) problem = 'Enter your first and last name.';
-      else if (!email.value.trim() || !email.checkValidity()) problem = 'Enter a valid email address.';
-      else if (password.value.length < 8) problem = 'Use a password of at least 8 characters.';
-      else if (password.value !== document.getElementById('confirm-password').value) problem = 'Passwords do not match.';
-      else if (!document.getElementById('terms').checked) problem = 'Accept the Terms and Privacy Policy to continue.';
-    } else if (!email.value.trim() || !email.checkValidity()) problem = 'Enter a valid email address.';
-    else if (!password.value) problem = 'Enter your password.';
+      if (!document.getElementById('first-name').value.trim() || !document.getElementById('last-name').value.trim()) problem = 'Entrez votre prénom et votre nom.';
+      else if (!email.value.trim() || !email.checkValidity()) problem = 'Entrez une adresse e-mail valide.';
+      else if (password.value.length < 8) problem = 'Le mot de passe doit avoir au moins 8 caractères.';
+      else if (password.value !== document.getElementById('confirm-password').value) problem = 'Les deux mots de passe sont différents.';
+      else if (!document.getElementById('terms').checked) problem = 'Acceptez les conditions pour continuer.';
+    } else if (!email.value.trim() || !email.checkValidity()) problem = 'Entrez une adresse e-mail valide.';
+    else if (!password.value) problem = 'Entrez votre mot de passe.';
     if (problem) {
       event.preventDefault();
       if (message) message.textContent = problem;

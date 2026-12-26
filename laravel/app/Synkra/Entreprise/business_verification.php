@@ -38,9 +38,9 @@ function business_verification_storage_dir(): string
 /** Chemin du fichier stocké ; lève une exception si le nom est invalide ou si le fichier n'existe plus. */
 function business_verification_document_path(string $storageFilename): string
 {
-    if (preg_match('/\A[a-f0-9]{64}\.(?:pdf|jpg|png)\z/D', $storageFilename) !== 1) throw new BusinessVerificationException('Document unavailable.', 404);
+    if (preg_match('/\A[a-f0-9]{64}\.(?:pdf|jpg|png)\z/D', $storageFilename) !== 1) throw new BusinessVerificationException('Document indisponible.', 404);
     $path = business_verification_storage_dir() . '/' . $storageFilename;
-    if (!is_file($path) || !is_readable($path)) throw new BusinessVerificationException('Document unavailable.', 404);
+    if (!is_file($path) || !is_readable($path)) throw new BusinessVerificationException('Document indisponible.', 404);
     return $path;
 }
 

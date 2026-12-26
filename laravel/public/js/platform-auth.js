@@ -9,7 +9,7 @@
   var meter = document.getElementById('platform-password-strength');
   var password = document.getElementById('password');
   var label = document.getElementById('platform-password-label');
-  var LABELS = ['Password strength', 'Too weak', 'Could be stronger', 'Good password', 'Strong password'];
+  var LABELS = ['Force du mot de passe', 'Trop faible', 'Peut mieux faire', 'Bon mot de passe', 'Très bon mot de passe'];
 
   function score(value) {
     if (!value) return 0;

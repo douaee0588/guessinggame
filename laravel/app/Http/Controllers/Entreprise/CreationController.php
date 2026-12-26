@@ -24,7 +24,7 @@ class CreationController extends Controller
             $db = auth_db();
             if (!auth_user_can_access_professional($db, $userId)) return auth_redirect(route('professional-enrollment'));
             $categoryRows = $db->query("SELECT id,type_key,name FROM business_types WHERE is_active=1 ORDER BY sort_order,name,id")->fetchAll(PDO::FETCH_ASSOC);
-            if (!$categoryRows) throw new RuntimeException('No active business categories are configured.');
+            if (!$categoryRows) throw new RuntimeException('Aucun métier n’est disponible pour le moment.');
         } catch (Throwable $e) {
             error_log('SYNKRA onboarding initialization failed: ' . $e->getMessage());
             response_status(503);
@@ -347,9 +347,9 @@ class CreationController extends Controller
     public function document()
     {
         $user = auth_user();
-        if (!$user) { return synkra_render_status_page(401, 'Sign in required', 'Sign in with an authorized professional account to access this document.', [['label'=>'Sign in','href'=>route('login') . '?theme=platform&next=platform']]); }
+        if (!$user) { return synkra_render_status_page(401, 'Connexion nécessaire', 'Connectez-vous avec un compte professionnel autorisé pour ouvrir ce document.', [['label'=>'Se connecter','href'=>route('login') . '?theme=platform&next=platform']]); }
         $publicId = request()->query('document') ?? '';
-        if (!is_string($publicId) || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $publicId) !== 1) { return synkra_render_status_page(404, 'Document unavailable', 'This document is not available.', [['label'=>'Open professional workspace','href'=>route('professional-workspace')]]); }
+        if (!is_string($publicId) || preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $publicId) !== 1) { return synkra_render_status_page(404, 'Document indisponible', 'Ce document n’est pas disponible.', [['label'=>'Ouvrir l’espace professionnel','href'=>route('professional-workspace')]]); }
         response_header('Cache-Control: private, no-store, max-age=0');
         response_header('Pragma: no-cache');
         response_header('X-Content-Type-Options: nosniff');
@@ -357,27 +357,27 @@ class CreationController extends Controller
         try {
             $db = auth_db();
             $userId = (int)$user['id'];
-            if (!auth_user_can_access_professional($db, $userId)) { return synkra_render_status_page(403, 'Professional access required', 'This account cannot access that document.', [['label'=>'Open professional workspace','href'=>route('professional-workspace')]], [], true, 'platform'); }
+            if (!auth_user_can_access_professional($db, $userId)) { return synkra_render_status_page(403, 'Accès professionnel nécessaire', 'Ce compte ne peut pas ouvrir ce document.', [['label'=>'Ouvrir l’espace professionnel','href'=>route('professional-workspace')]], [], true, 'platform'); }
             $query = $db->prepare('SELECT d.storage_filename,d.original_filename,d.mime_type,d.file_size
                 FROM business_documents d INNER JOIN businesses b ON b.id=d.business_id
                 WHERE d.public_id=? AND b.owner_user_id=? LIMIT 1');
             $query->execute([strtolower($publicId), $userId]);
             $document = $query->fetch(PDO::FETCH_ASSOC);
-            if (!$document) { return synkra_render_status_page(404, 'Document unavailable', 'This document is not available to this account.', [['label'=>'Open professional workspace','href'=>route('professional-workspace')]]); }
+            if (!$document) { return synkra_render_status_page(404, 'Document indisponible', 'Ce compte ne peut pas ouvrir ce document.', [['label'=>'Ouvrir l’espace professionnel','href'=>route('professional-workspace')]]); }
             $path = business_verification_document_path((string)$document['storage_filename']);
             $mime = (string)$document['mime_type'];
             if (!in_array($mime, ['application/pdf', 'image/jpeg', 'image/png'], true)
-                || filesize($path) !== (int)$document['file_size']) { return synkra_render_status_page(404, 'Document unavailable', 'This document is not available.', [['label'=>'Open professional workspace','href'=>route('professional-workspace')]]); }
+                || filesize($path) !== (int)$document['file_size']) { return synkra_render_status_page(404, 'Document indisponible', 'Ce document n’est pas disponible.', [['label'=>'Ouvrir l’espace professionnel','href'=>route('professional-workspace')]]); }
             $original = preg_replace('/[\x00-\x1F\x7F]/u', '', (string)$document['original_filename']) ?? 'business-document';
             $fallback = preg_replace('/[^A-Za-z0-9._-]/', '_', $original) ?? 'business-document';
             if ($fallback === '' || $fallback === '.' || $fallback === '..') $fallback = 'business-document';
             return response()->download($path, str_replace(['/', '\\', '%'], '_', $original), ['Content-Type' => $mime]);
         } catch (BusinessVerificationException $e) {
             $code = in_array($e->httpStatus, [403,404,422,503], true) ? $e->httpStatus : 404;
-            return synkra_render_status_page($code, $code === 503 ? 'Document service unavailable' : 'Document unavailable', 'This document is not available to this account.', [['label'=>'Open professional workspace','href'=>route('professional-workspace')]]);
+            return synkra_render_status_page($code, $code === 503 ? 'Documents momentanément indisponibles' : 'Document indisponible', 'Ce compte ne peut pas ouvrir ce document.', [['label'=>'Ouvrir l’espace professionnel','href'=>route('professional-workspace')]]);
         } catch (Throwable $e) {
             error_log('SYNKRA private document access failed.');
-            return synkra_render_status_page(503, 'Document service unavailable', 'This document is temporarily unavailable. Please try again later.', [['label'=>'Open professional workspace','href'=>route('professional-workspace')]]);
+            return synkra_render_status_page(503, 'Documents momentanément indisponibles', 'Ce document est momentanément indisponible. Réessayez plus tard.', [['label'=>'Ouvrir l’espace professionnel','href'=>route('professional-workspace')]]);
         }
     }
 }

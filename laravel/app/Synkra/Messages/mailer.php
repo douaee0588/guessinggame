@@ -69,14 +69,14 @@ function send_verification_email(string $email, string $firstName, string $token
     $missing = mailer_missing_configuration();
     if ($missing) throw new RuntimeException('Email delivery is not configured.');
     $link = synkra_app_url(platform_auth_url(route('verify-email'), $theme, $next, ['token' => $token, 'business' => $business]));
-    $name = trim($firstName) !== '' ? trim($firstName) : 'there';
-    $text = "Hello {$name},\n\nConfirm your email address to activate your SYNKRA account:\n{$link}\n\n"
-        . "This link expires in 24 hours. If you did not create an account, you can ignore this email.\n\n— SYNKRA";
-    $html = mailer_html_layout('Confirm your email address', [
-        'Hello ' . $name . ',',
-        'Confirm your email address to activate your SYNKRA account. This link expires in 24 hours.',
-    ], 'Verify my email', $link);
-    $sent = synkra_mail_send($email, 'Confirm your SYNKRA email address', $text, $html);
+    $name = trim($firstName) !== '' ? trim($firstName) : '';
+    $text = "Bonjour {$name},\n\nConfirmez votre adresse e-mail pour activer votre compte SYNKRA :\n{$link}\n\n"
+        . "Ce lien expire dans 24 heures. Si vous n’avez pas créé de compte, ignorez cet e-mail.\n\n— SYNKRA";
+    $html = mailer_html_layout('Confirmez votre adresse e-mail', [
+        'Bonjour ' . $name . ',',
+        'Confirmez votre adresse e-mail pour activer votre compte SYNKRA. Ce lien expire dans 24 heures.',
+    ], 'Confirmer mon e-mail', $link);
+    $sent = synkra_mail_send($email, 'Confirmez votre adresse e-mail SYNKRA', $text, $html);
     if ($db instanceof PDO) synkra_email_log($db, 'email_verification', $email, $userId, $sent ? 'sent' : 'failed');
     if (!$sent) throw new RuntimeException('The verification email could not be delivered.');
 }

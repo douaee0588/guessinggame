@@ -30,6 +30,14 @@ function module_format_datetime(?string $utc, string $timeZone = 'Africa/Casabla
     return $date->format($withTime ? 'd/m/Y H:i' : 'd/m/Y');
 }
 
+/** « mardi 22 décembre 2026 » */
+function french_day(DateTimeInterface $date): string
+{
+    $days = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    $months = [1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    return $days[(int)$date->format('w')] . ' ' . $date->format('j') . ' ' . $months[(int)$date->format('n')] . ' ' . $date->format('Y');
+}
+
 /** Nom affiché d'un client sans exposer son nom complet (« Sara B. »). */
 function module_short_name(string $firstName, string $lastName): string
 {
