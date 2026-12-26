@@ -1028,6 +1028,13 @@ img.module-avatar { object-fit: cover; padding: 0; }
 .payment-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.25rem; }
 .payment-total { font-size: 1.35rem; }
 
+.shop-intro { display: grid; gap: .4rem; }
+.shop-intro h2 { margin: 0; font-size: clamp(1.35rem, 2.6vw, 1.9rem); }
+.shop-intro p { margin: 0; max-width: 68ch; }
+.shop-intro .module-eyebrow { color: #c0492f; }
+
+.module-favorites + .module-card { margin-top: 1.25rem; }
+
 /* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
 :root[data-theme="dark"] { --module-bg: #101539; --module-surface: #151b45; --module-surface-2: #101539; --module-ink: #f0f3ff; --module-muted: #c7cbd1; --module-line: #2f3975; --module-accent-soft: #2c3258; --module-ok-soft: #2c3258; --module-warn-soft: #444662; --module-err-soft: #2c3258 }
 [data-theme="dark"] .module-page { background: var(--module-bg); color: var(--module-ink) }
@@ -1347,3 +1354,4 @@ img.module-avatar { object-fit: cover; padding: 0; }
 [data-theme="dark"] .help-item { border-bottom: 1px solid var(--module-line, #2f3975) }
 [data-theme="dark"] .help-item:last-child { border-bottom: 0 }
 [data-theme="dark"] .shop-video video { background: #000 }
+[data-theme="dark"] .shop-intro .module-eyebrow { color: #eab5a9 }

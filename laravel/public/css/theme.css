@@ -86,3 +86,4 @@
 [data-theme="dark"] #studio .section-title p { color: #0c1242 !important; }
 [dir="rtl"] .site-hero h1 { text-align: right; }
 [data-theme="dark"] .workspace-lifecycle-form .lifecycle-action { color: #ffb3aa !important; }
+[data-theme="dark"] .shop-intro .module-eyebrow { color: #ffb59c; }

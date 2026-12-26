@@ -70,12 +70,30 @@ class RoomController extends Controller
         /* Tous les espaces ------------------------------------------------------- */
         if ($spaceId === '') {
             $city = mb_substr(trim(module_input(request()->query(), 'city') ?? ''), 0, 100);
-            $q = $db->prepare($spaceSql . ($city !== '' ? ' AND rs.city LIKE ?' : '') . ' ORDER BY rs.city, rs.name, rs.id');
-            $q->execute($city !== '' ? ['%' . $city . '%'] : []);
+            // Page d'une seule entreprise : ses salles, ses photos, ses horaires et ses avis.
+            $shopId = strtolower(trim(module_input(request()->query(), 'business') ?? ''));
+            $shop = null;
+            if ($shopId !== '') {
+                if (module_is_uuid($shopId)) {
+                    $q = $db->prepare("SELECT b.public_id,b.display_name,b.description,b.city,b.address_line_1,b.address_line_2,b.contact_email,b.contact_phone
+                        FROM businesses b INNER JOIN business_types bt ON bt.id=b.business_type_id AND bt.type_key='coworking' AND bt.is_active=1
+                        INNER JOIN business_published_sites ps ON ps.business_id=b.id
+                        WHERE b.public_id=? AND b.verification_status='approved' AND b.operational_status='active'");
+                    $q->execute([$shopId]);
+                    $shop = $q->fetch(PDO::FETCH_ASSOC) ?: null;
+                }
+                if (!$shop) return synkra_render_status_page(404, 'Page indisponible', 'La page de cette entreprise n’est pas disponible.', [['label' => 'Salles et coworking', 'href' => route('rooms.browse')]]);
+            }
+            $q = $db->prepare($spaceSql . ($shop ? ' AND b.public_id=?' : '') . ($city !== '' ? ' AND rs.city LIKE ?' : '') . ' ORDER BY rs.city, rs.name, rs.id');
+            $q->execute([...($shop ? [$shopId] : []), ...($city !== '' ? ['%' . $city . '%'] : [])]);
             $spaces = $q->fetchAll(PDO::FETCH_ASSOC);
             $amenities = $amenitiesFor($db, array_column($spaces, 'resource_id'));
+            $contact = $shop;
+            if ($shop) return $this->page('rooms.browse-list', $shop['display_name'], ['shop' => $shopId, 'area' => 'client', 'icon' => 'building',
+                'eyebrow' => 'Salles et coworking · ' . $shop['city'], 'subtitle' => 'Choisissez votre salle.', 'back' => ['Salles et coworking', route('rooms.browse')]],
+                compact('amenities', 'amenityChips', 'city', 'contact', 'photo', 'spaces', 'tour', 'unit'));
             return $this->page('rooms.browse-list', 'Salles et coworking', ['area' => 'client', 'icon' => 'building',
-                'subtitle' => 'Bureaux, salles de réunion et postes de coworking, à l’heure ou à la journée.'], compact('amenities', 'amenityChips', 'city', 'photo', 'spaces', 'tour', 'unit'));
+                'subtitle' => 'Bureaux, salles de réunion et postes de coworking, à l’heure ou à la journée.'], compact('amenities', 'amenityChips', 'city', 'contact', 'photo', 'spaces', 'tour', 'unit'));
         }
 
         /* Un espace -------------------------------------------------------------- */

@@ -31,7 +31,7 @@
     { id: 'start', label: L('Comment commencer ?', 'How do I start?', 'كيف أبدأ؟'), keys: ['commenc', 'créer', 'start', 'begin', 'create', 'new business', 'أنشئ', 'إنشاء', 'ابدأ'],
       answer: [{ p: L('Créer votre entreprise se fait en cinq étapes :', 'Creating a business takes five steps:', 'إنشاء مقاولتك يتم في خمس مراحل:') },
         { list: [L('Choisissez votre métier.', 'Choose your trade.', 'اختر مهنتك.'), L('Remplissez toutes les informations.', 'Fill in all the information.', 'املأ كل المعلومات.'), L('Ajoutez vos documents légaux : ils sont obligatoires.', 'Add your legal documents: they are required.', 'أضف وثائقك القانونية: هي إلزامية.'), L('Préparez votre page.', 'Prepare your page.', 'جهز صفحتك.'), L('Envoyez le dossier à SYNKRA.', 'Send the application to SYNKRA.', 'أرسل الملف إلى SYNKRA.')] },
-        { link: [L('Créer une entreprise', 'Create a business', 'إنشاء مقاولة'), 'business-onboarding'] }] },
+        { link: [L('Créer une entreprise', 'Create a business', 'إنشاء مقاولة'), 'entreprise-creation'] }] },
     { id: 'verify', label: L('Documents légaux', 'Legal documents', 'الوثائق القانونية'), keys: ['document', 'vérif', 'verif', 'légal', 'legal', 'approv', 'ice', 'registre', 'cin', 'dossier', 'وثائق', 'تحقق'],
       answer: [{ p: L('Il faut trois papiers et une photo (PDF, JPEG ou PNG, 5 Mo au maximum) :', 'You need three papers and one photo (PDF, JPEG or PNG, 5 MB maximum):', 'تحتاج ثلاث وثائق وصورة (PDF أو JPEG أو PNG، 5 ميغابايت كحد أقصى):') },
         { list: [L('Votre carte nationale.', 'Your national ID card.', 'بطاقتك الوطنية.'), L('Le registre de commerce ou la carte d’auto-entrepreneur.', 'The trade register or auto-entrepreneur card.', 'السجل التجاري أو بطاقة المقاول الذاتي.'), L('Un document fiscal avec votre ICE.', 'A tax document with your ICE.', 'وثيقة ضريبية تحمل رقم ICE.'), L('Une vraie photo de votre lieu, équipe ou véhicules.', 'A real photo of your place, team or vehicles.', 'صورة حقيقية لمحلك أو فريقك أو سياراتك.')] },
@@ -53,7 +53,7 @@
         { p: L('Tout reste privé tant que vous n’avez pas publié.', 'Everything stays private until you publish.', 'يبقى كل شيء خاصا حتى تنشر.') }] },
     { id: 'security', label: L('Mon compte', 'My account', 'حسابي'), keys: ['mot de passe', 'sécurit', 'compte', 'password', 'security', 'account', 'email', 'كلمة', 'حساب'],
       answer: [{ p: L('Changer votre mot de passe déconnecte vos autres appareils.', 'Changing your password signs out your other devices.', 'تغيير كلمة المرور يسجل خروج أجهزتك الأخرى.') },
-        { link: [L('Ouvrir mon compte', 'Open my account', 'فتح حسابي'), 'account?theme=platform'] }] },
+        { link: [L('Ouvrir mon compte', 'Open my account', 'فتح حسابي'), 'mon-compte'] }] },
     { id: 'pricing', label: L('C’est gratuit ?', 'Is it free?', 'هل هو مجاني؟'), keys: ['gratuit', 'tarif', 'commission', 'payer', 'free', 'cost', 'pay', 'مجاني'],
       answer: [{ p: L('Créer un compte, une entreprise et sa page est gratuit. SYNKRA n’encaisse pas les paiements à votre place.', 'Creating an account, a business and its page is free. SYNKRA does not collect payments for you.', 'إنشاء الحساب والمقاولة وصفحتها مجاني. SYNKRA لا يحصل المدفوعات بدلا عنك.') }] }
   ];
@@ -144,7 +144,7 @@
         var blocks = [{ p: d.business + ' ' + status + '.' }, { node: stats }];
         if (d.pending > 0 && d.next_hold_expires_at) {
           blocks.push({ p: L('Prochaine demande : répondez avant le ', 'Next request: answer before ', 'الطلب القادم: أجب قبل ') + new Date(d.next_hold_expires_at).toLocaleString(LANG === 'ar' ? 'ar-MA' : LANG, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Casablanca' }) + '.' });
-          blocks.push({ link: [L('Voir les demandes', 'View requests', 'عرض الطلبات'), 'business-dashboard?business=' + encodeURIComponent(business.id) + '#reservations'] });
+          blocks.push({ link: [L('Voir les demandes', 'View requests', 'عرض الطلبات'), 'entreprise-tableau-de-bord?business=' + encodeURIComponent(business.id) + '#reservations'] });
         }
         if (d.todo && d.todo.length) blocks.push({ p: L('À faire :', 'To do:', 'للإنجاز:') }, { list: d.todo.map(function (x) { return x.label + (x.required ? '' : L(' (conseillé)', ' (recommended)', ' (مستحسن)')) + ' — ' + x.detail; }) });
         else blocks.push({ p: L('Tout est prêt. ✓', 'Everything is ready. ✓', 'كل شيء جاهز. ✓') });

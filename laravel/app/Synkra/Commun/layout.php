@@ -64,15 +64,22 @@ function module_layout_data(string $title, array $options = []): array
     // Boutique d'un professionnel : sa propre photo, jamais celle du métier ; ses couleurs, sa couverture et sa galerie.
     $shopId = isset($options['shop']) ? (string)$options['shop'] : null;
     if ($shopId !== null && !business_media_uses_library($shopId)) $pagePhoto = business_media_cover($shopId);
+    $panel = ($panelId = $options['panel'] ?? $shopId) !== null ? shop_panel(auth_db(), (string)$panelId) : null;
+    // Réglages du studio : ceux que l'entreprise a publiés, ou son brouillon dans l'aperçu privé.
+    $shop = $options['shop_settings'] ?? ($shopId !== null ? business_shop_published($shopId) : null);
+    if ($shop !== null) {
+        if (isset($options['shop_settings']) || $title === ($panel['display_name'] ?? null)) $title = (string)$shop['business_name'];
+        if ($pagePhoto === null || !isset($options['photo'])) $pagePhoto = business_shop_photo((string)$shopId, $shop) ?? $pagePhoto;
+    }
     request()->attributes->set('module_page_photo', $pagePhoto);
     day_before_on_visit();
     return [
         'title' => $title, 'options' => $options, 'area' => $area, 'video' => isset($options['shop']) ? business_video((string)$options['shop']) : null, 'business' => $business,
         'businesses' => $options['businesses'] ?? [], 'user' => auth_user(), 'groups' => $groups, 'current' => $current,
         'icon' => $options['icon'] ?? module_nav_icon_for($groups, $current) ?? 'sparkle', 'pagePhoto' => $pagePhoto,
-        'shop' => $shopId !== null ? business_shop_published($shopId) : null,
+        'shop' => $shop,
         'shopCover' => $shopId !== null ? business_media_cover($shopId) : null,
-        'panel' => ($panelId = $options['panel'] ?? $shopId) !== null ? shop_panel(auth_db(), (string)$panelId) : null,
+        'panel' => $panel,
         'gallery' => $shopId !== null ? business_media_gallery($shopId) : [],
         // Location de véhicules et salles : vue agrandie des véhicules, photo des salles où l'on tourne.
         'vueAgrandie' => request()->routeIs('cars.*', 'rooms.*'),

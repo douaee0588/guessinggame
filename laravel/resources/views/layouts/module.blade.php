@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#2437c6">
   <title>{{ $title }} · SYNKRA</title>
   <link rel="icon" href="{{ asset('assets/platform/brand/logo-3d-128.png') }}">
-  <link rel="stylesheet" href="{{ asset('css/module.css?v=sombre1') }}">
+  <link rel="stylesheet" href="{{ asset('css/module.css?v=design5') }}">
   <link rel="stylesheet" href="{{ asset('css/refonte.css?v=sombre1') }}">
   @foreach ($options['styles'] ?? [] as $style)<link rel="stylesheet" href="{{ module_url($style) }}">@endforeach
   <link rel="stylesheet" href="{{ asset('css/module-refonte.css?v=design1') }}">@if ($vueAgrandie)<link rel="stylesheet" href="{{ asset('css/vue-agrandie.css?v=sombre1') }}">@endif
   <script defer src="{{ asset('js/photo-upload.js?v=1') }}"></script>
-  <link rel="stylesheet" href="{{ asset('css/assistant.css?v=sombre1') }}"><script defer src="{{ asset('js/assistant.js?v=langues1') }}"></script>
+  <link rel="stylesheet" href="{{ asset('css/assistant.css?v=sombre1') }}"><script defer src="{{ asset('js/assistant.js?v=design5') }}"></script>
   @if ($shop !== null)<style>{!! business_shop_css($shop['palette']) !!}</style>@endif
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
   <script defer src="{{ asset('js/module.js?v=langues1') }}"></script>
@@ -87,7 +87,7 @@
     <main id="module-main" class="module-main">
       @if ($shopCover !== null)
         <figure class="module-shop-cover" data-reveal><img src="{{ module_url($shopCover) }}" alt="">
-          @if ($shop !== null)<figcaption><strong>{{ (string)($shop['hero']['headline'] ?? '') }}</strong><span>{{ (string)($shop['hero']['description'] ?? '') }}</span></figcaption>@endif</figure>
+          @if ($shop !== null)<figcaption><strong data-bind="hero.headline">{{ $shop['hero']['headline'] }}</strong><span data-bind="hero.description">{{ $shop['hero']['description'] }}</span></figcaption>@endif</figure>
       @endif
       <header class="module-hero" data-reveal>
         <div class="module-hero-art" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 80 C 80 20, 160 120, 240 60 S 360 10, 400 50"/><path d="M0 100 C 100 50, 180 130, 260 80 S 360 40, 400 70"/></svg>@if ($pagePhoto)<span class="module-arch{!! str_contains((string)$pagePhoto, 'assets/cars/photos/') ? ' is-objet' : '' !!}"><img src="{{ module_url($pagePhoto) }}" alt=""></span>@endif</div>
@@ -99,7 +99,7 @@
           <div class="module-hero-text">
             @php $eyebrow = $options['eyebrow'] ?? ($business['display_name'] ?? null); @endphp
 @if ($eyebrow)<p class="module-eyebrow">{{ $eyebrow }}</p>@endif
-            <h1>{{ $title }}</h1>
+            <h1 data-bind="business_name">{{ $title }}</h1>
             @if (!empty($options['subtitle']))<p class="module-subtitle">{{ $options['subtitle'] }}</p>@endif
             @php [$greetingAr, $greetingFr] = module_moroccan_greeting(); @endphp<p class="module-greeting"><span lang="ar" dir="rtl">{{ $greetingAr }}</span><small>{{ $greetingFr }}</small></p>
           </div>
@@ -115,6 +115,11 @@
           </div>
         @endforeach
       </div>
+
+      @if ($shop !== null && $shopCover === null)
+        <section class="module-card shop-intro"><p class="module-eyebrow" data-bind="tagline">{{ $shop['tagline'] }}</p>
+          <h2 data-bind="hero.headline">{{ $shop['hero']['headline'] }}</h2><p data-bind="hero.description">{{ $shop['hero']['description'] }}</p></section>
+      @endif
 
       @if ($panel !== null)
         <div class="shop-bar">

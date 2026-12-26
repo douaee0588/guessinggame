@@ -291,18 +291,26 @@ function business_color_readable(string $hex, string $on): string
 function business_shop_published(string $publicId): ?array
 {
     try {
-        $query = auth_db()->prepare('SELECT s.published_settings_json FROM business_published_sites s INNER JOIN businesses b ON b.id=s.business_id WHERE b.public_id=?');
+        $query = auth_db()->prepare('SELECT s.published_settings_json, b.display_name FROM business_published_sites s INNER JOIN businesses b ON b.id=s.business_id WHERE b.public_id=?');
         $query->execute([strtolower($publicId)]);
-        $settings = json_decode((string)$query->fetchColumn(), true);
-        return is_array($settings) && is_array($settings['palette'] ?? null) ? $settings : null;
+        $row = $query->fetch(PDO::FETCH_ASSOC);
+        return $row ? business_site_normalize_settings(json_decode((string)$row['published_settings_json'], true, 32, JSON_THROW_ON_ERROR), (string)$row['display_name']) : null;
     } catch (Throwable) {
         return null;
     }
 }
 
+/** Photo du haut de page : la couverture de l'entreprise, sinon la photo choisie dans le studio. */
+function business_shop_photo(string $publicId, array $settings): ?string
+{
+    return business_media_cover($publicId) ?? (business_media_uses_library($publicId) ? business_site_hero_path((string)$settings['hero']['image']) : null);
+}
+
 /** Couleurs de l'entreprise pour les pages de réservation, en gardant des textes lisibles. */
 function business_shop_css(array $palette): string
 {
+    // Couleurs SYNKRA : la page garde exactement le design de la plateforme.
+    if (strtolower((string)($palette['primary'] ?? '')) === '#2437c6') return '';
     foreach (['primary', 'background', 'text'] as $key) if (preg_match('/\A#[0-9a-f]{6}\z/iD', (string)($palette[$key] ?? '')) !== 1) return '';
     $accent = business_color_readable($palette['primary'], '#ffffff');
     $strong = business_color_readable($palette['primary'], '#dddddd');
