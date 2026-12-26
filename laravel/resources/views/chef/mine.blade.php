@@ -18,6 +18,7 @@
             <p class="module-meta">{!! module_icon('calendar') !!} {{ module_format_datetime($b['event_at'], (string)$b['time_zone']) }} · {{ $b['address'] }}, {{ $b['city'] }}</p>
             <p><strong>{{ module_format_money((string)$b['total_price'], (string)$b['currency']) }}</strong></p>
             @if ($b['chef_message'])<p class="module-note">{!! module_icon('message') !!}{{ $b['chef_message'] }}</p>@endif
+            {!! invoice_button('chef_bookings', $b) !!}
             @if ($canCancel)
               <form method="post" class="module-actions">@csrf<input type="hidden" name="booking" value="{{ $b['public_id'] }}">
                 <button class="module-button module-button-small module-button-light" type="submit">{!! module_icon('close') !!}Annuler</button></form>

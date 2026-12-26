@@ -167,7 +167,7 @@ function professional_resource_values(array $input): array
     if (is_string($panoramaInput) && $panoramaInput !== '' && $panorama === null) throw new ProfessionalManagementException(t('Choisissez une des photos 360° proposées.'));
     $city = professional_text($input, 'city', t('ville'), 100, true);
     $country = strtoupper((string)professional_text($input, 'country_code', 'country code', 2, true));
-    if (preg_match('/\A[A-Z]{2}\z/D', $country) !== 1) throw new ProfessionalManagementException('Enter a two-letter country code, for example MA.');
+    if (preg_match('/\A[A-Z]{2}\z/D', $country) !== 1) throw new ProfessionalManagementException('Entrez un code pays de deux lettres, par exemple MA.');
     $capacityInput = $input['capacity'] ?? '';
     $capacity = null;
     if ($capacityInput !== '' && $capacityInput !== null) {

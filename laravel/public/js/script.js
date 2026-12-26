@@ -3,6 +3,9 @@
    Utilisé seul sur le thème coworking, et avant platform-auth.js sur le thème plateforme. */
 (function () {
   'use strict';
+  // Langue de la page : L(français, anglais, arabe).
+  var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  function L(fr, en, ar) { return LANG === 'en' ? en : (LANG === 'ar' ? ar : fr); }
   var TEST_SITE_KEY = /^[123]x0{10,}/;
   var DUMMY_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
 
@@ -14,7 +17,7 @@
       if (!input) return;
       var reveal = input.type === 'password';
       input.type = reveal ? 'text' : 'password';
-      button.textContent = reveal ? 'Hide' : 'Show';
+      button.textContent = reveal ? L('Masquer', 'Hide', 'إخفاء') : L('Afficher', 'Show', 'عرض');
       button.setAttribute('aria-pressed', reveal ? 'true' : 'false');
       input.focus({ preventScroll: true });
     });
@@ -61,11 +64,11 @@
   var platform = document.body.classList.contains('platform-auth-page');
   var copy = {
     login: platform
-      ? { eyebrow: 'SYNKRA ACCOUNT', title: 'Your next move starts here.', description: 'Sign in to access your professional workspace.', submit: 'Log in', switchCopy: 'New to SYNKRA?', switchLabel: 'Create an account', visual: 'Build what comes<br><em>next.</em>' }
-      : { eyebrow: 'WELCOME BACK', title: 'Good to see you.', description: 'Log in to manage your reservations and find your next space.', submit: 'Log in', switchCopy: 'New to SYNKRA?', switchLabel: 'Create an account' },
+      ? { eyebrow: L('COMPTE SYNKRA', 'SYNKRA ACCOUNT', 'حساب SYNKRA'), title: L('Connectez-vous.', 'Sign in.', 'سجّل الدخول.'), description: L('Pour les clients et les entreprises.', 'For clients and businesses.', 'للزبناء والمقاولات.'), submit: L('Se connecter', 'Sign in', 'تسجيل الدخول'), switchCopy: L('Pas encore de compte ?', 'No account yet?', 'ليس لديك حساب؟'), switchLabel: L('Créer un compte', 'Create an account', 'إنشاء حساب') }
+      : { eyebrow: L('BIENVENUE', 'WELCOME', 'مرحبا'), title: L('Connectez-vous.', 'Sign in.', 'سجّل الدخول.'), description: L('Pour les clients et les entreprises.', 'For clients and businesses.', 'للزبناء والمقاولات.'), submit: L('Se connecter', 'Sign in', 'تسجيل الدخول'), switchCopy: L('Pas encore de compte ?', 'No account yet?', 'ليس لديك حساب؟'), switchLabel: L('Créer un compte', 'Create an account', 'إنشاء حساب') },
     signup: platform
-      ? { eyebrow: 'START YOUR BUSINESS', title: 'Create your account.', description: 'Create your SYNKRA account and enroll for professional tools. Business ownership and administrator access require separate authorization.', submit: 'Enroll and create account', switchCopy: 'Already have an account?', switchLabel: 'Log in', visual: 'Bring your next<br><em>business to life.</em>' }
-      : { eyebrow: 'YOUR SPACE, YOUR WAY', title: 'Let’s get you settled.', description: 'Create an account to keep your reservations and spaces in one place.', submit: 'Create account', switchCopy: 'Already have an account?', switchLabel: 'Log in' }
+      ? { eyebrow: L('CRÉEZ VOTRE ENTREPRISE', 'CREATE YOUR BUSINESS', 'أنشئ مقاولتك'), title: L('Créez votre compte.', 'Create your account.', 'أنشئ حسابك.'), description: L('Un compte SYNKRA pour gérer votre entreprise. Elle sera vérifiée par notre équipe avant d’être en ligne.', 'A SYNKRA account to manage your business. Our team checks it before it goes online.', 'حساب SYNKRA لتدبير مقاولتك. يتحقق منها فريقنا قبل نشرها.'), submit: L('Créer mon compte', 'Create my account', 'إنشاء حسابي'), switchCopy: L('Déjà un compte ?', 'Already have an account?', 'لديك حساب؟'), switchLabel: L('Se connecter', 'Sign in', 'تسجيل الدخول') }
+      : { eyebrow: L('VOTRE ESPACE', 'YOUR SPACE', 'فضاؤك'), title: L('Créez votre compte.', 'Create your account.', 'أنشئ حسابك.'), description: L('Un compte pour retrouver toutes vos réservations.', 'One account for all your bookings.', 'حساب واحد لجميع حجوزاتك.'), submit: L('Créer mon compte', 'Create my account', 'إنشاء حسابي'), switchCopy: L('Déjà un compte ?', 'Already have an account?', 'لديك حساب؟'), switchLabel: L('Se connecter', 'Sign in', 'تسجيل الدخول') }
   };
 
   function setText(id, value, html) {
@@ -98,7 +101,7 @@
     setText('auth-eyebrow', c.eyebrow); setText('auth-title', c.title); setText('auth-description', c.description);
     setText('submit-label', c.submit); setText('switch-copy', c.switchCopy); setText('switch-mode', c.switchLabel);
     if (c.visual) setText('auth-visual-title', c.visual, true);
-    document.title = (signup ? 'Create account' : 'Sign in') + ' | SYNKRA';
+    document.title = (signup ? L('Créer un compte', 'Create an account', 'إنشاء حساب') : L('Connexion', 'Sign in', 'تسجيل الدخول')) + ' | SYNKRA';
     var message = document.getElementById('auth-message'); if (message) message.textContent = '';
     if (signup) {
       renderTurnstile(document.getElementById('signup-turnstile'));
@@ -125,13 +128,13 @@
     var email = document.getElementById('email');
     var password = document.getElementById('password');
     if (signup) {
-      if (!document.getElementById('first-name').value.trim() || !document.getElementById('last-name').value.trim()) problem = 'Enter your first and last name.';
-      else if (!email.value.trim() || !email.checkValidity()) problem = 'Enter a valid email address.';
-      else if (password.value.length < 8) problem = 'Use a password of at least 8 characters.';
-      else if (password.value !== document.getElementById('confirm-password').value) problem = 'Passwords do not match.';
-      else if (!document.getElementById('terms').checked) problem = 'Accept the Terms and Privacy Policy to continue.';
-    } else if (!email.value.trim() || !email.checkValidity()) problem = 'Enter a valid email address.';
-    else if (!password.value) problem = 'Enter your password.';
+      if (!document.getElementById('first-name').value.trim() || !document.getElementById('last-name').value.trim()) problem = L('Entrez votre prénom et votre nom.', 'Enter your first and last name.', 'أدخل اسمك الشخصي والعائلي.');
+      else if (!email.value.trim() || !email.checkValidity()) problem = L('Entrez une adresse e-mail valide.', 'Enter a valid e-mail address.', 'أدخل بريدا إلكترونيا صحيحا.');
+      else if (password.value.length < 8) problem = L('Le mot de passe doit avoir au moins 8 caractères.', 'The password must have at least 8 characters.', 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.');
+      else if (password.value !== document.getElementById('confirm-password').value) problem = L('Les deux mots de passe sont différents.', 'The two passwords are different.', 'كلمتا المرور مختلفتان.');
+      else if (!document.getElementById('terms').checked) problem = L('Acceptez les conditions pour continuer.', 'Accept the terms to continue.', 'وافق على الشروط للمتابعة.');
+    } else if (!email.value.trim() || !email.checkValidity()) problem = L('Entrez une adresse e-mail valide.', 'Enter a valid e-mail address.', 'أدخل بريدا إلكترونيا صحيحا.');
+    else if (!password.value) problem = L('Entrez votre mot de passe.', 'Enter your password.', 'أدخل كلمة المرور.');
     if (problem) {
       event.preventDefault();
       if (message) message.textContent = problem;

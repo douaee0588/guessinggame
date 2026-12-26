@@ -32,10 +32,10 @@ class AccountController extends Controller
         $accountIsAdmin = auth_user_has_role('synkra_admin');
         $businessPublicId = $businessInput;
         $accountReturnUrl = $accountTheme === 'platform' ? route('platform') . '#main' : route('services.index');
-        if ($rawBusinessInput !== '' && $businessInput === '') return synkra_render_status_page(404, 'Business account unavailable', 'This business account view is not available.', [['label'=>'Return to SYNKRA','href'=>route('platform')]]);
+        if ($rawBusinessInput !== '' && $businessInput === '') return synkra_render_status_page(404, 'Compte indisponible', 'Cette page de compte n’est pas disponible.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]);
         if ($businessInput !== '') {
             $businessContext = business_customer_lookup(auth_db(), $businessInput, false);
-            if (!$businessContext) return synkra_render_status_page(404, 'Business account unavailable', 'This business account view is not available.', [['label'=>'Return to SYNKRA','href'=>route('platform')]]);
+            if (!$businessContext) return synkra_render_status_page(404, 'Compte indisponible', 'Cette page de compte n’est pas disponible.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]);
             if (!business_customer_is_active_member(auth_db(), (int)$user['id'], (int)$businessContext['id'])) {
                 return auth_redirect(route('business.customer-enroll') . '?business=' . rawurlencode($businessInput));
             }
@@ -58,7 +58,7 @@ class AccountController extends Controller
         } catch (Throwable $e) {
             error_log('SYNKRA account load failed: ' . $e->getMessage());
             response_status(503);
-            return response('Your account is temporarily unavailable. Please try again shortly.');
+            return response('Votre compte est momentanément indisponible. Réessayez dans un instant.');
         }
 
         $profile = [
@@ -70,19 +70,19 @@ class AccountController extends Controller
 
         if (request()->isMethod('POST')) {
             if (!auth_verify_csrf()) {
-                $errors[] = 'Your security token expired. Reload the page and try again.';
+                $errors[] = 'Votre session a expiré. Rechargez la page et réessayez.';
             } else {
                 $action = post_text('account_action');
                 try {
                     if ($action === 'delete_account') {
                         $currentPassword = post_text('delete_password');
                         $confirmation = strtoupper(trim(post_text('delete_confirmation')));
-                        if ($currentPassword === '') $errors[] = 'Enter your current password to continue.';
-                        if ($confirmation !== 'DELETE') $errors[] = 'Type DELETE exactly to confirm account deletion.';
-                        if (empty(request()->post('confirm_delete'))) $errors[] = 'Confirm that you understand this action is permanent.';
+                        if ($currentPassword === '') $errors[] = 'Entrez votre mot de passe actuel pour continuer.';
+                        if ($confirmation !== 'SUPPRIMER') $errors[] = 'Écrivez SUPPRIMER pour confirmer.';
+                        if (empty(request()->post('confirm_delete'))) $errors[] = 'Cochez la case : cette action est définitive.';
                         if (!auth_rate_allowed('account-delete-ip', auth_client_ip(), 5, 15)
                             || !auth_rate_allowed('account-delete-user', (string)$account['id'], 5, 15)) {
-                            $errors[] = 'Too many deletion attempts. Wait 15 minutes before trying again.';
+                            $errors[] = 'Trop d’essais. Réessayez dans 15 minutes.';
                         }
 
                         if (!$errors) {
@@ -93,28 +93,28 @@ class AccountController extends Controller
                             $lockedAccount = $lock->fetch();
                             if (!$lockedAccount || !password_verify($currentPassword, (string)$lockedAccount['password_hash'])) {
                                 $db->rollBack();
-                                $errors[] = 'Your current password is incorrect. Your account was not deleted.';
+                                $errors[] = 'Mot de passe actuel incorrect. Votre compte n’est pas supprimé.';
                             } else {
                                 auth_soft_delete_user($db, (int)$account['id']);
                                 $db->commit();
                                 auth_cookie('synkra_remember', '', time() - 3600);
                                 session()->invalidate();
-                                session()->put(['auth_notice' => 'Your SYNKRA account was deleted and its personal information anonymized. Reservation history is retained.']);
+                                session()->put(['auth_notice' => 'Votre compte est supprimé et vos informations personnelles sont effacées. L’historique des réservations est gardé sans votre nom.']);
                                 return auth_redirect(route('login'));
                             }
                         }            } elseif ($action === 'save_profile') {
                         foreach ($profile as $key => $_) $profile[$key] = trim(post_text($key));
-                        if ($profile['first_name'] === '' || mb_strlen($profile['first_name']) > 100) $errors[] = 'Enter a first name up to 100 characters.';
-                        if ($profile['last_name'] === '' || mb_strlen($profile['last_name']) > 100) $errors[] = 'Enter a last name up to 100 characters.';
-                        if (!filter_var($profile['email'], FILTER_VALIDATE_EMAIL) || strlen($profile['email']) > 190) $errors[] = 'Enter a valid email address.';
-                        if (strlen($profile['phone']) > 30) $errors[] = 'Phone number must be 30 characters or fewer.';
+                        if ($profile['first_name'] === '' || mb_strlen($profile['first_name']) > 100) $errors[] = 'Entrez votre prénom (100 caractères maximum).';
+                        if ($profile['last_name'] === '' || mb_strlen($profile['last_name']) > 100) $errors[] = 'Entrez votre nom (100 caractères maximum).';
+                        if (!filter_var($profile['email'], FILTER_VALIDATE_EMAIL) || strlen($profile['email']) > 190) $errors[] = 'Entrez une adresse e-mail valide.';
+                        if (strlen($profile['phone']) > 30) $errors[] = 'Le téléphone doit avoir 30 caractères maximum.';
                         if (!$errors) {
                             $db = auth_db();
                             $newEmail = strtolower($profile['email']);
                             $emailChanged = $newEmail !== strtolower((string)$account['email']);
                             if ($emailChanged && (!auth_rate_allowed('email-verify-change-ip', auth_client_ip(), 3, 60)
                                 || !auth_rate_allowed('email-verify-change-account', (string)$account['id'], 3, 60))) {
-                                $errors[] = 'Too many email changes. Wait an hour before trying again.';
+                                $errors[] = 'Trop de changements d’e-mail. Réessayez dans une heure.';
                             } elseif ($emailChanged) {
                                 $verificationNoticeError = false;
                                 $db->beginTransaction();
@@ -129,13 +129,13 @@ class AccountController extends Controller
 
                                 try {
                                     send_verification_email($newEmail, $profile['first_name'], $verificationToken, $accountTheme, 'platform', $businessPublicId, $db, (int)$account['id']);
-                                    $verificationNotice = 'Your email was changed. Verify the new address before signing in again.';
+                                    $verificationNotice = 'Votre e-mail est changé. Vérifiez la nouvelle adresse avant de vous reconnecter.';
                                 } catch (Throwable $mailError) {
                                     error_log('SYNKRA changed-email verification failed.');
                                     $missingMailConfig = mailer_missing_configuration();
                                     $verificationNotice = $missingMailConfig
-                                        ? 'Your email was changed, but verification email is not configured. Missing: ' . implode(', ', $missingMailConfig) . '. Configure email delivery, then request a new link.'
-                                        : 'Your email was changed, but its verification email could not be delivered. Check the mail server and request a new link.';
+                                        ? 'Votre e-mail est changé, mais l’envoi d’e-mails n’est pas configuré. Il manque : ' . implode(', ', $missingMailConfig) . '. Configurez l’envoi, puis demandez un nouveau lien.'
+                                        : 'Votre e-mail est changé, mais le message de vérification n’est pas parti. Demandez un nouveau lien.';
                                     $verificationNoticeError = true;
                                 }
                                 auth_cookie('synkra_remember', '', time() - 3600);
@@ -146,16 +146,16 @@ class AccountController extends Controller
                                 $save = $db->prepare('UPDATE users SET first_name=?, last_name=?, phone=? WHERE id=? AND deleted_at IS NULL');
                                 $save->execute([$profile['first_name'], $profile['last_name'], $profile['phone'] !== '' ? $profile['phone'] : null, (int)$account['id']]);
                                 $profile['email'] = $newEmail;
-                                $notice = 'Your personal details have been saved.';
+                                $notice = 'Vos informations sont enregistrées.';
                             }
                         }
                     } elseif ($action === 'change_password') {
                         $currentPassword = post_text('current_password');
                         $newPassword = post_text('new_password');
                         $confirmPassword = post_text('confirm_password');
-                        if (!password_verify($currentPassword, (string)$account['password_hash'])) $errors[] = 'Your current password is incorrect.';
+                        if (!password_verify($currentPassword, (string)$account['password_hash'])) $errors[] = 'Mot de passe actuel incorrect.';
                         if ($passwordError = auth_password_error($newPassword)) $errors[] = $passwordError;
-                        if ($newPassword !== $confirmPassword) $errors[] = 'The new passwords do not match.';
+                        if ($newPassword !== $confirmPassword) $errors[] = 'Les deux nouveaux mots de passe sont différents.';
                         if (!$errors) {
                             $db = auth_db();
                             $db->beginTransaction();
@@ -164,26 +164,26 @@ class AccountController extends Controller
                             $db->prepare('UPDATE user_sessions SET revoked_at=UTC_TIMESTAMP() WHERE user_id=? AND session_token_hash<>? AND revoked_at IS NULL')
                                 ->execute([(int)$account['id'], (string)session('auth_session_hash')]);
                             $db->commit();
-                            $notice = 'Your password has been changed. Other signed-in devices have been logged out.';
+                            $notice = 'Votre mot de passe est changé. Vos autres appareils sont déconnectés.';
                             session()->regenerateToken();
                         }
                     } else {
-                        $errors[] = 'That account action is not available.';
+                        $errors[] = 'Cette action n’est pas disponible.';
                     }
                 } catch (DomainException $e) {
                     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
                     $errors[] = $e->getMessage();
                 } catch (PDOException $e) {
                     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
-                    if ($e->getCode() === '23000') $errors[] = 'That email address is already used by another account.';
+                    if ($e->getCode() === '23000') $errors[] = 'Cette adresse e-mail est déjà utilisée par un autre compte.';
                     else {
                         error_log('SYNKRA account update failed: ' . $e->getMessage());
-                        $errors[] = 'Your changes could not be saved. Please try again.';
+                        $errors[] = 'Vos modifications n’ont pas pu être enregistrées. Réessayez.';
                     }
                 } catch (Throwable $e) {
                     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
                     error_log('SYNKRA account update failed: ' . $e->getMessage());
-                    $errors[] = 'Your changes could not be saved. Please try again.';
+                    $errors[] = 'Vos modifications n’ont pas pu être enregistrées. Réessayez.';
                 }
             }
         }
@@ -204,7 +204,7 @@ class AccountController extends Controller
             ];
         }
         $initials = strtoupper(substr((string)$account['first_name'], 0, 1) . substr((string)$account['last_name'], 0, 1));
-        $joined = date('F Y', strtotime((string)$account['created_at']));
+        $joined = module_format_datetime((string)$account['created_at'], withTime: false);
         $logoutReturnTo = $businessPublicId !== '' ? 'business' : ($accountTheme === 'platform' ? 'platform' : 'coworking');
         $reservationsUrl = route('reservations') . ($businessPublicId !== '' ? '?business=' . rawurlencode($businessPublicId) : ($accountTheme === 'platform' ? '?theme=platform' : ''));
         $account ??= null;

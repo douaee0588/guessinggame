@@ -66,6 +66,16 @@ function food_place_order(PDO $db, int $userId, array $business, array $input): 
             $subtotal += $line;
             $lines[] = [$dish['id'], $dish['name'], $dish['price'], $qty, module_from_cents($line)];
         }
+        food_check_hours($db, $business['id'], $when);
+        $sold = food_sold_on($db, $business['id'], substr($when, 0, 10), (string)$business['time_zone']);
+        foreach ($dishes as $dish) {
+            if ($dish['daily_stock'] === null) continue;
+            $left = max(0, (int)$dish['daily_stock'] - ($sold[(int)$dish['id']] ?? 0));
+            if ($wanted[$dish['public_id']] <= $left) continue;
+            $day = 'le ' . date('d/m/Y', strtotime($when));
+            throw new ModuleException($left > 0 ? "Il ne reste que {$left} portion(s) de « {$dish['name']} » {$day}."
+                : already_booked($userId, $business['id'], (string)$dish['name'], $day, 'Choisissez un autre jour ou un autre plat.', route('food.order') . '?kitchen=' . $business['public_id']), 409);
+        }
         $whenUtc = module_local_to_utc($when, (string)$business['time_zone']);
         $earliest = gmdate('Y-m-d H:i:s', time() + 60 * $noticeMinutes);
         if ($whenUtc < $earliest) {
@@ -91,6 +101,7 @@ function food_place_order(PDO $db, int $userId, array $business, array $input): 
 
         module_notify($db, $business['owner_user_id'], $business['id'], 'new_reservation_request', 'Nouvelle commande',
             array_sum($wanted) . ' plat(s) · ' . FOOD_FULFILLMENT[$mode][0], route('food.orders') . '?business=' . $business['public_id']);
+        promo_apply_order($db, $business['id'], $userId, $input, 'food_orders', $publicId);
         return $publicId;
     });
 }
@@ -205,6 +216,9 @@ function food_kitchen_update(PDO $db, int $businessId, int $orderId, string $act
         if ($status === 'accepted') module_notify($db, $client, $businessId, 'reservation_confirmed', 'Commande acceptée', $note ?: 'La cuisine prépare votre commande.', route('food.mine'));
         if ($status === 'refused') module_notify($db, $client, $businessId, 'reservation_refused', 'Commande refusée', $note ?: 'La cuisine ne peut pas honorer cette commande.', route('food.mine'));
         if ($status === 'on_the_way') module_notify($db, $client, $businessId, 'reservation_confirmed', 'Votre commande est en route', 'Préparez la table !', route('food.mine'));
+        if ($status === 'preparing') module_notify($db, $client, $businessId, 'reservation_confirmed', 'Votre commande est en cuisine', 'Elle sera bientôt prête.', route('food.mine'));
+        if ($status === 'ready') module_notify($db, $client, $businessId, 'reservation_confirmed', 'Votre commande est prête', $order['fulfillment'] === 'pickup' ? 'Vous pouvez venir la chercher.' : 'Elle part bientôt.', route('food.mine'));
+        if ($status === 'completed') order_finished_notify($db, $client, $businessId, 'Votre commande');
         return FOOD_STATUS[$status][0] . ' : c’est noté.';
     });
 }

@@ -1,6 +1,6 @@
-# Photos envoyées par les entreprises : seules des images peuvent sortir d'ici, jamais de programme.
+# Photos envoyées par les entreprises : seules des images et des vidéos peuvent sortir d'ici, jamais de programme.
 Options -Indexes -ExecCGI
-<FilesMatch "(?i)^(?!.*\.(?:jpg|png|webp)$)">
+<FilesMatch "(?i)^(?!.*\.(?:jpg|png|webp|mp4|webm)$)">
     Require all denied
 </FilesMatch>
 <IfModule mod_php.c>

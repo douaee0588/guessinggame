@@ -12,6 +12,7 @@
         <div><label for="pickup_at">Prise du véhicule</label><input id="pickup_at" name="pickup_at" type="datetime-local" required value="{{ $value('pickup_at') }}"></div>
         <div><label for="return_at">Retour</label><input id="return_at" name="return_at" type="datetime-local" required value="{{ $value('return_at') }}"></div>
       </div>
+      {!! booked_card(auth_db(), 'car', (int)$vehicle['id'], (string)$vehicle['time_zone']) !!}
       <p class="module-hint">Heure locale de l’agence. Chaque tranche de 24 h entamée compte pour un jour.</p>
 
       <h2 class="module-form-spaced">{!! module_icon('location') !!}Où récupérer la voiture ?</h2>
@@ -76,6 +77,7 @@
         @if ((int)$vehicle['has_air_conditioning'] === 1)<li>Clim</li>@endif
         @foreach (car_model_specs($vehicle) as [$specIcon, $specText])<li>{!! module_icon($specIcon) !!}{{ $specText }}</li>@endforeach
       </ul>
+      @include('partials.promo-field')
       <div class="module-actions"><button class="module-button" type="submit">{!! module_icon('send') !!}Envoyer la demande</button></div>
       <p class="module-hint">Rien n’est débité maintenant : l’agence confirme d’abord la disponibilité.</p>
     </section>

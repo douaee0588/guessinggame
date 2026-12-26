@@ -1,0 +1,15 @@
+/* Carte du trajet (chauffeur privé). */
+.trip { margin: .6rem 0; }
+.trip summary { display: flex; align-items: center; gap: .4rem; cursor: pointer; font-weight: 600; }
+.trip-map { height: 340px; margin: .6rem 0; border: 1px solid var(--module-line); border-radius: 14px; isolation: isolate; background: #e9eef0; }
+.trip-info { min-height: 1.5em; margin: .3rem 0; font-weight: 600; }
+.trip-pin { display: grid; place-items: center; border: 3px solid #fff; border-radius: 50%; color: #fff; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.trip-pin-a { background: #17795b; }
+.trip-pin-b { background: #b3402a; }
+@media (max-width: 600px) { .trip-map { height: 280px; } }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] .trip-map { border: 1px solid var(--module-line); background: #2c3258 }
+[data-theme="dark"] .trip-pin { border: 3px solid #2f3975; color: #fff }
+[data-theme="dark"] .trip-pin-a { background: #17795b }
+[data-theme="dark"] .trip-pin-b { background: #b3402a }

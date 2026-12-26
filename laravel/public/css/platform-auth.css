@@ -186,3 +186,74 @@
 .platform-auth-page .auth-card .button-dark { font-weight: 800; }
 .platform-auth-page .auth-switch, .platform-auth-page .auth-switch a { color: #1b2633; font-weight: 600; }
 .platform-auth-page .auth-switch a { color: var(--accent); font-weight: 800; }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] .platform-auth-page { --paper: #163a5e; --paper-2: rgba(255, 255, 255, .06); --card: rgba(255, 255, 255, .035); --ink: #f7fafd; --ink-2: #dde9f5; --muted: #bcd2e7; --line: rgba(255, 255, 255, .09); --line-strong: rgba(255, 255, 255, .16); --accent-soft: rgba(244, 180, 138, .14); --ok-soft: rgba(80, 200, 140, .12); --danger-soft: rgba(255, 110, 95, .12); background: radial-gradient(900px 600px at 12% 20%, rgba(232, 135, 90, .2), transparent 60%),
+    radial-gradient(700px 500px at 88% 90%, rgba(131, 190, 235, .12), transparent 60%),
+    url("../assets/platform/zellige-chaouen.svg") 0 0 / 72px 72px,
+    #163a5e; color: #f7fafd }
+[data-theme="dark"] .platform-auth-page h1 em, [data-theme="dark"] .platform-auth-page h2 em { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent }
+[data-theme="dark"] .platform-auth-page .eyebrow { color: var(--accent) }
+[data-theme="dark"] .platform-auth-brand { text-decoration: none }
+[data-theme="dark"] .platform-auth-back { color: var(--ink-2); text-decoration: none; border: 1px solid var(--line) }
+[data-theme="dark"] .platform-auth-back:hover { color: var(--ink); border-color: var(--line-strong); background: var(--paper-2) }
+[data-theme="dark"] .platform-auth-page .auth-visual { background: radial-gradient(120% 90% at 50% 35%, #275b91 0%, #1a4268 70%); border: 1px solid var(--line) }
+[data-theme="dark"] .platform-auth-page .auth-visual::after { background: linear-gradient(180deg, transparent 55%, rgba(22, 58, 94, .85)) }
+[data-theme="dark"] .platform-auth-page .auth-visual::before { background: conic-gradient(from 0deg, transparent 0 20%, rgba(235, 154, 108, .35) 30%, transparent 45%, rgba(131, 190, 235, .28) 65%, transparent 80%) }
+[data-theme="dark"] .platform-auth-visual-copy h1 { color: #fff }
+[data-theme="dark"] .platform-auth-visual-copy p:not(.eyebrow) { color: var(--ink-2) }
+[data-theme="dark"] .platform-auth-caption { color: var(--muted) }
+[data-theme="dark"] .platform-auth-page .auth-card { background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)); border: 1px solid var(--line) }
+[data-theme="dark"] .platform-auth-page input[type="text"], [data-theme="dark"] .platform-auth-page input[type="email"], [data-theme="dark"] .platform-auth-page input[type="password"], [data-theme="dark"] .platform-auth-page input[type="tel"], [data-theme="dark"] .platform-auth-page input:not([type]) { background: rgba(255, 255, 255, .04); border-color: var(--line-strong); color: var(--ink) }
+[data-theme="dark"] .platform-auth-page input::placeholder { color: #a6c0db }
+[data-theme="dark"] .platform-auth-page input:focus { border-color: var(--accent); background: rgba(255, 255, 255, .06) }
+[data-theme="dark"] .platform-auth-page input:-webkit-autofill { -webkit-text-fill-color: var(--ink) }
+[data-theme="dark"] .platform-auth-page .auth-tabs { background: rgba(255, 255, 255, .05) }
+[data-theme="dark"] .platform-auth-page .auth-tabs button.active { background: rgba(255, 255, 255, .12); color: #fff }
+[data-theme="dark"] .platform-auth-page .show-password { background: rgba(255, 255, 255, .08); color: var(--ink-2) }
+[data-theme="dark"] .platform-auth-page .show-password:hover { background: #151b45; color: #f0f3ff }
+[data-theme="dark"] .platform-auth-page .button-dark { background: var(--gradient); color: #1e4b75; background-size: 160% 160% }
+[data-theme="dark"] .platform-auth-page .button-dark:hover { background: var(--gradient); background-size: 160% 160% }
+[data-theme="dark"] .platform-auth-page .forgot-password-link a, [data-theme="dark"] .platform-auth-page .recovery-back a, [data-theme="dark"] .platform-auth-page .auth-terms a, [data-theme="dark"] .platform-auth-page .auth-switch button, [data-theme="dark"] .platform-auth-page label a { color: var(--accent) }
+[data-theme="dark"] .platform-auth-page .auth-feedback.success { border-color: rgba(143, 224, 184, .25) }
+[data-theme="dark"] .platform-auth-page .auth-feedback.error { border-color: rgba(255, 170, 161, .25) }
+[data-theme="dark"] .platform-password-strength { color: var(--muted) }
+[data-theme="dark"] .platform-password-bars span { background: rgba(255, 255, 255, .1) }
+[data-theme="dark"] .platform-password-strength[data-score="1"] span:nth-child(-n+1) { background: #ff8a7a }
+[data-theme="dark"] .platform-password-strength[data-score="2"] span:nth-child(-n+2) { background: #7fb2db }
+[data-theme="dark"] .platform-password-strength[data-score="3"] span:nth-child(-n+3) { background: #f4b48a }
+[data-theme="dark"] .platform-password-strength[data-score="4"] span { background: #8fe0b8 }
+[data-theme="dark"] .platform-auth-page .auth-footer { border-top-color: var(--line); color: var(--muted) }
+[data-theme="dark"] .auth-door-light { background: linear-gradient(180deg, rgba(255, 236, 200, .25), transparent 60%), url("../assets/images/salle-reunion-lumineuse.jpg") 50% 50% / cover }
+[data-theme="dark"] .auth-door-leaf { background-size: cover }
+[data-theme="dark"] .auth-door-leaf.is-left { background-image: url("../assets/platform/gate/porte-battant-gauche.jpg"); background-position: right center }
+[data-theme="dark"] .auth-door-leaf.is-right { background-image: url("../assets/platform/gate/porte-battant-droit.jpg"); background-position: left center }
+[data-theme="dark"] .platform-auth-page { --paper: #101539; --paper-2: #131941; --card: #151b45; --ink: #f0f3ff; --ink-2: #c3cbd5; --muted: #c7cbd1; --line: #2f3975; --line-strong: #2f3975; --accent-soft: #131941; --ok-soft: #2c3258; --danger-soft: #2c3258; background: #101539; color: var(--ink) }
+[data-theme="dark"] .platform-auth-page h1 em, [data-theme="dark"] .platform-auth-page h2 em { background: none; color: #8ac2ec; -webkit-text-fill-color: currentColor }
+[data-theme="dark"] .platform-auth-page h2, [data-theme="dark"] .platform-auth-page .auth-card h2 { color: var(--ink) }
+[data-theme="dark"] .platform-auth-header { border-bottom: 1px solid var(--line); background: #101539 }
+[data-theme="dark"] .platform-auth-page .auth-visual { background: #2a241e; border: 0 }
+[data-theme="dark"] .platform-auth-page .auth-visual::after { background: linear-gradient(180deg, rgba(20, 16, 12, .05) 30%, rgba(20, 16, 12, .72)) }
+[data-theme="dark"] .platform-auth-page .platform-auth-visual-copy .eyebrow { color: #8ac2ec }
+[data-theme="dark"] .platform-auth-page .auth-card { background: transparent; border: 0 }
+[data-theme="dark"] .platform-auth-page input[type="text"], [data-theme="dark"] .platform-auth-page input[type="email"], [data-theme="dark"] .platform-auth-page input[type="password"], [data-theme="dark"] .platform-auth-page input[type="tel"], [data-theme="dark"] .platform-auth-page input:not([type]) { background: #151b45; border-color: var(--line-strong); color: var(--ink) }
+[data-theme="dark"] .platform-auth-page input::placeholder { color: #c8ccd0 }
+[data-theme="dark"] .platform-auth-page input:focus { background: #151b45; border-color: var(--accent) }
+[data-theme="dark"] .platform-auth-page .auth-tabs { background: #2c3258 }
+[data-theme="dark"] .platform-auth-page .auth-tabs button { color: var(--muted) }
+[data-theme="dark"] .platform-auth-page .auth-tabs button.active { background: #151b45; color: var(--ink) }
+[data-theme="dark"] .platform-auth-page .show-password { background: #131941; color: var(--ink-2) }
+[data-theme="dark"] .platform-auth-page .show-password:hover { background: var(--accent); color: #fff }
+[data-theme="dark"] .platform-auth-page .button-dark, [data-theme="dark"] .platform-auth-page .button-dark:hover { background: #1b2633; color: #fff }
+[data-theme="dark"] .platform-auth-page .platform-password-bars span { background: #2c3258 }
+[data-theme="dark"] .platform-auth-page .auth-card { background: #151b45; border: 1px solid var(--line-strong) }
+[data-theme="dark"] .platform-auth-page .auth-card h2 { color: #eef1ff }
+[data-theme="dark"] .platform-auth-page .auth-card .eyebrow { color: var(--accent) }
+[data-theme="dark"] .platform-auth-page .auth-card .auth-description, [data-theme="dark"] .platform-auth-page .auth-card p { color: #f0f3ff }
+[data-theme="dark"] .platform-auth-page .auth-card label { color: #eef1ff }
+[data-theme="dark"] .platform-auth-page .auth-card input { color: #eef1ff; border-color: #b9c4d0 }
+[data-theme="dark"] .platform-auth-page .auth-card input::placeholder { color: #c7cbd1 }
+[data-theme="dark"] .platform-auth-page .auth-tabs button { color: #f0f3ff }
+[data-theme="dark"] .platform-auth-page .auth-tabs button.active { color: #eef1ff }
+[data-theme="dark"] .platform-auth-page .auth-switch, [data-theme="dark"] .platform-auth-page .auth-switch a { color: #f0f3ff }
+[data-theme="dark"] .platform-auth-page .auth-switch a { color: var(--accent) }

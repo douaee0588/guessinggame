@@ -74,6 +74,7 @@
       <div class="module-form">
         <label for="event_at">Date et heure</label>
         <input id="event_at" name="event_at" type="datetime-local" required min="{{ $earliest->format('Y-m-d') . 'T00:00' }}" value="{{ $value('event_at') }}">
+        {!! booked_card(auth_db(), 'chef', (int)$business['id'], (string)$business['time_zone']) !!}
         <div class="module-row">
           <div><label for="guests">Invités</label><input id="guests" name="guests" type="number" required min="{{ (int)$profile['min_guests'] }}" max="{{ (int)$profile['max_guests'] }}" value="{{ $value('guests') }}"></div>
           <div><label for="occasion">Occasion</label><select id="occasion" name="occasion">@foreach (CHEF_OCCASIONS as $k => $l)<option value="{!! $k !!}" {!! $value('occasion') === $k ? 'selected' : '' !!}>{{ $l }}</option>@endforeach</select></div>
@@ -92,6 +93,7 @@
         <div><dt>Déplacement</dt><dd>{{ module_format_money((string)$profile['travel_fee'], $currency) }}</dd></div>
         <div class="is-total"><dt>Total</dt><dd data-out="total">—</dd></div>
       </dl>
+      @include('partials.promo-field')
       <div class="module-actions"><button class="module-button" type="submit" {!! $open && $menus !== [] ? '' : 'disabled' !!}>{!! module_icon('send') !!}Envoyer la demande</button></div>
       <p class="module-hint">Le chef confirme sous 24 h. Annulation gratuite jusqu’à 48 h avant le repas.</p>
     </section>

@@ -54,7 +54,9 @@ function car_book(PDO $db, int $userId, string $vehiclePublicId, array $input): 
         }
         if ($errors !== []) throw new ModuleException(implode(' ', $errors));
         if (!car_is_free($db, (int)$vehicle['id'], $pickupUtc, $returnUtc)) {
-            throw new ModuleException('Cette voiture vient d’être réservée sur ces dates. Choisissez d’autres dates ou une autre voiture.', 409);
+            $local = static fn(string $utc): string => module_format_datetime($utc, (string)$vehicle['time_zone']);
+            throw new ModuleException(already_booked($userId, (int)$vehicle['business_id'], car_label($vehicle), 'entre le ' . $local($pickupUtc) . ' et le ' . $local($returnUtc),
+                'Choisissez d’autres dates ou une autre voiture.', route('cars.book') . '?vehicle=' . $vehicle['public_id']), 409);
         }
 
         $quote = car_quote($vehicle, $settings, $days, $extraKeys, $place);
@@ -71,6 +73,7 @@ function car_book(PDO $db, int $userId, string $vehiclePublicId, array $input): 
         module_notify($db, (int)$vehicle['owner_user_id'], (int)$vehicle['business_id'], 'new_reservation_request',
             'Nouvelle demande de location', car_label($vehicle) . ' · ' . $days . ' jour(s)',
             route('cars.rentals') . '?business=' . $vehicle['business_public_id']);
+        promo_apply_order($db, (int)$vehicle['business_id'], $userId, $input, 'car_rental_bookings', $publicId);
         return $publicId;
     });
 }
@@ -162,6 +165,7 @@ function car_agency_update(PDO $db, int $businessId, int $bookingId, string $act
                 $km = module_int($input, 'mileage', 'Kilométrage au départ', 0, 2000000, true, $errors);
                 if ($errors !== []) throw new ModuleException(implode(' ', $errors));
                 $db->prepare("UPDATE car_rental_bookings SET status = 'picked_up', mileage_out = ? WHERE id = ?")->execute([$km, $bookingId]);
+                module_notify($db, (int)$booking['client_user_id'], $businessId, 'reservation_confirmed', 'Véhicule remis', $label . ' : bonne route !', route('cars.mine'));
                 return 'Clés remises : bonne route au client !';
             default: // return
                 $km = module_int($input, 'mileage', 'Kilométrage au retour', 0, 2000000, true, $errors);
@@ -171,6 +175,7 @@ function car_agency_update(PDO $db, int $businessId, int $bookingId, string $act
                 if ($errors !== []) throw new ModuleException(implode(' ', $errors));
                 $db->prepare("UPDATE car_rental_bookings SET status = 'returned', mileage_in = ? WHERE id = ?")->execute([$km, $bookingId]);
                 $db->prepare('UPDATE car_rental_vehicles SET mileage_km = GREATEST(mileage_km, ?) WHERE id = ?')->execute([$km, $booking['vehicle_id']]);
+                order_finished_notify($db, (int)$booking['client_user_id'], $businessId, $label);
                 return 'Retour enregistré. Le kilométrage de la voiture est à jour.';
         }
     });

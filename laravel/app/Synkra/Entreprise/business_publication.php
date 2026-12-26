@@ -30,10 +30,10 @@ function business_site_lock_editor_account(PDO $db, int $userId, bool $requireOw
     $query->execute([$userId]);
     $account = $query->fetch();
     if (!$account || !auth_user_can_access_professional($db, $userId)) {
-        throw new BusinessPublicationException('An active, verified professional account is required.', 403);
+        throw new BusinessPublicationException('Il faut un compte professionnel actif et vérifié.', 403);
     }
     if ($requireOwnerRole && !in_array('business_owner', auth_active_roles_for_user_id($db, $userId), true)) {
-        throw new BusinessPublicationException('Business-owner access is required.', 403);
+        throw new BusinessPublicationException('Il faut un compte entreprise.', 403);
     }
     return $account;
 }
@@ -42,18 +42,18 @@ function business_site_lock_editor_account(PDO $db, int $userId, bool $requireOw
 function business_site_lock_editable_business(PDO $db, int $userId, string $publicId): array
 {
     $publicId = strtolower(trim($publicId));
-    if (!business_publication_valid_id($publicId)) throw new BusinessPublicationException('This business website is not available.', 404);
+    if (!business_publication_valid_id($publicId)) throw new BusinessPublicationException('La page de cette entreprise n’est pas disponible.', 404);
     $query = $db->prepare('SELECT b.*, bt.type_key, bt.name AS category FROM businesses b
         INNER JOIN business_types bt ON bt.id=b.business_type_id
         WHERE b.public_id=? AND b.owner_user_id=? LIMIT 1 FOR UPDATE');
     $query->execute([$publicId, $userId]);
     $business = $query->fetch();
-    if (!$business) throw new BusinessPublicationException('This business website is not available.', 404);
+    if (!$business) throw new BusinessPublicationException('La page de cette entreprise n’est pas disponible.', 404);
     if (!in_array($business['template_key'], ['reservation', 'reservation_original'], true)) {
-        throw new BusinessPublicationException('This website template cannot be edited in the studio.', 409);
+        throw new BusinessPublicationException('Ce modèle ne se modifie pas dans le studio.', 409);
     }
     if ($business['operational_status'] === 'archived' || $business['verification_status'] === 'suspended') {
-        throw new BusinessPublicationException('This business is archived or suspended and cannot be edited.', 409);
+        throw new BusinessPublicationException('Cette entreprise est archivée ou suspendue : elle ne peut pas être modifiée.', 409);
     }
     return $business;
 }
@@ -92,7 +92,7 @@ function business_site_locked_publication(PDO $db, array $business): array
 function business_site_require_expected_hash(mixed $value): string
 {
     if (!is_string($value) || preg_match('/\A[a-f0-9]{64}\z/D', $value) !== 1) {
-        throw new BusinessPublicationException('Reload the website studio before saving again.', 422);
+        throw new BusinessPublicationException('Rechargez le studio avant d’enregistrer.', 422);
     }
     return $value;
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
 <body style="margin:0;background:#fbf8f1;font-family:Segoe UI,Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
@@ -14,7 +14,7 @@
       <p style="margin:0 0 16px;font-size:13px;color:#737f90;word-break:break-all">{{ $buttonUrl }}</p>
     @endif
   </td></tr></table>
-  <p style="font-size:12px;color:#939dad;margin-top:20px">You receive this email because of activity on your SYNKRA account.</p>
+  <p style="font-size:12px;color:#939dad;margin-top:20px">Vous recevez cet e-mail à cause d’une activité sur votre compte SYNKRA.</p>
 </td></tr></table>
 </body>
 </html>

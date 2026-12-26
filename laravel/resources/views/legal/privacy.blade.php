@@ -15,7 +15,7 @@
     <tr><td>Numéro de permis (location de voiture ou de scooter)</td><td>Vérification par le loueur</td><td>Durée de la location, puis 1 an</td></tr>
     <tr><td>Documents d’entreprise (professionnels)</td><td>Vérifier que l’entreprise existe</td><td>Tant que l’entreprise est active, puis 1 an</td></tr>
     <tr><td>Réclamations</td><td>Vous répondre et régler le problème</td><td>Tant que le compte existe</td></tr>
-    <tr><td>Jour de visite, nombre de pages vues et compte connecté (sans adresse IP)</td><td>Mesurer l’utilisation de la plateforme</td><td>Tant que le compte existe</td></tr>
+    <tr><td>Jour de visite, nombre de pages vues et compte connecté (sans adresse IP)</td><td>Mesurer l’utilisation de la plateforme et des pages des entreprises</td><td>Tant que le compte existe</td></tr>
     <tr><td>Avis et favoris</td><td>Les afficher et vous les montrer</td><td>Tant que le compte existe</td></tr>
     <tr><td>Adresse IP, journaux de connexion et de sécurité</td><td>Bloquer les abus, protéger les comptes</td><td>12 mois</td></tr>
   </tbody>
@@ -24,10 +24,13 @@
 <h2>3. Qui voit vos données</h2>
 <ul>
   <li>Le professionnel chez qui vous réservez voit les informations nécessaires à la prestation (nom, téléphone, dates, remarques).</li>
+  <li>Le professionnel dont vous ouvrez la page connectée à votre compte voit votre prénom, l’initiale de votre nom et la date de votre visite. Il voit votre e-mail et votre téléphone seulement si vous commandez ou vous inscrivez chez lui.</li>
   <li>Nos prestataires techniques (hébergement, envoi d’e-mails, protection anti-robots) les traitent pour notre compte.</li>
   <li>Nous ne vendons jamais vos données et ne les utilisons pas pour de la publicité ciblée.</li>
 </ul>
 
+<p>Sécurité du compte : nous gardons la date, l’adresse IP et le navigateur de vos connexions, pour que vous puissiez les vérifier dans « Profil et sécurité ».</p>
+<p>Carte du chauffeur privé : quand vous ouvrez la carte ou écrivez une adresse de départ ou d’arrivée, votre navigateur demande le plan, l’adresse et la route aux services d’OpenStreetMap (openstreetmap.org, nominatim.openstreetmap.org, router.project-osrm.org). Ils reçoivent cette adresse et votre adresse IP, jamais votre nom.</p>
 <h2>4. Sécurité</h2>
 <p>Les mots de passe sont chiffrés, les connexions sont limitées en cas de tentatives répétées, l’adresse e-mail est vérifiée et chaque action sensible est enregistrée dans un journal.</p>
 

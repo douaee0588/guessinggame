@@ -178,6 +178,6 @@ function car_viewer_html(array $vehicle, bool $inDialog, string $id = ''): strin
 }
 
 /** Feuilles de style et scripts des pages qui montrent une voiture en 3D. */
-const CAR_3D_STYLES = ['css/synkra-3d.css?v=scene1'];
+const CAR_3D_STYLES = ['css/synkra-3d.css?v=sombre1'];
 const CAR_3D_SCRIPTS = ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js',
-    'assets/platform/vendor/three/GLTFLoader.js', 'js/synkra-3d.js?v=chaouen4', 'js/car-360.js?v=chaouen4', 'js/car-fleet.js?v=chaouen4', 'js/car-zoom.js?v=2'];
+    'assets/platform/vendor/three/GLTFLoader.js', 'js/synkra-3d.js?v=langues1', 'js/car-360.js?v=chaouen4', 'js/car-fleet.js?v=chaouen4', 'js/car-zoom.js?v=langues1'];

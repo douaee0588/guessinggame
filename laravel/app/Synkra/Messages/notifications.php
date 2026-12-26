@@ -32,6 +32,8 @@ function notifications_events(): array
             'channels' => ['email', 'sms', 'whatsapp'], 'defaults' => ['email']],
         'reservation_tomorrow' => ['label' => 'Rappel la veille : « c’est demain »', 'audience' => 'client',
             'channels' => ['in_app', 'email', 'sms', 'whatsapp'], 'defaults' => ['in_app', 'email']],
+        'review_request' => ['label' => 'Commande terminée : donner mon avis', 'audience' => 'client',
+            'channels' => ['in_app', 'email'], 'defaults' => ['in_app']],
         'review_reply' => ['label' => 'Une entreprise a répondu à mon avis', 'audience' => 'client',
             'channels' => ['in_app', 'email'], 'defaults' => ['in_app']],
         'waitlist_spot' => ['label' => 'Une place s’est libérée (liste d’attente)', 'audience' => 'client',
@@ -40,6 +42,10 @@ function notifications_events(): array
             'channels' => ['in_app', 'email', 'sms', 'whatsapp'], 'defaults' => ['in_app', 'email']],
         'new_review' => ['label' => 'Nouvel avis client', 'audience' => 'pro',
             'channels' => ['in_app', 'email'], 'defaults' => ['in_app', 'email']],
+        'payment_received' => ['label' => 'L’entreprise a reçu mon paiement', 'audience' => 'client',
+            'channels' => ['in_app', 'email'], 'defaults' => ['in_app']],
+        'new_payment' => ['label' => 'Nouveau paiement en ligne', 'audience' => 'pro',
+            'channels' => ['in_app', 'email'], 'defaults' => ['in_app']],
         'complaint_reply' => ['label' => 'Réponse à ma réclamation', 'audience' => 'client',
             'channels' => ['in_app', 'email'], 'defaults' => ['in_app', 'email']],
         'account_decision' => ['label' => 'Décision de SYNKRA sur mon entreprise', 'audience' => 'pro',
@@ -120,6 +126,8 @@ function notifications_is_enabled(PDO $db, int $userId, string $event, string $c
 function notifications_notify(PDO $db, int $userId, ?int $businessId, string $event, string $title, string $body,
     ?string $link = null, array $payload = [], ?string $dedupeKey = null): void
 {
+    // route() donne une adresse complète : on garde la partie du site, valable même si son adresse change.
+    if ($link !== null && str_starts_with($link, url('/') . '/')) $link = substr($link, strlen(url('/')) + 1);
     if (!isset(notifications_events()[$event])) throw new InvalidArgumentException('Événement de notification inconnu : ' . $event);
     $preferences = notifications_preferences($db, $userId)[$event];
 
@@ -159,7 +167,7 @@ function notifications_create_in_app(PDO $db, int $userId, ?int $businessId, str
 function notifications_is_internal_link(string $link): bool
 {
     return $link !== '' && strlen($link) <= 255
-        && preg_match('#\A(?![a-z][a-z0-9+.-]*:)(?!/)(?!.*\.\.)[A-Za-z0-9._/-]+\.php(?:\?[A-Za-z0-9._~%&=+-]*)?\z#iD', $link) === 1;
+        && preg_match('#\A(?![a-z][a-z0-9+.-]*:)(?!/)(?!.*\.\.)[A-Za-z0-9._/-]+(?:\?[A-Za-z0-9._~%&=+-]*)?\z#iD', $link) === 1;
 }
 
 /** Ajoute un message dans la file d'envoi. Avec une clé de déduplication, un second ajout est ignoré. */

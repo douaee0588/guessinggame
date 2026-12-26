@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Module 36 — Statistiques : calculs pour le tableau de bord de l'entreprise.
  *
- * Les chiffres sont calculés directement depuis « reservations » (toujours à jour).
+ * Les chiffres viennent des commandes de tous les services (admin_orders_sql), rattachées à leur date de commande.
  * business_daily_stats sert d'historique figé, rempli chaque nuit par cron.php
  * (utile quand le volume devient important, et pour les visites du site).
  *
@@ -28,37 +28,34 @@ function analytics_period(string $key): array
 /** Devise principale de l'entreprise (celle de la plupart des réservations). */
 function analytics_currency(PDO $db, int $businessId): string
 {
-    $query = $db->prepare('SELECT currency FROM reservations WHERE business_id = ? GROUP BY currency ORDER BY COUNT(*) DESC LIMIT 1');
-    $query->execute([$businessId]);
+    $query = $db->query('SELECT currency FROM ' . admin_orders_sql($db, $businessId) . ' o GROUP BY currency ORDER BY COUNT(*) DESC LIMIT 1');
     return (string)($query->fetchColumn() ?: 'MAD');
 }
 
 /**
  * Indicateurs clés sur [from, to[ comparés à la période précédente de même durée.
- * Les réservations sont rattachées à la période par leur date de DÉBUT.
  */
 function analytics_kpis(PDO $db, int $businessId, array $period, string $currency): array
 {
+    $orders = admin_orders_sql($db, $businessId);
     $sql = "SELECT COUNT(*) AS total,
-            COALESCE(SUM(status = 'confirmed'), 0) AS confirmed,
-            COALESCE(SUM(status = 'cancelled'), 0) AS cancelled,
-            COALESCE(SUM(status = 'pending'), 0) AS pending,
-            COALESCE(SUM(CASE WHEN status = 'confirmed' AND currency = ? THEN total_price END), 0) AS revenue,
-            COUNT(DISTINCT CASE WHEN status = 'confirmed' THEN client_user_id END) AS customers
-        FROM reservations WHERE business_id = ? AND starts_at >= ? AND starts_at < ?";
+            COALESCE(SUM(state = 'done'), 0) AS confirmed,
+            COALESCE(SUM(state = 'lost'), 0) AS cancelled,
+            COALESCE(SUM(state = 'pending'), 0) AS pending,
+            COALESCE(SUM(CASE WHEN state = 'done' AND currency = ? THEN amount END), 0) AS revenue,
+            COUNT(DISTINCT CASE WHEN state = 'done' THEN client_user_id END) AS customers
+        FROM {$orders} o WHERE created_at >= ? AND created_at < ?";
     $current = $db->prepare($sql);
-    $current->execute([$currency, $businessId, $period['from'], $period['to']]);
+    $current->execute([$currency, $period['from'], $period['to']]);
     $previous = $db->prepare($sql);
-    $previous->execute([$currency, $businessId, $period['previous_from'], $period['from']]);
+    $previous->execute([$currency, $period['previous_from'], $period['from']]);
     $now = $current->fetch(PDO::FETCH_ASSOC);
     $before = $previous->fetch(PDO::FETCH_ASSOC);
 
-    // Nouveaux clients : première réservation confirmée chez l'entreprise pendant la période.
-    $newCustomers = $db->prepare("SELECT COUNT(*) FROM (
-            SELECT client_user_id, MIN(starts_at) AS first_start FROM reservations
-            WHERE business_id = ? AND status = 'confirmed' GROUP BY client_user_id) f
-        WHERE f.first_start >= ? AND f.first_start < ?");
-    $newCustomers->execute([$businessId, $period['from'], $period['to']]);
+    // Nouveaux clients : premier achat confirmé chez l'entreprise pendant la période.
+    $newCustomers = $db->prepare("SELECT COUNT(*) FROM (SELECT MIN(created_at) AS first_order FROM {$orders} o WHERE state = 'done' GROUP BY client_user_id) f
+        WHERE f.first_order >= ? AND f.first_order < ?");
+    $newCustomers->execute([$period['from'], $period['to']]);
 
     $rating = null;
     if (module_table_exists($db, 'reviews')) {
@@ -78,7 +75,7 @@ function analytics_kpis(PDO $db, int $businessId, array $period, string $currenc
     return [
         'revenue' => (float)$now['revenue'], 'revenue_previous' => (float)$before['revenue'],
         'confirmed' => (int)$now['confirmed'], 'confirmed_previous' => (int)$before['confirmed'],
-        'pending' => (int)$now['pending'],
+        'pending' => (int)$now['pending'], 'cancelled' => (int)$now['cancelled'],
         'cancellation_rate' => $rate($now), 'cancellation_rate_previous' => $rate($before),
         'customers' => (int)$now['customers'],
         'new_customers' => (int)$newCustomers->fetchColumn(),
@@ -101,12 +98,10 @@ function analytics_change(float $current, float $previous): ?float
 function analytics_monthly(PDO $db, int $businessId, string $currency, int $months = 12): array
 {
     $start = (new DateTimeImmutable('first day of this month 00:00', new DateTimeZone('UTC')))->modify('-' . ($months - 1) . ' months');
-    $query = $db->prepare("SELECT DATE_FORMAT(starts_at, '%Y-%m') AS month,
-            COALESCE(SUM(CASE WHEN status = 'confirmed' AND currency = ? THEN total_price END), 0) AS revenue,
-            COALESCE(SUM(status = 'confirmed'), 0) AS reservations
-        FROM reservations WHERE business_id = ? AND starts_at >= ?
-        GROUP BY DATE_FORMAT(starts_at, '%Y-%m')");
-    $query->execute([$currency, $businessId, $start->format('Y-m-d H:i:s')]);
+    $query = $db->prepare("SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
+            COALESCE(SUM(CASE WHEN state = 'done' AND currency = ? THEN amount END), 0) AS revenue, COALESCE(SUM(state = 'done'), 0) AS reservations
+        FROM " . admin_orders_sql($db, $businessId) . " o WHERE created_at >= ? GROUP BY month");
+    $query->execute([$currency, $start->format('Y-m-d H:i:s')]);
     $byMonth = [];
     foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) $byMonth[$row['month']] = $row;
 
@@ -121,35 +116,47 @@ function analytics_monthly(PDO $db, int $businessId, string $currency, int $mont
     return $series;
 }
 
-/**
- * Réservations (en attente + confirmées) par jour de semaine et heure de début,
- * dans le fuseau de l'entreprise. @return array<int, array<int,int>> [1=lundi..7][0..23] => nombre
- */
+/** Jour et heure où les clients commandent, dans le fuseau de l'entreprise. @return array<int, array<int,int>> [1=lundi..7][0..23] => nombre */
 function analytics_peak_hours(PDO $db, int $businessId, string $timeZone, array $period): array
 {
     try { $tz = new DateTimeZone($timeZone); } catch (Throwable) { $tz = new DateTimeZone('UTC'); }
     $grid = array_fill(1, 7, array_fill(0, 24, 0));
-    $query = $db->prepare("SELECT starts_at FROM reservations WHERE business_id = ? AND status IN ('pending','confirmed')
-        AND starts_at >= ? AND starts_at < ?");
-    $query->execute([$businessId, $period['from'], $period['to']]);
-    $utc = new DateTimeZone('UTC');
-    foreach ($query->fetchAll(PDO::FETCH_COLUMN) as $startsAt) {
-        $local = (new DateTimeImmutable((string)$startsAt, $utc))->setTimezone($tz);
+    $query = $db->prepare('SELECT created_at FROM ' . admin_orders_sql($db, $businessId) . ' o WHERE created_at >= ? AND created_at < ?');
+    $query->execute([$period['from'], $period['to']]);
+    foreach ($query->fetchAll(PDO::FETCH_COLUMN) as $orderedAt) {
+        $local = (new DateTimeImmutable((string)$orderedAt, new DateTimeZone('UTC')))->setTimezone($tz);
         $grid[(int)$local->format('N')][(int)$local->format('G')]++;
     }
     return $grid;
 }
 
-/** Ressources classées par chiffre d'affaires sur la période. @return list<array> */
+/**
+ * Ce qui se vend le mieux sur la période : plats, véhicules, tenues, prestations ou espaces.
+ * « booked_minutes » existe seulement pour les espaces de coworking. @return list<array>
+ */
 function analytics_top_resources(PDO $db, int $businessId, array $period, string $currency, int $limit = 10): array
 {
+    $type = module_business_type_key($db, $businessId);
+    if ($type !== 'coworking') {
+        if (in_array($type, ['moroccan_kitchen', 'wedding_caterer', 'pastry_orders'], true)) {
+            $done = "k.status IN ('" . implode("','", ADMIN_ORDER_TABLES['food_orders'][2]) . "')";
+            $sql = "SELECT i.dish_name AS name, SUM(i.quantity) AS reservations, SUM(IF({$done}, i.quantity, 0)) AS confirmed, SUM(IF({$done} AND k.currency = ?, i.line_total, 0)) AS revenue
+                FROM food_orders k INNER JOIN food_order_items i ON i.order_id = k.id WHERE k.business_id = {$businessId} AND k.created_at >= ? AND k.created_at < ?";
+        } else {
+            $sql = "SELECT title AS name, COUNT(*) AS reservations, SUM(state = 'done') AS confirmed, SUM(CASE WHEN state = 'done' AND currency = ? THEN amount ELSE 0 END) AS revenue
+                FROM " . admin_orders_sql($db, $businessId) . ' o WHERE created_at >= ? AND created_at < ?';
+        }
+        $query = $db->prepare($sql . ' GROUP BY name ORDER BY revenue DESC, confirmed DESC, name LIMIT ' . $limit);
+        $query->execute([$currency, $period['from'], $period['to']]);
+        return $query->fetchAll(PDO::FETCH_ASSOC);
+    }
     $query = $db->prepare("SELECT rs.public_id, rs.name, rs.status,
             COUNT(r.id) AS reservations,
             COALESCE(SUM(r.status = 'confirmed'), 0) AS confirmed,
             COALESCE(SUM(CASE WHEN r.status = 'confirmed' AND r.currency = ? THEN r.total_price END), 0) AS revenue,
             COALESCE(SUM(CASE WHEN r.status = 'confirmed' THEN TIMESTAMPDIFF(MINUTE, r.starts_at, r.ends_at) END), 0) AS booked_minutes
         FROM resources rs
-        LEFT JOIN reservations r ON r.resource_id = rs.id AND r.starts_at >= ? AND r.starts_at < ?
+        LEFT JOIN reservations r ON r.resource_id = rs.id AND r.created_at >= ? AND r.created_at < ?
         WHERE rs.business_id = ? AND rs.status <> 'archived'
         GROUP BY rs.id ORDER BY revenue DESC, confirmed DESC, rs.name LIMIT ?");
     $query->bindValue(1, $currency);
@@ -162,7 +169,7 @@ function analytics_top_resources(PDO $db, int $businessId, array $period, string
 }
 
 /* ---------------------------------------------------------------------
- * Historique journalier (cron) et visites du site
+ * Historique journalier (cron)
  * ------------------------------------------------------------------- */
 
 /**
@@ -202,38 +209,4 @@ function analytics_rebuild_day(PDO $db, string $dayUtc): int
         $count->execute([$dayUtc]);
         return (int)$count->fetchColumn();
     });
-}
-
-/**
- * Enregistre une visite anonyme du site public (à appeler depuis site.php).
- * Aucune adresse IP n'est stockée. Si SYNKRA_ANALYTICS_SALT est défini dans
- * l'environnement, un hash journalier non réversible permet de compter les
- * visiteurs uniques ; sinon visitor_hash reste vide.
- */
-function analytics_track_visit(PDO $db, int $businessId, string $page): void
-{
-    $agent = (string)(request()->userAgent() ?? '');
-    if ($agent === '' || preg_match('/bot|crawl|spider|slurp|preview/i', $agent) === 1) return;
-    $device = preg_match('/iPad|Tablet/i', $agent) === 1 ? 'tablet' : (preg_match('/Mobi|Android|iPhone/i', $agent) === 1 ? 'mobile' : 'desktop');
-    $referrer = parse_url((string)(request()->header('Referer') ?? ''), PHP_URL_HOST);
-    $salt = getenv('SYNKRA_ANALYTICS_SALT');
-    $hash = is_string($salt) && strlen($salt) >= 16
-        ? hash_hmac('sha256', gmdate('Y-m-d') . '|' . auth_client_ip() . '|' . $agent . '|' . $businessId, $salt)
-        : null;
-    try {
-        $db->prepare('INSERT INTO site_visits (business_id, page, referrer_host, device, visitor_hash) VALUES (?, ?, ?, ?, ?)')
-            ->execute([$businessId, mb_substr($page, 0, 60), is_string($referrer) ? mb_substr($referrer, 0, 190) : null, $device, $hash]);
-    } catch (Throwable) {
-        // Les statistiques ne doivent jamais empêcher l'affichage du site.
-    }
-}
-
-/** Visites du site sur la période (null si le suivi n'a jamais enregistré de visite). */
-function analytics_site_visits(PDO $db, int $businessId, array $period): ?array
-{
-    $query = $db->prepare('SELECT COUNT(*) AS visits, COUNT(DISTINCT visitor_hash) AS unique_visitors,
-            SUM(device = \'mobile\') AS mobile FROM site_visits WHERE business_id = ? AND visited_at >= ? AND visited_at < ?');
-    $query->execute([$businessId, $period['from'], $period['to']]);
-    $row = $query->fetch(PDO::FETCH_ASSOC);
-    return (int)$row['visits'] === 0 ? null : ['visits' => (int)$row['visits'], 'unique' => (int)$row['unique_visitors'], 'mobile' => (int)$row['mobile']];
 }

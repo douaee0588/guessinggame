@@ -7,7 +7,7 @@
   <div class="module-spread"><strong>{{ $a['service_name'] }}</strong>{!! module_status($label, $tone) !!}</div>
   <p class="module-meta">{!! module_icon('clock') !!} {{ $mode === 'pending' ? module_format_datetime($a['starts_at'], $tz) : module_format_datetime($a['starts_at'], $tz) . ' → ' . substr(module_format_datetime($a['ends_at'], $tz), -5) }} · {{ module_format_money((string)$a['price'], (string)$a['currency']) }}</p>
   <p class="module-meta">{!! module_icon('user') !!} {{ $a['first_name'] . ' ' . $a['last_name'] }} · {{ $a['contact_phone'] }} · {{ (int)$a['people'] }} pers.</p>
-  @if ($a['pickup_address'])<p class="module-meta">{!! module_icon('location') !!} {{ $a['pickup_address'] }} → {{ $a['destination'] }}</p>@endif
+  @if ($a['pickup_address'])<p class="module-meta">{!! module_icon('location') !!} {{ $a['pickup_address'] }} → {{ $a['destination'] }}</p>{!! trip_view(auth_db(), $a) !!}@endif
   @if ($a['notes'])<p class="module-note">{!! module_icon('message') !!}{{ $a['notes'] }}</p>@endif
   @if ($a['status'] === 'pending' && $mode === 'pending')
     <form method="post" class="module-form module-form-spaced">{!! module_form_tokens($business) !!}<input type="hidden" name="appointment_id" value="{{ (int)$a['id'] }}"><input type="hidden" name="day" value="{{ $day }}">

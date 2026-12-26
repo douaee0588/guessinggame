@@ -15,9 +15,10 @@
           <div>
             <div class="module-spread"><strong>{{ $a['service_name'] }}</strong>{!! module_status($label, $tone) !!}</div>
             <p class="module-meta">{{ $a['display_name'] }} · {!! module_icon('calendar') !!} {{ module_format_datetime($a['starts_at'], (string)$a['time_zone']) }}</p>
-            @if ($a['pickup_address'])<p class="module-meta">{!! module_icon('location') !!} {{ $a['pickup_address'] }} → {{ $a['destination'] }}</p>@endif
+            @if ($a['pickup_address'])<p class="module-meta">{!! module_icon('location') !!} {{ $a['pickup_address'] }} → {{ $a['destination'] }}</p>{!! trip_view(auth_db(), $a) !!}@endif
             <p><strong>{{ module_format_money((string)$a['price'], (string)$a['currency']) }}</strong> <span class="module-meta">· {{ (int)$a['people'] }} pers.</span></p>
             @if ($a['business_note'])<p class="module-note">{!! module_icon('message') !!}{{ $a['business_note'] }}</p>@endif
+            {!! invoice_button('appointments', $a) !!}
             @if ($canCancel)
               <form method="post" class="module-actions" data-confirm="Annuler ce rendez-vous ?">@csrf<input type="hidden" name="appointment" value="{{ $a['public_id'] }}">
                 <button class="module-button module-button-small module-button-light" type="submit">{!! module_icon('close') !!}Annuler</button></form>

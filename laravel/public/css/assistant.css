@@ -62,3 +62,10 @@
 
 .assistant-note { flex-basis: 100%; grid-column: 1 / -1; margin: .1rem 0 0; font-size: .72rem; line-height: 1.35; opacity: .7; }
 .assistant-msg a { color: #ffc9a8; font-weight: 600; }
+
+/* Réponse écrite en direct */
+.assistant-msg [hidden] { display: none !important; }
+.assistant-msg.is-typing { align-items: center; } .assistant-msg.is-typing span { margin-inline-start: .45rem; color: #c8daeb; font-size: .82rem; }
+.assistant-msg.is-writing > p:not([hidden]):not(:has(~ p:not([hidden])))::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-inline-start: 3px; vertical-align: -.15em; background: var(--assistant-accent); animation: assistant-caret .8s steps(2) infinite; }
+@keyframes assistant-caret { 50% { opacity: 0; } }
+.assistant-log { scroll-behavior: auto; }

@@ -18,6 +18,7 @@ $cancelled = $r['status'] === 'cancelled';
             <p class="module-meta">{{ $r['display_name'] }} · {!! module_icon('calendar') !!} {{ module_format_datetime($r['starts_at'], (string)$r['time_zone']) }} · {{ exp_duration((int)$r['duration_minutes']) }}</p>
             @if ($r['meeting_point'] && !$cancelled)<p class="module-meta">{!! module_icon('location') !!} Rendez-vous : {{ $r['meeting_point'] }}</p>@endif
             <p><strong>{{ module_format_money((string)$r['total_price'], (string)$r['currency']) }}</strong> <span class="module-meta">· {{ (int)$r['participants'] }} pers.</span></p>
+            {!! invoice_button('experience_bookings', $r) !!}
             @if ($canCancel)
               <form method="post" class="module-actions" data-confirm="Annuler cette réservation ?">@csrf<input type="hidden" name="booking" value="{{ $r['public_id'] }}">
                 <button class="module-button module-button-small module-button-light" type="submit">{!! module_icon('close') !!}Annuler</button></form>

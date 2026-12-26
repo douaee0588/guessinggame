@@ -17,10 +17,10 @@
 .module-dish.is-avoid{box-shadow:inset 4px 0 0 #c4121c}
 .module-dish.is-limit{box-shadow:inset 4px 0 0 #e0a419}
 .food-edit{margin-top:8px}
-@media (prefers-color-scheme:dark){
-  .food-advice .is-avoid strong{color:#ff8a8f}
-  .food-advice .is-limit strong{color:#f3c55b}
-  .food-ok{color:#7ad3a4}
-  .food-health-alert.is-avoid{background:#3a1416;color:#ffc9cc}
-  .food-health-alert.is-limit{background:#3a2d0c;color:#ffe2a0}
-}
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] .food-advice .is-avoid strong { color: #f49fa4 }
+[data-theme="dark"] .food-advice .is-limit strong { color: #f7d79c }
+[data-theme="dark"] .food-ok { color: #aae9ca }
+[data-theme="dark"] .food-health-alert.is-avoid { background: #2c3258; color: #f49fa4 }
+[data-theme="dark"] .food-health-alert.is-limit { background: #444662; color: #f7d79c }

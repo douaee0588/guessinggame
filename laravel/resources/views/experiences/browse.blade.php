@@ -50,7 +50,9 @@
           @if ($left > 0)
             <a class="module-slot" href="{{ route('experiences.browse') }}?{{ http_build_query(['host' => $business['public_id'], 'session' => $s['public_id']]) }}"><strong>{{ module_format_datetime($s['starts_at'], $tz) }}</strong><span>{!! $left !!} place(s)</span></a>
           @else
-            <span class="module-slot is-off"><strong>{{ module_format_datetime($s['starts_at'], $tz) }}</strong><span>Complet</span></span>
+            <div class="module-slot is-off"><strong>{{ module_format_datetime($s['starts_at'], $tz) }}</strong><span>Complet</span>
+              @php $sLocal = (new DateTimeImmutable($s['starts_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone($tz)); @endphp
+              {!! waiting_button('session', (int)$s['id'], $sLocal->format('Y-m-d\TH:i'), $sLocal->modify('+' . (int)$e['duration_minutes'] . ' minutes')->format('Y-m-d\TH:i')) !!}</div>
           @endif
         @endforeach
       </div>
@@ -82,8 +84,9 @@
           <div><dt>Prix par personne</dt><dd>{{ module_format_money($price, $cur) }}</dd></div>
           <div class="is-total"><dt>Total</dt><dd data-out="total">{{ module_format_money(module_from_cents(max(1, (int)$value('participants')) * module_cents($price)), $cur) }}</dd></div>
         </dl>
+        @include('partials.promo-field')
         <div class="module-actions"><button class="module-button" type="submit">{!! module_icon('check') !!}Réserver ma place</button></div>
-        <p class="module-hint">Réservation immédiate. Paiement sur place. Annulation gratuite jusqu’à {!! EXP_CANCEL_HOURS !!} h avant.</p>
+        <p class="module-hint">Réservation immédiate. Paiement sur place ou en ligne (démonstration). Annulation gratuite jusqu’à {!! EXP_CANCEL_HOURS !!} h avant.</p>
       </section>
     </aside>
   </form>

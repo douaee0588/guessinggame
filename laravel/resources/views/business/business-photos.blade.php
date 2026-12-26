@@ -21,6 +21,14 @@
     </div>
   </section>
 
+  <section class="pro-card" id="video"><h2>{{ t('Ma vidéo') }}</h2><p class="pro-help">{{ t('Une courte vidéo de votre lieu ou de votre travail : MP4 ou WebM, 30 Mo au maximum.') }}</p>
+    @if ($video)<video controls preload="metadata" playsinline src="{{ asset($video['path']) }}" style="width:100%;max-height:420px;border-radius:14px;background:#000"></video>@if ($video['caption'] !== '')<p>{{ $video['caption'] }}</p>@endif @endif
+    <form method="post" enctype="multipart/form-data" action="{{ $self }}" class="photo-caption">{!! $hidden('video', 'video') !!}
+      <label for="video-file">{{ t($video ? 'Changer la vidéo' : 'Choisir une vidéo') }}</label><input id="video-file" type="file" name="video" accept="video/mp4,video/webm" required>
+      <label for="video-caption">{{ t('Description') }}</label><input id="video-caption" name="caption" maxlength="120"><button type="submit">{{ t('Enregistrer la vidéo') }}</button></form>
+    @if ($video)<form method="post" action="{{ $self }}">{!! $hidden('video_delete', 'video') !!}<button class="photo-remove" type="submit">{{ t('Supprimer la vidéo') }}</button></form>@endif
+  </section>
+
   <section class="pro-card" id="prestations"><h2>{{ t('Photos de mes prestations') }}</h2>
     @if ($offers === [])<p class="pro-help">{{ t('Ajoutez d’abord vos prestations : chacune aura ici sa photo.') }}</p>
     @else<div class="photo-grid">@foreach ($offers as $offer)<article class="photo-item">@if ($offer['path'])<img src="{{ $offer['path'] }}" alt="" loading="lazy">@else<div class="photo-empty">{{ t('Pas encore de photo') }}</div>@endif

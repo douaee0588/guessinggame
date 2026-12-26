@@ -7,6 +7,8 @@ declare(strict_types=1);
  * Une commande acceptée pour le 23 : le 22, le client reçoit « N'oubliez pas, c'est demain »
  * (cloche du site et e-mail). Un seul rappel par commande et par date.
  *
+ * Au même moment : demandes sans réponse annulées, liste d'attente prévenue (Commun/waiting_list.php).
+ *
  * Lancé par worker.php, et aussi par les visites du site (au plus toutes les 10 minutes) :
  * XAMPP n'a donc rien à programmer tant que le site est utilisé.
  */
@@ -102,6 +104,8 @@ function day_before_schedule(PDO $db, ?DateTimeImmutable $now = null): int
 /** Prépare puis envoie. Un rappel resté en file plus de 12 heures est annulé : « demain » ne serait plus vrai. */
 function day_before_run(PDO $db): void
 {
+    orders_expire($db);
+    waiting_run($db);
     day_before_schedule($db);
     $db->exec("UPDATE notification_queue SET status='cancelled' WHERE event_key='reservation_tomorrow' AND status='queued' AND created_at < CURRENT_TIMESTAMP - INTERVAL 12 HOUR");
     if (!mailer_missing_configuration()) notifications_process_queue($db, notifications_default_senders(), 10, 0, 'reservation_tomorrow');

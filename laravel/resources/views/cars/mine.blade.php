@@ -20,6 +20,7 @@
               <span class="module-meta">· caution {{ module_format_money((string)$r['deposit_amount'], (string)$r['currency']) }}</span></p>
             @if ($r['agency_note'])<p class="module-note">{!! module_icon('message') !!}{{ $r['agency_note'] }}</p>@endif
             {!! car_steps_html((string)$r['status']) !!}
+            {!! invoice_button('car_rental_bookings', $r) !!}
             @if ($canCancel)
               <form method="post" class="module-actions">@csrf<input type="hidden" name="booking" value="{{ $r['public_id'] }}">
                 <button class="module-button module-button-small module-button-light" type="submit">{!! module_icon('close') !!}Annuler</button></form>

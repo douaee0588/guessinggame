@@ -36,20 +36,19 @@ function client_reservation_period(array $row, DateTimeZone $zone): array
         $start = new DateTimeImmutable((string)$row['local_start_date'], $zone);
         $endExclusive = new DateTimeImmutable((string)$row['local_end_date'], $zone);
         $lastReserved = $endExclusive->modify('-1 day');
-        $startFormat = $start->format('Y') === $lastReserved->format('Y') ? 'M j' : 'M j, Y';
-        $title = $start->format($startFormat) . ' – ' . $lastReserved->format('M j, Y');
-        if ($start->format('Y-m-d') === $lastReserved->format('Y-m-d')) $title = $start->format('M j, Y');
+        $oneDay = $start->format('Y-m-d') === $lastReserved->format('Y-m-d');
+        $title = $oneDay ? 'Le ' . french_day($start) : 'Du ' . french_day($start) . ' au ' . french_day($lastReserved);
         return [
             'title' => $title,
-            'detail' => 'Last reserved day: ' . $lastReserved->format('M j, Y') . ' · Exclusive end date: ' . $endExclusive->format('M j, Y'),
+            'detail' => $oneDay ? 'Toute la journée' : 'Journées entières',
         ];
     }
 
     $start = reservation_view_local_time((string)$row['starts_at'], $zone);
     $end = reservation_view_local_time((string)$row['ends_at'], $zone);
     return [
-        'title' => $start->format('D, M j, Y'),
-        'detail' => $start->format('g:i A') . ' – ' . $end->format('g:i A') . ' · ' . $zone->getName(),
+        'title' => ucfirst(french_day($start)),
+        'detail' => $start->format('H:i') . ' – ' . $end->format('H:i'),
     ];
 }
 
@@ -57,11 +56,11 @@ function client_reservation_period(array $row, DateTimeZone $zone): array
 function client_reservation_status_label(string $status): string
 {
     return match ($status) {
-        'pending' => 'Pending',
-        'confirmed' => 'Confirmed',
-        'refused' => 'Refused',
-        'cancelled' => 'Cancelled',
-        'expired' => 'Expired',
-        default => 'Status unavailable',
+        'pending' => 'En attente',
+        'confirmed' => 'Confirmée',
+        'refused' => 'Refusée',
+        'cancelled' => 'Annulée',
+        'expired' => 'Expirée',
+        default => 'État inconnu',
     };
 }

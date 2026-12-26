@@ -2,12 +2,12 @@
 
 @section('content')
 <div class="module-grid">
-  {!! module_kpi('Réservations confirmées', (string)(int)$stats['confirmed'], 'calendar', module_h((int)$stats['cancelled'] . ' annulation(s)'), (float)$stats['confirmed'], 0) !!}
+  {!! module_kpi('Achats confirmés', (string)(int)$stats['confirmed'], 'cart', module_h((int)$stats['orders'] . ' demande(s) · ' . (int)$stats['lost'] . ' refusée(s) ou annulée(s)'), (float)$stats['confirmed'], 0) !!}
   {!! module_kpi('Total dépensé', module_format_money((string)$stats['total_spent'], $currency), 'tag', '', (float)$stats['total_spent'], 1) !!}
-  {!! module_kpi('Première visite', module_format_datetime($stats['first_visit'], 'Africa/Casablanca', false), 'sparkle',
-      $stats['next_visit'] ? module_h('Prochaine : ' . module_format_datetime($stats['next_visit'])) : '', null, 2) !!}
-  {!! module_kpi('Dernière visite', module_format_datetime($stats['last_visit'], 'Africa/Casablanca', false), 'clock',
-      $profile['membership'] ? module_h('Inscrit(e) le ' . module_format_datetime($profile['membership']['registered_at'], 'Africa/Casablanca', false)) : '', null, 3) !!}
+  {!! module_kpi('Dernière commande', module_format_datetime($stats['last_order'], 'Africa/Casablanca', false), 'calendar',
+      $stats['next_date'] ? module_h('Prochaine date : ' . module_format_datetime($stats['next_date'], 'Africa/Casablanca', false)) : ($stats['first_order'] ? module_h('Première : ' . module_format_datetime($stats['first_order'], 'Africa/Casablanca', false)) : ''), null, 2) !!}
+  {!! module_kpi('Jours de visite', (string)(int)$profile['visits']['days'], 'eye',
+      $profile['visits']['last_seen'] ? module_h('Dernière : ' . module_format_datetime($profile['visits']['last_seen'], 'Africa/Casablanca', false)) : 'aucune visite comptée', (float)$profile['visits']['days'], 3) !!}
 </div>
 
 <div class="module-two">
@@ -58,17 +58,17 @@
 </div>
 
 <section class="module-card">
-  <h2>{!! module_icon('calendar') !!}Historique des réservations</h2>
-  @if ($profile['reservations'] === [])
-    {!! module_empty_state('calendar', 'Aucune réservation pour l’instant') !!}
+  <h2>{!! module_icon('calendar') !!}Ce que ce client a commandé</h2>
+  @if ($profile['orders'] === [])
+    {!! module_empty_state('calendar', 'Aucune commande pour l’instant') !!}
   @else
     <ol class="module-timeline">
-      @foreach ($profile['reservations'] as $reservation)@php $tone = ['confirmed' => 'ok', 'pending' => 'warn', 'cancelled' => 'off', 'refused' => 'off'][$reservation['status']] ?? 'info'; @endphp
+      @foreach ($profile['orders'] as $order)@php $tone = ['done' => 'ok', 'pending' => 'warn'][$order['state']] ?? 'off'; @endphp
         <li class="module-timeline-{!! $tone !!}">
           <div class="module-spread">
-            <span><strong>{{ $reservation['resource_name'] }}</strong><br><span class="module-meta">{{ module_format_datetime($reservation['starts_at']) }}</span></span>
-            <span class="module-actions">{!! module_status($statusLabels[$reservation['status']] ?? $reservation['status'], $tone) !!}
-              <strong class="module-amount">{{ module_format_money((string)$reservation['total_price'], (string)$reservation['currency']) }}</strong></span>
+            <span><strong>{{ $order['title'] }}</strong><br><span class="module-meta">Commandé le {{ module_format_datetime($order['created_at']) }}@if ($order['planned_at']) · prévu le {{ module_format_datetime($order['planned_at'], 'Africa/Casablanca', false) }}@endif</span></span>
+            <span class="module-actions">{!! module_status(ADMIN_ORDER_STATES[$order['state']], $tone) !!}
+              <strong class="module-amount">{{ module_format_money((string)$order['amount'], (string)$order['currency']) }}</strong></span>
           </div>
         </li>
       @endforeach

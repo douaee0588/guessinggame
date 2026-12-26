@@ -3,13 +3,16 @@
    Les onglets, le mot de passe visible et Turnstile sont gérés par script.js. */
 (function () {
   'use strict';
+  // Langue de la page : L(français, anglais, arabe).
+  var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  function L(fr, en, ar) { return LANG === 'en' ? en : (LANG === 'ar' ? ar : fr); }
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* --- Robustesse du mot de passe ----------------------------------------- */
   var meter = document.getElementById('platform-password-strength');
   var password = document.getElementById('password');
   var label = document.getElementById('platform-password-label');
-  var LABELS = ['Password strength', 'Too weak', 'Could be stronger', 'Good password', 'Strong password'];
+  var LABELS = [L('Force du mot de passe', 'Password strength', 'قوة كلمة المرور'), L('Trop faible', 'Too weak', 'ضعيفة جدا'), L('Peut mieux faire', 'Could be better', 'يمكن تحسينها'), L('Bon mot de passe', 'Good password', 'كلمة مرور جيدة'), L('Très bon mot de passe', 'Very good password', 'كلمة مرور قوية')];
 
   function score(value) {
     if (!value) return 0;

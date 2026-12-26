@@ -29,3 +29,12 @@
 @keyframes synkra-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
 form[aria-busy="true"] button[type="submit"] { pointer-events: none; opacity: .7; }
 @media (prefers-reduced-motion: reduce) { .synkra-loading-mark span { animation-duration: 3s; } }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] .synkra-loading { background: rgba(16, 21, 57, 0.72) }
+[data-theme="dark"] .platform-auth-page .synkra-loading, [data-theme="dark"] .platform-account-body .synkra-loading, [data-theme="dark"] .professional-page .synkra-loading, [data-theme="dark"] .synkra-loading[data-tone="dark"] { background: rgba(22, 58, 94, .74) }
+[data-theme="dark"] .synkra-loading-mark span { border: 2px solid transparent; border-top-color: #2a71a7; border-right-color: #c4673f }
+[data-theme="dark"] .synkra-loading-mark span:nth-child(2) { border-top-color: #57a3de; border-right-color: #ee9f72 }
+[data-theme="dark"] .synkra-loading-mark span:nth-child(3) { border: 0; background: radial-gradient(circle, #8ac2ec, #2a71a7) }
+[data-theme="dark"] .synkra-loading-text { color: #eef1ff }
+[data-theme="dark"] .platform-auth-page .synkra-loading-text, [data-theme="dark"] .platform-account-body .synkra-loading-text, [data-theme="dark"] .professional-page .synkra-loading-text, [data-theme="dark"] .synkra-loading[data-tone="dark"] .synkra-loading-text { color: #f7fafd }

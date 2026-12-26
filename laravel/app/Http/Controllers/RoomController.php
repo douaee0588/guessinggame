@@ -89,7 +89,7 @@ class RoomController extends Controller
 
         $daily = $space['pricing_unit'] === 'day';
         $tz = new DateTimeZone((string)$space['time_zone'] ?: 'Africa/Casablanca');
-        $values = ['date' => (new DateTimeImmutable('tomorrow', $tz))->format('Y-m-d'), 'start_time' => '09:00', 'duration_units' => '1', 'guest_count' => '1', 'note' => ''];
+        $values = ['date' => (new DateTimeImmutable('tomorrow', $tz))->format('Y-m-d'), 'start_time' => '09:00', 'duration_units' => '1', 'guest_count' => '1', 'note' => '', 'promo_code' => ''];
         $errors = [];
         if (request()->isMethod('POST')) {
             foreach (array_keys($values) as $k) if (is_string(request()->post($k))) $values[$k] = request()->post($k);
@@ -97,41 +97,34 @@ class RoomController extends Controller
                 module_require_post_csrf();
                 if (!auth_rate_allowed('room-book', (string)$user['id'], 15, 60)) throw new ModuleException('Trop de demandes en peu de temps. Réessayez dans un moment.', 429);
                 $payload = ['resource_public_id' => $space['public_id'], 'date' => $values['date'], 'duration_units' => $values['duration_units'],
-                    'guest_count' => $values['guest_count'], 'note' => $values['note']];
+                    'guest_count' => $values['guest_count'], 'note' => $values['note'], 'promo_code' => $values['promo_code']];
                 if (!$daily) $payload['start_time'] = $values['start_time'];
-                $db->beginTransaction();
-                $result = reservation_create_in_transaction($db, (int)$user['id'], $payload);
-                $db->commit();
+                $result = module_transaction($db, static fn(PDO $db): array => reservation_create_in_transaction($db, (int)$user['id'], $payload));
                 if (isset($result['reservation']['public_id'])) {
                     synkra_email_after_commit($db, 'reservation_created', static fn(): int => synkra_email_reservation_notice($db, (string)$result['reservation']['public_id'], 'created'));
                 }
                 module_flash('notice', 'Demande envoyée à ' . $space['business_name'] . ' ! Vous recevrez un e-mail dès qu’elle sera confirmée.');
                 return module_redirect_after_post(module_url('reservations.php?theme=platform'));
             } catch (ReservationEngineException $e) {
-                if ($db->inTransaction()) $db->rollBack();
-                $errors[] = ROOM_ERRORS[$e->errorCode] ?? 'La réservation n’a pas pu être envoyée. Réessayez.';
+                $errors[] = in_array($e->errorCode, ['slot_unavailable', 'promo_invalid'], true) ? $e->getMessage() : ROOM_ERRORS[$e->errorCode] ?? 'La réservation n’a pas pu être envoyée. Réessayez.';
             } catch (ModuleException $e) {
                 $errors[] = $e->getMessage();
             } catch (PDOException $e) {
-                if ($db->inTransaction()) $db->rollBack();
                 error_log('SYNKRA room reservation failed.');
                 $errors[] = 'Les réservations sont momentanément indisponibles. Réessayez.';
             }
         }
 
-        $hoursQ = $db->prepare('SELECT weekday, is_closed, opens_at, closes_at FROM business_hours WHERE business_id=? ORDER BY weekday');
-        $hoursQ->execute([(int)$space['business_id']]);
-        $dayNames = [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi', 7 => 'Dimanche'];
         $times = [];
         for ($m = 7 * 60; $m <= 21 * 60; $m += 30) $times[] = sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
         $img = $photo($space);
         $spaceAmenities = $amenitiesFor($db, [(int)$space['resource_id']])[(int)$space['resource_id']] ?? [];
         $v = static fn(string $k): string => (string)$values[$k];
 
-        return $this->page('rooms.browse', $space['name'], ['area' => 'client', 'icon' => 'building', 'eyebrow' => $space['business_name'] . ' · ' . $space['city'],
+        return $this->page('rooms.browse', $space['name'], ['panel' => $space['business_public_id'], 'area' => 'client', 'icon' => 'building', 'eyebrow' => $space['business_name'] . ' · ' . $space['city'],
             'subtitle' => $daily ? 'Choisissez la date et le nombre de jours.' : 'Choisissez la date, l’heure de début et la durée.',
-            'photo' => $img, 'styles' => ['css/synkra-3d.css?v=scene1'], 'scripts' => ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js', 'js/synkra-3d.js?v=chaouen4'],
-            'back' => ['Salles et coworking', route('rooms.browse')]], compact('amenityChips', 'daily', 'dayNames', 'errors', 'hoursQ', 'space', 'spaceAmenities', 'times', 'tour', 'unit',
+            'photo' => $img, 'styles' => ['css/synkra-3d.css?v=sombre1'], 'scripts' => ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js', 'js/synkra-3d.js?v=langues1'],
+            'back' => ['Salles et coworking', route('rooms.browse')]], compact('amenityChips', 'daily', 'errors', 'space', 'spaceAmenities', 'times', 'tour', 'unit',
                     'v'));
     }
 }

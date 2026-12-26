@@ -23,3 +23,25 @@
   .platform-auth-page .auth-visual.auth-brand-visual { min-height: 330px; } .auth-brand { padding: 5rem 1rem 1.6rem; gap: .2rem; } .auth-brand-ribbon { width: 84px; }
   .platform-auth-page .auth-panel { padding-top: 2.2rem; } .platform-auth-back { white-space: nowrap; } .platform-auth-page .platform-auth-back { background: #fff; color: #0c1242; }
 }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] .platform-auth-page { --ink: #f0f3ff; --ink-2: #bfc2d9; --muted: #c1c4d7; --line: #2f3975; --line-strong: #b9bfdd; background: #151b45 }
+[data-theme="dark"] .platform-auth-page h1, [data-theme="dark"] .platform-auth-page h2, [data-theme="dark"] .platform-auth-page .auth-card h2 { color: var(--ink) }
+[data-theme="dark"] .platform-auth-page .platform-auth-header { background: none; border: 0 }
+[data-theme="dark"] .platform-auth-header .platform-auth-brand { background: #151b45 }
+[data-theme="dark"] .platform-auth-page .auth-visual.auth-brand-visual { border: 0; background: linear-gradient(180deg, rgba(12, 18, 66, .1) 35%, rgba(12, 18, 66, .9)), url("../assets/experiences/photos/desert-camp-allee.webp") 50% 40% / cover, #0c1242 }
+[data-theme="dark"] .auth-brand-word { color: #fff }
+[data-theme="dark"] .auth-brand-phrase { color: #fff }
+[data-theme="dark"] .auth-brand-line .auth-brand-chunk:nth-child(3) { color: var(--safran) }
+[data-theme="dark"] .platform-auth-page .auth-card { border: 0 }
+[data-theme="dark"] .platform-auth-page .auth-card .eyebrow { color: var(--corail-ink) }
+[data-theme="dark"] .platform-auth-page .auth-card .auth-description, [data-theme="dark"] .platform-auth-page .auth-card p { color: var(--ink-2) }
+[data-theme="dark"] .platform-auth-page .auth-card input:not([type="checkbox"]) { background: #131941; border-color: var(--line-strong); color: var(--ink) }
+[data-theme="dark"] .platform-auth-page .auth-tabs { background: #2c3258 }
+[data-theme="dark"] .platform-auth-page .auth-tabs button { color: var(--ink-2) }
+[data-theme="dark"] .platform-auth-page .auth-tabs button.active { background: var(--majorelle); color: #fff }
+[data-theme="dark"] .platform-auth-page .button-dark, [data-theme="dark"] .platform-auth-page .button-dark:hover, [data-theme="dark"] .platform-auth-page .auth-card .button-dark { background: var(--corail); color: var(--nuit) }
+[data-theme="dark"] .platform-auth-page .button-dark:hover { background: #ff9b79 }
+@media (max-width: 960px) {
+  [data-theme="dark"] .platform-auth-page .platform-auth-back { background: #151b45; color: #f0f3ff }
+}

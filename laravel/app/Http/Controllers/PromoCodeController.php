@@ -50,7 +50,7 @@ class PromoCodeController extends Controller
             $currency = is_string($payload['currency'] ?? null) ? strtoupper($payload['currency']) : '';
             if (preg_match('/\A[A-Z]{3}\z/D', $currency) !== 1) throw new ModuleException('Devise invalide.');
             $itemType = is_string($payload['item_type'] ?? null) && in_array($payload['item_type'], ['resources', 'services', 'classes'], true)
-                ? $payload['item_type'] : 'resources';
+                ? $payload['item_type'] : null;
 
             $quote = promo_quote($db, $businessId, (int)$user['id'], is_string($payload['code'] ?? null) ? $payload['code'] : '', $amount, $currency, $itemType);
             unset($quote['promo_id']);

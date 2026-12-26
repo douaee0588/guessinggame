@@ -17,6 +17,7 @@ class CustomerController extends Controller
     {
         $user = module_require_user();
         $db = auth_db();
+        admin_ensure_schema($db);
         [$businesses, $business] = module_select_business($db, (int)$user['id'], ['manager', 'receptionist']);
         if (!$business) return auth_redirect(route('crm.customers'));
 
@@ -61,7 +62,6 @@ class CustomerController extends Controller
         $stats = $profile['stats'];
         $currency = (string)($stats['currency'] ?? 'MAD');
         $assigned = array_column($profile['tags'], 'id');
-        $statusLabels = ['pending' => 'En attente', 'confirmed' => 'Confirmée', 'cancelled' => 'Annulée', 'refused' => 'Refusée'];
 
         $customerName = $customer['first_name'] . ' ' . $customer['last_name'];
         $customer ??= null;
@@ -69,7 +69,7 @@ class CustomerController extends Controller
         return $this->page('crm.customer', $customerName, ['business' => $business, 'icon' => 'user',
             'back' => ['Tous les clients', route('crm.customers') . '?business=' . rawurlencode($business['public_id'])],
             'subtitle' => $customer['email'] . ($customer['phone'] ? ' · ' . $customer['phone'] : ''),
-            'actions' => module_avatar($customerName)], compact('assigned', 'business', 'currency', 'customer', 'db', 'profile', 'stats', 'statusLabels'));
+            'actions' => module_avatar($customerName)], compact('assigned', 'business', 'currency', 'customer', 'db', 'profile', 'stats'));
     }
 
     /**
@@ -80,6 +80,7 @@ class CustomerController extends Controller
     {
         $user = module_require_user();
         $db = auth_db();
+        admin_ensure_schema($db);
         [$businesses, $business] = module_select_business($db, (int)$user['id'], ['manager', 'receptionist']);
 
         if ($business && request()->isMethod('POST')) {
@@ -111,11 +112,13 @@ class CustomerController extends Controller
         $search = trim(module_input(request()->query(), 'q') ?? '');
         $search = mb_substr($search, 0, 100);
         $tagFilter = filter_var(request()->query('tag'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
-        $sort = module_choice(request()->query(), 'sort', ['last_visit', 'spent', 'visits', 'name'], 'last_visit');
+        $sort = module_choice(request()->query(), 'sort', ['last_order', 'spent', 'orders', 'name'], 'last_order');
+        $group = module_choice(request()->query(), 'groupe', array_keys(CRM_GROUPS), '');
+        $visitors = (request()->query('vue') ?? '') === 'visiteurs';
         $page = module_page_number(request()->query());
 
         $headerActions = $business ? '<a class="module-button module-button-light" href="?' . module_h(http_build_query(['business' => $business['public_id'], 'export' => 'csv'])) . '">' . module_icon('download') . 'Exporter (CSV)</a>' : '';
         return $this->page('crm.customers', 'Clients', ['business' => $business, 'businesses' => $businesses, 'icon' => 'users',
-            'subtitle' => $business ? 'Votre fichier clients, enrichi de notes et d’étiquettes.' : '', 'actions' => $headerActions], compact('business', 'db', 'page', 'search', 'sort', 'tagFilter'));
+            'subtitle' => $business ? 'Qui a visité votre boutique, qui a acheté, et toutes les informations de vos clients.' : '', 'actions' => $headerActions], compact('business', 'db', 'group', 'page', 'search', 'sort', 'tagFilter', 'visitors'));
     }
 }

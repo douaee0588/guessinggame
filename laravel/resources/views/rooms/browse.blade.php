@@ -20,6 +20,7 @@
       <div><label for="duration_units">Durée ({!! $daily ? 'jours' : 'heures' !!})</label><input id="duration_units" name="duration_units" type="number" min="1" max="{!! $daily ? RESERVATION_MAX_DAYS : RESERVATION_MAX_HOURS !!}" required value="{{ $v('duration_units') }}"></div>
       <div><label for="guest_count">Personnes</label><input id="guest_count" name="guest_count" type="number" min="1" max="{!! max(1, (int)($space['capacity'] ?? 50)) !!}" required value="{{ $v('guest_count') }}"></div>
     </div>
+    {!! booked_card(auth_db(), 'room', (int)$space['resource_id'], (string)$space['time_zone']) !!}
     <div class="module-form module-form-spaced">
       <label for="note">Remarques <span class="module-optional">(facultatif)</span></label>
       <textarea id="note" name="note" rows="2" maxlength="500" placeholder="Matériel, café, accès…">{{ $v('note') }}</textarea>
@@ -32,8 +33,9 @@
         <div><dt>Prix par {!! $unit($space) !!}</dt><dd>{{ module_format_money((string)$space['price'], (string)$space['currency']) }}</dd></div>
         <div class="is-total"><dt>Total ({!! $n = max(1, (int)$v('duration_units')) !!} {!! $unit($space) . ($n > 1 ? 's' : '') !!})</dt><dd>{{ module_format_money(module_from_cents(max(1, (int)$v('duration_units')) * module_cents($space['price'])), (string)$space['currency']) }}</dd></div>
       </dl>
+      @include('partials.promo-field')
       <div class="module-actions"><button class="module-button" type="submit">{!! module_icon('send') !!}Envoyer la demande</button></div>
-      <p class="module-hint">L’espace confirme votre demande par e-mail. Paiement sur place.</p>
+      <p class="module-hint">L’espace confirme votre demande par e-mail. Paiement sur place ou en ligne (démonstration).</p>
     </section>
     <section class="module-card">
       <h2>{!! module_icon('calendar') !!}Formules</h2>
@@ -44,14 +46,6 @@
       </dl>
       @if ($space['month_price'] !== null)<p class="module-hint">Pour l’abonnement au mois, réservez le premier jour et écrivez « abonnement au mois » dans les remarques : l’espace vous confirme le contrat.</p>@endif
     </section>
-    @if ($hoursQ && ($hours = $hoursQ->fetchAll(PDO::FETCH_ASSOC)) !== [])
-    <section class="module-card">
-      <h2>{!! module_icon('clock') !!}Horaires</h2>
-      <dl class="module-summary">
-        @foreach ($hours as $h)<div><dt>{!! $dayNames[(int)$h['weekday']] ?? '' !!}</dt><dd>{{ (int)$h['is_closed'] === 1 || $h['opens_at'] === null ? 'Fermé' : substr((string)$h['opens_at'], 0, 5) . ' – ' . substr((string)$h['closes_at'], 0, 5) }}</dd></div>@endforeach
-      </dl>
-    </section>
-    @endif
   </aside>
 </form>
 @endsection

@@ -12,7 +12,8 @@
     "require": {
         "php": "^8.2",
         "laravel/framework": "^12.0",
-        "laravel/tinker": "^2.10.1"
+        "laravel/tinker": "^2.10.1",
+        "setasign/fpdf": "^1.9"
     },
     "require-dev": {
         "mockery/mockery": "^1.6",
@@ -70,7 +71,8 @@
             "php-http/discovery": true
         },
         "platform": {
-            "php": "8.2.12"
+            "php": "8.2.12",
+            "ext-gd": "8.2.12"
         }
     },
     "minimum-stability": "stable",

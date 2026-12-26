@@ -178,6 +178,6 @@ class ProfessionalController extends Controller
         $readinessByBusiness ??= null;
         return $this->proPage('professional.professional-workspace', compact('assistantAccent', 'assistantBusinessName', 'assistantBusinessOptions', 'assistantBusinessPublicId', 'assistantContext', 'assistantCsrf', 'businesses', 'drafts', 'hasBusiness', 'hasUnpublishedDesign', 'isOwner', 'lifecycleError', 'lifecycleForm',
                     'lifecycleNotice', 'notice', 'overviews', 'progress', 'publicationError', 'rating', 'readinessByBusiness',
-                    'reviewCount', 'statusLabel', 'total', 'user'), 'Espace pro', '', ['css/assistant.css?v=ia1'], ['js/assistant.js?v=ia2']);
+                    'reviewCount', 'statusLabel', 'total', 'user'), 'Espace pro', '', ['css/assistant.css?v=sombre1'], ['js/assistant.js?v=langues1']);
     }
 }

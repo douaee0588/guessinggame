@@ -50,19 +50,19 @@ function business_customer_enroll(PDO $db, int $userId, int $businessId): void
     $account = $db->prepare("SELECT u.id FROM users u INNER JOIN user_roles r ON r.user_id=u.id AND r.role_code='client' AND r.revoked_at IS NULL
         WHERE u.id=? AND u.status='active' AND u.email_verified_at IS NOT NULL AND u.deleted_at IS NULL LIMIT 1 FOR UPDATE");
     $account->execute([$userId]);
-    if (!$account->fetchColumn()) throw new DomainException('An active, verified customer account is required.');
+    if (!$account->fetchColumn()) throw new DomainException('Il faut un compte client actif et vérifié.');
 
     $business = $db->prepare("SELECT b.id, b.owner_user_id FROM businesses b INNER JOIN business_published_sites ps ON ps.business_id=b.id
         WHERE b.id=? AND b.verification_status='approved' AND b.operational_status='active' LIMIT 1 FOR UPDATE");
     $business->execute([$businessId]);
     $row = $business->fetch();
-    if (!$row) throw new DomainException('This business is not currently accepting customer registrations.');
-    if ((int)$row['owner_user_id'] === $userId) throw new DomainException('Business owners cannot register as customers of their own business.');
+    if (!$row) throw new DomainException('Cette entreprise n’accepte pas de nouveaux clients pour le moment.');
+    if ((int)$row['owner_user_id'] === $userId) throw new DomainException('Vous ne pouvez pas devenir client de votre propre entreprise.');
 
     $current = $db->prepare('SELECT status FROM business_customers WHERE business_id=? AND user_id=? LIMIT 1 FOR UPDATE');
     $current->execute([$businessId, $userId]);
     $status = $current->fetchColumn();
-    if ($status === 'suspended') throw new DomainException('Your membership is not active. Contact this business for assistance.');
+    if ($status === 'suspended') throw new DomainException('Votre inscription n’est pas active. Contactez l’entreprise.');
     if ($status === 'active') return;
     if ($status === 'left') {
         $db->prepare("UPDATE business_customers SET status='active', registered_at=UTC_TIMESTAMP() WHERE business_id=? AND user_id=?")

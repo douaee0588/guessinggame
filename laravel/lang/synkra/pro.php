@@ -707,6 +707,7 @@ return [
     'Studio créatif' => ['Creative studio', 'استوديو إبداعي'],
     'Salle avec écran' => ['Meeting room with screen', 'قاعة بشاشة'],
     'Bureau avec vue' => ['Executive room with a view', 'مكتب بإطلالة'],
+    'Votre compte est un compte entreprise. Voici les réservations reçues par votre entreprise.' => ['Your account is a business account. Here are the reservations your business received.', 'حسابك حساب مقاولة. هذه هي الحجوزات التي توصلت بها مقاولتك.'],
     'Salle lumineuse' => ['Bright meeting room', 'قاعة مضيئة'],
     'Salle en bois' => ['Wooden boardroom', 'قاعة خشبية'],
     'Salle de formation' => ['Training room', 'قاعة تكوين'],

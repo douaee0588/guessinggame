@@ -37,7 +37,8 @@ jobs:
           Stop-Service W3SVC -ErrorAction SilentlyContinue
           Start-Process C:\xampp\mysql\bin\mysqld.exe -ArgumentList '--defaults-file=C:\xampp\mysql\bin\my.ini','--standalone' -WorkingDirectory C:\xampp
           Start-Process C:\xampp\apache\bin\httpd.exe -WorkingDirectory C:\xampp
-          Start-Sleep 12
+          # MySQL met parfois plus de 12 secondes à démarrer : on attend qu'il réponde, 2 minutes au plus.
+          foreach ($i in 1..60) { Start-Sleep 2; C:\xampp\mysql\bin\mysqladmin.exe -uroot ping 2>$null; if ($LASTEXITCODE -eq 0) { break } }
           C:\xampp\mysql\bin\mysql.exe -uroot -e "select version()"
       - name: 'Cas 1 : C:\xampp\htdocs\syynkra, base absente'
         shell: cmd
@@ -55,6 +56,10 @@ jobs:
           curl -sf http://localhost/syynkra/css/module.css -o nul || exit /b 1
           curl -s http://localhost/syynkra/.env | findstr /c:"APP_KEY=" && exit /b 1
           exit /b 0
+      - name: 'Cas 1 : une facture PDF avec accents'
+        run: |
+          Set-Location C:\xampp\htdocs\syynkra
+          C:\xampp\php\php.exe D:\a\guessinggame\guessinggame\laravel\tests\pdf.php C:\xampp\htdocs\syynkra
       - name: 'Cas 2 : relancer ne change rien'
         shell: cmd
         run: |

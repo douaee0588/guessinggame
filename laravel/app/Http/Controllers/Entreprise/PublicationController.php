@@ -16,8 +16,8 @@ class PublicationController extends Controller
     {
         $user = auth_user();
         if (!$user) return auth_redirect(route('login') . '?theme=platform&next=build');
-        if (!request()->isMethod('POST')) { response_header('Allow: POST'); response_status(405); return response('Use the publish button in your professional workspace.'); }
-        if (!auth_verify_csrf()) { response_status(403); return response('Your security token expired. Reload the page and try again.'); }
+        if (!request()->isMethod('POST')) { response_header('Allow: POST'); response_status(405); return response('Utilisez le bouton « Publier » de votre espace professionnel.'); }
+        if (!auth_verify_csrf()) { response_status(403); return response('Votre session a expiré. Rechargez la page et réessayez.'); }
         $businessPublicId = post_text('business_public_id');
         try {
             $db = auth_db();
@@ -52,7 +52,7 @@ class PublicationController extends Controller
         response_header('Cache-Control: no-store, private');
         response_header('X-Content-Type-Options: nosniff');
 
-        if (!request()->isMethod('POST')) { response_header('Allow: POST'); return business_json(405, ['ok' => false, 'message' => 'Use Publish changes in the website studio.']); }
+        if (!request()->isMethod('POST')) { response_header('Allow: POST'); return business_json(405, ['ok' => false, 'message' => 'Utilisez « Publier » dans le studio de votre page.']); }
         $user = auth_user();
         if (!$user) return business_json(401, ['ok' => false, 'message' => t('Reconnectez-vous avant d’enregistrer.')]);
         if (!auth_verify_csrf()) return business_json(403, ['ok' => false, 'message' => t('Votre session a expiré. Rechargez la page et réessayez.')]);
@@ -103,7 +103,7 @@ class PublicationController extends Controller
         response_header('Cache-Control: no-store, private');
         response_header('X-Content-Type-Options: nosniff');
 
-        if (!request()->isMethod('POST')) { response_header('Allow: POST'); return business_json(405, ['ok' => false, 'message' => 'Use Discard unpublished changes in the website studio.']); }
+        if (!request()->isMethod('POST')) { response_header('Allow: POST'); return business_json(405, ['ok' => false, 'message' => 'Utilisez « Annuler les modifications » dans le studio de votre page.']); }
         $user = auth_user();
         if (!$user) return business_json(401, ['ok' => false, 'message' => t('Reconnectez-vous avant d’enregistrer.')]);
         if (!auth_verify_csrf()) return business_json(403, ['ok' => false, 'message' => t('Votre session a expiré. Rechargez la page et réessayez.')]);
@@ -150,7 +150,7 @@ class PublicationController extends Controller
     {
         $user = auth_user();
         if (!$user) { return auth_redirect(route('login') . '?theme=platform&next=professional-workspace'); }
-        if (!request()->isMethod('POST')) { response_header('Allow: POST'); response_status(405); return response('Use the business action in your professional workspace.'); }
+        if (!request()->isMethod('POST')) { response_header('Allow: POST'); response_status(405); return response('Utilisez le bouton de votre espace professionnel.'); }
         if (!auth_verify_csrf()) { session()->put('business_lifecycle_error', 'Votre session a expiré. Rechargez la page et réessayez.'); return redirect(route('professional-workspace'), 303); }
         $publicId = request()->post('business_public_id') ?? '';
         $action = request()->post('action') ?? '';

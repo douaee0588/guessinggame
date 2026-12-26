@@ -17,6 +17,7 @@
               {!! module_cents($o['delivery_fee']) > 0 ? '<span class="module-meta">· dont livraison ' . module_h(module_format_money((string)$o['delivery_fee'], (string)$o['currency'])) . '</span>' : '' !!}</p>
             @if ($o['kitchen_note'])<p class="module-note">{!! module_icon('message') !!}{{ $o['kitchen_note'] }}</p>@endif
             {!! food_steps_html((string)$o['status'], (string)$o['fulfillment']) !!}
+            {!! invoice_button('food_orders', $o) !!}
             @if ($o['status'] === 'pending')
               <form method="post" class="module-actions">@csrf<input type="hidden" name="order" value="{{ $o['public_id'] }}">
                 <button class="module-button module-button-small module-button-light" type="submit">{!! module_icon('close') !!}Annuler</button></form>

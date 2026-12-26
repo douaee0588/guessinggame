@@ -18,12 +18,7 @@
 .car-swatches label i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25) inset}
 .car-swatches input:checked+i{outline:3px solid #1e4fa0;outline-offset:2px}
 .car-swatches input:focus-visible+i{outline:3px solid #e08a5c;outline-offset:2px}
-@media (prefers-color-scheme:dark){
-  .synkra-3d{background:radial-gradient(120% 90% at 50% 30%,#3a404c 0%,#0f1218 100%)}
-  .synkra-3d-dialog{background:#151a23;color:#eef0f6}
-  .synkra-3d-message,.synkra-3d.is-loading::after{color:#c4c9d4}
-  .car-swatches label{border-color:rgba(255,255,255,.18)}
-}
+
 .site-card-media{position:relative}
 .site-tour-button{position:absolute;right:12px;bottom:12px;z-index:2}
 .synkra-3d-hint{margin:8px 0 0;font-size:14px;opacity:.8}
@@ -54,7 +49,7 @@
 .synkra-zoom button:focus-visible{outline:3px solid #e08a5c;outline-offset:2px}
 
 @media (prefers-reduced-motion:reduce){.car-pane,.car-pane.is-arriving{transition:none;animation:none}}
-@media (prefers-color-scheme:dark){.car-spin{background:#1e4b75}.car-spin.is-loading::after{color:#dde9f5}}
+
 .car-media-status ul{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
 .car-media-status li{padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600}
 .car-media-status li.is-ok{background:#e3f5ea;color:#17703f}
@@ -63,3 +58,25 @@
 .car-media-status details ul{display:block}
 .car-media-status details li{padding:2px 0;font-weight:400;background:none}
 .car-media-status code{word-break:break-all;font-size:12px}
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] .synkra-3d { background: radial-gradient(120% 90% at 50% 30%,#151b45 0%,#2c3258 100%) }
+[data-theme="dark"] .synkra-3d.is-loading::after { color: #c5c9d3 }
+[data-theme="dark"] .synkra-3d[data-panorama] { background: #1b2230 }
+[data-theme="dark"] .synkra-3d-message { color: #c5c9d3 }
+[data-theme="dark"] .synkra-3d[data-panorama] .synkra-3d-message { color: #e8ebf2 }
+[data-theme="dark"] .synkra-3d-dialog { border: 0; background: #151b45; color: #eef1ff }
+[data-theme="dark"] .synkra-3d-dialog::backdrop { background: rgba(10,14,22,.72) }
+[data-theme="dark"] .car-swatches { border: 0 }
+[data-theme="dark"] .car-swatches label { border: 1px solid rgba(90, 103, 170, 0.14) }
+[data-theme="dark"] .car-swatches input:checked+i { outline: 3px solid #1e4fa0 }
+[data-theme="dark"] .car-swatches input:focus-visible+i { outline: 3px solid #e08a5c }
+[data-theme="dark"] .car-photo-art { background: #131941 }
+[data-theme="dark"] .car-photo-wide { background: #131941 }
+[data-theme="dark"] .car-spin { background: #131941 }
+[data-theme="dark"] .car-spin.is-loading::after { color: #c0cbd8 }
+[data-theme="dark"] .synkra-zoom button { border: 0; background: rgba(21, 27, 69, 0.92); color: #a9caea }
+[data-theme="dark"] .synkra-zoom button:focus-visible { outline: 3px solid #e08a5c }
+[data-theme="dark"] .car-media-status li.is-ok { background: #2c3258; color: #a6edc6 }
+[data-theme="dark"] .car-media-status li.is-missing { background: #131941; color: #c7cbd1 }
+[data-theme="dark"] .car-media-status details li { background: none }

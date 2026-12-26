@@ -67,11 +67,12 @@ function module_layout_data(string $title, array $options = []): array
     request()->attributes->set('module_page_photo', $pagePhoto);
     day_before_on_visit();
     return [
-        'title' => $title, 'options' => $options, 'area' => $area, 'business' => $business,
+        'title' => $title, 'options' => $options, 'area' => $area, 'video' => isset($options['shop']) ? business_video((string)$options['shop']) : null, 'business' => $business,
         'businesses' => $options['businesses'] ?? [], 'user' => auth_user(), 'groups' => $groups, 'current' => $current,
         'icon' => $options['icon'] ?? module_nav_icon_for($groups, $current) ?? 'sparkle', 'pagePhoto' => $pagePhoto,
         'shop' => $shopId !== null ? business_shop_published($shopId) : null,
         'shopCover' => $shopId !== null ? business_media_cover($shopId) : null,
+        'panel' => ($panelId = $options['panel'] ?? $shopId) !== null ? shop_panel(auth_db(), (string)$panelId) : null,
         'gallery' => $shopId !== null ? business_media_gallery($shopId) : [],
         // Location de véhicules et salles : vue agrandie des véhicules, photo des salles où l'on tourne.
         'vueAgrandie' => request()->routeIs('cars.*', 'rooms.*'),
@@ -134,13 +135,17 @@ function module_nav_groups(string $area, ?array $business): array
                 $admin('admin.businesses', 'Entreprises', 'building', 0, 'admin.business'),
                 $admin('admin.users', 'Utilisateurs', 'users', 0, 'admin.user'),
                 $admin('admin.orders', 'Commandes', 'cart'),
-                $admin('admin.team', 'Équipe', 'key'),
+                $admin('admin.categories', 'Services', 'sparkle'),
+                $admin('admin.announcements', 'Annonces', 'send'),
+                $admin('admin.alerts', 'Alertes', 'alert'),
+                $admin('admin.team', 'Équipe', 'users'),
                 $admin('admin.journal', 'Journal', 'clock'),
             ],
             'Mon espace' => [
                 $item('20-notifications', 'index.php', 'Notifications', 'bell', [], [], $unread),
                 $external(route('platform'), 'Voir la plateforme', 'home'),
                 $external(route('account') . '?theme=platform', 'Mon compte', 'user'),
+                $item('49-account', 'security.php', 'Profil et sécurité', 'key'),
             ],
         ];
     } elseif ($area === 'pro') {
@@ -162,13 +167,18 @@ function module_nav_groups(string $area, ?array $business): array
             ],
             'Clientèle' => [
                 $item('21-crm', 'customers.php', 'Clients', 'users', $query, ['customer.php']),
+                $item('50-invoices', 'business.php', 'Factures', 'download', $query),
                 $item('14-reviews', 'manage.php', 'Avis', 'star', $query),
                 $item('12-promo-codes', 'manage.php', 'Codes promo', 'tag', $query),
+                $item('46-loyalty', 'manage.php', 'Fidélité', 'sparkle', $query),
                 ...(in_array($type, ['car_rental', 'outfit_rental', 'bike_scooter', 'hammam_spa', 'photo_studio', 'driver_service', 'moroccan_kitchen', 'wedding_caterer', 'pastry_orders'], true) ? [
                     $item('44-special-offers', 'manage.php', 'Offres spéciales', 'sparkle', $query),
                 ] : []),
             ],
             'Activité' => [
+                ...($business && !in_array($type, ['coworking', 'hammam_spa', 'photo_studio', 'driver_service'], true) ? [
+                    $item('47-opening', 'manage.php', 'Horaires' . (in_array($type, ['moroccan_kitchen', 'wedding_caterer', 'pastry_orders'], true) ? ' et stock' : ''), 'clock', $query),
+                ] : []),
                 ...($type === 'car_rental' ? [
                     $item('37-car-rental', 'fleet.php', 'Flotte', 'car', $query),
                     $item('37-car-rental', 'rentals.php', 'Locations', 'key', $query),
@@ -198,6 +208,8 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('20-notifications', 'reminders.php', 'Rappels', 'clock', $query),
                 $item('20-notifications', 'index.php', 'Notifications', 'bell', [], [], $unread),
                 $item('45-complaints', 'index.php', 'Réclamations', 'message'),
+                $item('49-account', 'security.php', 'Profil et sécurité', 'key'),
+                $item('49-account', 'help.php', 'Aide', 'message'),
             ],
         ];
     } else {
@@ -205,9 +217,12 @@ function module_nav_groups(string $area, ?array $business): array
             'Mon espace' => [
                 $item('00-services', 'index.php', 'Tous les services', 'sparkle'),
                 $external(route('account') . '?theme=platform', 'Mon compte', 'user'),
+                $item('49-account', 'security.php', 'Profil et sécurité', 'key'),
                 $external(route('reservations') . '?theme=platform', 'Mes réservations', 'calendar'),
                 $item('15-favorites', 'index.php', 'Favoris', 'heart'),
                 $item('14-reviews', 'mine.php', 'Mes avis', 'star', [], ['write.php']),
+                $item('46-loyalty', 'mine.php', 'Mes points', 'sparkle'),
+                $item('48-waiting', 'index.php', 'Liste d’attente', 'clock'),
             ],
             'Réserver et commander' => [
                 $item('43-rooms', 'browse.php', 'Salles et coworking', 'building'),
@@ -230,11 +245,13 @@ function module_nav_groups(string $area, ?array $business): array
                 $item('40-item-rental', 'mine.php', 'Mes articles loués', 'key'),
                 $item('41-experiences', 'mine.php', 'Mes activités', 'compass'),
                 $item('42-appointments', 'mine.php', 'Mes rendez-vous', 'clock'),
+                $item('50-invoices', 'mine.php', 'Mes factures', 'download'),
             ],
             'Messages' => [
                 $item('20-notifications', 'index.php', 'Notifications', 'bell', [], [], $unread),
                 $item('20-notifications', 'preferences.php', 'Préférences', 'sliders'),
                 $item('45-complaints', 'index.php', 'Réclamations', 'message'),
+                $item('49-account', 'help.php', 'Aide', 'message'),
             ],
         ];
     }

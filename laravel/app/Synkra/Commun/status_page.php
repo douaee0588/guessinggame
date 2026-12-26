@@ -34,7 +34,7 @@ function synkra_render_status_page(int $code, string $title, string $message, ar
         'text' => synkra_status_color($theme['text'] ?? null, $isBusiness ? '#29231f' : '#fcf9f2'),
         'accent' => synkra_status_color($theme['accent'] ?? null, '#ebb64c'),
         'brand' => $isBusiness && is_string($theme['name'] ?? null) && $theme['name'] !== '' ? $theme['name'] : 'SYNKRA',
-        'lang' => str_starts_with(legacy_current_page(), 'modules/') ? 'fr' : 'en',
+        'lang' => 'fr',
         'signOut' => $offerSignOut && auth_user() !== null,
         'signOutReturnTo' => in_array($signOutReturnTo, ['platform', 'coworking', 'business'], true) ? $signOutReturnTo : 'platform',
         'businessId' => is_string($theme['business_id'] ?? null) ? $theme['business_id'] : null,

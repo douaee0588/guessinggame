@@ -311,7 +311,7 @@ function business_shop_css(array $palette): string
     // Un fond sombre rendrait les textes gris illisibles : on garde alors le fond clair.
     $bg = business_color_luminance($palette['background']) > .7 ? $palette['background'] : '#f7f7f8';
     $light = business_color_readable($palette['primary'], '#173452');
-    return "@media not all and (prefers-color-scheme: dark){:root{--module-bg:{$bg};--module-ink:{$ink};--module-accent:{$accent};--module-accent-strong:{$strong};"
-        . "--module-accent-soft:color-mix(in srgb,{$accent} 10%,#fff);--module-gradient:{$accent};--module-on-accent:#ffffff}}"
-        . "@media (prefers-color-scheme: dark){:root{--module-accent:{$light};--module-accent-strong:{$light};--module-gradient:{$light};--module-on-accent:#173452}}";
+    return ":root:not([data-theme=dark]){--module-bg:{$bg};--module-ink:{$ink};--module-accent:{$accent};--module-accent-strong:{$strong};"
+        . "--module-accent-soft:color-mix(in srgb,{$accent} 10%,#fff);--module-gradient:{$accent};--module-on-accent:#ffffff}"
+        . ":root[data-theme=dark]{--module-accent:{$light};--module-accent-strong:{$light};--module-gradient:{$light};--module-on-accent:#173452}";
 }

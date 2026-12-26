@@ -148,7 +148,7 @@ class DesignController extends Controller
 
         if (!request()->isMethod('POST')) {
             response_header('Allow: POST');
-            return business_json(405, ['ok' => false, 'message' => 'Use the save action from the website studio.']);
+            return business_json(405, ['ok' => false, 'message' => 'Enregistrez depuis le studio de votre page.']);
         }
         $user = auth_user();
         if (!$user) return business_json(401, ['ok' => false, 'message' => t('Reconnectez-vous avant d’enregistrer.')]);
@@ -171,7 +171,7 @@ class DesignController extends Controller
             $currentHash = business_site_settings_hash($current['settings'], (string)$business['display_name']);
             $requestedHash = business_site_settings_hash($settings, (string)$business['display_name']);
             if (!hash_equals($currentHash, $expectedHash) && !hash_equals($currentHash, $requestedHash)) {
-                throw new BusinessPublicationException('Another session saved a newer design. Reload the studio before saving.', 409);
+                throw new BusinessPublicationException('Une version plus récente a été enregistrée ailleurs. Rechargez le studio avant d’enregistrer.', 409);
             }
 
             $json = business_site_canonical_settings($settings, (string)$business['display_name']);

@@ -30,36 +30,36 @@ const BUSINESS_SITE_CHOICES = [
 function business_site_hero_assets(): array
 {
     return [
-        ['key' => 'hero-morocco', 'label' => 'Bright meeting room', 'path' => 'assets/images/hero-morocco.jpg'],
-        ['key' => 'open-work', 'label' => 'Open workspace', 'path' => 'assets/images/open-work.jpg'],
-        ['key' => 'library', 'label' => 'Quiet room', 'path' => 'assets/images/library.jpg'],
-        ['key' => 'boardroom', 'label' => 'Boardroom', 'path' => 'assets/images/boardroom.jpg'],
-        ['key' => 'executive-room', 'label' => 'Executive room', 'path' => 'assets/images/executive-room.jpg'],
-        ['key' => 'huddle-room', 'label' => 'Huddle room', 'path' => 'assets/images/huddle-room.jpg'],
-        ['key' => 'creative', 'label' => 'Creative studio', 'path' => 'assets/images/creative.jpg'],
-        ['key' => 'salle-ecran-conference', 'label' => 'Meeting room with screen', 'path' => 'assets/images/salle-ecran-conference.jpg'],
-        ['key' => 'salle-direction-vue', 'label' => 'Executive room with a view', 'path' => 'assets/images/salle-direction-vue.jpg'],
-        ['key' => 'salle-reunion-lumineuse', 'label' => 'Bright meeting room', 'path' => 'assets/images/salle-reunion-lumineuse.jpg'],
-        ['key' => 'salle-conseil-bois', 'label' => 'Wooden boardroom', 'path' => 'assets/images/salle-conseil-bois.jpg'],
-        ['key' => 'salle-formation-informatique', 'label' => 'Training room', 'path' => 'assets/images/salle-formation-informatique.jpg'],
-        ['key' => 'rabat-formation-grande', 'label' => 'Large training room', 'path' => 'assets/images/rabat-formation-grande.webp'],
-        ['key' => 'rabat-formation-petite', 'label' => 'Small training room', 'path' => 'assets/images/rabat-formation-petite.webp'],
-        ['key' => 'rabat-bureau-orange', 'label' => 'Private office', 'path' => 'assets/images/rabat-bureau-orange.webp'],
-        ['key' => 'rabat-bureau-vitre', 'label' => 'Glass private office', 'path' => 'assets/images/rabat-bureau-vitre.webp'],
-        ['key' => 'rabat-ilot-postes', 'label' => 'Desk cluster', 'path' => 'assets/images/rabat-ilot-postes.webp'],
-        ['key' => 'rabat-poste-fenetre', 'label' => 'Window desk', 'path' => 'assets/images/rabat-poste-fenetre.webp'],
-        ['key' => 'rabat-poste-vue', 'label' => 'Desk with a city view', 'path' => 'assets/images/rabat-poste-vue.webp'],
-        ['key' => 'rabat-poste-verdure', 'label' => 'Quiet green desk', 'path' => 'assets/images/rabat-poste-verdure.webp'],
-        ['key' => 'marrakech-patio-riad', 'label' => 'Riad patio', 'path' => 'assets/images/marrakech-patio-riad.webp'],
-        ['key' => 'marrakech-salon-lanternes', 'label' => 'Lantern lounge', 'path' => 'assets/images/marrakech-salon-lanternes.webp'],
-        ['key' => 'marrakech-poste-terrasse', 'label' => 'Terrace desk', 'path' => 'assets/images/marrakech-poste-terrasse.webp'],
-        ['key' => 'marrakech-table-terrasse', 'label' => 'Terrace table', 'path' => 'assets/images/marrakech-table-terrasse.webp'],
-        ['key' => 'marrakech-bureau-prive', 'label' => 'Bright private office', 'path' => 'assets/images/marrakech-bureau-prive.webp'],
-        ['key' => 'marrakech-coin-cafe', 'label' => 'Coffee corner', 'path' => 'assets/images/marrakech-coin-cafe.webp'],
-        ['key' => 'tanger-salle-reunion', 'label' => 'Long meeting room', 'path' => 'assets/images/tanger-salle-reunion.webp'],
-        ['key' => 'tanger-salle-spectacle', 'label' => 'Event hall with stage', 'path' => 'assets/images/tanger-salle-spectacle.webp'],
-        ['key' => 'tanger-salle-conference', 'label' => 'Conference hall', 'path' => 'assets/images/tanger-salle-conference.webp'],
-        ['key' => 'tanger-terrasse-port', 'label' => 'Terrace over the port', 'path' => 'assets/images/tanger-terrasse-port.webp'],
+        ['key' => 'hero-morocco', 'label' => 'Salle de réunion lumineuse', 'path' => 'assets/images/hero-morocco.jpg'],
+        ['key' => 'open-work', 'label' => 'Espace de travail ouvert', 'path' => 'assets/images/open-work.jpg'],
+        ['key' => 'library', 'label' => 'Salle calme', 'path' => 'assets/images/library.jpg'],
+        ['key' => 'boardroom', 'label' => 'Salle du conseil', 'path' => 'assets/images/boardroom.jpg'],
+        ['key' => 'executive-room', 'label' => 'Salle de direction', 'path' => 'assets/images/executive-room.jpg'],
+        ['key' => 'huddle-room', 'label' => 'Petite salle', 'path' => 'assets/images/huddle-room.jpg'],
+        ['key' => 'creative', 'label' => 'Studio créatif', 'path' => 'assets/images/creative.jpg'],
+        ['key' => 'salle-ecran-conference', 'label' => 'Salle de réunion avec écran', 'path' => 'assets/images/salle-ecran-conference.jpg'],
+        ['key' => 'salle-direction-vue', 'label' => 'Salle de direction avec vue', 'path' => 'assets/images/salle-direction-vue.jpg'],
+        ['key' => 'salle-reunion-lumineuse', 'label' => 'Salle de réunion lumineuse', 'path' => 'assets/images/salle-reunion-lumineuse.jpg'],
+        ['key' => 'salle-conseil-bois', 'label' => 'Salle du conseil en bois', 'path' => 'assets/images/salle-conseil-bois.jpg'],
+        ['key' => 'salle-formation-informatique', 'label' => 'Salle de formation', 'path' => 'assets/images/salle-formation-informatique.jpg'],
+        ['key' => 'rabat-formation-grande', 'label' => 'Grande salle de formation', 'path' => 'assets/images/rabat-formation-grande.webp'],
+        ['key' => 'rabat-formation-petite', 'label' => 'Petite salle de formation', 'path' => 'assets/images/rabat-formation-petite.webp'],
+        ['key' => 'rabat-bureau-orange', 'label' => 'Bureau privé', 'path' => 'assets/images/rabat-bureau-orange.webp'],
+        ['key' => 'rabat-bureau-vitre', 'label' => 'Bureau privé vitré', 'path' => 'assets/images/rabat-bureau-vitre.webp'],
+        ['key' => 'rabat-ilot-postes', 'label' => 'Îlot de bureaux', 'path' => 'assets/images/rabat-ilot-postes.webp'],
+        ['key' => 'rabat-poste-fenetre', 'label' => 'Bureau près de la fenêtre', 'path' => 'assets/images/rabat-poste-fenetre.webp'],
+        ['key' => 'rabat-poste-vue', 'label' => 'Bureau avec vue sur la ville', 'path' => 'assets/images/rabat-poste-vue.webp'],
+        ['key' => 'rabat-poste-verdure', 'label' => 'Bureau calme et verdure', 'path' => 'assets/images/rabat-poste-verdure.webp'],
+        ['key' => 'marrakech-patio-riad', 'label' => 'Patio de riad', 'path' => 'assets/images/marrakech-patio-riad.webp'],
+        ['key' => 'marrakech-salon-lanternes', 'label' => 'Salon aux lanternes', 'path' => 'assets/images/marrakech-salon-lanternes.webp'],
+        ['key' => 'marrakech-poste-terrasse', 'label' => 'Bureau en terrasse', 'path' => 'assets/images/marrakech-poste-terrasse.webp'],
+        ['key' => 'marrakech-table-terrasse', 'label' => 'Table en terrasse', 'path' => 'assets/images/marrakech-table-terrasse.webp'],
+        ['key' => 'marrakech-bureau-prive', 'label' => 'Bureau privé lumineux', 'path' => 'assets/images/marrakech-bureau-prive.webp'],
+        ['key' => 'marrakech-coin-cafe', 'label' => 'Coin café', 'path' => 'assets/images/marrakech-coin-cafe.webp'],
+        ['key' => 'tanger-salle-reunion', 'label' => 'Longue salle de réunion', 'path' => 'assets/images/tanger-salle-reunion.webp'],
+        ['key' => 'tanger-salle-spectacle', 'label' => 'Salle de spectacle', 'path' => 'assets/images/tanger-salle-spectacle.webp'],
+        ['key' => 'tanger-salle-conference', 'label' => 'Salle de conférence', 'path' => 'assets/images/tanger-salle-conference.webp'],
+        ['key' => 'tanger-terrasse-port', 'label' => 'Terrasse sur le port', 'path' => 'assets/images/tanger-terrasse-port.webp'],
         // Une photo par métier (clé = type_key) : image de départ du studio hors coworking.
         ['key' => 'car_rental', 'label' => 'Photo du métier', 'path' => 'assets/cars/photos/ford-bronco--hot-pepper-red.webp'],
         ['key' => 'moroccan_kitchen', 'label' => 'Photo du métier', 'path' => 'assets/food/photos/couscous-7.webp'],
@@ -124,10 +124,10 @@ function business_site_default_settings_for_template(string $businessName, strin
 function business_site_text(mixed $value, string $label, int $max, string $fallback): string
 {
     if ($value === null) return $fallback;
-    if (!is_string($value)) throw new DomainException('The ' . $label . ' is not valid.');
+    if (!is_string($value)) throw new DomainException('Champ non valable : ' . $label . '.');
     $value = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $value) ?? '');
-    if ($value === '') throw new DomainException('Enter the ' . $label . '.');
-    if (mb_strlen($value) > $max) throw new DomainException('The ' . $label . ' must be ' . $max . ' characters or fewer.');
+    if ($value === '') throw new DomainException('Remplissez le champ : ' . $label . '.');
+    if (mb_strlen($value) > $max) throw new DomainException('Trop long : ' . $label . ' (' . $max . ' caractères maximum).');
     return $value;
 }
 
@@ -135,7 +135,7 @@ function business_site_choice(mixed $value, string $key, string $fallback): stri
 {
     if ($value === null) return $fallback;
     if (!is_string($value) || !in_array($value, BUSINESS_SITE_CHOICES[$key], true)) {
-        throw new DomainException('Choose a valid ' . str_replace('_', ' ', $key) . ' option.');
+        throw new DomainException('Un choix de présentation n’est pas valable. Rechargez la page.');
     }
     return $value;
 }
@@ -143,7 +143,7 @@ function business_site_choice(mixed $value, string $key, string $fallback): stri
 function business_site_color(mixed $value, string $label, string $fallback): string
 {
     if ($value === null) return $fallback;
-    if (!is_string($value) || preg_match('/\A#[0-9a-fA-F]{6}\z/D', $value) !== 1) throw new DomainException('Choose a valid ' . $label . ' color.');
+    if (!is_string($value) || preg_match('/\A#[0-9a-fA-F]{6}\z/D', $value) !== 1) throw new DomainException('Une couleur n’est pas valable. Choisissez-la de nouveau.');
     return strtolower($value);
 }
 
@@ -153,7 +153,7 @@ function business_site_bool(mixed $value, bool $fallback): bool
     if (is_bool($value)) return $value;
     if ($value === 1 || $value === '1' || $value === 'true') return true;
     if ($value === 0 || $value === '0' || $value === 'false') return false;
-    throw new DomainException('A visible-section option is not valid.');
+    throw new DomainException('Une option d’affichage n’est pas valable.');
 }
 
 /**
@@ -162,31 +162,31 @@ function business_site_bool(mixed $value, bool $fallback): bool
  */
 function business_site_normalize_settings(mixed $input, string $businessName): array
 {
-    if (!is_array($input)) throw new DomainException('The website settings are not valid.');
+    if (!is_array($input)) throw new DomainException('Les réglages de la page ne sont pas valables.');
     $defaults = business_site_default_settings_for_template($businessName);
     $hero = $input['hero'] ?? [];
     $palette = $input['palette'] ?? [];
     $layout = $input['layout'] ?? [];
-    if (!is_array($hero) || !is_array($palette) || !is_array($layout)) throw new DomainException('The website settings are not valid.');
+    if (!is_array($hero) || !is_array($palette) || !is_array($layout)) throw new DomainException('Les réglages de la page ne sont pas valables.');
     $heroKeys = array_column(business_site_hero_assets(), 'key');
     $image = $hero['image'] ?? $defaults['hero']['image'];
-    if (!is_string($image) || !in_array($image, $heroKeys, true)) throw new DomainException('Choose one of the available hero images.');
+    if (!is_string($image) || !in_array($image, $heroKeys, true)) throw new DomainException('Choisissez une des images proposées.');
     $nameFallback = trim($businessName) !== '' ? $defaults['business_name'] : null;
     $name = $input['business_name'] ?? $nameFallback;
-    if ($name === null) throw new DomainException('Enter the business name.');
+    if ($name === null) throw new DomainException('Entrez le nom de l’entreprise.');
 
     $colors = [];
     foreach (['primary', 'secondary', 'background', 'text', 'accent'] as $key) {
         $colors[$key] = business_site_color($palette[$key] ?? null, $key, $defaults['palette'][$key]);
     }
     return [
-        'business_name' => business_site_text($name, 'business name', 150, $defaults['business_name']),
-        'tagline' => business_site_text($input['tagline'] ?? null, 'tagline', 120, $defaults['tagline']),
+        'business_name' => business_site_text($name, 'nom de l’entreprise', 150, $defaults['business_name']),
+        'tagline' => business_site_text($input['tagline'] ?? null, 'slogan', 120, $defaults['tagline']),
         'logo' => business_site_choice($input['logo'] ?? null, 'logo', $defaults['logo']),
         'hero' => [
-            'headline' => business_site_text($hero['headline'] ?? null, 'hero headline', 110, $defaults['hero']['headline']),
-            'description' => business_site_text($hero['description'] ?? null, 'hero description', 350, $defaults['hero']['description']),
-            'cta' => business_site_text($hero['cta'] ?? null, 'primary action label', 40, $defaults['hero']['cta']),
+            'headline' => business_site_text($hero['headline'] ?? null, 'grand titre', 110, $defaults['hero']['headline']),
+            'description' => business_site_text($hero['description'] ?? null, 'texte de présentation', 350, $defaults['hero']['description']),
+            'cta' => business_site_text($hero['cta'] ?? null, 'texte du bouton', 40, $defaults['hero']['cta']),
             'image' => $image,
         ],
         'palette' => $colors,

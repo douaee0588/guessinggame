@@ -118,7 +118,10 @@ function module_table_exists(PDO $db, string $table): bool
  */
 function module_transaction(PDO $db, callable $work): mixed
 {
-    return Illuminate\Support\Facades\DB::transaction(static fn() => $work($db));
+    // Après l'attente d'une fiche verrouillée, relire ce que l'autre client vient d'enregistrer, et non une copie d'avant ;
+    // si deux demandes se bloquent l'une l'autre, la base en annule une : elle est alors reprise.
+    if (!$db->inTransaction()) $db->exec('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
+    return Illuminate\Support\Facades\DB::transaction(static fn() => $work($db), 3);
 }
 
 /** Écrit dans le journal d'audit (module 35) s'il est installé ; n'interrompt jamais l'action. */
@@ -168,6 +171,8 @@ function module_take_flashes(): array
 /** Redirection 303 après un POST (évite le double envoi en rechargeant la page). */
 function module_redirect_after_post(string $url): Illuminate\Http\RedirectResponse
 {
+    // Une annulation a pu libérer une date : la liste d'attente est prévenue une fois la page envoyée.
+    app()->terminating(static fn() => waiting_run(auth_db()));
     return redirect()->to($url, 303);
 }
 

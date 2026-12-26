@@ -71,3 +71,38 @@ body.workspace-light * { animation: none !important; }
 .workspace-steps li:nth-child(3) .workspace-step-icon { background: #e6f4ef; color: #2f8f7a; }
 .workspace-steps li:nth-child(4) .workspace-step-icon { background: #f1ecf8; color: #6b4fa0; }
 .workspace-step-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] body.workspace-light { --ink: #f0f3ff; --ink-2: #c1cbd7; --muted: #c6cbd2; --line: #2f3975; --line-strong: #2f3975; --surface: #151b45; --surface-2: #131941; background: #101539 }
+[data-theme="dark"] .workspace-light .professional-header { background: rgba(21, 27, 69, 0.95); border-bottom: 1px solid var(--line) }
+[data-theme="dark"] .workspace-light .logout-link:hover { background: #13263b; color: #fff }
+[data-theme="dark"] .workspace-light .primary { background: #163a5e; color: #fff }
+[data-theme="dark"] .workspace-light .primary:hover { background: #0f2c4a }
+[data-theme="dark"] .workspace-light .workspace-heading { background: #151b45; border: 1px solid var(--line) }
+[data-theme="dark"] .workspace-light .workspace-heading::after { background: url("../assets/platform/zellige-chaouen.svg") center / 72px 72px }
+[data-theme="dark"] .workspace-steps li { background: #151b45; border: 1px solid var(--line) }
+[data-theme="dark"] .workspace-steps span { color: var(--muted) }
+[data-theme="dark"] .workspace-light .workspace-card, [data-theme="dark"] .workspace-light .draft-card { background: #151b45; border: 1px solid var(--line) }
+[data-theme="dark"] .workspace-light .card-action { background: #151b45; border-color: var(--line); color: var(--ink) }
+[data-theme="dark"] .workspace-light .card-action:hover { background: #131941; border-color: var(--line-strong) }
+[data-theme="dark"] .workspace-light .card-action-studio { background: #131941; border-color: #2f3975 }
+[data-theme="dark"] .workspace-light .card-action-studio span { color: #e6bead }
+[data-theme="dark"] .workspace-light .status-pill { background: #131941 }
+[data-theme="dark"] .workspace-light .status-pill.status-approved { background: #131941; border-color: #2f3975 }
+[data-theme="dark"] .workspace-light .status-pill.status-pending, [data-theme="dark"] .workspace-light .status-pill.status-submitted { background: #434664; border-color: #f3dcb1 }
+[data-theme="dark"] .workspace-light .status-pill.status-rejected, [data-theme="dark"] .workspace-light .status-pill.status-suspended { background: #2c3258; border-color: #2f3975 }
+[data-theme="dark"] .workspace-light .workspace-readiness { background: #101539 }
+[data-theme="dark"] .workspace-light .readiness-complete .readiness-check { background: #131941 }
+[data-theme="dark"] .workspace-light .readiness-needed .readiness-check { background: #434664 }
+[data-theme="dark"] .workspace-light .feedback.success { background: #131941; border-color: #2f3975 }
+[data-theme="dark"] .workspace-light .feedback.error { background: #2c3258; border-color: #2f3975 }
+[data-theme="dark"] .workspace-light .workspace-empty { background: #151b45; border-color: var(--line) }
+[data-theme="dark"] .workspace-light .empty-mark { background: #131941 }
+[data-theme="dark"] .workspace-light .workspace-bottom a:hover { color: #f0f3ff }
+[data-theme="dark"] .workspace-light .section-count { background: #151b45 }
+[data-theme="dark"] .workspace-light .workspace-wordmark { color: #f0f3ff }
+[data-theme="dark"] .workspace-step-icon { background: #131941; color: #e6bead }
+[data-theme="dark"] .workspace-steps li:nth-child(2) .workspace-step-icon { background: #2c3258; color: #accbe7 }
+[data-theme="dark"] .workspace-steps li:nth-child(3) .workspace-step-icon { background: #2c3258; color: #aee5d9 }
+[data-theme="dark"] .workspace-steps li:nth-child(4) .workspace-step-icon { background: #2c3258; color: #c7bbdd }
+[data-theme="dark"] .workspace-step-icon svg { fill: none; stroke: currentColor }
