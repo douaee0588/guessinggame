@@ -152,6 +152,7 @@ class PlatformController extends Controller
                 }
                 $source = $answer !== null ? 'ai' : 'search';
                 $answer ??= assistant_free_answer(auth_db(), $catalog, $question, $history);
+                if (isset($answer['links'])) $answer['links'] = array_map(static fn(array $link): array => [$link[0], address_readable((string)$link[1])], $answer['links']);
                 return synkra_json(200, ['source' => $answer === null ? 'none' : $source, 'dir' => in_array(request()->attributes->get('answer_lang'), ['ar', 'dar'], true) ? 'rtl' : 'ltr'] + ($answer ?? ['off' => false] + assistant_off_topic()));
             } catch (Throwable $e) {
                 error_log('SYNKRA assistant question failed: ' . $e->getMessage());

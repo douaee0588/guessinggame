@@ -7,7 +7,7 @@
   var forms = document.querySelectorAll('[data-document-form]');
   if (!forms.length) return;
   var words = JSON.parse(document.getElementById('document-words').textContent);
-  var base = new URL('assets/platform/vendor/ocr/', document.baseURI).href;
+  var base = new URL('../assets/platform/vendor/ocr/', document.currentScript.src).href;
   var MAX_BYTES = 5 * 1024 * 1024;
   var MAX_SIDE = 2200;
   var workerPromise = null;

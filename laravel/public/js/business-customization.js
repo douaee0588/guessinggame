@@ -10,6 +10,8 @@
   // Langue de la page : L(français, anglais, arabe).
   var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
   function L(fr, en, ar) { return LANG === 'en' ? en : (LANG === 'ar' ? ar : fr); }
+  // L'adresse de la page contient le nom de l'entreprise : les appels partent de la racine du site.
+  var root = new URL('../', document.currentScript.src).href;
   var shell = document.querySelector('[data-business-studio]');
   if (!shell) return;
   var main = document.querySelector('.studio-main');
@@ -111,7 +113,7 @@
     var body = new URLSearchParams();
     body.set('_token', csrf); body.set('business', businessId);
     Object.keys(data).forEach(function (k) { body.set(k, data[k]); });
-    return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body: body })
+    return fetch(root + url, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, body: body })
       .then(function (res) {
         return res.json().catch(function () { return { ok: false, message: L('Une erreur est survenue. Réessayez.', 'Something went wrong. Try again.', 'حدث خطأ. حاول من جديد.') }; })
           .then(function (json) { json.httpStatus = res.status; return json; });
@@ -200,7 +202,7 @@
   if (previewBtn) previewBtn.addEventListener('click', function () {
     // Ouvre l'aperçu privé enregistré dans un nouvel onglet.
     if (isDirty()) toast(L('L’onglet montre le dernier design enregistré.', 'The tab shows the last saved design.', 'تعرض الصفحة آخر تصميم محفوظ.'), 'info');
-    window.open('entreprise-apercu?business=' + encodeURIComponent(businessId), '_blank', 'noopener');
+    window.open(root + 'entreprise-apercu?business=' + encodeURIComponent(businessId), '_blank', 'noopener');
   });
   if (liveBtn && liveUrl) liveBtn.addEventListener('click', function () { window.open(liveUrl, '_blank', 'noopener'); });
 

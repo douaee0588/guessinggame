@@ -199,10 +199,12 @@ class AuthController extends Controller
         $formParams = $params;
         if ($platformTheme) { $formParams['theme'] = 'platform'; $formParams['next'] = $authNext; $formParams['mode'] = $mode; }
         if ($authBusiness !== '') $formParams['business'] = $authBusiness;
-        $formTarget = $platformTheme && $mode === 'signup' ? route('professional-register') : route('login');
-        $formAction = $formTarget . ($formParams ? '?' . http_build_query($formParams, '', '&', PHP_QUERY_RFC3986) : '');
+        $action = static fn(string $page, string $to): string => $page . (($p = $platformTheme ? ['mode' => $to] + $formParams : $formParams) ? '?' . http_build_query($p, '', '&', PHP_QUERY_RFC3986) : '');
+        $loginAction = $action(route('login'), 'login');
+        $signupAction = $action($platformTheme ? route('professional-register') : route('login'), 'signup');
+        $formAction = $mode === 'signup' ? $signupAction : $loginAction;
         $key ??= null;
-        return view('auth.login', compact('authBusiness', 'authNext', 'authTheme', 'errors', 'formAction', 'mode', 'notice', 'params', 'platformTheme',
+        return view('auth.login', compact('authBusiness', 'authNext', 'authTheme', 'errors', 'formAction', 'loginAction', 'signupAction', 'mode', 'notice', 'params', 'platformTheme',
             'showVerifyLink', 'turnstileSiteKey', 'values'));
     }
 

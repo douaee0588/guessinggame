@@ -73,7 +73,7 @@
   }
 
   /* « /vehicules/search » → « vehicules » ; '' si la page n'est pas un service. */
-  function service(path) { var m = path.match(/\/(services|vehicules|cuisine|chef|location|activites|rendez-vous|coworking)(?:\/[^/]*)?\/?$/); return m ? m[1] : ''; }
+  function service(path) { var m = path.match(/\/(services|vehicules|cuisine|chef|location|activites|rendez-vous|coworking)(?:\/.*)?$/); return m ? m[1] : ''; }
   function isService(url) {
     return url.origin === window.location.origin && service(url.pathname) !== '' &&
       service(url.pathname) !== service(window.location.pathname);

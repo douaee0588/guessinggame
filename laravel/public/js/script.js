@@ -91,12 +91,7 @@
     loginTab.classList.toggle('active', !signup); loginTab.setAttribute('aria-selected', String(!signup));
     signupTab.classList.toggle('active', signup); signupTab.setAttribute('aria-selected', String(signup));
     var target = signup ? form.getAttribute('data-signup-action') : form.getAttribute('data-login-action');
-    try {
-      var url = new URL(form.getAttribute('action'), window.location.href);
-      url.pathname = new URL(target, window.location.href).pathname;
-      if (url.searchParams.has('mode')) url.searchParams.set('mode', mode);
-      form.action = url.pathname + url.search;
-    } catch (e) { /* garde l'action actuelle */ }
+    if (target) form.setAttribute('action', target);
     var c = copy[mode];
     setText('auth-eyebrow', c.eyebrow); setText('auth-title', c.title); setText('auth-description', c.description);
     setText('submit-label', c.submit); setText('switch-copy', c.switchCopy); setText('switch-mode', c.switchLabel);

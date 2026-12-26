@@ -146,3 +146,8 @@ jobs:
           echo "boutique $result"
           case "$result" in "200 "*/connexion*) ;; *) head -20 storage/logs/laravel.log; exit 1;; esac
           test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8000/boutique?business=99999')" = 404
+          # Adresses avec des mots : l'ancienne adresse mène à la nouvelle, sans « ? ».
+          test "$(curl -s -o /dev/null -w '%{redirect_url}' 'http://127.0.0.1:8000/connexion?theme=platform&mode=signup&next=build')" = http://127.0.0.1:8000/connexion/inscription/creer-mon-entreprise
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/connexion/inscription/creer-mon-entreprise)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/vehicules/agence/nexiste-pas)" = 404
+          test "$(curl -s -o /dev/null -w '%{redirect_url}' http://127.0.0.1:8000/vehicules/agence/atlas-cars/voitures)" = http://127.0.0.1:8000/connexion
