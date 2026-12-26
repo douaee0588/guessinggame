@@ -30,7 +30,7 @@ function synkra_mail_send(string $to, string $subject, string $text, ?string $ht
     if (!filter_var($to, FILTER_VALIDATE_EMAIL) || mailer_missing_configuration()) return false;
     try {
         mailer_use_ca_file();
-        Mail::to($to)->send(new SynkraMessage($subject, $text, $html));
+        Mail::to($to)->send(new SynkraMessage($subject, address_readable_text($text), $html === null ? null : address_readable_text($html)));
         return true;
     } catch (Throwable $e) {
         error_log('SYNKRA SMTP: ' . $e->getMessage());

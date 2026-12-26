@@ -63,6 +63,8 @@ jobs:
           findstr /c:"8000" %TEMP%\1b.txt && exit /b 1
           curl -sfL http://localhost/syynkra/ -o %TEMP%\page.html || exit /b 1
           findstr /c:"SYNKRA" %TEMP%\page.html > nul || exit /b 1
+          curl -sf http://localhost/syynkra/connexion/inscription/creer-mon-entreprise -o %TEMP%\page2.html || exit /b 1
+          findstr /c:"/syynkra/inscription-professionnelle/creer-mon-entreprise" %TEMP%\page2.html > nul || exit /b 1
           curl -sf http://localhost/syynkra/css/module.css -o nul || exit /b 1
           curl -s http://localhost/syynkra/.env | findstr /c:"APP_KEY=" && exit /b 1
           exit /b 0

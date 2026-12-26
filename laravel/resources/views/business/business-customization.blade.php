@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163a5e"><meta name="robots" content="noindex,nofollow,noarchive">
   <title>{{ t('Studio de votre page') }} · {{ $businessLabel }} · SYNKRA</title>
   <link rel="icon" href="{{ asset('assets/platform/brand/logo-3d-128.png') }}"><link rel="stylesheet" href="{{ asset('css/business-customization.css?v=design5') }}">
-  <script defer src="{{ asset('assets/platform/vendor/gsap.min.js') }}"></script><script defer src="{{ asset('js/business-customization.js?v=design5') }}"></script>
+  <script defer src="{{ asset('assets/platform/vendor/gsap.min.js') }}"></script><script defer src="{{ asset('js/business-customization.js?v=adresses1') }}"></script>
 </head>
 <body>
 <div class="studio-shell" data-business-studio data-business="{{ $business['public_id'] }}" data-csrf="{{ $csrf }}" data-has-saved-settings="{!! $hasSavedSettings ? 'true' : 'false' !!}">

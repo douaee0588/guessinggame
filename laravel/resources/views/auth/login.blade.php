@@ -25,7 +25,7 @@
         @if ($errors)<div class="auth-feedback error" role="alert"><ul>@foreach ($errors as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         @if ($showVerifyLink)<p class="forgot-password-link"><a href="{{ platform_auth_url(route('verify-email'), $authTheme, $authNext, ['business' => $authBusiness]) }}">Renvoyer l’e-mail de vérification</a></p>@endif
         <div class="auth-tabs" role="tablist" aria-label="Accès au compte"><button type="button" id="login-tab" class="{!! $mode === 'login' ? 'active' : '' !!}" role="tab" aria-selected="{!! $mode === 'login' ? 'true' : 'false' !!}">Connexion</button><button type="button" id="signup-tab" class="{!! $mode === 'signup' ? 'active' : '' !!}" role="tab" aria-selected="{!! $mode === 'signup' ? 'true' : 'false' !!}">Créer un compte</button></div>
-        <form id="auth-form" method="post" data-loading-form data-loading-message="Un instant…" action="{{ $formAction }}" data-login-action="{{ route('login') }}" data-signup-action="{!! $platformTheme ? route('professional-register') : route('login') !!}" novalidate>
+        <form id="auth-form" method="post" data-loading-form data-loading-message="Un instant…" action="{{ $formAction }}" data-login-action="{{ $loginAction }}" data-signup-action="{{ $signupAction }}" novalidate>
           @csrf
           <input type="hidden" id="auth-action" name="action" value="{{ $mode }}" />@if ($platformTheme)<input type="hidden" name="theme" value="platform"><input type="hidden" name="next" value="{{ $authNext }}">@endif
           @foreach ($params as $key => $value)<input type="hidden" name="{{ $key }}" value="{{ $value }}" />@endforeach
@@ -53,7 +53,7 @@
       </div></section>
     </main>
     <footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="{{ route('platform') }}"><img src="{{ asset('assets/platform/brand/logo-3d-128.png') }}" alt=""><img src="{{ asset('assets/platform/brand/wordmark.svg') }}" alt="SYNKRA"></a></footer>
-    <script type="module" src="{{ asset('js/platform-auth-showcase.js?v=52118') }}"></script><script src="{{ asset('js/script.js?v=design1') }}"></script><script src="{{ asset('js/platform-auth.js?v=langues1') }}"></script>
+    <script type="module" src="{{ asset('js/platform-auth-showcase.js?v=52118') }}"></script><script src="{{ asset('js/script.js?v=adresses1') }}"></script><script src="{{ asset('js/platform-auth.js?v=langues1') }}"></script>
     <script src="{{ asset('js/loading.js?v=1') }}" defer></script>
     <script src="{{ asset('js/auth-brand.js?v=1') }}" defer></script>
 </body>

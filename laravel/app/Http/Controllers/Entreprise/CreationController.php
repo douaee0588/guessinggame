@@ -344,7 +344,7 @@ class CreationController extends Controller
         $checks ??= null;
         return $this->proPage('business.business-verification', compact('business', 'checks', 'documents', 'documentsDone', 'editable', 'errorSlot', 'errors', 'file', 'hidden',
                     'legalDone', 'missing', 'notice', 'pageDone', 'photosDone', 'posted', 'publicId', 'ready', 'self', 'slots',
-                    'status', 'structures', 'tradeHint'), 'Vos documents légaux', 'verification-page', ['css/loading.css?v=sombre1'], ['js/business-verification.js?v=pro2', 'js/document-reader.js?v=pro2', 'js/loading.js?v=2'], [
+                    'status', 'structures', 'tradeHint'), 'Vos documents légaux', 'verification-page', ['css/loading.css?v=sombre1'], ['js/business-verification.js?v=pro2', 'js/document-reader.js?v=adresses1', 'js/loading.js?v=2'], [
             'icon' => 'key', 'back' => ['Espace pro', route('professional-workspace')], 'photo' => 'assets/platform/photos/commercante-poterie.webp',
             'subtitle' => sprintf(t('Ils sont obligatoires. Sans eux, « %s » n’est pas créée et reste invisible pour les clients.'), (string)$business['display_name']),
         ]);
