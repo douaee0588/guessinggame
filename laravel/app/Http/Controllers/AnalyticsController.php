@@ -12,13 +12,14 @@ class AnalyticsController extends Controller
     *   dashboard.php?business=<uuid>&period=30d|90d|12m
     *
     * Indicateurs clés comparés à la période précédente, chiffre d'affaires sur 12 mois,
-    * heures de pointe, classement des espaces, visites du site (si le suivi est branché).
+    * visiteurs et acheteurs, visites par jour, heures de pointe, meilleures ventes.
     */
     public function dashboard()
     {
         $user = module_require_user();
         $db = auth_db();
         [$businesses, $business] = module_select_business($db, (int)$user['id'], ['manager', 'accountant']);
+        admin_ensure_schema($db);
         $period = analytics_period(module_input(request()->query(), 'period') ?? '30d');
 
         $periodPicker = '';
@@ -60,15 +61,15 @@ class AnalyticsController extends Controller
             $cell = static fn($v): string => ($s = (string)$v) !== '' && in_array($s[0], ['=', '+', '-', '@'], true) ? "'" . $s : $s;
 
             fputcsv($out, ['Chiffre d’affaires confirmé par mois (' . $currency . ')'], ';');
-            fputcsv($out, ['Mois', 'Réservations confirmées', 'Chiffre d’affaires'], ';');
+            fputcsv($out, ['Mois', 'Commandes confirmées', 'Chiffre d’affaires'], ';');
             foreach (analytics_monthly($db, $business['id'], $currency) as $m) {
                 fputcsv($out, [$m['month'], $m['reservations'], number_format($m['revenue'], 2, ',', '')], ';');
             }
             fputcsv($out, [], ';');
-            fputcsv($out, ['Espaces — ' . $period['label']], ';');
-            fputcsv($out, ['Espace', 'Réservations', 'Confirmées', 'Heures réservées', 'Chiffre d’affaires'], ';');
+            fputcsv($out, ['Ce qui se vend le mieux — ' . $period['label']], ';');
+            fputcsv($out, ['Nom', 'Demandes', 'Confirmées', 'Heures réservées', 'Chiffre d’affaires'], ';');
             foreach (analytics_top_resources($db, $business['id'], $period, $currency, 500) as $r) {
-                fputcsv($out, [$cell($r['name']), $r['reservations'], $r['confirmed'], number_format((int)$r['booked_minutes'] / 60, 1, ',', ''),
+                fputcsv($out, [$cell($r['name']), $r['reservations'], $r['confirmed'], isset($r['booked_minutes']) ? number_format((int)$r['booked_minutes'] / 60, 1, ',', '') : '',
                     number_format((float)$r['revenue'], 2, ',', '')], ';');
             }
             fclose($out);

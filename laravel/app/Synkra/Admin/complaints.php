@@ -7,13 +7,16 @@ const COMPLAINT_CATEGORIES = ['order' => 'Une commande ou une réservation', 'pa
     'technical' => 'Un problème sur le site', 'other' => 'Autre chose'];
 const COMPLAINT_STATES = ['new' => 'Nouvelle', 'in_progress' => 'En cours', 'resolved' => 'Résolue'];
 
-/** Crée les tables de l'administration si l'installation n'a pas été relancée. */
+/** Crée les tables des visites et des réclamations si l'installation n'a pas été relancée. */
 function admin_ensure_schema(PDO $db): void
 {
     static $ready = false;
     if ($ready) return;
-    $found = (int)$db->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('platform_visits','complaints')")->fetchColumn();
-    if ($found < 2) App\Support\SqlFile::run('admin_plateforme.sql');
+    $found = (int)$db->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('platform_visits','complaints','business_visits')")->fetchColumn();
+    if ($found < 3) {
+        App\Support\SqlFile::run('admin_plateforme.sql');
+        App\Support\SqlFile::run('visites_entreprises.sql');
+    }
     $ready = true;
 }
 

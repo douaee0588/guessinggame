@@ -24,16 +24,45 @@ const ADMIN_BUSINESS_STATES = ['online' => 'En ligne', 'offline' => 'Approuvée,
 const ADMIN_USER_ROLES = ['client' => 'Clients', 'business_owner' => 'Professionnels', 'synkra_admin' => 'Administrateurs'];
 const ADMIN_USER_STATES = ['active' => 'Actif', 'pending' => 'E-mail à confirmer', 'suspended' => 'Suspendu', 'deleted' => 'Supprimé'];
 
-/** Toutes les commandes, tous services : business_id, client_user_id, amount, currency, state, title, planned_at, created_at. */
-function admin_orders_sql(PDO $db): string
+/**
+ * Les commandes d'exemple, créées par l'installation, sont-elles comptées ? Oui partout, sauf dans les
+ * statistiques de l'administration, qui montrent d'abord les vraies commandes.
+ */
+function admin_samples(?bool $count = null): bool
+{
+    static $counted = true;
+    return $counted = $count ?? $counted;
+}
+
+/** Commande écrite par demo_services.sql : compte client d'exemple et numéro 0600000000. */
+function admin_sample_order_sql(): string
+{
+    return "(k.contact_phone='0600000000' AND k.client_user_id=(SELECT id FROM users WHERE email='client@synkra.test'))";
+}
+
+/** Nombre de commandes d'exemple dans la base. */
+function admin_sample_count(PDO $db): int
+{
+    $total = 0;
+    foreach (['car_rental_bookings', 'food_orders', 'rental_item_bookings', 'experience_bookings', 'appointments'] as $table) {
+        if (module_table_exists($db, $table)) $total += (int)$db->query("SELECT COUNT(*) FROM {$table} k WHERE " . admin_sample_order_sql())->fetchColumn();
+    }
+    return $total;
+}
+
+/** Toutes les commandes (ou celles d'une entreprise), tous services : business_id, client_user_id, amount, currency, state, title, planned_at, created_at. */
+function admin_orders_sql(PDO $db, ?int $businessId = null): string
 {
     $quote = static fn(array $list): string => "'" . implode("','", $list) . "'";
     $parts = [];
     foreach (ADMIN_ORDER_TABLES as $table => [$amount, $pending, $done, $planned, $title, $join]) {
         if (!module_table_exists($db, $table)) continue; // service pas installé dans cette base
+        if ($businessId && $table === 'food_orders') $title = "COALESCE((SELECT LEFT(GROUP_CONCAT(CONCAT(i.quantity,' × ',i.dish_name) SEPARATOR ', '),200) FROM food_order_items i WHERE i.order_id=k.id), {$title})";
         $state = "CASE WHEN k.status IN ({$quote($done)}) THEN 'done' " . ($pending ? "WHEN k.status IN ({$quote($pending)}) THEN 'pending' " : '') . "ELSE 'lost' END";
+        $where = $businessId ? ["k.business_id={$businessId}"] : [];
+        if (!admin_samples() && !in_array($table, ['reservations', 'chef_bookings'], true)) $where[] = 'NOT ' . admin_sample_order_sql();
         $parts[] = "SELECT k.business_id, k.client_user_id, CAST({$amount} AS DECIMAL(12,2)) AS amount, CONVERT(k.currency USING utf8mb4) COLLATE utf8mb4_unicode_ci AS currency,
-            {$state} AS state, CONVERT({$title} USING utf8mb4) COLLATE utf8mb4_unicode_ci AS title, CAST({$planned} AS DATETIME) AS planned_at, k.created_at FROM {$table} k {$join}";
+            {$state} AS state, CONVERT({$title} USING utf8mb4) COLLATE utf8mb4_unicode_ci AS title, CAST({$planned} AS DATETIME) AS planned_at, k.created_at FROM {$table} k {$join}" . ($where ? ' WHERE ' . implode(' AND ', $where) : '');
     }
     return '(' . implode(' UNION ALL ', $parts) . ')';
 }
@@ -69,6 +98,29 @@ function admin_overview(PDO $db, array $period): array
         'waiting' => (int)$db->query("SELECT COUNT(*) FROM {$orders} o WHERE state='pending'")->fetchColumn(),
         'reviews' => module_table_exists($db, 'reviews') ? $read("SELECT COUNT(*) AS count, COALESCE(AVG(rating),0) AS average FROM reviews WHERE status='published'") : ['count' => 0.0, 'average' => 0.0],
     ];
+}
+
+/** Personnes différentes, de la visite à l'achat. Qui se connecte ou commande a forcément visité. @return array{visitors:int,members:int,ordered:int,buyers:int} */
+function admin_funnel(PDO $db, array $period): array
+{
+    $orders = admin_orders_sql($db);
+    $who = "CONVERT(CONCAT('u', %s) USING utf8mb4) COLLATE utf8mb4_unicode_ci";
+    $query = $db->prepare('SELECT COUNT(DISTINCT who) AS visitors, COUNT(DISTINCT member) AS members FROM (
+            SELECT IF(user_id IS NULL, visitor, ' . sprintf($who, 'user_id') . ") AS who, user_id AS member FROM platform_visits WHERE visit_day>=DATE(?)
+            UNION SELECT " . sprintf($who, 'id') . ", id FROM users WHERE last_login_at>=? AND status<>'deleted'
+            UNION SELECT " . sprintf($who, 'client_user_id') . ", client_user_id FROM {$orders} o WHERE created_at>=? AND created_at<?) p");
+    $query->execute([$period['from'], $period['from'], $period['from'], $period['to']]);
+    $people = $query->fetch(PDO::FETCH_ASSOC);
+    $query = $db->prepare("SELECT COUNT(DISTINCT client_user_id) AS ordered, COUNT(DISTINCT CASE WHEN state='done' THEN client_user_id END) AS buyers FROM {$orders} o WHERE created_at>=? AND created_at<?");
+    $query->execute([$period['from'], $period['to']]);
+    return array_map('intval', $people + $query->fetch(PDO::FETCH_ASSOC));
+}
+
+/** Comptes par rôle ; une personne compte une seule fois, dans son rôle le plus élevé. @return array<string,int> */
+function admin_accounts_by_role(PDO $db): array
+{
+    return array_map('intval', $db->query("SELECT role, COUNT(*) FROM (SELECT u.id, CASE WHEN SUM(r.role_code='synkra_admin')>0 THEN 'synkra_admin' WHEN SUM(r.role_code='business_owner')>0 THEN 'business_owner' ELSE 'client' END AS role
+        FROM users u LEFT JOIN user_roles r ON r.user_id=u.id AND r.revoked_at IS NULL WHERE u.status<>'deleted' GROUP BY u.id) x GROUP BY role")->fetchAll(PDO::FETCH_KEY_PAIR));
 }
 
 /** 12 derniers mois, mois vides inclus. @return list<array{month:string,label:string,revenue:float,orders:int,users:int,businesses:int}> */

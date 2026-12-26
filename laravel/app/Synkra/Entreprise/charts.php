@@ -135,3 +135,36 @@ function analytics_delta_html(?float $change, bool $higherIsBetter = true, strin
     return '<span class="analytics-delta ' . ($good ? 'analytics-delta-up' : 'analytics-delta-down') . '">'
         . ($change > 0 ? '▲ +' : '▼ ') . module_h(number_format($change, 1, ',', ' ')) . $suffix . '</span> vs période précédente';
 }
+
+/** Part en % avec une décimale : « 38,3 % », ou « — » si le total est zéro. */
+function analytics_percent(float $part, float $total): string
+{
+    return $total > 0 ? rtrim(rtrim(number_format($part * 100 / $total, 1, ',', ''), '0'), ',') . ' %' : '—';
+}
+
+/**
+ * Graphique en cercle avec sa légende chiffrée. Les parts à zéro restent dans la légende.
+ * @param list<array{label:string, value:int, color:string, href?:string}> $slices couleur : nom de variable CSS sans « -- »
+ */
+function analytics_donut(array $slices, string $title, string $unit): string
+{
+    $total = array_sum(array_column($slices, 'value'));
+    $visible = array_filter($slices, static fn(array $s): bool => $s['value'] > 0);
+    $length = 2 * M_PI * 70;
+    $gap = count($visible) > 1 ? 3 : 0; // espace entre deux parts
+    $svg = '<svg viewBox="0 0 180 180" role="img" aria-label="' . module_h($title . ' : ' . implode(', ', array_map(static fn($s) => $s['label'] . ' ' . analytics_percent($s['value'], $total), $slices))) . '"><circle cx="90" cy="90" r="70" class="donut-track"/>';
+    $offset = 0.0;
+    foreach ($visible as $slice) {
+        $part = $slice['value'] / $total * $length;
+        $svg .= '<circle cx="90" cy="90" r="70" class="donut-part" style="stroke:var(--' . $slice['color'] . ')" stroke-dasharray="' . round(max(1.5, $part - $gap), 2) . ' ' . round($length, 2)
+            . '" stroke-dashoffset="' . round(-$offset, 2) . '" transform="rotate(-90 90 90)"><title>' . module_h($slice['label'] . ' : ' . $slice['value'] . ' (' . analytics_percent($slice['value'], $total) . ')') . '</title></circle>';
+        $offset += $part;
+    }
+    $svg .= '<text x="90" y="92" class="donut-total">' . $total . '</text><text x="90" y="112" class="donut-unit">' . module_h($unit) . '</text></svg>';
+    $legend = '';
+    foreach ($slices as $slice) {
+        $line = '<i style="background:var(--' . $slice['color'] . ')"></i><span>' . module_h($slice['label']) . '</span><b>' . $slice['value'] . '</b><em>' . analytics_percent($slice['value'], $total) . '</em>';
+        $legend .= '<li>' . (isset($slice['href']) ? '<a href="' . module_h($slice['href']) . '">' . $line . '</a>' : '<div>' . $line . '</div>') . '</li>';
+    }
+    return '<div class="donut">' . $svg . '<ul>' . $legend . '</ul></div>';
+}

@@ -41,14 +41,16 @@ class AdminController extends Controller
     {
         $db = auth_db();
         admin_ensure_schema($db);
+        admin_samples($samples = request()->query('exemples') === '1');
         $period = analytics_period(module_input(request()->query(), 'period') ?? '30d');
-        $picker = '<form method="get" class="module-actions" aria-label="Période"><label class="module-sr-only" for="period">Période</label><select id="period" name="period" data-autosubmit>';
+        $picker = '<form method="get" class="module-actions" aria-label="Période">' . ($samples ? '<input type="hidden" name="exemples" value="1">' : '') . '<label class="module-sr-only" for="period">Période</label><select id="period" name="period" data-autosubmit>';
         foreach (ANALYTICS_PERIODS as $key => $label) $picker .= '<option value="' . $key . '"' . ($period['key'] === $key ? ' selected' : '') . '>' . module_h($label) . '</option>';
         $picker .= '</select><noscript><button class="module-button module-button-small" type="submit">Afficher</button></noscript><a class="module-button module-button-light" href="'
-            . module_h(route('admin.export') . '?period=' . $period['key']) . '">' . module_icon('download') . 'Exporter</a></form>';
+            . module_h(route('admin.export') . '?period=' . $period['key'] . ($samples ? '&exemples=1' : '')) . '">' . module_icon('download') . 'Exporter</a></form>';
         return $this->adminPage('admin.dashboard', 'Statistiques de la plateforme', 'chart', 'Tous les services, toutes les entreprises et tous les clients.', [
             'period' => $period, 'overview' => admin_overview($db, $period), 'monthly' => admin_monthly($db), 'services' => admin_by_service($db, $period),
             'usage' => admin_usage($db, $period), 'daily' => admin_daily_visits($db), 'peaks' => admin_peak_hours($db, $period), 'complaints' => complaint_counts($db), 'top' => admin_top_businesses($db, $period), 'cities' => admin_cities($db),
+            'samples' => $samples, 'sampleCount' => admin_sample_count($db), 'funnel' => admin_funnel($db, $period), 'roles' => admin_accounts_by_role($db),
             'latest' => admin_orders($db, ['q' => '', 'service' => '', 'etat' => ''], 1, 8)[1],
         ], $picker);
     }
@@ -163,8 +165,10 @@ class AdminController extends Controller
     {
         $db = auth_db();
         $period = analytics_period(module_input(request()->query(), 'period') ?? '30d');
+        $samples = request()->query('exemples') === '1';
         module_audit($db, (int)auth_user()['id'], null, 'admin.analytics_exported', 'platform', null, ['period' => $period['key']]);
-        return response()->streamDownload(static function () use ($db, $period): void {
+        return response()->streamDownload(static function () use ($db, $period, $samples): void {
+            admin_samples($samples);
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             $cell = static fn($v): string => ($s = (string)$v) !== '' && in_array($s[0], ['=', '+', '-', '@'], true) ? "'" . $s : $s;
