@@ -36,7 +36,7 @@ class SettingController extends Controller
             $db = auth_db();
             $businesses = professional_owned_businesses($db, (int)$user['id']);
             foreach ($businesses as $business) if ((string)$business['public_id'] === $selectedBusinessPublicId) $selectedBusiness = $business;
-            if (!$selectedBusiness && count($businesses) === 1) {
+            if (!$selectedBusiness && $businesses !== [] && request()->isMethod('GET')) {
                 $selectedBusiness = $businesses[0];
                 $selectedBusinessPublicId = (string)$selectedBusiness['public_id'];
             }
@@ -114,7 +114,10 @@ class SettingController extends Controller
         }
 
         $formBusiness ??= $selectedBusiness ?? [];
-        return view('business.business-settings', compact('businesses', 'errors', 'formBusiness', 'hours', 'loadError', 'notice', 'selectedBusiness',
+        $tabType = (string)($selectedBusiness['type_key'] ?? 'coworking');
+        return $this->page('business.business-settings', 'Infos et horaires', ['area' => 'pro', 'icon' => 'clock', 'business' => $selectedBusiness ?: null, 'businesses' => $businesses,
+            'subtitle' => 'Vos coordonnées et vos heures d’ouverture, visibles par les clients.', 'styles' => ['css/gestion.css?v=design1'], 'scripts' => ['js/loading.js?v=2']],
+            compact('tabType', 'businesses', 'errors', 'formBusiness', 'hours', 'loadError', 'notice', 'selectedBusiness',
             'selectedBusinessPublicId', 'submittedHours', 'weekdays'));
     }
 
@@ -140,7 +143,7 @@ class SettingController extends Controller
             $db = auth_db();
             $businesses = professional_owned_businesses($db, (int)$user['id']);
             foreach ($businesses as $business) if ((string)$business['public_id'] === $selectedBusinessPublicId) $selectedBusiness = $business;
-            if (!$selectedBusiness && count($businesses) === 1) {
+            if (!$selectedBusiness && $businesses !== [] && request()->isMethod('GET')) {
                 $selectedBusiness = $businesses[0];
                 $selectedBusinessPublicId = (string)$selectedBusiness['public_id'];
             }
@@ -236,7 +239,10 @@ class SettingController extends Controller
         if (!business_media_uses_library((string)$business['public_id'])) $images = [];
         $weekdays = [1 => t('Lundi'), 2 => t('Mardi'), 3 => t('Mercredi'), 4 => t('Jeudi'), 5 => t('Vendredi'), 6 => t('Samedi'), 7 => t('Dimanche')];
         $amenityOptions ??= null;
-        return view('business.business-resources', compact('amenityOptions', 'businesses', 'editingResource', 'errors', 'images', 'loadError', 'notice', 'panoramas',
+        $tabType = (string)($selectedBusiness['type_key'] ?? 'coworking');
+        return $this->page('business.business-resources', 'Salles et prix', ['area' => 'pro', 'icon' => 'building', 'business' => $selectedBusiness ?: null, 'businesses' => $businesses,
+            'subtitle' => 'Vos salles, leurs tarifs, leurs équipements et leurs photos.', 'styles' => ['css/gestion.css?v=design1'], 'scripts' => ['js/loading.js?v=2']],
+            compact('tabType', 'amenityOptions', 'businesses', 'editingResource', 'errors', 'images', 'loadError', 'notice', 'panoramas',
             'resourceTypes', 'resources', 'selectedBusiness', 'selectedBusinessPublicId'));
     }
 
@@ -294,20 +300,12 @@ class SettingController extends Controller
             }
         }
 
-        $settings = [];
-        if (!empty($business['published_settings_json'])) {
-            try {
-                $settings = business_site_normalize_settings(json_decode((string)$business['published_settings_json'], true, 32, JSON_THROW_ON_ERROR), (string)$business['display_name']);
-            } catch (Throwable $error) {
-                $settings = [];
-            }
-        }
         $canJoin = business_customer_lookup($db, $businessPublicId, true) !== null;
-        $accent = $settings['palette']['accent'] ?? '#8c72c6';
-        $background = $settings['palette']['background'] ?? '#f8f5ef';
-        $textColor = $settings['palette']['text'] ?? '#29231f';
         $businessUrl = route('site') . '?business=' . rawurlencode($businessPublicId);
-        return view('business.business-customer-enroll', compact('accent', 'background', 'business', 'businessPublicId', 'businessUrl', 'canJoin', 'errors',
-            'membershipStatus', 'textColor', 'user'));
+        return $this->page('business.business-customer-enroll', sprintf(t('Devenir client de %s'), (string)$business['display_name']), ['area' => 'client', 'icon' => 'user',
+            'photo' => business_media_cover($businessPublicId), 'eyebrow' => (string)$business['display_name'],
+            'subtitle' => 'Votre compte SYNKRA sert partout. Il faut seulement vous inscrire une fois chez cette entreprise.',
+            'back' => ['Retour à l’entreprise', $businessUrl], 'styles' => ['css/gestion.css?v=design1'], 'scripts' => ['js/loading.js?v=2']],
+            compact('business', 'businessPublicId', 'businessUrl', 'canJoin', 'errors', 'membershipStatus', 'user'));
     }
 }

@@ -22,6 +22,11 @@ class PhotoController extends Controller
         if (!$user) return auth_redirect(route('login') . '?theme=platform&next=build');
         response_header('Cache-Control: private, no-store, max-age=0');
         $publicId = strtolower(query_text('business'));
+        if ($publicId === '' && request()->isMethod('GET')) {
+            // Sans entreprise dans l'adresse : la première de ce compte, sinon l'espace pro.
+            $first = professional_owned_businesses(auth_db(), (int)$user['id'])[0] ?? null;
+            return auth_redirect($first ? route('business.photos') . '?business=' . rawurlencode((string)$first['public_id']) : route('professional-workspace'));
+        }
         $self = route('business.photos') . '?business=' . rawurlencode($publicId);
         $back = ['cover' => '#couverture', 'gallery' => '#galerie', 'video' => '#video'];
         try {
@@ -84,8 +89,8 @@ class PhotoController extends Controller
             if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
             $status = $e instanceof BusinessPublicationException ? $e->httpStatus : 503;
             if ($status === 503) error_log('SYNKRA photos page failed: ' . $e->getMessage());
-            response_status($status);
-            return response(te($status === 503 ? 'Cette page est momentanément indisponible. Réessayez dans un instant.' : 'Cette page n’est pas disponible.'));
+            return synkra_render_status_page($status, t($status === 503 ? 'Cette page est momentanément indisponible' : 'Page introuvable'), t($status === 503 ? 'Réessayez dans un instant.' : 'Cette page n’est pas disponible.'),
+                [['label' => t('Ouvrir l’espace pro'), 'href' => route('professional-workspace')]]);
         }
         $flash = session('business_photos_flash') ?? null;
         session()->forget(['business_photos_flash']);
@@ -103,6 +108,10 @@ class PhotoController extends Controller
         $cover ??= null;
         $gallery ??= null;
         $offers ??= null;
-        return $this->proPage('business.business-photos', ['video' => business_video($publicId)] + compact('count', 'cover', 'flash', 'gallery', 'hidden', 'id', 'offers', 'picker', 'remove', 'self', 'trade'), 'Mes photos', 'photos-page', [], ['js/photo-upload.js?v=1']);
+        return $this->proPage('business.business-photos', ['video' => business_video($publicId)] + compact('count', 'cover', 'flash', 'gallery', 'hidden', 'id', 'offers', 'picker', 'remove', 'self', 'trade'), 'Mes photos', 'photos-page', [], [], [
+            'icon' => 'heart', 'business' => $business, 'back' => ['Espace pro', route('professional-workspace')],
+            'subtitle' => 'Mettez vos propres images : votre lieu, votre travail et chaque prestation. Les clients les voient sur votre page.',
+            'actions' => '<a class="module-button" href="' . auth_h(route('business.customization') . '?business=' . $id) . '">' . te('Couleurs et textes de ma page') . '</a>',
+        ]);
     }
 }

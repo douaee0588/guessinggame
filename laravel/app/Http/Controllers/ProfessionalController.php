@@ -75,7 +75,10 @@ class ProfessionalController extends Controller
         }
         $isOwner ??= null;
         $enrollmentStatus ??= null;
-        return $this->proPage('professional.professional-enrollment', compact('enrollmentStatus', 'errors', 'isOwner'), 'Accès professionnel');
+        return $this->proPage('professional.professional-enrollment', compact('enrollmentStatus', 'errors', 'isOwner'), 'Devenez professionnel sur SYNKRA.', '', [], [], [
+            'area' => $isOwner ? 'pro' : 'client', 'icon' => 'building', 'photo' => 'assets/platform/photos/commercante-poterie.webp',
+            'subtitle' => 'Votre compte SYNKRA actuel suffit pour ouvrir votre espace pro.', 'back' => ['Retour à SYNKRA', route('platform')],
+        ]);
     }
 
     public function workspace()
@@ -178,6 +181,10 @@ class ProfessionalController extends Controller
         $readinessByBusiness ??= null;
         return $this->proPage('professional.professional-workspace', compact('assistantAccent', 'assistantBusinessName', 'assistantBusinessOptions', 'assistantBusinessPublicId', 'assistantContext', 'assistantCsrf', 'businesses', 'drafts', 'hasBusiness', 'hasUnpublishedDesign', 'isOwner', 'lifecycleError', 'lifecycleForm',
                     'lifecycleNotice', 'notice', 'overviews', 'progress', 'publicationError', 'rating', 'readinessByBusiness',
-                    'reviewCount', 'statusLabel', 'total', 'user'), 'Espace pro', '', ['css/assistant.css?v=sombre1'], ['js/assistant.js?v=langues1']);
+                    'reviewCount', 'statusLabel', 'total', 'user'), sprintf(t('Bienvenue, %s.'), trim((string)$user['first_name'])), '', [], [], [
+            'icon' => 'home', 'no_assistant' => true, 'photo' => 'assets/platform/photos/commercante-poterie.webp',
+            'subtitle' => $total['pending'] > 0 ? 'Des clients attendent votre réponse.' : ($hasBusiness ? 'Voici votre activité du moment.' : 'Créez votre entreprise, ajoutez vos documents, préparez votre page : tout se fait ici.'),
+            'actions' => '<a class="module-button" href="' . auth_h(route('business.onboarding')) . '">' . te($hasBusiness ? 'Créer une autre entreprise' : 'Créer une entreprise') . '</a>',
+        ]);
     }
 }

@@ -302,13 +302,11 @@ class AuthController extends Controller
             return response('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Déconnexion · SYNKRA</title><body><main><h1>Utilisez le bouton de déconnexion</h1><p>Pour votre sécurité, déconnectez-vous depuis une page de votre compte.</p><a href="' . e(route('platform')) . '">Retour à SYNKRA</a></main></body></html>');
         }
         if (!auth_verify_csrf()) { response_status(403); return response('Votre session a expiré. Rechargez la page.'); }
-        $returnTo = is_string(request()->post('return_to')) ? request()->post('return_to') : 'coworking';
+        $returnTo = is_string(request()->post('return_to')) ? request()->post('return_to') : 'platform';
         $businessId = is_string(request()->post('business_public_id')) ? strtolower(trim(request()->post('business_public_id'))) : '';
         auth_logout();
-        $destination = route('site.legacy');
-        if ($returnTo === 'platform') {
-            $destination = route('platform') . '#main';
-        } elseif ($returnTo === 'business' && preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $businessId) === 1) {
+        $destination = route('platform') . '#main';
+        if ($returnTo === 'business' && preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/iD', $businessId) === 1) {
             $destination = route('site') . '?business=' . rawurlencode($businessId);
         }
         return redirect($destination, 303);

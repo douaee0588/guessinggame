@@ -12,7 +12,7 @@
     @if ($visit)<div class="salle-vue" id="visite"><div class="synkra-3d" data-panorama data-src="{{ module_url($visit[0]) }}" role="img" aria-label="{{ ($visit[1] ? 'Photo 360° de ' : 'Photo de ') . $space['name'] }}"></div>
       <p class="module-hint">{!! $visit[1] ? 'Glissez pour regarder tout autour de vous, zoomez avec + et −.' : 'Glissez pour tourner dans la photo, zoomez avec + et −.' !!}</p></div>
     @endif
-    @if ($space['description'])<p>{{ $space['description'] }}</p>@endif
+    @if ($space['description'])<p>{{ business_site_french((string)$space['description']) }}</p>@endif
     @if ($spaceAmenities !== [])<h3 class="module-room-title">Équipements</h3>{!! $amenityChips($spaceAmenities) !!}@endif
     <div class="module-row module-form-spaced">
       <div><label for="date">Date</label><input id="date" name="date" type="date" required value="{{ $v('date') }}"></div>

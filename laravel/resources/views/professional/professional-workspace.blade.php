@@ -1,8 +1,7 @@
-@extends('layouts.pro')
+@extends('layouts.module')
 
 @section('content')
-<main class="professional-main workspace-main">
-    <div class="workspace-heading"><div><h1>{!! te('Bienvenue, %s.', trim((string)$user['first_name'])) !!}</h1><p class="lead">{{ t($total['pending'] > 0 ? 'Des clients attendent votre réponse.' : ($hasBusiness ? 'Voici votre activité du moment.' : 'Créez votre entreprise, ajoutez vos documents, préparez votre page : tout se fait ici.')) }}</p></div><a class="primary create-business" href="{{ route('business.onboarding') }}">{{ t($hasBusiness ? 'Créer une autre entreprise' : 'Créer une entreprise') }} <span>+</span></a></div>
+<div class="professional-main workspace-main">
     @if ($notice !== '')<p class="feedback success" role="status">{{ t($notice) }}</p>@endif
     @if ($publicationError !== '')<p class="feedback error" role="alert">{{ t($publicationError) }}</p>@endif
     @if ($lifecycleNotice !== '')<p class="feedback success" role="status">{{ t($lifecycleNotice) }}</p>@endif
@@ -93,7 +92,7 @@ $p = $progress[(int)$business['id']]; $id = rawurlencode((string)$business['publ
       </section>
     @endif
     <div class="workspace-bottom"><a href="{{ route('entreprises') }}">{{ t('SYNKRA Entreprises') }}</a><a href="{{ route('professional-enrollment') }}">{{ t('Mon inscription professionnelle') }}</a></div>
-  </main>
+  </div>
   @php $js = static fn(string $fr): string => json_encode(t($fr), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE); @endphp
   <script>
     const lifecycleCopy = {

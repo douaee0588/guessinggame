@@ -2,34 +2,21 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="{!! $platformTheme ? '#163a5e' : '#f5f8fb' !!}" /><title>{!! $mode === 'signup' ? 'Créer un compte' : 'Connexion' !!} | SYNKRA</title>
+    <meta name="theme-color" content="#2437c6" /><title>{!! $mode === 'signup' ? 'Créer un compte' : 'Connexion' !!} | SYNKRA</title>
     <link rel="stylesheet" href="{{ asset('css/style.css?v=sombre1') }}" />
-    @if ($platformTheme)
-      <link rel="stylesheet" href="{{ asset('css/platform-auth.css?v=sombre1') }}" />
+    <link rel="stylesheet" href="{{ asset('css/platform-auth.css?v=sombre1') }}" />
       <link rel="stylesheet" href="{{ asset('css/refonte.css?v=sombre1') }}" /><link rel="stylesheet" href="{{ asset('css/refonte-auth.css?v=sombre1') }}" />
       <script src="{{ asset('assets/platform/vendor/gsap.min.js?v=52116') }}"></script>
-    @else
-      <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    @endif
     @if ($turnstileSiteKey !== '')
     <script>window.synkraTurnstileReady = function () { document.dispatchEvent(new Event('synkra:turnstile-ready')); };</script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=synkraTurnstileReady&amp;render=explicit" async defer></script>
   @endif
   <link rel="stylesheet" href="{{ asset('css/loading.css?v=sombre1') }}">
 </head>
-  <body class="auth-page{!! $platformTheme ? ' platform-auth-page' : '' !!}" data-mode="{{ $mode }}">
-    @if ($platformTheme)
+  <body class="auth-page platform-auth-page" data-mode="{{ $mode }}">
     <header class="platform-auth-header"><a class="platform-auth-brand" href="{{ route('platform') }}" aria-label="Accueil SYNKRA"><img src="{{ asset('assets/platform/brand/logo-3d-128.png') }}" alt=""><img src="{{ asset('assets/platform/brand/wordmark.svg') }}" alt="SYNKRA"></a><a class="platform-auth-back" href="{{ route('platform') }}">← Retour à SYNKRA</a>{!! synkra_lang_switch() !!}</header>
-    @else
-    <header class="navbar auth-navbar"><a href="{{ route('site.legacy') }}" class="logo">SYNKRA<span>.</span></a><a class="back-link" href="{{ route('site.legacy') }}">← Retour aux espaces</a>{!! synkra_lang_switch() !!}</header>
-    @endif
-    <main class="auth-layout{!! $platformTheme ? ' platform-auth-layout' : '' !!}">
-      @if ($platformTheme)
+    <main class="auth-layout platform-auth-layout">
       <section class="auth-visual auth-brand-visual">@include('partials.auth-brand')</section>
-      @else
-      <section class="auth-visual auth-brand-visual">@include('partials.auth-brand')</section>
-      @endif
       <section class="auth-panel"><div class="auth-card">
         <p class="eyebrow" id="auth-eyebrow">{!! $platformTheme ? ($mode === 'signup' ? 'CRÉEZ VOTRE ENTREPRISE' : 'COMPTE SYNKRA') : ($mode === 'signup' ? 'VOTRE ESPACE' : 'BIENVENUE') !!}</p>
         <h2 id="auth-title">{!! $platformTheme ? ($mode === 'signup' ? 'Créez votre compte.' : 'Connectez-vous.') : ($mode === 'signup' ? 'Créez votre compte.' : 'Connectez-vous.') !!}</h2>
@@ -54,7 +41,7 @@
           <div id="confirm-field" class="confirm-field" {!! $mode === 'signup' ? '' : 'hidden' !!}><label for="confirm-password">Confirmez le mot de passe</label><input id="confirm-password" name="password_confirm" type="password" placeholder="Entrez-le encore une fois" minlength="8" maxlength="72" {!! $mode === 'signup' ? 'required' : '' !!} autocomplete="new-password" /></div>
           <div class="signup-extras" id="signup-extras" {!! $mode === 'signup' ? '' : 'hidden' !!}>
             <label class="terms-check"><input id="terms" name="terms" type="checkbox" value="1" {!! !empty(request()->post('terms')) ? 'checked' : '' !!} {!! $mode === 'signup' ? 'required' : '' !!} /><span>J’accepte les <a href="{{ route('legal.terms') }}" target="_blank" rel="noopener">conditions</a> et la <a href="{{ route('legal.privacy') }}" target="_blank" rel="noopener">politique de confidentialité</a>.</span></label>
-            @if ($turnstileSiteKey !== '')<div class="turnstile-field"><div id="signup-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-theme="{!! $platformTheme ? 'dark' : 'light' !!}"></div></div>@else<p class="auth-feedback error" role="alert">{{ turnstile_configuration_error() ?? 'La protection anti-robot n’est pas disponible.' }}</p>@endif
+            @if ($turnstileSiteKey !== '')<div class="turnstile-field"><div id="signup-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-theme="light"></div></div>@else<p class="auth-feedback error" role="alert">{{ turnstile_configuration_error() ?? 'La protection anti-robot n’est pas disponible.' }}</p>@endif
           </div>
           <p class="forgot-password-link" id="forgot-password-link" {!! $mode === 'signup' ? 'hidden' : '' !!}><a href="{{ platform_auth_url(route('forgot-password'), $authTheme, $authNext, ['business' => $authBusiness]) }}">Mot de passe oublié ?</a></p>
           <label class="remember-check" id="remember-field" {!! $mode === 'signup' ? 'hidden' : '' !!}><input type="checkbox" name="remember" value="1" /> Rester connecté·e</label>
@@ -65,13 +52,8 @@
         <p class="auth-terms">En continuant, vous acceptez les <a href="{{ route('legal.terms') }}">conditions</a> et la <a href="{{ route('legal.privacy') }}">politique de confidentialité</a>.</p>
       </div></section>
     </main>
-    @if ($platformTheme)
     <footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="{{ route('platform') }}"><img src="{{ asset('assets/platform/brand/logo-3d-128.png') }}" alt=""><img src="{{ asset('assets/platform/brand/wordmark.svg') }}" alt="SYNKRA"></a></footer>
-    <script type="module" src="{{ asset('js/platform-auth-showcase.js?v=52118') }}"></script><script src="{{ asset('js/script.js?v=langues1') }}"></script><script src="{{ asset('js/platform-auth.js?v=langues1') }}"></script>
-    @else
-    <footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="{{ route('site.legacy') }}">Voir les espaces <span>↗</span></a></footer>
-    <script src="{{ asset('js/script.js?v=langues1') }}"></script>
-    @endif
+    <script type="module" src="{{ asset('js/platform-auth-showcase.js?v=52118') }}"></script><script src="{{ asset('js/script.js?v=design1') }}"></script><script src="{{ asset('js/platform-auth.js?v=langues1') }}"></script>
     <script src="{{ asset('js/loading.js?v=1') }}" defer></script>
     <script src="{{ asset('js/auth-brand.js?v=1') }}" defer></script>
 </body>

@@ -82,9 +82,8 @@ class SiteController extends Controller
             error_log('SYNKRA public business site could not be loaded.');
         return synkra_render_status_page(503, 'Page momentanément indisponible', 'Cette page est momentanément indisponible. Réessayez plus tard.', [['label'=>'Retour à SYNKRA','href'=>route('platform')]]);
         }
-        $templateVariant = $business['template_key'] === 'reservation_original' ? 'original' : 'standard';
         return view('site.show', compact('business', 'businessHours', 'businessPublicId', 'currentUser', 'db', 'isBusinessCustomer', 'isPrivatePreview',
-            'reservationCsrf', 'resources', 'settings', 'siteBookingContext', 'templateVariant'));
+            'reservationCsrf', 'resources', 'settings', 'siteBookingContext'));
     }
 
     public function book()
@@ -253,7 +252,7 @@ class SiteController extends Controller
                     'country_code' => (string)$row['country_code'],
                     'resource_type' => $kind,
                     'label' => $label,
-                    'description' => (string)($row['description'] ?? ''),
+                    'description' => business_site_french((string)($row['description'] ?? '')),
                     'price' => (string)$row['price'],
                     'pricing_unit' => (string)$row['pricing_unit'],
                     'currency' => (string)$row['currency'],
@@ -278,12 +277,5 @@ class SiteController extends Controller
             error_log('SYNKRA public catalogue request failed.');
             return synkra_json(503, ['error' => 'Les espaces sont momentanément indisponibles.']);
         }
-    }
-
-    /** Site historique « SYNKRA Workspaces » : la première entreprise publiée avec le modèle d'origine. */
-    public function legacy()
-    {
-        request()->query->set('business', business_site_legacy_workspaces_public_id());
-        return $this->show();
     }
 }

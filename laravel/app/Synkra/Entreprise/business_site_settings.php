@@ -92,20 +92,20 @@ function business_site_default_settings_for_template(string $businessName, strin
     $original = $templateKey === 'reservation_original';
     return [
         'business_name' => mb_substr($name, 0, 150),
-        'tagline' => $original ? 'Workspaces with Moroccan soul' : t('Réservez en ligne, simplement'),
+        'tagline' => $original ? 'Des espaces de travail à l’âme marocaine' : t('Réservez en ligne, simplement'),
         'logo' => $original ? 'ribbon' : 'text',
         'hero' => [
-            'headline' => $original ? 'Work beautifully, anywhere in Morocco.' : t($trade ? 'Réservez en quelques clics.' : 'La bonne salle pour bien travailler.'),
+            'headline' => $original ? 'Travaillez dans un beau lieu, partout au Maroc.' : t($trade ? 'Réservez en quelques clics.' : 'La bonne salle pour bien travailler.'),
             'description' => $about,
             'cta' => t($trade ? 'Voir nos prestations' : 'Voir les salles'),
             'image' => $trade ? $typeKey : 'hero-morocco',
         ],
         'palette' => [
-            'primary' => '#1f3a5f',
-            'secondary' => '#d9a441',
-            'background' => '#f8f5ef',
-            'text' => '#29231f',
-            'accent' => '#8c72c6',
+            'primary' => '#2437c6',
+            'secondary' => '#ffc04d',
+            'background' => '#f3f4fc',
+            'text' => '#0c1242',
+            'accent' => '#ff8259',
         ],
         'theme' => 'modern',
         'font_pair' => 'playfair-dm',
@@ -160,6 +160,50 @@ function business_site_bool(mixed $value, bool $fallback): bool
  * Valide et complète des réglages. Lève DomainException (message affichable) si une valeur est invalide.
  * $businessName sert de nom par défaut quand business_name est absent.
  */
+/** Anciennes couleurs de départ : une page qui les a gardées prend celles de la plateforme actuelle. */
+const BUSINESS_SITE_OLD_PALETTES = [
+    ['primary' => '#1f3a5f', 'secondary' => '#d9a441', 'background' => '#f8f5ef', 'text' => '#29231f', 'accent' => '#8c72c6'],
+    // Atlas Studio Rabat (entreprise d'exemple).
+    ['primary' => '#0f4c45', 'secondary' => '#e07a5f', 'background' => '#fbf7f2', 'text' => '#1d2624', 'accent' => '#e07a5f'],
+];
+
+/** Textes d'exemple de l'ancien modèle, écrits en anglais : affichés en français (la base n'est pas modifiée). */
+const BUSINESS_SITE_FRENCH = [
+    'Workspaces with Moroccan soul' => 'Des espaces de travail à l’âme marocaine',
+    'Work beautifully, anywhere in Morocco.' => 'Travaillez dans un beau lieu, partout au Maroc.',
+    'Coworking desks and meeting rooms in Casablanca and Marrakech — book by the hour or by the day, confirmed by our hosts within 24 hours.' => 'Bureaux et salles de réunion à Casablanca et Marrakech, à l’heure ou à la journée. Réponse sous 24 heures.',
+    'Explore spaces' => 'Voir les salles',
+    'Inspiring coworking spaces and meeting rooms across Morocco, from the Casablanca corniche to the Marrakech medina.' => 'Des espaces de coworking et des salles de réunion, de la corniche de Casablanca à la médina de Marrakech.',
+    'Create in the light of Agdal' => 'Créez dans la lumière de l’Agdal',
+    'A studio that makes ideas happen.' => 'Un studio où les idées prennent vie.',
+    'Bright desks, a boardroom and a calm atmosphere in Agdal. Reserve in seconds, our team confirms within the day.' => 'Des bureaux lumineux, une salle du conseil et une ambiance calme à l’Agdal. Notre équipe confirme dans la journée.',
+    'Book a space' => 'Réserver une salle',
+    'A calm creative studio in the heart of Agdal: bright desks, a podcast room and a boardroom with a view.' => 'Un studio créatif et calme au cœur de l’Agdal : bureaux lumineux, salle de podcast et salle du conseil avec vue.',
+    'A bright open workspace with long shared tables, fibre internet, specialty coffee and a quiet phone booth nearby.' => 'Un espace ouvert et lumineux : grandes tables partagées, fibre, bon café et cabine calme pour téléphoner.',
+    'A calm, light-filled room for deep focus, with a large screen for the occasional call. Silence is the house rule.' => 'Une salle calme et lumineuse pour se concentrer, avec un grand écran pour les appels. Le silence est de règle.',
+    'Twelve seats, a 4K screen and a whiteboard wall for decisive meetings.' => 'Douze places, un écran 4K et un mur tableau blanc pour vos réunions importantes.',
+    'An elegant room for six, framed by hand-cut zellige, ideal for client meetings.' => 'Une salle élégante pour six, décorée de zellige taillé à la main, idéale pour recevoir vos clients.',
+    'A cosy room for four around a fountain courtyard — perfect for quick syncs.' => 'Une petite salle pour quatre autour d’un patio avec fontaine, parfaite pour un point rapide.',
+    'Large tables, natural light and a moodboard wall for designers and makers.' => 'De grandes tables, la lumière du jour et un mur d’inspiration pour les créatifs.',
+    'A boardroom for eight with a view over the Agdal avenues.' => 'Une salle du conseil pour huit, avec vue sur les avenues de l’Agdal.',
+];
+
+function business_site_french(string $text): string
+{
+    return BUSINESS_SITE_FRENCH[trim($text)] ?? $text;
+}
+
+/** Couleur du texte posé sur une couleur : bleu nuit ou blanc, le plus lisible des deux. */
+function business_site_on_color(string $hex): string
+{
+    $light = [];
+    foreach ([1, 3, 5] as $at) {
+        $v = hexdec(substr($hex, $at, 2)) / 255;
+        $light[] = $v <= .03928 ? $v / 12.92 : (($v + .055) / 1.055) ** 2.4;
+    }
+    return .2126 * $light[0] + .7152 * $light[1] + .0722 * $light[2] > .2 ? '#0c1242' : '#ffffff';
+}
+
 function business_site_normalize_settings(mixed $input, string $businessName): array
 {
     if (!is_array($input)) throw new DomainException('Les réglages de la page ne sont pas valables.');
@@ -179,14 +223,15 @@ function business_site_normalize_settings(mixed $input, string $businessName): a
     foreach (['primary', 'secondary', 'background', 'text', 'accent'] as $key) {
         $colors[$key] = business_site_color($palette[$key] ?? null, $key, $defaults['palette'][$key]);
     }
+    if (in_array($colors, BUSINESS_SITE_OLD_PALETTES, true)) $colors = $defaults['palette'];
     return [
         'business_name' => business_site_text($name, 'nom de l’entreprise', 150, $defaults['business_name']),
-        'tagline' => business_site_text($input['tagline'] ?? null, 'slogan', 120, $defaults['tagline']),
+        'tagline' => business_site_french(business_site_text($input['tagline'] ?? null, 'slogan', 120, $defaults['tagline'])),
         'logo' => business_site_choice($input['logo'] ?? null, 'logo', $defaults['logo']),
         'hero' => [
-            'headline' => business_site_text($hero['headline'] ?? null, 'grand titre', 110, $defaults['hero']['headline']),
-            'description' => business_site_text($hero['description'] ?? null, 'texte de présentation', 350, $defaults['hero']['description']),
-            'cta' => business_site_text($hero['cta'] ?? null, 'texte du bouton', 40, $defaults['hero']['cta']),
+            'headline' => business_site_french(business_site_text($hero['headline'] ?? null, 'grand titre', 110, $defaults['hero']['headline'])),
+            'description' => business_site_french(business_site_text($hero['description'] ?? null, 'texte de présentation', 350, $defaults['hero']['description'])),
+            'cta' => business_site_french(business_site_text($hero['cta'] ?? null, 'texte du bouton', 40, $defaults['hero']['cta'])),
             'image' => $image,
         ],
         'palette' => $colors,
@@ -261,23 +306,3 @@ function business_site_booking_context_matches(string $context, string $business
     return hash_equals($expected, $parts[2]);
 }
 
-/**
- * Entreprise affichée par l'ancienne adresse d'accueil (index.php) : le site « SYNKRA Workspaces »
- * (template reservation_original) ou, à défaut, WORKSPACES_BUSINESS_ID dans .env.
- * S'il n'existe pas, le visiteur est envoyé vers la page d'accueil de la plateforme.
- */
-function business_site_legacy_workspaces_public_id(): string
-{
-    $configured = strtolower(synkra_env('WORKSPACES_BUSINESS_ID'));
-    if (synkra_is_uuid($configured)) return $configured;
-    try {
-        $query = auth_db()->query("SELECT b.public_id FROM businesses b INNER JOIN business_published_sites ps ON ps.business_id=b.id
-            WHERE b.template_key='reservation_original' AND b.verification_status='approved' AND b.operational_status='active'
-            ORDER BY b.id LIMIT 1");
-        $publicId = $query->fetchColumn();
-        if (is_string($publicId) && synkra_is_uuid($publicId)) return $publicId;
-    } catch (Throwable $e) {
-        error_log('SYNKRA legacy workspace lookup failed.');
-    }
-    throw new \Illuminate\Http\Exceptions\HttpResponseException(auth_redirect(route('platform')));
-}

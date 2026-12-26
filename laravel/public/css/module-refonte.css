@@ -90,6 +90,10 @@
 @media (max-width: 640px) { .module-hero { border-radius: 26px; } .module-card { padding: 1.2rem; } .module-shell { overflow-x: clip; } .car-show { width: 100vw; height: 100dvh; border-radius: 0; } .car-show .car-show-stage { margin: 0 .8rem; } .car-show header, .car-show footer { padding: .9rem; } .lieu-360 { border-radius: 24px; } }
 @media (prefers-reduced-motion: reduce) { .car-photo-art .car-photo, .car-show-stage img { transition: none !important; } }
 
+/* Se déconnecter, à côté du nom */
+.module-sidebar-user form { margin: 0 0 0 auto; } .module-logout { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 12px; background: none; color: #fff; cursor: pointer; } .module-logout:hover { background: rgba(255, 255, 255, .14); }
+.module-hero .module-hero-row { flex-wrap: wrap; } .module-hero .module-hero-text { flex: 1 1 340px; min-width: 0; } .module-hero h1 { overflow-wrap: break-word; }
+
 /* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
 :root[data-theme="dark"] { --module-bg: #131941; --module-surface: #151b45; --module-surface-2: #131941; --module-ink: #f0f3ff; --module-muted: #c1c4d7; --module-line: #2f3975; --module-accent-soft: #2c3258 }
 [data-theme="dark"] .module-sidebar { background: var(--etoiles) 0 0 / 96px, #0c1242; border: 0 }
@@ -140,3 +144,5 @@
   [data-theme="dark"] .module-topbar { background: #2437c6; color: #fff; border: 0 }
   [data-theme="dark"] .module-topbar-brand { color: #fff !important }
 }
+[data-theme="dark"] .module-logout { border: 1px solid rgba(255, 255, 255, .25); background: none; color: #fff }
+[data-theme="dark"] .module-logout:hover { background: rgba(255, 255, 255, .14) }

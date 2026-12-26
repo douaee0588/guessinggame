@@ -1,102 +1,73 @@
-<!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="{!! $platformTheme ? '#163a5e' : '#f5f8fb' !!}"><title>Mes réservations | SYNKRA</title>
-  <link rel="stylesheet" href="{{ asset('css/style.css?v=sombre1') }}">
-  @if ($platformTheme)<link rel="stylesheet" href="{{ asset('css/platform-account.css?v=sombre1') }}">@endif
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('css/loading.css?v=sombre1') }}">
-</head>
-<body class="account-body reservations-body{!! $platformTheme ? ' platform-account-body' : '' !!}">
-  <header class="navbar auth-navbar reservations-navbar">
-    <a href="{{ $reservationHome }}" class="logo">SYNKRA<span>.</span></a>
-    <nav class="account-top-links" aria-label="Navigation principale">{!! synkra_lang_switch() !!}
-      <a class="back-link" href="{{ route('account') }}{!! $reservationContextQuery !!}">Mon compte</a>
-      <a class="back-link" href="{{ $reservationHome }}">{!! $businessPublicId !== '' ? ($businessSiteAvailable ? 'Retour à l’entreprise' : 'Retour à SYNKRA') : ($platformTheme ? 'Retour à SYNKRA' : 'Voir les espaces') !!}</a>
-      <form method="post" data-loading-form action="{{ route('logout') }}">@csrf<input type="hidden" name="return_to" value="{!! $businessPublicId !== '' ? 'business' : ($platformTheme ? 'platform' : 'coworking') !!}">@if ($businessPublicId !== '')<input type="hidden" name="business_public_id" value="{{ $businessPublicId }}">@endif<button class="account-logout" type="submit">Se déconnecter</button></form>
-    </nav>
-  </header>
-  <main class="reservations-shell">
-    <section class="reservations-heading">
-      <div><p class="eyebrow">{!! $businessPublicId !== '' ? auth_h((string)$businessContext['display_name']) . ' · COMPTE CLIENT' : 'SYNKRA · TOUTES LES ENTREPRISES' !!}</p><h1>{!! $businessPublicId !== '' ? 'Mes réservations ici' : 'Mes réservations' !!}</h1><p>Bienvenue, {{ $accountName }}. {!! $businessPublicId !== '' ? 'Voici vos réservations chez ' . auth_h((string)$businessContext['display_name']) . '.' : 'Voici vos réservations de salles et d’espaces.' !!}</p></div>
-      <a class="button button-dark" href="{{ $reservationHome }}">{!! $businessPublicId !== '' ? 'Retour à l’entreprise' : ($platformTheme ? 'Retour à SYNKRA' : 'Voir les espaces') !!} <span aria-hidden="true">→</span></a>
-    </section>
-    @if ($notice !== '')<p class="auth-feedback success" role="status">{{ $notice }}</p>@endif
-    @if ($errors)<div class="auth-feedback error" role="alert"><ul>@foreach ($errors as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-    @if ($loadError)
-      <section class="reservations-message reservations-error" role="alert"><h2>Réservations momentanément indisponibles</h2><p>Rechargez la page dans un instant.</p></section>
-    @else
-      <section class="reservation-stats" aria-label="Résumé des réservations">
-        <article><span>Total</span><strong>{{ (int)$summary['total'] }}</strong></article>
-        <article><span>En attente</span><strong>{{ (int)$summary['pending'] }}</strong></article>
-        <article><span>Confirmées</span><strong>{{ (int)$summary['confirmed'] }}</strong></article>
-        <article><span>À venir</span><strong>{{ (int)$summary['upcoming'] }}</strong></article>
-      </section>
-      <section class="reservation-list-section" aria-labelledby="reservation-list-title">
-        <div class="reservation-list-heading"><div><p class="eyebrow">VOS RÉSERVATIONS</p><h2 id="reservation-list-title">Historique</h2><p>Les heures sont celles de l’entreprise.</p></div></div>
-        <form class="reservation-filters" method="get" action="{{ route('reservations') }}">@if ($businessPublicId !== '')<input type="hidden" name="business" value="{{ $businessPublicId }}">@elseif ($platformTheme)<input type="hidden" name="theme" value="platform">@endif
-          <div><label for="reservation-status">État</label><select id="reservation-status" name="status"><option value="all"{!! $statusFilter === 'all' ? ' selected' : '' !!}>Tous les états</option><option value="pending"{!! $statusFilter === 'pending' ? ' selected' : '' !!}>En attente</option><option value="confirmed"{!! $statusFilter === 'confirmed' ? ' selected' : '' !!}>Confirmée</option><option value="refused"{!! $statusFilter === 'refused' ? ' selected' : '' !!}>Refusée</option><option value="cancelled"{!! $statusFilter === 'cancelled' ? ' selected' : '' !!}>Annulée</option><option value="expired"{!! $statusFilter === 'expired' ? ' selected' : '' !!}>Expirée</option></select></div>
-          <div><label for="reservation-period">Période</label><select id="reservation-period" name="period"><option value="all"{!! $periodFilter === 'all' ? ' selected' : '' !!}>Toutes les dates</option><option value="upcoming"{!! $periodFilter === 'upcoming' ? ' selected' : '' !!}>À venir</option><option value="past"{!! $periodFilter === 'past' ? ' selected' : '' !!}>Passées</option></select></div>
-          <button class="button button-dark" type="submit">Filtrer <span aria-hidden="true">→</span></button>
-          @if ($statusFilter !== 'all' || $periodFilter !== 'all')<a class="reservation-clear-filter" href="{{ route('reservations') }}{{ $reservationContextQuery }}">Effacer les filtres</a>@endif
-        </form>
-        @if (!$reservations)
-          <div class="reservations-message"><span class="reservation-empty-icon" aria-hidden="true">▢</span><h3>{{ (int)$summary['total'] === 0 ? 'Aucune réservation pour le moment.' : 'Aucune réservation pour ces filtres.' }}</h3><p>{{ (int)$summary['total'] === 0 ? 'Choisissez un espace et envoyez votre première demande.' : 'Essayez un autre état ou une autre période.' }}</p>@if ((int)$summary['total'] === 0)<a class="button button-dark" href="{!! $businessPublicId !== '' ? route('site') . '?business=' . rawurlencode($businessPublicId) : route('site.legacy') . '#spaces' !!}">Voir les espaces <span aria-hidden="true">→</span></a>@endif</div>
-        @else
-          <div class="reservation-list" aria-live="polite">
-            @foreach ($reservations as $reservation)@php
-$zone = reservation_view_zone((string)$reservation['time_zone_snapshot']);
-              $period = client_reservation_period($reservation, $zone);
-              $displayStatus = (string)$reservation['display_status'];
-              $statusClass = preg_match('/\A[a-z]+\z/', $displayStatus) ? $displayStatus : 'unknown';
-              $nowUtc = $databaseNowUtc;
-              $holdActive = $reservation['status'] === 'pending'
-                  && (string)$reservation['hold_expires_at'] > $nowUtc
-                  && (string)$reservation['starts_at'] > $nowUtc;
-              $canCancel = in_array((string)$reservation['status'], ['pending', 'confirmed'], true)
-                  && (string)$reservation['starts_at'] > $nowUtc
-                  && ($reservation['status'] !== 'pending' || $holdActive);
-              $createdAt = (new DateTimeImmutable('@' . (int)$reservation['created_epoch']))->setTimezone($zone);
-              $imagePath = reservation_view_image($reservation['cover_image_path'] === null ? null : (string)$reservation['cover_image_path']);
-              $locationParts = array_filter([(string)($reservation['address_line_1'] ?? ''), (string)($reservation['address_line_2'] ?? ''), (string)$reservation['city']]);
-              $location = implode(', ', $locationParts);
-              $durationValue = rtrim(rtrim((string)$reservation['duration_units'], '0'), '.');
-              if ($durationValue === '') $durationValue = '0';
-              $unitLabel = $reservation['pricing_unit'] === 'day' ? 'jour' : 'heure';
-@endphp
-            <article class="reservation-card">
-              <div class="reservation-card-image"><img src="{{ $imagePath }}" alt="{{ $reservation['resource_name'] }}" loading="lazy"></div>
-              <div class="reservation-card-content">
-                <div class="reservation-card-top"><div><p class="reservation-business">{{ $reservation['business_name'] }} · {{ $location }}</p><h3>{{ $reservation['resource_name'] }}</h3></div><span class="reservation-status status-{{ $statusClass }}">{{ client_reservation_status_label($displayStatus) }}</span></div>
-                <p class="reservation-period-title">{{ $period['title'] }}</p><p class="reservation-period-detail">{{ $period['detail'] }}</p>
-                <dl class="reservation-details">
-                  <div><dt>Durée</dt><dd>{{ $durationValue . ' ' . $unitLabel . ((float)$reservation['duration_units'] === 1.0 ? '' : 's') }}</dd></div>
-                  <div><dt>Personnes</dt><dd>{{ (int)$reservation['guest_count'] }}</dd></div>
-                  <div><dt>Prix</dt><dd>{{ $reservation['unit_price_snapshot'] }} {{ $reservation['currency'] }} / {{ $unitLabel }}</dd></div>
-                  <div><dt>Total</dt><dd>{{ $reservation['total_price'] }} {{ $reservation['currency'] }}</dd></div>
-                  <div><dt>Demandée le</dt><dd>{{ $createdAt->format('d/m/Y') }}</dd></div>
-                  <div><dt>Référence</dt><dd class="reservation-reference">#{{ $reservation['public_id'] }}</dd></div>
-                </dl>
-                @if ($holdActive)<p class="reservation-hold-note">Demande valable jusqu’au {{ reservation_view_local_time((string)$reservation['hold_expires_at'], $zone)->format('d/m/Y à H:i') }}.</p>@endif
-                @if ($canCancel)
-                  <form class="reservation-cancel-form" method="post" data-loading-form action="{{ route('reservations') }}{{ $reservationContextQuery }}">
-                    @csrf<input type="hidden" name="reservation_action" value="cancel"><input type="hidden" name="reservation_public_id" value="{{ $reservation['public_id'] }}">@if ($businessPublicId !== '')<input type="hidden" name="business_public_id" value="{{ $businessPublicId }}">@endif
-                    <label class="reservation-confirm-label"><input type="checkbox" name="confirm_cancel" value="1" required><span>Je veux annuler cette réservation.</span></label>
-                    <button class="reservation-cancel-button" type="submit" onclick="return confirm('Annuler cette réservation ?');">Annuler la réservation</button>
-                  </form>
-                @endif
-              </div>
-            </article>
-            @endforeach
+@extends('layouts.module')
+
+@section('content')
+@if ($notice !== '')<p class="module-flash module-flash-notice" role="status">{!! module_icon('check') !!}<span>{{ $notice }}</span></p>@endif
+@foreach ($errors as $error)<p class="module-flash module-flash-error" role="alert">{!! module_icon('alert') !!}<span>{{ $error }}</span></p>@endforeach
+@if ($loadError)
+  <section class="module-card" role="alert">{!! module_empty_state('alert', 'Réservations momentanément indisponibles', 'Rechargez la page dans un instant.') !!}</section>
+@else
+  <section class="module-grid" aria-label="Résumé des réservations">
+    {!! module_kpi('Total', (string)(int)$summary['total'], 'calendar', '', null, 0) !!}
+    {!! module_kpi('En attente', (string)(int)$summary['pending'], 'clock', '', null, 3) !!}
+    {!! module_kpi('Confirmées', (string)(int)$summary['confirmed'], 'check', '', null, 2) !!}
+    {!! module_kpi('À venir', (string)(int)$summary['upcoming'], 'sparkle', '', null, 1) !!}
+  </section>
+  <section class="module-card">
+    <form class="module-filters" method="get" action="{{ route('reservations') }}">@if ($businessPublicId !== '')<input type="hidden" name="business" value="{{ $businessPublicId }}">@endif
+      <div class="module-grow"><label class="module-label" for="reservation-status">État</label><select id="reservation-status" name="status">
+        @foreach (['all' => 'Tous les états', 'pending' => 'En attente', 'confirmed' => 'Confirmée', 'refused' => 'Refusée', 'cancelled' => 'Annulée', 'expired' => 'Expirée'] as $value => $label)<option value="{{ $value }}"{!! $statusFilter === $value ? ' selected' : '' !!}>{{ $label }}</option>@endforeach</select></div>
+      <div class="module-grow"><label class="module-label" for="reservation-period">Période</label><select id="reservation-period" name="period">
+        @foreach (['all' => 'Toutes les dates', 'upcoming' => 'À venir', 'past' => 'Passées'] as $value => $label)<option value="{{ $value }}"{!! $periodFilter === $value ? ' selected' : '' !!}>{{ $label }}</option>@endforeach</select></div>
+      <button class="module-button" type="submit">Filtrer</button>
+      @if ($statusFilter !== 'all' || $periodFilter !== 'all')<a class="module-button module-button-light" href="{{ route('reservations') }}{{ $reservationContextQuery }}">Effacer les filtres</a>@endif
+    </form>
+  </section>
+  @if (!$reservations)
+    <section class="module-card">{!! (int)$summary['total'] === 0
+      ? module_empty_state('calendar', 'Aucune réservation pour le moment', 'Un hammam, une voiture, un repas, une salle ? Choisissez un service et envoyez votre première demande.',
+          $businessPublicId !== '' ? ['Voir les prestations', route('site') . '?business=' . rawurlencode($businessPublicId)] : ['Voir tous les services', route('services.index')])
+      : module_empty_state('calendar', 'Aucune réservation pour ces filtres', 'Essayez un autre état ou une autre période.') !!}</section>
+  @else
+    <div class="order-list">
+      @foreach ($reservations as $order)@php
+        [$service, $photoKey, $minePage] = client_order_service((string)$order['type_key']);
+        $room = $rooms[$order['public_id']] ?? null;
+        $photo = $room !== null
+            ? (business_media_offer('room', (int)$room['resource_id']) ?? reservation_view_image($room['cover_image_path'] === null ? null : (string)$room['cover_image_path']))
+            : (business_media_cover((string)$order['business_public_id']) ?? MODULE_NAV_PHOTOS[$photoKey]);
+        [$statusLabel, $tone] = CLIENT_ORDER_STATUS[$order['status']] ?? [$order['status'], 'info'];
+        if ($room !== null) {
+            $zone = reservation_view_zone((string)$room['time_zone_snapshot']);
+            $period = client_reservation_period($room, $zone);
+            $holdActive = $room['status'] === 'pending' && (string)$room['hold_expires_at'] > $databaseNowUtc && (string)$room['starts_at'] > $databaseNowUtc;
+            $canCancel = (string)$room['starts_at'] > $databaseNowUtc && ($room['status'] === 'confirmed' || $holdActive);
+            $units = rtrim(rtrim((string)$room['duration_units'], '0'), '.') ?: '0';
+        }
+      @endphp
+      <article class="module-card order-card" id="r-{{ $order['public_id'] }}">
+        <img class="order-photo" src="{{ module_url((string)$photo) }}" alt="" loading="lazy">
+        <div class="order-body">
+          <div class="module-spread"><p class="order-service">{{ $service }}</p>{!! module_status($statusLabel, $tone) !!}</div>
+          <h2>{{ $order['title'] }}</h2>
+          <p class="module-meta">{!! module_icon('building') !!} {{ $order['business_name'] }} · {{ $room['city'] ?? $order['business_city'] }}</p>
+          <p class="module-meta">{!! module_icon('calendar') !!} @if ($room !== null){{ $period['title'] }} · {{ $period['detail'] }}@elseif ($order['kind'] === 'rental_item_bookings'){{ module_format_datetime($order['planned_at'], 'UTC', false) }}@else{{ module_format_datetime($order['planned_at'], (string)$order['time_zone']) }}@endif</p>
+          @if ($room !== null)<p class="module-meta">{!! module_icon('users') !!} {{ (int)$room['guest_count'] }} pers. · {{ $units }} {{ $room['pricing_unit'] === 'day' ? t('jour(s)') : t('heure(s)') }}</p>@endif
+          @if ($room !== null && $holdActive)<p class="module-note">{{ t('Demande valable jusqu’au') }} {{ reservation_view_local_time((string)$room['hold_expires_at'], $zone)->format('d/m/Y H:i') }}.</p>@endif
+          <div class="order-foot"><strong>{{ module_format_money((string)$order['amount'], (string)$order['currency']) }}</strong>
+            @if ($room === null)<a class="module-button module-button-small" href="{{ $minePage }}">Voir le détail</a>
+            @elseif ($canCancel)
+              <form method="post" class="order-cancel" action="{{ route('reservations') }}{{ $reservationContextQuery }}">
+                @csrf<input type="hidden" name="reservation_action" value="cancel"><input type="hidden" name="reservation_public_id" value="{{ $order['public_id'] }}">@if ($businessPublicId !== '')<input type="hidden" name="business_public_id" value="{{ $businessPublicId }}">@endif
+                <label><input type="checkbox" name="confirm_cancel" value="1" required> <span>Je veux annuler cette réservation.</span></label>
+                <button class="module-button module-button-small module-button-light" type="submit">Annuler la réservation</button>
+              </form>
+            @endif
           </div>
-          @if ($totalPages > 1)<nav class="reservation-pagination" aria-label="Pages">@if ($pageNumber > 1)<a href="{{ route('reservations') }}?{{ http_build_query(array_merge($filterQuery, ['page' => $pageNumber - 1])) }}" rel="prev">← Précédent</a>@else<span></span>@endif<span>Page {{ (int)$pageNumber }} sur {{ (int)$totalPages }}</span>@if ($pageNumber < $totalPages)<a href="{{ route('reservations') }}?{{ http_build_query(array_merge($filterQuery, ['page' => $pageNumber + 1])) }}" rel="next">Suivant →</a>@else<span></span>@endif</nav>@endif
-        @endif
-      </section>
-    @endif
-  </main>
-  <footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="{{ $reservationHome }}">{!! $platformTheme ? 'Retour à SYNKRA' : ($businessPublicId !== '' ? 'Retour à l’entreprise' : 'Voir les espaces') !!} <span>↗</span></a></footer>
-  <script src="{{ asset('js/loading.js?v=1') }}" defer></script>
-</body>
-</html>
+        </div>
+      </article>
+      @endforeach
+    </div>
+    @if ($totalPages > 1)<nav class="order-pages" aria-label="Pages">@if ($pageNumber > 1)<a class="module-button module-button-small module-button-light" href="{{ route('reservations') }}?{{ http_build_query(array_merge($filterQuery, ['page' => $pageNumber - 1])) }}" rel="prev">Précédent</a>@endif<span>Page {{ (int)$pageNumber }} sur {{ (int)$totalPages }}</span>@if ($pageNumber < $totalPages)<a class="module-button module-button-small module-button-light" href="{{ route('reservations') }}?{{ http_build_query(array_merge($filterQuery, ['page' => $pageNumber + 1])) }}" rel="next">Suivant</a>@endif</nav>@endif
+  @endif
+@endif
+@endsection

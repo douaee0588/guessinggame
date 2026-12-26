@@ -61,7 +61,7 @@
   var loginTab = document.getElementById('login-tab');
   var signupTab = document.getElementById('signup-tab');
   var switchButton = document.getElementById('switch-mode');
-  var platform = document.body.classList.contains('platform-auth-page');
+  var platform = !!form.querySelector('input[name="theme"][value="platform"]');
   var copy = {
     login: platform
       ? { eyebrow: L('COMPTE SYNKRA', 'SYNKRA ACCOUNT', 'حساب SYNKRA'), title: L('Connectez-vous.', 'Sign in.', 'سجّل الدخول.'), description: L('Pour les clients et les entreprises.', 'For clients and businesses.', 'للزبناء والمقاولات.'), submit: L('Se connecter', 'Sign in', 'تسجيل الدخول'), switchCopy: L('Pas encore de compte ?', 'No account yet?', 'ليس لديك حساب؟'), switchLabel: L('Créer un compte', 'Create an account', 'إنشاء حساب') }

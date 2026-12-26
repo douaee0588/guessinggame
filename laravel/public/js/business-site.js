@@ -216,7 +216,11 @@
     if (!settings || typeof settings !== 'object') return;
     const palette = settings.palette || {};
     [['primary', '--site-primary'], ['secondary', '--site-secondary'], ['background', '--site-bg'], ['text', '--site-text'], ['accent', '--site-accent']].forEach(([key, variable]) => {
-      if (/^#[0-9a-f]{6}$/i.test(palette[key] || '')) body.style.setProperty(variable, palette[key]);
+      if (!/^#[0-9a-f]{6}$/i.test(palette[key] || '')) return;
+      body.style.setProperty(variable, palette[key]);
+      // Texte posé sur la couleur : bleu nuit ou blanc, le plus lisible (comme business_site_on_color).
+      const light = [1, 3, 5].map((at) => parseInt(palette[key].substr(at, 2), 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4));
+      if (key === 'accent' || key === 'primary') body.style.setProperty('--site-on-' + key, .2126 * light[0] + .7152 * light[1] + .0722 * light[2] > .2 ? '#0c1242' : '#ffffff');
     });
     Object.entries(classGroups).forEach(([path, prefix]) => {
       const value = read(settings, path);

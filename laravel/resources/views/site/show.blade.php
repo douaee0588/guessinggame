@@ -7,7 +7,6 @@
  *   $business, $settings, $resources (avec preview_image), $isPrivatePreview
  *   site public seulement : $businessHours, $businessPublicId, $siteBookingContext, $currentUser,
  *                        $isBusinessCustomer, $reservationCsrf
- *   $templateVariant ('original' pour le site historique SYNKRA Workspaces, sinon absent)
  *
  * Le studio envoie les réglages en direct (postMessage) : js/business-site.js les applique.
  */
@@ -16,7 +15,7 @@ $isPrivatePreview = !empty($isPrivatePreview);
 // Hors coworking, les prestations sont sur la page du métier : le site y conduit.
 $offersUrl = pro_public_offers((string)($business['type_key'] ?? 'coworking'), (string)$business['public_id']);
 $offerCount = $offersUrl === null ? count($resources) : pro_offer_count($db, (int)$business['id'], (string)$business['type_key']);
-$variant = isset($templateVariant) && $templateVariant === 'original' ? 'original' : 'studio';
+$variant = 'studio';
 $publicId = (string)$business['public_id'];
 $hours = isset($businessHours) && is_array($businessHours) ? $businessHours : [];
 $viewer = $isPrivatePreview ? null : ($currentUser ?? null);
@@ -46,7 +45,8 @@ $bodyClasses = implode(' ', [
     $isPrivatePreview ? 'is-preview' : 'is-live',
 ]);
 $cssVars = '--site-primary:' . $palette['primary'] . ';--site-secondary:' . $palette['secondary'] . ';--site-bg:' . $palette['background']
-    . ';--site-text:' . $palette['text'] . ';--site-accent:' . $palette['accent'];
+    . ';--site-text:' . $palette['text'] . ';--site-accent:' . $palette['accent']
+    . ';--site-on-accent:' . business_site_on_color($palette['accent']) . ';--site-on-primary:' . business_site_on_color($palette['primary']);
 $resourcePayload = array_map(static fn(array $r): array => [
     'public_id' => (string)($r['public_id'] ?? ''),
     'name' => (string)$r['name'],
@@ -90,10 +90,10 @@ if (!$isPrivatePreview && !headers_sent()) {
   <meta name="theme-color" content="{{ $palette['background'] }}">
   @if ($isPrivatePreview)<meta name="robots" content="noindex,nofollow,noarchive">@endif
   <meta property="og:title" content="{{ $name }}"><meta property="og:description" content="{{ $settings['tagline'] }}">
-  <link rel="stylesheet" href="{{ asset('css/business-site-template.css?v=sombre1') }}">
+  <link rel="stylesheet" href="{{ asset('css/refonte.css?v=design1') }}"><link rel="stylesheet" href="{{ asset('css/business-site-template.css?v=design1') }}">
   <link rel="stylesheet" href="{{ asset('css/moroccan-gate.css?v=sombre1') }}">
   <script src="{{ asset('js/moroccan-gate.js?v=1') }}"></script>
-  <script defer src="{{ asset('js/business-site.js?v=2') }}"></script>
+  <script defer src="{{ asset('js/business-site.js?v=design1') }}"></script>
   @if (array_filter(array_column($resources, 'preview_panorama')))
   <link rel="stylesheet" href="{{ asset('css/synkra-3d.css?v=sombre1') }}">
   <script defer src="{{ asset('assets/platform/vendor/three/three.min.js') }}"></script>
@@ -114,6 +114,8 @@ if (!$isPrivatePreview && !headers_sent()) {
     <a href="#spaces" data-section-link="resources">{{ t('Prestations') }}</a>
     <a href="#about" data-section-link="about">{{ t('À propos') }}</a>
     <a href="#contact" data-section-link="contact">{{ t('Contact') }}</a>
+    @unless ($isPrivatePreview)<a href="{{ route('services.index') }}">{{ t('Tous les services') }}</a>@endunless
+
   </nav>
   <div class="site-account">
     @unless ($isPrivatePreview){!! synkra_lang_switch('lang-switch', false) !!}@endunless
@@ -146,7 +148,7 @@ if (!$isPrivatePreview && !headers_sent()) {
     <ul class="site-hero-facts" data-reveal>
       <li><strong data-count="{!! $offerCount !!}">{!! $offerCount !!}</strong><span>{{ t($offersUrl === null ? 'salles à réserver' : 'prestations à réserver') }}</span></li>
       <li><strong>{{ count($cities) > 1 ? count($cities) : auth_h((string)($business['city'] ?? '—')) }}</strong><span>{{ t(count($cities) > 1 ? 'villes' : 'ville') }}</span></li>
-      <li><strong>24 h</strong><span>confirmation</span></li>
+      <li><strong>24 h</strong><span>{{ t('Confirmation') }}</span></li>
     </ul>
   </section>
 
@@ -204,7 +206,7 @@ $type = (string)$resource['resource_type'];
         <div class="site-card-body">
           <h3>{{ $resource['name'] }}</h3>
           <p class="site-card-meta"><span>{{ (string)($resource['city'] ?? '') }}</span><span>{!! $capacity === null ? t('Places libres') : sprintf(t('%d places'), $capacity) !!}</span></p>
-          @if (!empty($resource['description']))<p class="site-card-text">{{ mb_strimwidth((string)$resource['description'], 0, 180, '…') }}</p>@endif
+          @if (!empty($resource['description']))<p class="site-card-text">{{ mb_strimwidth(business_site_french((string)$resource['description']), 0, 180, '…') }}</p>@endif
           <div class="site-card-foot">
             <p class="site-price"><strong>{{ $money($resource['price'], (string)$resource['currency']) }}</strong><span>/ {!! $resource['pricing_unit'] === 'day' ? te('jour') : te('heure') !!}</span></p>
             <button type="button" class="site-button site-button-small" data-book="{{ (string)($resource['public_id'] ?? '') }}" {!! $isPrivatePreview ? 'disabled' : '' !!}>{{ t('Réserver') }}</button>
@@ -229,7 +231,7 @@ $type = (string)$resource['resource_type'];
       <p class="site-eyebrow">{{ t('À propos') }}</p>
       <h2 id="about-title">{{ t('Bienvenue chez nous.') }}</h2>
       <p data-bind="hero.description">{{ $settings['hero']['description'] }}</p>
-      @if (!empty($business['description']) && trim((string)$business['description']) !== trim((string)$settings['hero']['description']))<p>{!! nl2br(auth_h((string)$business['description'])) !!}</p>@endif
+      @if (!empty($business['description']) && trim(business_site_french((string)$business['description'])) !== trim((string)$settings['hero']['description']))<p>{!! nl2br(auth_h(business_site_french((string)$business['description']))) !!}</p>@endif
     </div>
     <ol class="site-steps" data-reveal>
       <li><span>01</span><div><h3>{{ t('Choisissez') }}</h3><p>{{ t('Comparez les prestations, avec des prix clairs.') }}</p></div></li>

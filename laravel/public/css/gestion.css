@@ -1,0 +1,87 @@
+/* SYNKRA — compte, réservations et gestion d'une entreprise, dans le décor des modules (après module-refonte.css). */
+.gestion-tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.gestion-tuiles a { display: grid; gap: .25rem; padding: 1.1rem 1.2rem; border: 1px solid var(--module-line); border-radius: 20px; background: var(--module-surface); color: var(--module-ink); text-decoration: none; transition: transform .2s; }
+.gestion-tuiles a:hover { transform: translateY(-3px); color: var(--module-ink); border-color: var(--module-accent); }
+.gestion-tuiles .module-icon { width: 1.6rem; height: 1.6rem; margin-bottom: .35rem; color: var(--module-accent); } .gestion-tuiles span { color: var(--module-muted); font-size: .88rem; }
+.gestion-infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 0; } .gestion-infos dt { color: var(--module-muted); font-size: .85rem; } .gestion-infos dd { margin: .1rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.gestion-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+.module-form .module-button { justify-self: start; } .module-form small { color: var(--module-muted); } .module-form .gestion-check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; } .gestion-check input { flex: none; width: 1.15rem; margin-top: .2rem; }
+.gestion-etat { margin: 0 0 1rem; }
+
+/* Mes réservations */
+.order-list { display: grid; gap: 1rem; } .order-card.module-card { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1.3rem; margin: 0; padding: 1rem; }
+.order-photo { width: 100%; height: 100%; min-height: 170px; max-height: 230px; object-fit: cover; border-radius: 16px; }
+.order-body { display: flex; flex-direction: column; min-width: 0; } .order-card h2 { margin: .15rem 0 .4rem; font-size: 1.2rem; overflow-wrap: anywhere; }
+.order-service { margin: 0; color: var(--module-accent); font-size: .88rem; font-weight: 600; } .order-body .module-meta { margin: .1rem 0; }
+.order-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-top: auto; padding-top: .9rem; } .order-foot > strong { font-size: 1.15rem; }
+.order-cancel { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; font-size: .88rem; } .order-cancel label { display: flex; gap: .45rem; align-items: center; }
+.order-pages, .reservation-pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+@media (max-width: 640px) { .order-card.module-card { grid-template-columns: 1fr; } .order-photo { min-height: 0; height: 170px; } }
+
+/* Gestion d'une entreprise (réservations de salles, salles, infos et horaires) */
+.gestion .module-segmented { margin-bottom: 1.25rem; } .gestion ul { margin: 0; padding-inline-start: 1.1rem; }
+.professional-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .8rem; margin-bottom: 1.25rem; }
+.professional-summary article { padding: 1rem 1.1rem; border-radius: 18px; background: var(--module-surface); border: 1px solid var(--module-line); } .professional-summary span { display: block; color: var(--module-muted); font-size: .86rem; } .professional-summary strong { font-size: 1.7rem; font-weight: 650; }
+.professional-section-heading { margin-bottom: 1rem; } .professional-section-heading h2 { margin: 0 0 .2rem; } .professional-section-heading p { margin: 0; color: var(--module-muted); }
+.owner-business-grid, .professional-resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1rem; align-items: start; }
+.owner-business-card, .professional-resource-card, .owner-reservation-card { border: 1px solid var(--module-line); border-radius: 20px; background: var(--module-surface); overflow: hidden; }
+.owner-business-card { padding: 1.2rem; } .professional-resource-content { padding: 1.1rem; }
+.professional-resource-image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; } .professional-resource-no-image { display: grid; place-items: center; background: var(--majorelle); color: #fff; letter-spacing: .2em; }
+.owner-business-title, .professional-resource-title, .owner-reservation-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem; } .gestion h3 { margin: .1rem 0 .3rem; font-size: 1.1rem; }
+.owner-business-category, .owner-reservation-business { margin: 0; color: var(--module-accent); font-size: .86rem; font-weight: 600; } .owner-business-verification, .professional-resource-meta, .owner-finance-note, .professional-form-note, .reservation-period-detail { margin: .3rem 0; color: var(--module-muted); font-size: .9rem; }
+.professional-resource-price { margin: .4rem 0; font-weight: 600; } .professional-resource-slug { margin: .3rem 0; font-size: .82rem; color: var(--module-muted); overflow-wrap: anywhere; }
+.owner-operational-status, .reservation-status { flex: none; padding: .2rem .7rem; border-radius: 999px; background: var(--module-accent-soft); color: var(--module-ink); font-size: .8rem; font-weight: 600; }
+.status-active, .status-confirmed { background: var(--module-ok-soft); color: var(--module-ok); } .status-pending { background: var(--module-warn-soft); color: var(--module-warn); } .status-refused, .status-cancelled, .status-expired, .status-archived { background: var(--module-err-soft); color: var(--module-err); }
+.owner-business-stats, .owner-finance-breakdown > div { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .9rem; margin: .8rem 0; } .owner-business-stats span, .owner-finance-breakdown span, .owner-customer-row span, .owner-reservation-details dt { display: block; color: var(--module-muted); font-size: .83rem; }
+.owner-reservation-filters, .professional-business-picker { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; margin-bottom: 1.2rem; } .owner-reservation-filters > div { flex: 1 1 200px; } .professional-business-picker label { flex-basis: 100%; } .professional-business-picker select { flex: 1 1 220px; width: auto; }
+.owner-reservation-list { display: grid; gap: 1rem; } .owner-reservation-card { display: grid; grid-template-columns: 210px minmax(0, 1fr); } .owner-reservation-image img { display: block; width: 100%; height: 100%; min-height: 190px; object-fit: cover; } .owner-reservation-content { padding: 1.1rem 1.2rem; }
+.owner-reservation-period { margin: .6rem 0 0; font-weight: 600; } .owner-reservation-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .7rem; margin: .9rem 0; } .owner-reservation-details dd { margin: 0; font-weight: 600; }
+.reservation-hold-note { padding: .6rem .9rem; border-radius: 12px; background: var(--module-warn-soft); color: var(--module-warn); font-size: .9rem; }
+.owner-decision-form { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; } .owner-decision-confirm { display: flex; gap: .5rem; align-items: center; flex-basis: 100%; }
+.owner-confirm-button, .owner-refuse-button { min-height: 44px; margin-inline-end: .6rem; padding: 0 1.4rem; border: 1px solid transparent; border-radius: 999px; background: var(--corail); color: #0c1242; font: inherit; font-weight: 600; cursor: pointer; } .owner-refuse-button { border-color: var(--module-err); background: none; color: var(--module-err); }
+.owner-reservation-details dd { overflow-wrap: anywhere; }
+.professional-management-form, .professional-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; } .professional-form-wide { grid-column: 1 / -1; }
+.gestion form label { display: block; margin-bottom: .3rem; font-weight: 600; font-size: .9rem; } .gestion form label:has(> input[type="checkbox"]) { display: inline-flex; align-items: center; gap: .45rem; margin: 0 .9rem .4rem 0; font-weight: 400; }
+.gestion fieldset { margin: 0; padding: .9rem 1rem; border: 1px solid var(--module-line); border-radius: 14px; } .gestion legend { padding: 0 .4rem; font-weight: 600; } .gestion summary { width: fit-content; padding: .45rem .9rem; border-radius: 999px; background: var(--module-accent-soft); color: var(--module-ink); font-weight: 600; cursor: pointer; } .gestion details[open] > summary { margin-bottom: 1rem; }
+.gestion .professional-empty-icon { display: none; } .gestion .professional-form-wide.module-button { justify-self: start; }
+@media (max-width: 640px) { .owner-reservation-card { grid-template-columns: 1fr; } .owner-reservation-image img { height: 170px; min-height: 0; } }
+
+.professional-hours-row { display: grid; grid-template-columns: 110px 110px 1fr 1fr; gap: .8rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--module-line); }
+.gestion .professional-hours-row label { margin: 0 0 .2rem; } .professional-hours-row input:disabled { opacity: .5; }
+@media (max-width: 640px) { .professional-hours-row { grid-template-columns: 1fr 1fr; } }
+
+/* Espace pro dans le gabarit commun : le contenu occupe la largeur de la page, sans l'ancien décor. */
+.module-page.professional-page { display: block; padding: 0; background: var(--module-bg); color: var(--module-ink); font-family: "Readex Pro", "Segoe UI", Tahoma, sans-serif; }
+.module-page .professional-main, .module-page .onboarding-main { width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0; }
+.module-page.professional-page::before { display: none; } .module-page.professional-page h1, .module-page.professional-page h2, .module-page.professional-page h3 { font-family: inherit; }
+.module-page.professional-page > .module-skip { position: absolute; } .module-page.professional-page .module-nav-group { margin: 1rem .75rem .35rem; } .module-page.professional-page .module-hero p { margin: .35rem 0; }
+.gestion-tuiles + .module-card .module-hint, .module-card > .module-hint { margin-bottom: .8rem; }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] .gestion-tuiles a { border: 1px solid var(--module-line); background: var(--module-surface); color: var(--module-ink); text-decoration: none }
+[data-theme="dark"] .gestion-tuiles a:hover { color: var(--module-ink); border-color: var(--module-accent) }
+[data-theme="dark"] .gestion-tuiles .module-icon { color: #a4adef }
+[data-theme="dark"] .gestion-tuiles span { color: var(--module-muted) }
+[data-theme="dark"] .gestion-infos dt { color: var(--module-muted) }
+[data-theme="dark"] .module-form small { color: var(--module-muted) }
+[data-theme="dark"] .order-service { color: #a4adef }
+[data-theme="dark"] .professional-summary article { background: var(--module-surface); border: 1px solid var(--module-line) }
+[data-theme="dark"] .professional-summary span { color: var(--module-muted) }
+[data-theme="dark"] .professional-section-heading p { color: var(--module-muted) }
+[data-theme="dark"] .owner-business-card, [data-theme="dark"] .professional-resource-card, [data-theme="dark"] .owner-reservation-card { border: 1px solid var(--module-line); background: var(--module-surface) }
+[data-theme="dark"] .professional-resource-no-image { background: var(--majorelle); color: #fff }
+[data-theme="dark"] .owner-business-category, [data-theme="dark"] .owner-reservation-business { color: #a4adef }
+[data-theme="dark"] .owner-business-verification, [data-theme="dark"] .professional-resource-meta, [data-theme="dark"] .owner-finance-note, [data-theme="dark"] .professional-form-note, [data-theme="dark"] .reservation-period-detail { color: var(--module-muted) }
+[data-theme="dark"] .professional-resource-slug { color: var(--module-muted) }
+[data-theme="dark"] .owner-operational-status, [data-theme="dark"] .reservation-status { background: var(--module-accent-soft); color: var(--module-ink) }
+[data-theme="dark"] .status-active, [data-theme="dark"] .status-confirmed { background: var(--module-ok-soft); color: #a6edc6 }
+[data-theme="dark"] .status-pending { background: var(--module-warn-soft); color: #f7d79c }
+[data-theme="dark"] .status-refused, [data-theme="dark"] .status-cancelled, [data-theme="dark"] .status-expired, [data-theme="dark"] .status-archived { background: var(--module-err-soft); color: #f0a7a3 }
+[data-theme="dark"] .owner-business-stats span, [data-theme="dark"] .owner-finance-breakdown span, [data-theme="dark"] .owner-customer-row span, [data-theme="dark"] .owner-reservation-details dt { color: var(--module-muted) }
+[data-theme="dark"] .reservation-hold-note { background: var(--module-warn-soft); color: #f7d79c }
+[data-theme="dark"] .owner-confirm-button, [data-theme="dark"] .owner-refuse-button { border: 1px solid transparent; background: var(--corail); color: #0c1242 }
+[data-theme="dark"] .owner-refuse-button { border-color: var(--module-err); background: none; color: #f0a7a3 }
+[data-theme="dark"] .gestion fieldset { border: 1px solid var(--module-line) }
+[data-theme="dark"] .gestion summary { background: var(--module-accent-soft); color: var(--module-ink) }
+[data-theme="dark"] .professional-hours-row { border-bottom: 1px solid var(--module-line) }
+[data-theme="dark"] .module-page.professional-page { background: var(--module-bg); color: var(--module-ink) }

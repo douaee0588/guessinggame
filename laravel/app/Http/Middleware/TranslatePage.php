@@ -20,7 +20,7 @@ class TranslatePage
             $page = $lang === 'fr' ? $html : page_translate_html($html, $lang);
             // Le site d'une entreprise garde ses propres couleurs.
             if (synkra_theme() === 'dark' && !str_contains($html, 'business-site-template.css')) $page = (string)preg_replace('~<html\b~', '<html data-theme="dark"', $page, 1);
-            $page = (string)preg_replace('~</head>~', '<link rel="stylesheet" href="' . asset('css/theme.css') . "?v=1\">\n</head>", $page, 1);
+            $page = (string)preg_replace('~</head>~', '<link rel="stylesheet" href="' . asset('css/theme.css') . "?v=design1\">\n</head>", $page, 1);
             if ($page !== $html && $page !== '') {
                 $original = $response->original ?? null;
                 $response->setContent($page);

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="{{ asset('css/module.css?v=sombre1') }}">
   <link rel="stylesheet" href="{{ asset('css/refonte.css?v=sombre1') }}">
   @foreach ($options['styles'] ?? [] as $style)<link rel="stylesheet" href="{{ module_url($style) }}">@endforeach
-  <link rel="stylesheet" href="{{ asset('css/module-refonte.css?v=sombre1') }}">@if ($vueAgrandie)<link rel="stylesheet" href="{{ asset('css/vue-agrandie.css?v=sombre1') }}">@endif
+  <link rel="stylesheet" href="{{ asset('css/module-refonte.css?v=design1') }}">@if ($vueAgrandie)<link rel="stylesheet" href="{{ asset('css/vue-agrandie.css?v=sombre1') }}">@endif
   <script defer src="{{ asset('js/photo-upload.js?v=1') }}"></script>
   <link rel="stylesheet" href="{{ asset('css/assistant.css?v=sombre1') }}"><script defer src="{{ asset('js/assistant.js?v=langues1') }}"></script>
   @if ($shop !== null)<style>{!! business_shop_css($shop['palette']) !!}</style>@endif
@@ -18,7 +18,7 @@
   <script defer src="{{ asset('js/module.js?v=langues1') }}"></script>
   @foreach ($options['scripts'] ?? [] as $script)<script defer src="{{ module_url($script) }}"></script>@endforeach
 </head>
-<body class="module-page module-area-{{ $area }}">
+<body class="module-page module-area-{{ $area }}{{ isset($options['body']) ? ' ' . $options['body'] : '' }}">
 {!! module_icon_sprite() !!}
 <a class="module-skip" href="#module-main">Aller au contenu</a>
 <div class="module-shell">
@@ -70,6 +70,7 @@
       <div class="module-sidebar-user">
         @if ($face = user_photo(auth_db(), (int)$user['id']))<img class="module-avatar" src="{{ asset($face) }}" alt="" width="40" height="40">@else<span class="module-avatar" aria-hidden="true">{{ module_initials((string)$user['first_name'] . ' ' . (string)($user['last_name'] ?? '')) }}</span>@endif
         <span><strong>{{ $user['first_name'] }}</strong><small>{{ ['pro' => 'Espace professionnel', 'admin' => 'Administration'][$area] ?? 'Espace client' }}</small></span>
+        <form method="post" action="{{ route('logout') }}">@csrf<input type="hidden" name="return_to" value="platform"><button class="module-logout" type="submit" title="Se déconnecter">{!! module_icon('logout') !!}<span class="module-sr-only">Se déconnecter</span></button></form>
       </div>
     @endif
   </aside>
@@ -137,6 +138,6 @@
   </div>
 </div>
 <div class="module-scrim" data-menu-close hidden></div>
-@if ($area !== 'admin')@include('partials.assistant-widget', ['assistantContext' => 'platform', 'assistantAccent' => '#c4673f', 'assistantCsrf' => csrf_token()])@endif
+@if ($area !== 'admin' && !($options['no_assistant'] ?? false))@include('partials.assistant-widget', ['assistantContext' => 'platform', 'assistantAccent' => '#c4673f', 'assistantCsrf' => csrf_token()])@endif
 </body>
 </html>

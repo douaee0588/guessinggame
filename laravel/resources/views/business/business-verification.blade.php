@@ -1,10 +1,9 @@
-@extends('layouts.pro')
+@extends('layouts.module')
 
 @section('content')
-<main class="onboarding-main verification-main" id="application">
-  <div class="onboarding-top"><a class="back-link" href="{{ route('professional-workspace') }}">{!! pro_arrow(true) !!} {{ t('Espace pro') }}</a><span class="status-pill status-{{ $status }}">{{ t(['draft' => 'Création non terminée', 'pending' => 'En vérification', 'approved' => 'Approuvée', 'rejected' => 'À corriger', 'suspended' => 'Suspendue'][$status] ?? $status) }}</span></div>
+<div class="onboarding-main verification-main" id="application">
+  <p class="gestion-etat"><span class="status-pill status-{{ $status }}">{{ t(['draft' => 'Création non terminée', 'pending' => 'En vérification', 'approved' => 'Approuvée', 'rejected' => 'À corriger', 'suspended' => 'Suspendue'][$status] ?? $status) }}</span></p>
   @php if ($editable) pro_creation_steps($documentsDone ? ($pageDone ? 'send' : 'page') : 'documents', $publicId, array_merge(['studio', 'details'], $documentsDone ? ['documents'] : [], $pageDone ? ['page'] : [])); @endphp
-  <div class="onboarding-intro"><h1>{{ t('Vos documents légaux') }}</h1><p>{!! te('Ils sont obligatoires. Sans eux, « %s » n’est pas créée et reste invisible pour les clients.', (string)$business['display_name']) !!}</p></div>
   @if ($notice !== '')<p class="feedback success" role="status">{{ t($notice) }}</p>@endif
   @if ($errors && $errorSlot === '')<div class="feedback error" role="alert">{{ implode(' ', $errors) }}</div>@endif
 
@@ -76,7 +75,7 @@ $files = $documents[$type] ?? []; $isPhoto = $type === 'supporting_document';
     @else<p class="pro-lock">{!! te('L’envoi s’ouvre quand tout est fait. Prochaine étape : %s.', t($missing[0][0])) !!}</p>@endif
   </section>
   @endif
-</main>
+</div>
 <script type="application/json" id="document-words">{!! json_encode(array_map('t', [
     'preparing' => 'Préparation de la lecture…', 'reading' => 'Lecture du document…', 'checking' => 'Recherche des mots officiels…', 'sending' => 'Envoi de la photo…',
     'format' => 'Choisissez un fichier PDF, JPEG ou PNG.', 'photo' => 'Envoyez une photo JPEG ou PNG.', 'size' => 'Le fichier dépasse 5 Mo.',
