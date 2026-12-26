@@ -23,7 +23,7 @@ class PhotoController extends Controller
         response_header('Cache-Control: private, no-store, max-age=0');
         $publicId = strtolower(query_text('business'));
         $self = route('business.photos') . '?business=' . rawurlencode($publicId);
-        $back = ['cover' => '#couverture', 'gallery' => '#galerie'];
+        $back = ['cover' => '#couverture', 'gallery' => '#galerie', 'video' => '#video'];
         try {
             $db = auth_db();
             business_media_ensure_schema($db);
@@ -48,6 +48,14 @@ class PhotoController extends Controller
                         case 'save':
                             business_media_save($db, $businessId, $publicId, $kind, (int)(is_string(request()->post('offer_id')) ? request()->post('offer_id') : 0), uploaded_file_array('photo'), $caption);
                             $flash = ['ok', 'Photo enregistrée.'];
+                            break;
+                        case 'video':
+                            business_video_save($db, $businessId, $publicId, uploaded_file_array('video'), $caption);
+                            $flash = ['ok', 'Vidéo enregistrée.'];
+                            break;
+                        case 'video_delete':
+                            business_video_delete($db, $businessId);
+                            $flash = ['ok', 'Vidéo supprimée.'];
                             break;
                         case 'caption':
                             business_media_set_caption($db, $businessId, $photoId, $caption);
@@ -95,6 +103,6 @@ class PhotoController extends Controller
         $cover ??= null;
         $gallery ??= null;
         $offers ??= null;
-        return $this->proPage('business.business-photos', compact('count', 'cover', 'flash', 'gallery', 'hidden', 'id', 'offers', 'picker', 'remove', 'self', 'trade'), 'Mes photos', 'photos-page', [], ['js/photo-upload.js?v=1']);
+        return $this->proPage('business.business-photos', ['video' => business_video($publicId)] + compact('count', 'cover', 'flash', 'gallery', 'hidden', 'id', 'offers', 'picker', 'remove', 'self', 'trade'), 'Mes photos', 'photos-page', [], ['js/photo-upload.js?v=1']);
     }
 }

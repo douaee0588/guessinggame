@@ -93,4 +93,8 @@ return [
     'modules/46-loyalty/manage.php' => 'loyalty.manage',
     'modules/47-opening/manage.php' => 'opening.manage',
     'modules/48-waiting/index.php' => 'waiting.index',
+    'modules/49-account/security.php' => 'security',
+    'modules/49-account/help.php' => 'help',
+    'modules/50-invoices/mine.php' => 'invoices.mine',
+    'modules/50-invoices/business.php' => 'invoices.business',
 ];

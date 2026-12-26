@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use ModuleException;
 use PDO;
 use PDOException;
 use Throwable;
@@ -162,21 +163,26 @@ class AuthController extends Controller
                                     $db->prepare("UPDATE users SET password_hash=? WHERE id=? AND status='active' AND email_verified_at IS NOT NULL AND deleted_at IS NULL")
                                         ->execute([password_hash($password, PASSWORD_DEFAULT), $account['id']]);
                                 }
-                                if (!auth_login($account, !empty(request()->post('remember')))) {
+                                $remember = !empty(request()->post('remember'));
+                                if (two_factor_enabled($db, (int)$account['id'])) {
+                                    // Mot de passe bon, mais pas encore connecté : la page suivante demande le code reçu par e-mail.
+                                    session()->regenerate();
+                                    $sent = two_factor_send($db, (int)$account['id'], 'login', ['remember' => $remember, 'theme' => $authTheme, 'next' => $authNext, 'business' => $authBusiness]);
+                                    if (!$sent) session()->put('auth_notice', 'L’e-mail n’est pas parti. Utilisez un code de secours ou réessayez dans un instant.');
+                                    return auth_redirect(route('two-factor'));
+                                }
+                                if (!auth_login($account, $remember)) {
                                     $errors[] = 'Email address or password is incorrect.';
                                 } else {
-                                    session()->put('auth_notice', 'Welcome back. You are signed in.');
-                                    if ($authTheme === 'platform' && $authBusiness === '') {
-                                        session()->forget(['auth_notice']);
-                                        return auth_redirect(auth_user_can_access_professional($db, (int)$account['id']) ? route('professional-workspace') : route('professional-enrollment'));
-                                    }
-                                    return auth_redirect(platform_auth_destination($authTheme, $authNext, $authBusiness));
+                                    return $this->afterLogin($db, (int)$account['id'], $authTheme, $authNext, $authBusiness);
                                 }
                             }
                         }
                     } else {
                         $errors[] = 'This form action is not supported.';
                     }
+                } catch (ModuleException $e) {
+                    $errors[] = $e->getMessage();
                 } catch (Throwable $e) {
                     if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
                     if ($e instanceof PDOException && $e->getCode() === '23000' && $action === 'signup') {
@@ -201,6 +207,46 @@ class AuthController extends Controller
         $key ??= null;
         return view('auth.login', compact('authBusiness', 'authNext', 'authTheme', 'errors', 'formAction', 'mode', 'notice', 'params', 'platformTheme',
             'showVerifyLink', 'turnstileSiteKey', 'values'));
+    }
+
+    /** Page à ouvrir juste après la connexion. */
+    private function afterLogin(PDO $db, int $userId, string $theme, string $next, string $business)
+    {
+        session()->put('auth_notice', 'Welcome back. You are signed in.');
+        if ($theme === 'platform' && $business === '') {
+            session()->forget(['auth_notice']);
+            return auth_redirect(auth_user_can_access_professional($db, $userId) ? route('professional-workspace') : route('professional-enrollment'));
+        }
+        return auth_redirect(platform_auth_destination($theme, $next, $business));
+    }
+
+    /** Deuxième étape de la connexion : le code reçu par e-mail. */
+    public function twoFactor()
+    {
+        $pending = session('two_factor');
+        if (!is_array($pending) || $pending['purpose'] !== 'login') return auth_redirect(route('login'));
+        $db = auth_db();
+        $errors = [];
+        $notice = (string)session()->pull('auth_notice', '');
+        if (request()->isMethod('POST')) {
+            $notice = '';
+            try {
+                module_require_post_csrf();
+                if (request()->post('action') === 'resend') {
+                    $sent = two_factor_send($db, (int)$pending['user_id'], 'login', array_intersect_key($pending, array_flip(['remember', 'theme', 'next', 'business'])));
+                    $notice = $sent ? 'Un nouveau code est envoyé.' : 'L’e-mail n’est pas parti. Utilisez un code de secours ou réessayez dans un instant.';
+                } else {
+                    two_factor_check($db, 'login', post_text('code'));
+                    if (!auth_login(['id' => $pending['user_id']], (bool)$pending['remember'])) return auth_redirect(route('login'));
+                    $db->prepare('UPDATE user_two_factor SET last_used_at=UTC_TIMESTAMP() WHERE user_id=?')->execute([$pending['user_id']]);
+                    return $this->afterLogin($db, (int)$pending['user_id'], $pending['theme'], $pending['next'], $pending['business']);
+                }
+            } catch (ModuleException $e) {
+                $errors[] = $e->getMessage();
+            }
+        }
+        return view('auth.two-factor', ['errors' => $errors, 'notice' => $notice, 'authTheme' => $pending['theme'], 'authNext' => $pending['next'], 'authBusiness' => $pending['business'],
+            'platformTheme' => $pending['theme'] === 'platform']);
     }
 
     public function logout()

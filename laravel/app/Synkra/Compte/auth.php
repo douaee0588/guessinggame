@@ -257,6 +257,8 @@ function auth_soft_delete_user(PDO $db, int $userId): void
     $db->prepare('UPDATE password_reset_tokens SET used_at=UTC_TIMESTAMP() WHERE user_id=? AND used_at IS NULL')->execute([$userId]);
     $db->prepare("UPDATE professional_enrollments SET status='withdrawn', updated_at=UTC_TIMESTAMP() WHERE user_id=?")->execute([$userId]);
     $db->prepare("UPDATE business_customers SET status='left' WHERE user_id=?")->execute([$userId]);
+    user_photo_delete($db, $userId);
+    two_factor_disable($db, $userId);
     // Ses demandes à venir sont annulées pour libérer les créneaux.
     $db->prepare("UPDATE reservations SET status='cancelled', cancellation_reason='account_deleted', cancelled_at=UTC_TIMESTAMP()
         WHERE client_user_id=? AND status IN ('pending','confirmed') AND starts_at > UTC_TIMESTAMP()")->execute([$userId]);

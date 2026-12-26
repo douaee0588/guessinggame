@@ -29,6 +29,7 @@
   <li>Nous ne vendons jamais vos données et ne les utilisons pas pour de la publicité ciblée.</li>
 </ul>
 
+<p>Sécurité du compte : nous gardons la date, l’adresse IP et le navigateur de vos connexions, pour que vous puissiez les vérifier dans « Profil et sécurité ».</p>
 <p>Carte du chauffeur privé : quand vous ouvrez la carte ou écrivez une adresse de départ ou d’arrivée, votre navigateur demande le plan, l’adresse et la route aux services d’OpenStreetMap (openstreetmap.org, nominatim.openstreetmap.org, router.project-osrm.org). Ils reçoivent cette adresse et votre adresse IP, jamais votre nom.</p>
 <h2>4. Sécurité</h2>
 <p>Les mots de passe sont chiffrés, les connexions sont limitées en cas de tentatives répétées, l’adresse e-mail est vérifiée et chaque action sensible est enregistrée dans un journal.</p>

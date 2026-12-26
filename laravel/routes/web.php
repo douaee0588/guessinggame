@@ -34,6 +34,8 @@ use App\Http\Controllers\SpecialOfferController;
 use App\Http\Controllers\LoyaltyController;
 use App\Http\Controllers\OpeningController;
 use App\Http\Controllers\WaitingController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\SecurityController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -52,6 +54,7 @@ Route::match(['get', 'post'], 'assistant', [PlatformController::class, 'assistan
 
 // Connexion et inscription
 Route::match(['get', 'post'], 'login', [AuthController::class, 'login'])->name('login');
+Route::match(['get', 'post'], 'connexion-code', [AuthController::class, 'twoFactor'])->name('two-factor');
 Route::match(['get', 'post'], 'logout', [AuthController::class, 'logout'])->name('logout');
 Route::match(['get', 'post'], 'forgot-password', [PasswordController::class, 'forgotPassword'])->name('forgot-password');
 Route::match(['get', 'post'], 'reset-password', [PasswordController::class, 'resetPassword'])->name('reset-password');
@@ -100,6 +103,10 @@ Route::middleware(['auth', 'role:synkra_admin'])->prefix('admin')->name('admin.'
     Route::get('utilisateurs', [AdminController::class, 'users'])->name('users');
     Route::get('commandes', [AdminController::class, 'orders'])->name('orders');
     Route::match(['get', 'post'], 'reclamations', [AdminController::class, 'complaints'])->name('complaints');
+    Route::match(['get', 'post'], 'annonces', [AdminController::class, 'announcements'])->name('announcements');
+    Route::match(['get', 'post'], 'services', [AdminController::class, 'categories'])->name('categories');
+    Route::get('alertes', [AdminController::class, 'alerts'])->name('alerts');
+    Route::get('rapport', [AdminController::class, 'report'])->name('report');
     Route::get('export', [AdminController::class, 'export'])->name('export');
     Route::match(['get', 'post'], 'demandes', [AdminController::class, 'index'])->name('index');
     Route::get('document', [AdminController::class, 'document'])->name('document');
@@ -132,6 +139,13 @@ Route::middleware('auth')->group(function () {
 
     // Réclamations
     Route::match(['get', 'post'], 'reclamations', [ComplaintController::class, 'index'])->name('complaints.index');
+
+    // Profil, sécurité, aide et factures
+    Route::match(['get', 'post'], 'securite', [SecurityController::class, 'index'])->name('security');
+    Route::get('aide', [SecurityController::class, 'help'])->name('help');
+    Route::get('factures', [InvoiceController::class, 'mine'])->name('invoices.mine');
+    Route::get('factures/entreprise', [InvoiceController::class, 'business'])->name('invoices.business');
+    Route::get('factures/{kind}/{publicId}', [InvoiceController::class, 'show'])->whereUuid('publicId')->name('invoices.show');
 
     // Points de fidélité, horaires, liste d'attente
     Route::match(['get', 'post'], 'fidelite/mes-points', [LoyaltyController::class, 'mine'])->name('loyalty.mine');

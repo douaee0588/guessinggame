@@ -46,7 +46,7 @@ class AdminController extends Controller
         $picker = '<form method="get" class="module-actions" aria-label="Période">' . ($samples ? '<input type="hidden" name="exemples" value="1">' : '') . '<label class="module-sr-only" for="period">Période</label><select id="period" name="period" data-autosubmit>';
         foreach (ANALYTICS_PERIODS as $key => $label) $picker .= '<option value="' . $key . '"' . ($period['key'] === $key ? ' selected' : '') . '>' . module_h($label) . '</option>';
         $picker .= '</select><noscript><button class="module-button module-button-small" type="submit">Afficher</button></noscript><a class="module-button module-button-light" href="'
-            . module_h(route('admin.export') . '?period=' . $period['key'] . ($samples ? '&exemples=1' : '')) . '">' . module_icon('download') . 'Exporter</a></form>';
+            . module_h(route('admin.export') . '?period=' . $period['key'] . ($samples ? '&exemples=1' : '')) . '">' . module_icon('download') . 'Exporter</a><a class="module-button module-button-light" href="' . module_h(route('admin.report') . '?period=' . $period['key'] . ($samples ? '&exemples=1' : '')) . '">' . module_icon('download') . 'Rapport PDF</a></form>';
         return $this->adminPage('admin.dashboard', 'Statistiques de la plateforme', 'chart', 'Tous les services, toutes les entreprises et tous les clients.', [
             'period' => $period, 'overview' => admin_overview($db, $period), 'monthly' => admin_monthly($db), 'services' => admin_by_service($db, $period),
             'usage' => admin_usage($db, $period), 'daily' => admin_daily_visits($db), 'peaks' => admin_peak_hours($db, $period), 'complaints' => complaint_counts($db), 'top' => admin_top_businesses($db, $period), 'cities' => admin_cities($db),
@@ -158,6 +158,58 @@ class AdminController extends Controller
         $filters = $this->filters(['etat' => COMPLAINT_STATES]);
         [$total, $rows] = admin_complaints($db, $filters, $page = $this->pageNumber());
         return $this->adminPage('admin.complaints', 'Réclamations', 'message', 'Lisez les problèmes signalés et répondez aux personnes.', compact('errors', 'filters', 'total', 'rows', 'page'));
+    }
+
+    /** Annonces envoyées aux comptes. */
+    public function announcements()
+    {
+        $db = auth_db();
+        $errors = [];
+        if (request()->isMethod('POST')) {
+            try {
+                module_require_post_csrf();
+                module_flash('notice', 'Annonce envoyée à ' . announcement_send($db, (int)auth_user()['id'], request()->post()) . ' personne(s).');
+                return module_redirect_after_post(route('admin.announcements'));
+            } catch (ModuleException $e) {
+                $errors[] = $e->getMessage();
+            }
+        }
+        $value = static fn(string $key): string => module_input(request()->post(), $key) ?? '';
+        $sent = $db->query('SELECT * FROM platform_announcements ORDER BY id DESC LIMIT 20')->fetchAll(PDO::FETCH_ASSOC);
+        return $this->adminPage('admin.announcements', 'Annonces', 'send', 'Un message dans les notifications de tous les comptes.', compact('errors', 'value', 'sent'));
+    }
+
+    /** Services proposés aux nouvelles entreprises. */
+    public function categories()
+    {
+        $db = auth_db();
+        $errors = [];
+        if (request()->isMethod('POST')) {
+            try {
+                module_require_post_csrf();
+                admin_category_save($db, (int)auth_user()['id'], request()->post());
+                module_flash('notice', 'Service enregistré.');
+                return module_redirect_after_post(route('admin.categories'));
+            } catch (ModuleException $e) {
+                $errors[] = $e->getMessage();
+            }
+        }
+        return $this->adminPage('admin.categories', 'Services', 'sparkle', 'Le nom, l’ordre et l’ouverture de chaque service.', compact('errors') + ['categories' => admin_categories($db)]);
+    }
+
+    public function alerts()
+    {
+        return $this->adminPage('admin.alerts', 'Alertes', 'alert', 'Des signes à vérifier, pas des preuves. Rien n’est bloqué tout seul.', ['alerts' => admin_alerts(auth_db())]);
+    }
+
+    /** Rapport PDF de la période. */
+    public function report()
+    {
+        $db = auth_db();
+        admin_samples(request()->query('exemples') === '1');
+        $period = analytics_period(module_input(request()->query(), 'period') ?? '30d');
+        module_audit($db, (int)auth_user()['id'], null, 'admin.report_exported', 'platform', null, ['period' => $period['key']]);
+        return pdf_response(admin_report_pdf($db, $period), 'synkra-rapport-' . gmdate('Y-m-d') . '.pdf');
     }
 
     /** Statistiques en CSV, pour Excel. */

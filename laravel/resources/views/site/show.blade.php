@@ -214,6 +214,7 @@ $type = (string)$resource['resource_type'];
     @endif
   </section>
 
+  @if ($shopVideo = business_video((string)$business['public_id']))<section class="site-section" aria-labelledby="video-title"><h2 id="video-title">{{ t('Notre vidéo') }}</h2><video controls preload="metadata" playsinline src="{{ asset($shopVideo['path']) }}" style="width:100%;max-height:560px;border-radius:18px;background:#000"></video>@if ($shopVideo['caption'] !== '')<p>{{ $shopVideo['caption'] }}</p>@endif</section>@endif
   @if ($gallery)
   <section class="site-section site-gallery" id="photos" aria-labelledby="photos-title">
     <div class="site-section-head" data-reveal><p class="site-eyebrow">{{ t('Photos') }}</p><h2 id="photos-title">{{ t('Découvrez-nous en images.') }}</h2></div>

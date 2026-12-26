@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#2437c6">
   <title>{{ $title }} · SYNKRA</title>
   <link rel="icon" href="{{ asset('assets/platform/brand/logo-3d-128.png') }}">
-  <link rel="stylesheet" href="{{ asset('css/module.css?v=shop3') }}">
+  <link rel="stylesheet" href="{{ asset('css/module.css?v=shop4') }}">
   <link rel="stylesheet" href="{{ asset('css/refonte.css?v=1') }}">
   @foreach ($options['styles'] ?? [] as $style)<link rel="stylesheet" href="{{ module_url($style) }}">@endforeach
   <link rel="stylesheet" href="{{ asset('css/module-refonte.css?v=1') }}">@if ($vueAgrandie)<link rel="stylesheet" href="{{ asset('css/vue-agrandie.css?v=1') }}">@endif
@@ -69,7 +69,7 @@
 
     @if ($user)
       <div class="module-sidebar-user">
-        <span class="module-avatar" aria-hidden="true">{{ module_initials((string)$user['first_name'] . ' ' . (string)($user['last_name'] ?? '')) }}</span>
+        @if ($face = user_photo(auth_db(), (int)$user['id']))<img class="module-avatar" src="{{ asset($face) }}" alt="" width="40" height="40">@else<span class="module-avatar" aria-hidden="true">{{ module_initials((string)$user['first_name'] . ' ' . (string)($user['last_name'] ?? '')) }}</span>@endif
         <span><strong>{{ $user['first_name'] }}</strong><small>{{ ['pro' => 'Espace professionnel', 'admin' => 'Administration'][$area] ?? 'Espace client' }}</small></span>
       </div>
     @endif
@@ -126,6 +126,7 @@
       @yield('content')
       @if ($panel !== null)@include('partials.shop-panel')@endif
 
+    @if ($video)@include('partials.shop-video')@endif
     @if ($gallery !== [])
       <section class="module-spa-gallery" aria-label="Nos photos"><h2 class="module-spa-title">Nos photos</h2><div class="module-occasions">
         @foreach ($gallery as $shot)<figure><img src="{{ module_url($shot['path']) }}" alt="{{ $shot['caption'] }}" loading="lazy">@if ($shot['caption'] !== '')<figcaption><strong>{{ $shot['caption'] }}</strong></figcaption>@endif</figure>@endforeach
