@@ -1241,7 +1241,7 @@ SELECT UUID(), 51, 'Journée à Chefchaouen en van', 'Aller-retour depuis Tanger
 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id=51)
   AND NOT EXISTS (SELECT 1 FROM appointment_services x WHERE x.business_id=51 AND x.name='Journée à Chefchaouen en van');
 -- ---------------------------------------------------------------------
--- Salles et coworking : 8 nouveaux espaces chez Atlas Studio Rabat (entreprise 2).
+-- Salles et coworking : 8 nouveaux espaces chez Salles Rabat (entreprise 2).
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO resources (public_id, business_id, slug, resource_type, name, description, cover_image_path, city, country_code,
     address_line_1, capacity, price, pricing_unit, currency, status)
@@ -1272,7 +1272,7 @@ SELECT r.* FROM (
       'assets/images/rabat-poste-verdure.webp', 'Rabat', 'MA', '7 Avenue de France, Agdal', 1, 80.00, 'day', 'MAD', 'active'
 ) r WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 2);
 -- ---------------------------------------------------------------------
--- Salles et coworking : Dar Zellige Coworking, Marrakech (coworking dans un riad).
+-- Salles et coworking : Salles Marrakech, Marrakech (coworking dans un riad).
 -- Compte pro52@synkra.test.
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
@@ -1282,7 +1282,7 @@ INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (52, 'enrol
 INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
-SELECT 52, 'eeeeeeee-0052-4eee-8eee-eeeeeeeeeeee', 52, bt.id, 'Dar Zellige Coworking', 'Dar Zellige Coworking', 'sarl', 'RC-DEMO-000052',
+SELECT 52, 'eeeeeeee-0052-4eee-8eee-eeeeeeeeeeee', 52, bt.id, 'Salles Marrakech', 'Salles Marrakech', 'sarl', 'RC-DEMO-000052',
     'Coworking dans un riad de la médina de Marrakech : patio, terrasses, salon marocain et bureaux privés au calme.', 'MA', 'Marrakech', 'Derb Dabachi, Médina', NULL, 'pro52@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='coworking';
@@ -1313,12 +1313,12 @@ SELECT r.* FROM (
       'assets/images/marrakech-coin-cafe.webp', 'Marrakech', 'MA', 'Derb Dabachi, Médina', 1, 120.00, 'day', 'MAD', 'active'
 ) r WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 52);
 INSERT IGNORE INTO business_site_settings (business_id, settings_json)
-SELECT 52, '{"business_name":"Dar Zellige Coworking","tagline":"Travailler dans un riad","logo":"initial","hero":{"headline":"Un riad pour travailler au calme.","description":"Patio, terrasses et bureaux privés dans la médina de Marrakech. Réservez en quelques secondes.","cta":"Voir les espaces","image":"marrakech-patio-riad"},"palette":{"primary":"#8a3b2e","secondary":"#2f6f73","background":"#fbf6ef","text":"#2a211d","accent":"#d9a441"},"theme":"elegant","font_pair":"playfair-dm","layout":{"navigation":"centered","density":"comfortable","card_style":"image","footer":"dark","show_resources":true,"show_about":true,"show_contact":true}}'
+SELECT 52, '{"business_name":"Salles Marrakech","tagline":"Travailler dans un riad","logo":"initial","hero":{"headline":"Un riad pour travailler au calme.","description":"Patio, terrasses et bureaux privés dans la médina de Marrakech. Réservez en quelques secondes.","cta":"Voir les espaces","image":"marrakech-patio-riad"},"palette":{"primary":"#8a3b2e","secondary":"#2f6f73","background":"#fbf6ef","text":"#2a211d","accent":"#d9a441"},"theme":"elegant","font_pair":"playfair-dm","layout":{"navigation":"centered","density":"comfortable","card_style":"image","footer":"dark","show_resources":true,"show_about":true,"show_contact":true}}'
 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 52);
 INSERT IGNORE INTO business_published_sites (business_id, published_settings_json, published_by_user_id)
 SELECT business_id, settings_json, 52 FROM business_site_settings WHERE business_id = 52;
 -- ---------------------------------------------------------------------
--- Salles et coworking : Tanja Business Center, Tanger (salles face au port).
+-- Salles et coworking : Salles Tanger, Tanger (salles face au port).
 -- Compte pro53@synkra.test.
 -- ---------------------------------------------------------------------
 INSERT IGNORE INTO users (id, public_id, first_name, last_name, email, phone, password_hash, status, email_verified_at, password_changed_at) VALUES
@@ -1328,7 +1328,7 @@ INSERT IGNORE INTO professional_enrollments (user_id, status) VALUES (53, 'enrol
 INSERT IGNORE INTO businesses (id, public_id, owner_user_id, business_type_id, display_name, legal_name, legal_structure, registration_number,
     description, country_code, city, address_line_1, postal_code, contact_email, contact_phone, time_zone, template_key,
     verification_status, operational_status, submitted_at, approved_at)
-SELECT 53, 'eeeeeeee-0053-4eee-8eee-eeeeeeeeeeee', 53, bt.id, 'Tanja Business Center', 'Tanja Business Center', 'sarl', 'RC-DEMO-000053',
+SELECT 53, 'eeeeeeee-0053-4eee-8eee-eeeeeeeeeeee', 53, bt.id, 'Salles Tanger', 'Salles Tanger', 'sarl', 'RC-DEMO-000053',
     'Salles de réunion et de conférence à Tanger, avec une terrasse face au port et au détroit.', 'MA', 'Tanger', 'Avenue Mohammed VI, Corniche', NULL, 'pro53@synkra.test', NULL, 'Africa/Casablanca', 'reservation',
     'approved', 'active', UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM business_types bt WHERE bt.type_key='coworking';
@@ -1353,7 +1353,7 @@ SELECT r.* FROM (
       'assets/images/tanger-terrasse-port.webp', 'Tanger', 'MA', 'Avenue Mohammed VI, Corniche', 1, 100.00, 'day', 'MAD', 'active'
 ) r WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 53);
 INSERT IGNORE INTO business_site_settings (business_id, settings_json)
-SELECT 53, '{"business_name":"Tanja Business Center","tagline":"Vos réunions face au détroit","logo":"initial","hero":{"headline":"Des salles avec vue sur la mer.","description":"Réunions, conférences et événements à Tanger, avec une terrasse face au port. Réservez en quelques secondes.","cta":"Voir les salles","image":"tanger-terrasse-port"},"palette":{"primary":"#14507a","secondary":"#e0a43a","background":"#f6f9fb","text":"#1d2630","accent":"#2f8f9d"},"theme":"modern","font_pair":"playfair-dm","layout":{"navigation":"split","density":"comfortable","card_style":"image","footer":"dark","show_resources":true,"show_about":true,"show_contact":true}}'
+SELECT 53, '{"business_name":"Salles Tanger","tagline":"Vos réunions face au détroit","logo":"initial","hero":{"headline":"Des salles avec vue sur la mer.","description":"Réunions, conférences et événements à Tanger, avec une terrasse face au port. Réservez en quelques secondes.","cta":"Voir les salles","image":"tanger-terrasse-port"},"palette":{"primary":"#14507a","secondary":"#e0a43a","background":"#f6f9fb","text":"#1d2630","accent":"#2f8f9d"},"theme":"modern","font_pair":"playfair-dm","layout":{"navigation":"split","density":"comfortable","card_style":"image","footer":"dark","show_resources":true,"show_about":true,"show_contact":true}}'
 FROM DUAL WHERE EXISTS (SELECT 1 FROM businesses b WHERE b.id = 53);
 INSERT IGNORE INTO business_published_sites (business_id, published_settings_json, published_by_user_id)
 SELECT business_id, settings_json, 53 FROM business_site_settings WHERE business_id = 53;

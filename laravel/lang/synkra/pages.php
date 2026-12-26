@@ -2547,4 +2547,8 @@ return [
     'Toutes les salles' => ['All rooms', 'كل القاعات'],
     'Service ou entreprise' => ['Service or business', 'الخدمة أو المقاولة'],
     'Votre demande est envoyée. La réponse arrive dans les # heures.' => ['Your request has been sent. You will get an answer within 24 hours.', 'تم إرسال طلبك. ستتلقى الرد خلال 24 ساعة.'],
+    'Salles et bureaux à l’Agdal' => ['Rooms and offices in Agdal', 'قاعات ومكاتب بأكدال'],
+    'Des salles et des bureaux à Rabat.' => ['Rooms and offices in Rabat.', 'قاعات ومكاتب في الرباط.'],
+    'Réservez une salle ou un bureau, à l’heure ou à la journée.' => ['Book a room or an office, by the hour or by the day.', 'احجز قاعة أو مكتبا، بالساعة أو باليوم.'],
+    'Salles de réunion et bureaux lumineux à l’Agdal, à Rabat.' => ['Meeting rooms and bright offices in Agdal, Rabat.', 'قاعات اجتماعات ومكاتب مضيئة بأكدال، الرباط.'],
 ];

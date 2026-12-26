@@ -163,7 +163,7 @@ function business_site_bool(mixed $value, bool $fallback): bool
 /** Anciennes couleurs de départ : une page qui les a gardées prend celles de la plateforme actuelle. */
 const BUSINESS_SITE_OLD_PALETTES = [
     ['primary' => '#1f3a5f', 'secondary' => '#d9a441', 'background' => '#f8f5ef', 'text' => '#29231f', 'accent' => '#8c72c6'],
-    // Atlas Studio Rabat (entreprise d'exemple).
+    // Salles Rabat (entreprise d’exemple).
     ['primary' => '#0f4c45', 'secondary' => '#e07a5f', 'background' => '#fbf7f2', 'text' => '#1d2624', 'accent' => '#e07a5f'],
 ];
 
