@@ -64,8 +64,42 @@
   /* Seulement des pages de ce site : jamais une adresse extérieure. */
   function isPage(href) { try { return new URL(href, base).href.indexOf(base) === 0; } catch (e) { return false; } }
   function scroll() { log.scrollTop = log.scrollHeight; }
+  /* Écriture en direct : les mots de la réponse arrivent l'un après l'autre, puis les liens et les chiffres.
+     Un lecteur d'écran lit la réponse une seule fois, à la fin (aria-busy). */
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finish = null;
+  function write(bubble) {
+    if (finish) finish();
+    var words = [], late = [];
+    Array.prototype.forEach.call(bubble.children, function (part) {
+      var texts = part.tagName === 'UL' ? Array.prototype.slice.call(part.children) : [part];
+      if (part.querySelector('a') || part.tagName === 'DIV') { part.hidden = true; late.push([words.length, part]); return; }
+      texts.forEach(function (node) {
+        var tokens = node.textContent.match(/\s*\S+/g) || [];
+        node.textContent = ''; node.hidden = true;
+        tokens.forEach(function (w) { words.push([node, w]); });
+      });
+    });
+    var i = 0, timer = null;
+    // Une longue réponse s'écrit plus vite : jamais plus de sept secondes environ.
+    var pace = Math.max(18, Math.min(75, 7000 / Math.max(1, words.length)));
+    function put() { var w = words[i++]; w[0].hidden = false; w[0].appendChild(document.createTextNode(w[1])); }
+    function showLate() { late = late.filter(function (l) { if (l[0] > i) return true; l[1].hidden = false; return false; }); }
+    function end() { clearTimeout(timer); while (i < words.length) put(); showLate(); bubble.classList.remove('is-writing'); log.removeAttribute('aria-busy'); finish = null; scroll(); }
+    function next() {
+      if (i >= words.length) { end(); return; }
+      put(); showLate(); scroll();
+      // Une petite pause après une phrase, comme quelqu'un qui écrit.
+      timer = setTimeout(next, pace * (/[.!?؟:]$/.test(words[i - 1][1]) ? 3 : .7 + Math.random() * .6));
+    }
+    finish = end;
+    bubble.classList.add('is-writing'); log.setAttribute('aria-busy', 'true');
+    next();
+  }
   function say(blocks, from) {
+    if (from === 'user' && finish) finish();
     var bubble = el('div', 'assistant-msg ' + (from === 'user' ? 'from-user' : 'from-bot'));
+    bubble.dir = 'auto';
     (Array.isArray(blocks) ? blocks : [{ p: String(blocks) }]).forEach(function (b) {
       if (b.p) bubble.appendChild(el('p', '', b.p));
       if (b.list) { var ul = el('ul'); b.list.forEach(function (t) { ul.appendChild(el('li', '', t)); }); bubble.appendChild(ul); }
@@ -73,10 +107,11 @@
       if (b.node) bubble.appendChild(b.node);
     });
     log.appendChild(bubble); scroll();
+    if (from !== 'user' && !calm) write(bubble);
     return bubble;
   }
-  function typing() { var t = el('div', 'assistant-msg from-bot is-typing'); t.setAttribute('aria-label', L('SYNKRA écrit', 'SYNKRA is typing', 'SYNKRA يكتب')); t.append(el('i'), el('i'), el('i')); log.appendChild(t); scroll(); return t; }
-  function reply(blocks, delay) { var t = typing(); setTimeout(function () { t.remove(); say(blocks); }, delay || 450); }
+  function typing() { var t = el('div', 'assistant-msg from-bot is-typing'); t.setAttribute('aria-label', L('SYNKRA réfléchit', 'SYNKRA is thinking', 'SYNKRA يفكر')); t.append(el('i'), el('i'), el('i'), el('span', '', L('Je réfléchis…', 'Thinking…', 'أفكر…'))); log.appendChild(t); scroll(); return t; }
+  function reply(blocks, delay) { var t = typing(); setTimeout(function () { t.remove(); say(blocks); }, delay || 900); }
 
   function renderChips() {
     chips.textContent = '';
@@ -139,6 +174,7 @@
   /* Question libre : le serveur répond ; sans réponse, on cherche dans les questions fréquentes. */
   function question(text) {
     var t = typing();
+    var asked = Date.now();
     var button = form.querySelector('button[type=submit]');
     button.disabled = true;
     fetch(base + (config.endpoint), {
@@ -146,25 +182,24 @@
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': config.csrf || '' },
       body: JSON.stringify({ intent: 'question', question: text, history: history.slice(-6) })
     }).then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+      // Un court temps de réflexion, même si le serveur répond tout de suite.
+      .then(function (r) { return new Promise(function (done) { setTimeout(function () { done(r); }, Math.max(0, 900 - (Date.now() - asked))); }); })
       .then(function (r) {
         t.remove();
         if (!r.ok && r.data && r.data.message) { say([{ p: r.data.message }]); return; }
-        var item = r.data.source === 'ai' || r.data.sure ? null : match(text);
-        if (r.ok && r.data.text && !(item && asksHow(text))) {
+        // Les questions fréquentes de l'espace pro ne servent que si le serveur n'a rien trouvé.
+        var item = r.data.source === 'ai' || r.data.off || (r.data.sure && r.data.source !== 'none') || (!owner && !asksHow(text)) ? null : match(text);
+        if (r.ok && r.data.text && !item) {
           var blocks = r.data.text.split(/\n+/).map(function (line) { return { p: line }; });
           (r.data.links || []).forEach(function (l) { blocks.push({ link: l }); });
-          say(blocks);
-          history.push({ role: 'user', content: text }, { role: 'assistant', content: r.data.text });
+          say(blocks).dir = r.data.dir || 'auto';
+          if (r.data.source !== 'none' && !r.data.off) history.push({ role: 'user', content: text }, { role: 'assistant', content: r.data.text });
         } else if (item) say(item.answer);
-        else offTopic();
       })
       .catch(function () { t.remove(); say([{ p: L('La connexion a échoué. Réessayez.', 'The connection failed. Try again.', 'فشل الاتصال. حاول من جديد.') }]); })
       .then(function () { button.disabled = false; });
   }
   function asksHow(text) { return /comment|how|créer|creer|create|document|publi|gratuit|free|compte|account|كيف|وثائق|مجاني/i.test(text); }
-  function offTopic() {
-    say([{ p: L('Je réponds seulement sur les services de SYNKRA : restaurants, voitures, caftans, hammams, excursions, salles…', 'I only answer about SYNKRA services: restaurants, cars, caftans, hammams, trips, rooms…', 'أجيب فقط عن خدمات SYNKRA: المطاعم والسيارات والقفطان والحمام والرحلات والقاعات…') }, { p: L('Par exemple : « Où manger un couscous à Fès ? » ou « Combien coûte un caftan ? »', 'For example: “Where can I eat couscous in Fez?” or “How much is a caftan?”', 'مثلا: «أين آكل الكسكس في فاس؟» أو «كم ثمن كراء القفطان؟»') }]);
-  }
 
   /* --- Ouverture / fermeture --------------------------------------------- */
   function open() {

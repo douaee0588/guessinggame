@@ -11,7 +11,7 @@
   <section class="module-card car-brand-intro" data-reveal>
     <h2>{{ $brand }}</h2>
     @if (isset(CAR_BRAND_INFO[$brand]))<p>{{ CAR_BRAND_INFO[$brand] }}</p>@endif
-    <p class="module-meta">{{ count($shown) }} {!! $noun !!} {{ $brand }} chez {{ $agency['display_name'] }} :
+    <p class="module-meta">{{ count($shown) }} {{ t($noun) }} {{ $brand }} {{ t('chez') }} {{ $agency['display_name'] }} :
       {{ implode(', ', array_unique(array_map(static fn(array $car): string => (string)$car['model'], $shown))) }}</p>
   </section>
 @endif

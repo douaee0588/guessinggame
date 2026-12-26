@@ -82,7 +82,7 @@ class ItemRentalController extends Controller
             return $li === '' ? '' : '<ul class="module-specs module-rental-specs">' . $li . '</ul>';
         };
 
-        return $this->page('items.browse', $business['display_name'], ['shop' => $business['public_id'], 'area' => 'client', 'styles' => $outfit ? [] : ['css/vue-agrandie.css?v=1'], 'scripts' => $outfit ? [] : ['js/car-zoom.js?v=2'], 'icon' => $outfit ? 'dress' : 'bike', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
+        return $this->page('items.browse', $business['display_name'], ['shop' => $business['public_id'], 'area' => 'client', 'styles' => $outfit ? [] : ['css/vue-agrandie.css?v=sombre1'], 'scripts' => $outfit ? [] : ['js/car-zoom.js?v=langues1'], 'icon' => $outfit ? 'dress' : 'bike', 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
             'subtitle' => $outfit ? 'Choisissez vos dates : retrait la veille ou le jour même, retour le lendemain de la fête.' : 'Choisissez vos dates : le prix se compte par jour, retrait et retour compris.',
             'back' => $chosen ? ['Tous les articles', route('items.browse') . '?' . http_build_query($query)] : [RENTAL_CATEGORIES[rental_category($shopType)]['title'], route('items.browse') . '?type=' . rental_category($shopType)]], compact('business', 'chosen', 'days', 'errors', 'infoIcons', 'infoTitles', 'itemSpecs', 'items', 'outfit',
             'periodErrors', 'query', 'shopInfo', 'start', 'value'));

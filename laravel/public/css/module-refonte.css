@@ -89,3 +89,54 @@
 @media (max-width: 960px) { .module-topbar { background: #2437c6; color: #fff; border: 0; } .module-topbar-brand { color: #fff !important; } }
 @media (max-width: 640px) { .module-hero { border-radius: 26px; } .module-card { padding: 1.2rem; } .module-shell { overflow-x: clip; } .car-show { width: 100vw; height: 100dvh; border-radius: 0; } .car-show .car-show-stage { margin: 0 .8rem; } .car-show header, .car-show footer { padding: .9rem; } .lieu-360 { border-radius: 24px; } }
 @media (prefers-reduced-motion: reduce) { .car-photo-art .car-photo, .car-show-stage img { transition: none !important; } }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+:root[data-theme="dark"] { --module-bg: #131941; --module-surface: #151b45; --module-surface-2: #131941; --module-ink: #f0f3ff; --module-muted: #c1c4d7; --module-line: #2f3975; --module-accent-soft: #2c3258 }
+[data-theme="dark"] .module-sidebar { background: var(--etoiles) 0 0 / 96px, #0c1242; border: 0 }
+[data-theme="dark"] .module-brand { color: #fff !important }
+[data-theme="dark"] .module-brand-mark { background: #151b45 }
+[data-theme="dark"] .module-nav a:hover { background: rgba(255, 255, 255, .1) }
+[data-theme="dark"] .module-nav a:hover .module-icon { color: #fff }
+[data-theme="dark"] .module-nav a.is-active { background: #ff8259; color: #0c1242 !important }
+[data-theme="dark"] .module-nav a.is-active .module-icon { color: #f0f3ff }
+[data-theme="dark"] .module-business-card, [data-theme="dark"] .module-business-picker select { background: rgba(255, 255, 255, .1) }
+[data-theme="dark"] .module-badge { background: #ffc04d; color: #0c1242 }
+[data-theme="dark"] .module-hero { background: var(--etoiles) 0 0 / 96px, #2437c6; border: 0; color: #fff }
+[data-theme="dark"] .module-hero h1 { color: #fff }
+[data-theme="dark"] .module-hero p, [data-theme="dark"] .module-hero .module-hero-text p { color: #e4e8ff }
+[data-theme="dark"] .module-hero .module-eyebrow, [data-theme="dark"] .module-hero .module-hero-text .module-eyebrow { color: #ffc04d }
+[data-theme="dark"] .module-greeting span { color: #ffc04d }
+[data-theme="dark"] .module-greeting small, [data-theme="dark"] .module-hero .module-label { color: #e4e8ff }
+[data-theme="dark"] .module-hero a.module-back:not(.module-button) { color: #fff !important }
+[data-theme="dark"] .module-hero .module-button-light, [data-theme="dark"] .module-hero .module-button-light:hover, [data-theme="dark"] .module-hero .module-hero-actions .module-button-light, [data-theme="dark"] .module-hero .module-hero-actions .module-button-light:hover { background: #ff8259 !important; border: 0; color: #0c1242 !important }
+[data-theme="dark"] .module-hero-art .module-arch { background: #ff8259 }
+[data-theme="dark"] .module-hero-art .module-arch.is-objet { background: #131941 }
+[data-theme="dark"] .module-hero-icon { background: #ffc04d; color: #0c1242 }
+[data-theme="dark"] .module-card { border: 0 }
+[data-theme="dark"] .module-button, [data-theme="dark"] .module-button:hover { background: #ff8259; color: #0c1242 !important }
+[data-theme="dark"] .module-button:hover { background: #ff9b79 }
+[data-theme="dark"] .module-button-light, [data-theme="dark"] .module-button-light:hover { background: #151b45; border-color: #b9bfdd }
+[data-theme="dark"] .module-button-ghost, [data-theme="dark"] .module-button-ghost:hover { background: transparent; color: #a4adef !important }
+[data-theme="dark"] .module-button-danger, [data-theme="dark"] .module-button-danger:hover { background: transparent; color: #f0a7a3 !important; border-color: currentColor }
+[data-theme="dark"] .module-segmented { background: none; border: 0 }
+[data-theme="dark"] .module-segmented a { background: #151b45; color: var(--module-ink) !important }
+[data-theme="dark"] .module-segmented a:hover { background: var(--module-accent-soft) }
+[data-theme="dark"] .module-segmented a.is-active { background: var(--module-accent); color: #fff !important }
+[data-theme="dark"] .module-page input:not([type]), [data-theme="dark"] .module-page input[type=text], [data-theme="dark"] .module-page input[type=tel], [data-theme="dark"] .module-page input[type=number], [data-theme="dark"] .module-page input[type=email], [data-theme="dark"] .module-page input[type=password], [data-theme="dark"] .module-page input[type=search], [data-theme="dark"] .module-page input[type=date], [data-theme="dark"] .module-page input[type=datetime-local], [data-theme="dark"] .module-page input[type=time], [data-theme="dark"] .module-page select, [data-theme="dark"] .module-page textarea { border-color: #2f3975 }
+[data-theme="dark"] .module-kpi { border: 0; background: color-mix(in srgb, var(--tone, #ffc04d) 45%, #151b45) }
+[data-theme="dark"] .module-kpi-label, [data-theme="dark"] .module-kpi-foot { color: #f0f3ff }
+[data-theme="dark"] .module-kpi-icon { background: #151b45 }
+[data-theme="dark"] .module-empty-icon { background: #ffc04d; color: #0c1242 }
+[data-theme="dark"] .module-offer-badge { background: #b8401a }
+[data-theme="dark"] .module-favorite { border: 0 }
+[data-theme="dark"] .module-favorite-art { background: color-mix(in srgb, var(--tone, #b9cbff) 60%, #151b45) }
+[data-theme="dark"] .module-specs li, [data-theme="dark"] .module-room-amenities li { border: 0; background: var(--module-surface-2); color: #f0f3ff }
+[data-theme="dark"] .module-favorite-art.is-contain { background: #151b45 }
+[data-theme="dark"] .module-favorite-art.car-photo-art { background: #131941 }
+[data-theme="dark"] .module-favorite:has(.car-photo-art) { background: color-mix(in srgb, var(--tone) 42%, #151b45) }
+[data-theme="dark"] .module-favorite:has(.car-photo-art) :is(.module-specs li, .module-meta .chip) { background: rgba(21, 27, 69, 0.75) }
+[data-theme="dark"] .module-favorite:has(.car-photo-art) .module-meta { color: #f0f3ff }
+@media (max-width: 960px) {
+  [data-theme="dark"] .module-topbar { background: #2437c6; color: #fff; border: 0 }
+  [data-theme="dark"] .module-topbar-brand { color: #fff !important }
+}

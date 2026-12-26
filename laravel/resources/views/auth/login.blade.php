@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="{!! $platformTheme ? '#163a5e' : '#f5f8fb' !!}" /><title>{!! $mode === 'signup' ? 'Créer un compte' : 'Connexion' !!} | SYNKRA</title>
-    <link rel="stylesheet" href="{{ asset('css/style.css?v=logo2') }}" />
+    <link rel="stylesheet" href="{{ asset('css/style.css?v=sombre1') }}" />
     @if ($platformTheme)
-      <link rel="stylesheet" href="{{ asset('css/platform-auth.css?v=net2') }}" />
-      <link rel="stylesheet" href="{{ asset('css/refonte.css?v=1') }}" /><link rel="stylesheet" href="{{ asset('css/refonte-auth.css?v=1') }}" />
+      <link rel="stylesheet" href="{{ asset('css/platform-auth.css?v=sombre1') }}" />
+      <link rel="stylesheet" href="{{ asset('css/refonte.css?v=sombre1') }}" /><link rel="stylesheet" href="{{ asset('css/refonte-auth.css?v=sombre1') }}" />
       <script src="{{ asset('assets/platform/vendor/gsap.min.js?v=52116') }}"></script>
     @else
       <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,13 +16,13 @@
     <script>window.synkraTurnstileReady = function () { document.dispatchEvent(new Event('synkra:turnstile-ready')); };</script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=synkraTurnstileReady&amp;render=explicit" async defer></script>
   @endif
-  <link rel="stylesheet" href="{{ asset('css/loading.css?v=chaouen4') }}">
+  <link rel="stylesheet" href="{{ asset('css/loading.css?v=sombre1') }}">
 </head>
   <body class="auth-page{!! $platformTheme ? ' platform-auth-page' : '' !!}" data-mode="{{ $mode }}">
     @if ($platformTheme)
-    <header class="platform-auth-header"><a class="platform-auth-brand" href="{{ route('platform') }}" aria-label="Accueil SYNKRA"><img src="{{ asset('assets/platform/brand/logo-3d-128.png') }}" alt=""><img src="{{ asset('assets/platform/brand/wordmark.svg') }}" alt="SYNKRA"></a><a class="platform-auth-back" href="{{ route('platform') }}">← Retour à SYNKRA</a></header>
+    <header class="platform-auth-header"><a class="platform-auth-brand" href="{{ route('platform') }}" aria-label="Accueil SYNKRA"><img src="{{ asset('assets/platform/brand/logo-3d-128.png') }}" alt=""><img src="{{ asset('assets/platform/brand/wordmark.svg') }}" alt="SYNKRA"></a><a class="platform-auth-back" href="{{ route('platform') }}">← Retour à SYNKRA</a>{!! synkra_lang_switch() !!}</header>
     @else
-    <header class="navbar auth-navbar"><a href="{{ route('site.legacy') }}" class="logo">SYNKRA<span>.</span></a><a class="back-link" href="{{ route('site.legacy') }}">← Retour aux espaces</a></header>
+    <header class="navbar auth-navbar"><a href="{{ route('site.legacy') }}" class="logo">SYNKRA<span>.</span></a><a class="back-link" href="{{ route('site.legacy') }}">← Retour aux espaces</a>{!! synkra_lang_switch() !!}</header>
     @endif
     <main class="auth-layout{!! $platformTheme ? ' platform-auth-layout' : '' !!}">
       @if ($platformTheme)
@@ -67,10 +67,10 @@
     </main>
     @if ($platformTheme)
     <footer class="auth-footer"><p>© 2026 SYNKRA</p><a class="platform-auth-brand" href="{{ route('platform') }}"><img src="{{ asset('assets/platform/brand/logo-3d-128.png') }}" alt=""><img src="{{ asset('assets/platform/brand/wordmark.svg') }}" alt="SYNKRA"></a></footer>
-    <script type="module" src="{{ asset('js/platform-auth-showcase.js?v=52118') }}"></script><script src="{{ asset('js/script.js?v=3') }}"></script><script src="{{ asset('js/platform-auth.js?v=3') }}"></script>
+    <script type="module" src="{{ asset('js/platform-auth-showcase.js?v=52118') }}"></script><script src="{{ asset('js/script.js?v=langues1') }}"></script><script src="{{ asset('js/platform-auth.js?v=langues1') }}"></script>
     @else
     <footer class="auth-footer"><p>© 2026 SYNKRA</p><a href="{{ route('site.legacy') }}">Voir les espaces <span>↗</span></a></footer>
-    <script src="{{ asset('js/script.js?v=3') }}"></script>
+    <script src="{{ asset('js/script.js?v=langues1') }}"></script>
     @endif
     <script src="{{ asset('js/loading.js?v=1') }}" defer></script>
     <script src="{{ asset('js/auth-brand.js?v=1') }}" defer></script>

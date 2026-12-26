@@ -74,7 +74,7 @@ class CarRentalController extends Controller
         foreach ($brands as $name => $n) $tabs[$name] = $name . ' (' . $n . ')';
         $noun = ['car' => 'voiture(s)', 'moto' => 'moto(s) et scooter(s)', 'quad' => 'quad(s)', 'kids' => 'véhicule(s) pour enfants'][$kind] ?? 'véhicule(s)';
 
-        return $this->page('cars.agency', $brand === '' ? (string)$agency['display_name'] : $brand . ' chez ' . $agency['display_name'], [
+        return $this->page('cars.agency', $brand === '' ? (string)$agency['display_name'] : $brand . ' ' . t('chez') . ' ' . $agency['display_name'], [
             'shop' => (string)$agency['public_id'],
             'area' => 'client', 'icon' => 'car', 'styles' => CAR_3D_STYLES, 'scripts' => CAR_3D_SCRIPTS,
             'eyebrow' => 'Agence de location' . ($agency['city'] ? ' · ' . $agency['city'] : ''),

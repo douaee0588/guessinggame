@@ -5,7 +5,8 @@ declare(strict_types=1);
  * Moteur gratuit de l'assistant SYNKRA : comprend la question et répond avec les données du site.
  * Aucun service externe, aucun paiement. Ouvert à tous les visiteurs.
  *
- * Ordre : politesse → fonctionnement du site → plats et santé → une entreprise précise → recherche (ville, budget, prix).
+ * La langue de la question est reconnue dans assistant_language.php.
+ * Ordre : politesse → sujets hors plateforme → fonctionnement du site → plats et santé → une entreprise précise → recherche (ville, budget, prix).
  */
 
 /** Texte sans accents ni majuscules, pour comparer. */
@@ -24,7 +25,7 @@ function assistant_site_answers(): array
         ['/\b(documents?|papiers?|registre|ice|cin|legal\w*|legaux)\b|وثائق/u', 'Il faut une carte nationale, un registre de commerce ou une carte d’auto-entrepreneur, un document fiscal avec l’ICE et une vraie photo. Chaque papier est contrôlé tout de suite, puis SYNKRA donne la réponse finale.', ['Créer une entreprise', route('business.onboarding')]],
         ['/mot de passe|password|كلمة المرور/u', 'Sur la page de connexion, cliquez sur « Mot de passe oublié ». Vous recevez un lien par e-mail.', ['Se connecter', route('login')]],
         ['/(cre|ouvr)\w* .{0,12}compte|m.inscri|sign ?up|إنشاء حساب/u', 'Créer un compte est gratuit : votre nom, votre e-mail et un mot de passe suffisent.', ['Créer mon compte', route('login') . '?theme=platform&mode=signup']],
-        ['/\b(pay\w*|paiement|carte bancaire|especes|cash|commission)\b|الدفع/u', 'Vous payez directement l’entreprise, à la livraison ou sur place. SYNKRA n’encaisse rien et le site est gratuit pour les clients.', null],
+        ['/\b(pay\w*|paiement|carte bancaire|especes|cash|commission)\b|الدفع/u', 'Vous choisissez au moment de commander : payer sur place ou à la livraison, ou payer en ligne. Le paiement en ligne est pour l’instant une démonstration : aucun argent réel n’est pris. Le site est gratuit pour les clients.', null],
         ['/comment .{0,25}(reserv|command|marche|fonctionn|achet)|how .{0,20}(book|order|work)|كيف .{0,20}(أحجز|احجز|أطلب|تعمل)/u', 'Choisissez un service, une entreprise et une date, puis envoyez votre demande. L’entreprise accepte ou refuse, et vous recevez sa réponse sur le site et par e-mail.', ['Tous les services', route('services.index')]],
         ['/(repons|confirm|accept|statut|suivre|suivi|ou est ma|where is my)/u', 'La réponse de l’entreprise arrive dans vos notifications et par e-mail. Vous suivez aussi chaque étape sur la page de votre commande.', ['Mes notifications', route('notifications.index')]],
         ['/\b(avis|note[rz]?|commentaire|review)\b|تقييم/u', 'Après votre commande, vous pouvez laisser une note et un commentaire dans « Mes avis ».', ['Mes avis', route('reviews.mine')]],
@@ -94,7 +95,7 @@ function assistant_food_answer(PDO $db, array $catalog, string $question, array 
             $line = $dish['name'] . ' — ' . $shops[$dish['public_id']]['display_name'];
             if ($topic !== null && $topic !== 'vegetarian') {
                 $found = $advice($dish);
-                $line .= ' : ' . ($found === null ? t(assistant_mentions($topic, $dish['name'] . ' ' . $dish['ingredients']) ? 'déconseillé : la composition en contient peut-être' : 'rien de signalé pour ce point, à confirmer avec la cuisine') : t($found['level'] === 'avoid' ? 'déconseillé' : 'avec modération') . ' (' . implode(', ', $found['reasons']) . ')');
+                $line .= ' : ' . ($found === null ? t(assistant_mentions($topic, $dish['name'] . ' ' . $dish['ingredients']) ? 'déconseillé : la composition en contient peut-être' : 'rien de signalé pour ce point, à confirmer avec la cuisine') : t($found['level'] === 'avoid' ? 'déconseillé' : 'avec modération') . ' (' . implode(', ', array_map('t', $found['reasons'])) . ')');
             } elseif ($topic === 'vegetarian') {
                 $line .= ' : ' . t((int)$dish['is_vegetarian'] === 1 ? 'végétarien' : 'pas végétarien');
             } else {
@@ -163,6 +164,14 @@ function assistant_business_answer(PDO $db, array $b, string $question): array
     return ['text' => $b['display_name'] . ' (' . $b['city'] . ")\n" . (implode("\n", array_map('assistant_offer_line', array_slice($offers, 0, 6))) ?: t('Pas encore de prestation.')), 'links' => $links];
 }
 
+/** Nom d'un métier dans la langue de la réponse. */
+function assistant_label(string $name): string
+{
+    $lang = (string)request()->attributes->get('answer_lang', 'fr');
+    $lang = $lang === 'dar' ? 'ar' : $lang;
+    return in_array($lang, ['en', 'ar'], true) ? page_translate($name, $lang) ?? $name : $name;
+}
+
 function assistant_offer_line(array $o): string
 {
     return $o['name'] . ' : ' . number_format($o['price'], 0, ',', ' ') . ' MAD' . ($o['unit'] !== '' ? ' / ' . t($o['unit']) : '');
@@ -197,13 +206,20 @@ function assistant_correct(array $words, array $vocabulary): array
  */
 function assistant_free_answer(PDO $db, array $catalog, string $question, array $history = []): ?array
 {
-    $question = strtr($question, ['الدار البيضاء' => 'Casablanca', 'كازا' => 'Casablanca', 'مراكش' => 'Marrakech', 'الرباط' => 'Rabat', 'فاس' => 'Fès', 'طنجة' => 'Tanger', 'أكادير' => 'Agadir', 'اكادير' => 'Agadir', 'الصويرة' => 'Essaouira', 'شفشاون' => 'Chefchaouen', 'تطوان' => 'Tétouan', 'مرزوكة' => 'Merzouga', 'ورزازات' => 'Ouarzazate', 'الداخلة' => 'Dakhla', 'الحسيمة' => 'Al Hoceima', 'تمارة' => 'Témara']);
+    $question = strtr($question, ['الدار البيضاء' => ' Casablanca ', 'كازا' => ' Casablanca ', 'مراكش' => ' Marrakech ', 'الرباط' => ' Rabat ', 'فاس' => ' Fès ', 'طنجة' => ' Tanger ', 'أكادير' => ' Agadir ', 'اكادير' => ' Agadir ', 'الصويرة' => ' Essaouira ', 'شفشاون' => ' Chefchaouen ', 'تطوان' => ' Tétouan ', 'مرزوكة' => ' Merzouga ', 'ورزازات' => ' Ouarzazate ', 'الداخلة' => ' Dakhla ', 'الحسيمة' => ' Al Hoceima ', 'تمارة' => ' Témara ']);
     $plain = trim(assistant_plain($question));
     $sure = static fn(string $text, array $links = []): array => ['text' => $text, 'links' => $links, 'sure' => true];
-    if (preg_match('/^(merci|thanks|thank you|shukran|choukran|شكرا)\b/u', $plain) === 1) return $sure(t('Avec plaisir ! Vous avez une autre question sur nos services ?'));
-    if (preg_match('/^(bonjour|bonsoir|salut|salam|hello|hi|hey|السلام|مرحبا|سلام)[\s\p{P}]*(ca va|labas|عليكم)?[\s\p{P}]*$/u', $plain) === 1) return $sure(t('Bonjour ! Dites-moi ce que vous cherchez : un plat, une voiture, un caftan, un hammam, une excursion… et votre ville.'));
-    if (preg_match('/(quels?|quelles|liste|tous|what|which).{0,20}services|qu.est.ce que (vous|tu) (propos|fai)|الخدمات/u', $plain) === 1) {
-        return $sure(t('Voici nos services :') . "\n" . implode("\n", array_unique(array_column($catalog, 'type_name'))), [[t('Tous les services'), route('services.index')]]);
+    $talk = assistant_small_talk($plain);
+    if ($talk !== null) return $sure($talk);
+    // « Salut, je cherche… » : la salutation ne fait pas partie de la question.
+    $language = (string)request()->attributes->get('answer_lang', 'fr');
+    $question = (string)preg_replace('/\A\s*(?:bonjour|bonsoir|salut|slt|salam|slm|hello|hi|hey|السلام عليكم|سلام|مرحبا)[\s,!.،]+/iu', '', $question);
+    $question = assistant_to_french($question, $language);
+    foreach ($history as $i => $turn) if ($turn['role'] === 'user') $history[$i]['content'] = assistant_to_french($turn['content'], assistant_question_language($turn['content'], 'fr'));
+    $plain = trim(assistant_plain($question));
+    if (assistant_is_off_topic($plain)) return assistant_off_topic();
+    if (preg_match('/(quels?|quelles|liste|tous|what|which).{0,20}services|qu.est.ce que (vous|tu) (propos|fai)|الخدمات|\Aservices?\z|(quels?|quelles) .{0,12}\bservices/u', trim((string)preg_replace('/\b(homa|dyalkom|dyalkoum|li|les|vos|your|our)\b|[?؟.!]/u', '', $plain))) === 1) {
+        return $sure(t('Voici nos services :') . "\n" . implode("\n", array_map('assistant_label', array_unique(array_column($catalog, 'type_name')))), [[t('Tous les services'), route('services.index')]]);
     }
     if (preg_match('/(quelles?|liste|which).{0,12}(villes?|cities)|المدن/u', $plain) === 1) return $sure(t('Nos entreprises sont dans ces villes :') . ' ' . implode(', ', array_unique(array_filter(array_column($catalog, 'city')))) . '.');
 

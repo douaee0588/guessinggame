@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c1040"><meta name="robots" content="noindex,nofollow">
   <title>Connexion administrateur | SYNKRA</title>
-  <link rel="stylesheet" href="{{ asset('css/style.css?v=logo2') }}"><link rel="stylesheet" href="{{ asset('css/platform-auth.css?v=net2') }}"><link rel="stylesheet" href="{{ asset('css/refonte.css?v=1') }}"><link rel="stylesheet" href="{{ asset('css/refonte-auth.css?v=1') }}">
+  <link rel="stylesheet" href="{{ asset('css/style.css?v=sombre1') }}"><link rel="stylesheet" href="{{ asset('css/platform-auth.css?v=sombre1') }}"><link rel="stylesheet" href="{{ asset('css/refonte.css?v=sombre1') }}"><link rel="stylesheet" href="{{ asset('css/refonte-auth.css?v=sombre1') }}">
 </head>
 <body class="auth-page platform-auth-page">
-  <header class="platform-auth-header"><a class="platform-auth-brand" href="{{ route('platform') }}" aria-label="SYNKRA"><img src="{{ asset('assets/platform/brand/logo-3d-128.png') }}" alt=""><img src="{{ asset('assets/platform/brand/wordmark.svg') }}" alt="SYNKRA"></a></header>
+  <header class="platform-auth-header"><a class="platform-auth-brand" href="{{ route('platform') }}" aria-label="SYNKRA"><img src="{{ asset('assets/platform/brand/logo-3d-128.png') }}" alt=""><img src="{{ asset('assets/platform/brand/wordmark.svg') }}" alt="SYNKRA"></a>{!! synkra_lang_switch() !!}</header>
   <main class="auth-layout platform-auth-layout">
     <section class="auth-visual auth-brand-visual">@include('partials.auth-brand')</section>
     <section class="auth-panel"><div class="auth-card">

@@ -4,6 +4,7 @@ use App\Http\Middleware\ApplyPageHeaders;
 use App\Http\Middleware\CountPlatformVisit;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\ReadableAddresses;
+use App\Http\Middleware\TranslatePage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,14 +20,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(TranslatePage::class);
         $middleware->web(append: [ReadableAddresses::class, ApplyPageHeaders::class, CountPlatformVisit::class]);
         $middleware->alias(['role' => EnsureUserHasRole::class]);
         // Un visiteur non connecté va à la page de connexion ; l'administration a la sienne.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*') ? route('admin.login') : route('login', ['theme' => 'platform', 'next' => 'platform']));
         // Les formulaires font leur propre nettoyage : un mot de passe garde ses espaces, un champ vide reste ''.
         $middleware->remove([TrimStrings::class, ConvertEmptyStringsToNull::class]);
-        // La langue est lue aussi par le navigateur : ce cookie n'est pas chiffré.
-        $middleware->encryptCookies(except: ['synkra_lang']);
+        // La langue et l'affichage clair ou sombre sont lus aussi par le navigateur : ces cookies ne sont pas chiffrés.
+        $middleware->encryptCookies(except: ['synkra_lang', 'synkra_theme']);
         if (env('TRUST_PROXY') === '1' || env('TRUST_PROXY') === 1) $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

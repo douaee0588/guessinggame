@@ -90,3 +90,56 @@
   .verification-fields, .completeness-list { grid-template-columns: 1fr; }
   .verification-upload { grid-template-columns: 1fr; }
 }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] .verification-lead { color: var(--ink-2) }
+[data-theme="dark"] .verification-status { background: var(--surface-2); border: 1px solid var(--line) }
+[data-theme="dark"] .verification-status::before { background: currentColor }
+[data-theme="dark"] .verification-status.status-pending { color: var(--amber) }
+[data-theme="dark"] .verification-status.status-approved { color: var(--mint) }
+[data-theme="dark"] .verification-status.status-rejected, [data-theme="dark"] .verification-status.status-suspended { color: var(--rose) }
+[data-theme="dark"] .verification-status.status-draft { color: var(--lilac) }
+[data-theme="dark"] .verification-feedback { border: 1px solid }
+[data-theme="dark"] .verification-feedback.success { background: rgba(80, 200, 140, .1); color: var(--mint); border-color: rgba(143, 224, 184, .25) }
+[data-theme="dark"] .verification-feedback.error { background: rgba(255, 110, 95, .1); color: var(--rose); border-color: rgba(255, 170, 161, .25) }
+[data-theme="dark"] .verification-banner { background: rgba(244, 199, 122, .08); border: 1px solid rgba(244, 199, 122, .22) }
+[data-theme="dark"] .verification-banner p { color: var(--ink-2) }
+[data-theme="dark"] .banner-mark { background: rgba(244, 199, 122, .18); color: var(--amber) }
+[data-theme="dark"] .verification-banner.is-approved { background: rgba(80, 200, 140, .08); border-color: rgba(143, 224, 184, .22) }
+[data-theme="dark"] .verification-banner.is-approved .banner-mark { background: rgba(80, 200, 140, .18); color: var(--mint) }
+[data-theme="dark"] .verification-banner.is-rejected { background: rgba(255, 110, 95, .08); border-color: rgba(255, 170, 161, .22) }
+[data-theme="dark"] .verification-banner.is-rejected .banner-mark { background: rgba(255, 110, 95, .18); color: var(--rose) }
+[data-theme="dark"] .verification-card { background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .015)); border: 1px solid var(--line) }
+[data-theme="dark"] .step-number { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent }
+[data-theme="dark"] .verification-help { color: var(--ink-2) }
+[data-theme="dark"] .completeness-card progress { border: 0; background: var(--surface-2) }
+[data-theme="dark"] .completeness-card progress::-webkit-progress-bar { background: var(--surface-2) }
+[data-theme="dark"] .completeness-card progress::-webkit-progress-value { background: var(--gradient) }
+[data-theme="dark"] .completeness-card progress::-moz-progress-bar { background: var(--gradient) }
+[data-theme="dark"] .completeness-list li { background: rgba(0, 0, 0, .2); border: 1px solid var(--line) }
+[data-theme="dark"] .completeness-list .is-complete > span { background: rgba(80, 200, 140, .16); color: var(--mint) }
+[data-theme="dark"] .completeness-list .is-complete b { color: var(--mint) }
+[data-theme="dark"] .completeness-list .is-incomplete > span { background: var(--surface-2); color: var(--muted) }
+[data-theme="dark"] .completeness-list .is-incomplete b { color: var(--amber) }
+[data-theme="dark"] .summary-chip { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-2) }
+[data-theme="dark"] .verification-summary div { background: rgba(0, 0, 0, .2); border: 1px solid var(--line) }
+[data-theme="dark"] .verification-summary dt { color: var(--muted) }
+[data-theme="dark"] .summary-actions a { color: var(--lilac); text-decoration: none; border: 1px solid rgba(244, 180, 138, .25) }
+[data-theme="dark"] .summary-actions a:hover { background: rgba(244, 180, 138, .12) }
+[data-theme="dark"] .verification-upload { border: 1px dashed var(--line-strong); background: rgba(0, 0, 0, .15) }
+[data-theme="dark"] .verification-upload.is-dragging { border-color: var(--lilac); background: rgba(235, 154, 108, .1) }
+[data-theme="dark"] .upload-file-field input[type="file"] { border: 1px solid var(--line-strong); background: rgba(255, 255, 255, .04); color: var(--ink-2) }
+[data-theme="dark"] .upload-file-field input[type="file"]::file-selector-button { border: 0; background: #151b45; color: #f0f3ff }
+[data-theme="dark"] .verification-button { border: 1px solid var(--line-strong) }
+[data-theme="dark"] .secondary-button { background: var(--surface-2); color: var(--ink) }
+[data-theme="dark"] .secondary-button:hover { background: #151b45; color: #f0f3ff }
+[data-theme="dark"] .submit-button { background: var(--gradient); color: #1e4b75; border: 0 }
+[data-theme="dark"] .document-list h3 span { color: var(--muted) }
+[data-theme="dark"] .document-list li { background: rgba(0, 0, 0, .2); border: 1px solid var(--line) }
+[data-theme="dark"] .document-list li span { color: var(--muted) }
+[data-theme="dark"] .document-list li a { color: var(--lilac); text-decoration: none }
+[data-theme="dark"] .document-list > p { color: var(--muted) }
+[data-theme="dark"] .submission-review { background: rgba(0, 0, 0, .2); border: 1px solid var(--line) }
+[data-theme="dark"] .submission-review span { color: var(--muted) }
+[data-theme="dark"] .verification-confirm { color: var(--ink-2) }
+[data-theme="dark"] .read-only-note p { color: var(--ink-2) }

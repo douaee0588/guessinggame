@@ -13,8 +13,7 @@
   --analytics-up: #17703f;
   --analytics-down: #b3261e;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
     --analytics-series: #338ced;
     --analytics-grid: #1f3351;
     --analytics-baseline: #444c59;
@@ -27,7 +26,6 @@
     --analytics-up: #6fd69b;
     --analytics-down: #ff8f86;
   }
-}
 
 .analytics-figure { margin: 0; }
 .analytics-figure figcaption { margin-top: .35rem; }
@@ -84,7 +82,7 @@
 
 /* Cercles et étapes. Couleurs d'état fixes : bien, à suivre, bloqué, neutre. */
 :root { --part-1: #257de0; --part-2: #f47230; --part-3: #00b894; --state-good: #008a17; --state-wait: #f2a600; --state-bad: #d63838; --state-idle: #8a93a3; }
-@media (prefers-color-scheme: dark) { :root { --part-1: #338ced; --part-2: #e76624; --part-3: #00a888; --state-good: #0aac23; --state-wait: #d28e05; } }
+:root[data-theme="dark"] { --part-1: #338ced; --part-2: #e76624; --part-3: #00a888; --state-good: #0aac23; --state-wait: #d28e05; }
 .donut { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.75rem; }
 .donut svg { flex: 0 0 170px; width: 170px; }
 .donut-track, .donut-part { fill: none; stroke-width: 22; }
@@ -104,3 +102,41 @@
 .stat-steps li > div { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .35rem; }
 .stat-bar { display: block; height: 14px; border-radius: 4px; background: var(--analytics-grid); }
 .stat-bar i { display: block; height: 100%; border-radius: 4px; background: var(--analytics-series); }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+:root[data-theme="dark"] { --analytics-grid: #2f3975; --analytics-baseline: #2f3975; --analytics-tick: #c8cbd0; --analytics-value: #f0f3ff }
+:root[data-theme="dark"][data-theme="dark"] { --analytics-grid: #5a67aa; --analytics-baseline: #444c59; --analytics-tick: #c5cbd3; --analytics-value: #f6f3ec }
+[data-theme="dark"] .analytics-grid { stroke: var(--analytics-grid) }
+[data-theme="dark"] .analytics-baseline { stroke: var(--analytics-baseline) }
+[data-theme="dark"] .analytics-tick { fill: var(--analytics-tick) }
+[data-theme="dark"] .analytics-value { fill: var(--analytics-value) }
+[data-theme="dark"] .analytics-hit { fill: transparent }
+[data-theme="dark"] .analytics-bar { outline: none }
+[data-theme="dark"] .analytics-bar-fill { fill: #a1c7f2 }
+[data-theme="dark"] .analytics-bar:hover .analytics-hit, [data-theme="dark"] .analytics-bar:focus-visible .analytics-hit { fill: color-mix(in srgb, #a1c7f2 9%, transparent) }
+[data-theme="dark"] .analytics-bar:focus-visible .analytics-hit { stroke: #a4adef }
+[data-theme="dark"] .analytics-heatmap th { color: var(--analytics-tick) }
+[data-theme="dark"] .analytics-heatmap td { background: #131941 }
+[data-theme="dark"] .analytics-heatmap td:hover, [data-theme="dark"] .analytics-heatmap td:focus-visible { outline: 2px solid var(--analytics-value) }
+[data-theme="dark"] .analytics-s0 { background: #131941 !important }
+[data-theme="dark"] .analytics-s1 { background: #3a436a !important }
+[data-theme="dark"] .analytics-s2 { background: var(--analytics-s2) !important }
+[data-theme="dark"] .analytics-s3 { background: var(--analytics-s3) !important }
+[data-theme="dark"] .analytics-s4 { background: var(--analytics-s4) !important }
+[data-theme="dark"] .analytics-s5 { background: var(--analytics-s5) !important }
+[data-theme="dark"] .analytics-s6 { background: var(--analytics-s6) !important }
+[data-theme="dark"] .analytics-s7 { background: var(--analytics-s7) !important }
+[data-theme="dark"] .analytics-legend { color: var(--analytics-tick) }
+[data-theme="dark"] .analytics-delta-up { color: var(--analytics-up); background: color-mix(in srgb, var(--analytics-up) 12%, transparent) }
+[data-theme="dark"] .analytics-delta-down { color: var(--analytics-down); background: color-mix(in srgb, var(--analytics-down) 12%, transparent) }
+[data-theme="dark"] .analytics-resource .module-meter > span { background: var(--analytics-series) }
+[data-theme="dark"] .donut-track, [data-theme="dark"] .donut-part { fill: none }
+[data-theme="dark"] .donut-track { stroke: var(--analytics-grid) }
+[data-theme="dark"] .donut-total { fill: var(--analytics-value) }
+[data-theme="dark"] .donut-unit { fill: var(--analytics-tick) }
+[data-theme="dark"] .donut li + li { border-top: 1px solid var(--module-line) }
+[data-theme="dark"] .donut li > * { color: inherit; text-decoration: none }
+[data-theme="dark"] .donut li a:hover span { text-decoration: underline }
+[data-theme="dark"] .donut li em { color: var(--module-muted) }
+[data-theme="dark"] .stat-bar { background: var(--analytics-grid) }
+[data-theme="dark"] .stat-bar i { background: var(--analytics-series) }

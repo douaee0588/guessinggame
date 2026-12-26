@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f8fb"><title>{{ t('Réservations') }} | SYNKRA</title>
-  <link rel="stylesheet" href="{{ asset('css/style.css?v=chaouen4') }}">
-  <link rel="stylesheet" href="{{ asset('css/pro-manage.css?v=1') }}">
-  <link rel="stylesheet" href="{{ asset('css/loading.css?v=chaouen4') }}">
+  <link rel="stylesheet" href="{{ asset('css/style.css?v=sombre1') }}">
+  <link rel="stylesheet" href="{{ asset('css/pro-manage.css?v=sombre1') }}">
+  <link rel="stylesheet" href="{{ asset('css/loading.css?v=sombre1') }}">
 </head>
 <body class="account-body professional-body">
   <header class="navbar auth-navbar professional-navbar">

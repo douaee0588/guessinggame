@@ -90,15 +90,15 @@ if (!$isPrivatePreview && !headers_sent()) {
   <meta name="theme-color" content="{{ $palette['background'] }}">
   @if ($isPrivatePreview)<meta name="robots" content="noindex,nofollow,noarchive">@endif
   <meta property="og:title" content="{{ $name }}"><meta property="og:description" content="{{ $settings['tagline'] }}">
-  <link rel="stylesheet" href="{{ asset('css/business-site-template.css?v=shop3') }}">
-  <link rel="stylesheet" href="{{ asset('css/moroccan-gate.css?v=chaouen4') }}">
+  <link rel="stylesheet" href="{{ asset('css/business-site-template.css?v=sombre1') }}">
+  <link rel="stylesheet" href="{{ asset('css/moroccan-gate.css?v=sombre1') }}">
   <script src="{{ asset('js/moroccan-gate.js?v=1') }}"></script>
   <script defer src="{{ asset('js/business-site.js?v=2') }}"></script>
   @if (array_filter(array_column($resources, 'preview_panorama')))
-  <link rel="stylesheet" href="{{ asset('css/synkra-3d.css?v=chaouen4') }}">
+  <link rel="stylesheet" href="{{ asset('css/synkra-3d.css?v=sombre1') }}">
   <script defer src="{{ asset('assets/platform/vendor/three/three.min.js') }}"></script>
   <script defer src="{{ asset('assets/platform/vendor/three/OrbitControls.js') }}"></script>
-  <script defer src="{{ asset('js/synkra-3d.js?v=chaouen4') }}"></script>
+  <script defer src="{{ asset('js/synkra-3d.js?v=langues1') }}"></script>
   @endif
 </head>
 <body class="{{ $bodyClasses }}" style="{{ $cssVars }}">
@@ -116,6 +116,8 @@ if (!$isPrivatePreview && !headers_sent()) {
     <a href="#contact" data-section-link="contact">{{ t('Contact') }}</a>
   </nav>
   <div class="site-account">
+    @unless ($isPrivatePreview){!! synkra_lang_switch('lang-switch', false) !!}@endunless
+
     @if ($isPrivatePreview)
       <span class="site-pill">{{ t('Aperçu') }}</span>
     @elseif ($viewer)
@@ -134,7 +136,7 @@ if (!$isPrivatePreview && !headers_sent()) {
     <div class="site-hero-glow" aria-hidden="true"></div>
     <div class="site-hero-content">
       <p class="site-kicker" data-reveal><span class="site-kicker-dot"></span><span data-bind="tagline">{{ $settings['tagline'] }}</span></p>
-      <h1 id="site-hero-title" data-reveal data-split data-bind="hero.headline">{{ $settings['hero']['headline'] }}</h1>
+      <h1 dir="auto" id="site-hero-title" data-reveal data-split data-bind="hero.headline">{{ $settings['hero']['headline'] }}</h1>
       <p class="site-hero-lead" data-reveal data-bind="hero.description">{{ $settings['hero']['description'] }}</p>
       <div class="site-hero-actions" data-reveal>
         <a class="site-button" href="{!! $offersUrl !== null && !$isPrivatePreview ? auth_h($offersUrl) : '#spaces' !!}" data-bind="hero.cta">{{ $settings['hero']['cta'] }}</a>

@@ -229,7 +229,7 @@ class CreationController extends Controller
         $csrf = auth_csrf_token();
         $category ??= null;
         return $this->proPage('business.business-onboarding', compact('aria', 'categories', 'category', 'createRequestKey', 'csrf', 'draft', 'draftLabel', 'draftPublicId',
-                    'errors', 'fieldError', 'formValues', 'selectedRegion', 'step', 'tradeCards'), $step === 'template' ? 'Choisissez votre métier' : 'Informations de l’entreprise', 'onboarding-page', ['css/loading.css?v=chaouen4'], ['js/business-onboarding.js?v=pro2', 'js/loading.js?v=2']);
+                    'errors', 'fieldError', 'formValues', 'selectedRegion', 'step', 'tradeCards'), $step === 'template' ? 'Choisissez votre métier' : 'Informations de l’entreprise', 'onboarding-page', ['css/loading.css?v=sombre1'], ['js/business-onboarding.js?v=pro2', 'js/loading.js?v=2']);
     }
 
     /**
@@ -341,7 +341,7 @@ class CreationController extends Controller
         $checks ??= null;
         return $this->proPage('business.business-verification', compact('business', 'checks', 'documents', 'documentsDone', 'editable', 'errorSlot', 'errors', 'file', 'hidden',
                     'legalDone', 'missing', 'notice', 'pageDone', 'photosDone', 'posted', 'publicId', 'ready', 'self', 'slots',
-                    'status', 'structures', 'tradeHint'), 'Documents légaux', 'verification-page', ['css/loading.css?v=chaouen4'], ['js/business-verification.js?v=pro2', 'js/document-reader.js?v=pro2', 'js/loading.js?v=2']);
+                    'status', 'structures', 'tradeHint'), 'Documents légaux', 'verification-page', ['css/loading.css?v=sombre1'], ['js/business-verification.js?v=pro2', 'js/document-reader.js?v=pro2', 'js/loading.js?v=2']);
     }
 
     public function document()

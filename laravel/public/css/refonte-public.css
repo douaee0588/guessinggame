@@ -165,3 +165,87 @@ h1, h2, h3 { letter-spacing: -.035em; text-wrap: balance; }
 .hero .lead { color: #fff; font-size: clamp(1.2rem, 1.65vw, 1.5rem); line-height: 1.5; }
 .hero-points { color: #fff; font-size: 1.05rem; }
 .hero { padding-top: clamp(1.8rem, 3vw, 2.8rem); } .arches { margin-top: clamp(1.4rem, 2.4vw, 2.2rem); }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+:root[data-theme="dark"] { --ink: #f0f3ff; --ink-2: #bfc2d9; --muted: #c2c5d6; --line: #2f3975; --soft: #131941 }
+[data-theme="dark"] .eyebrow { color: var(--corail-ink) }
+[data-theme="dark"] .section { border: 0 }
+[data-theme="dark"] .btn-primary { background: var(--corail); color: var(--nuit) }
+[data-theme="dark"] .btn-primary:hover { background: #ff9b79 }
+[data-theme="dark"] :focus-visible { outline-color: var(--corail) }
+[data-theme="dark"] .site-head { background: var(--majorelle); border: 0; color: #fff }
+[data-theme="dark"] .brand-word, [data-theme="dark"] .site-head .brand-word { color: inherit }
+[data-theme="dark"] .site-head .brand-mark { background: #151b45 }
+[data-theme="dark"] .site-nav a, [data-theme="dark"] .site-nav a:hover, [data-theme="dark"] .head-actions .link { color: #fff }
+[data-theme="dark"] .site-nav a:hover { text-decoration: underline }
+[data-theme="dark"] .link-switch { border-color: rgba(255, 255, 255, .4) }
+[data-theme="dark"] .link-switch:hover { border-color: #2f3975 }
+[data-theme="dark"] .site-head .lang-switch { background: var(--majorelle-deep); border: 0 }
+[data-theme="dark"] .lang-switch a { color: #dfe4ff }
+[data-theme="dark"] .site-head .lang-switch a.is-current { background: #151b45; color: #bbc2fb }
+[data-theme="dark"] .site-head .lang-switch a:not(.is-current):hover { color: #fff }
+[data-theme="dark"] .avatar { background: #151b45; color: #bbc2fb }
+[data-theme="dark"] .hero { background: var(--etoiles) center top / 96px, linear-gradient(180deg, var(--majorelle) 0, var(--majorelle) 45%, var(--majorelle-deep) 100%); color: #fff }
+[data-theme="dark"] .hero .eyebrow, [data-theme="dark"] .hero h1 em { color: var(--safran) }
+[data-theme="dark"] .hero .lead { color: #e4e8ff }
+[data-theme="dark"] .hero .btn-ghost { background: transparent; border-color: #2f3975; color: #fff }
+[data-theme="dark"] .hero .btn-ghost:hover { border-color: #2f3975; background: rgba(255, 255, 255, .1) }
+[data-theme="dark"] .hero-points { border: 0; color: #e4e8ff }
+[data-theme="dark"] .hero-points .icon { color: var(--safran) }
+[data-theme="dark"] .strike { color: #aebbff; text-decoration-color: #f7b29c }
+[data-theme="dark"] .arch { color: #fff; text-decoration: none; background: var(--arch, var(--corail)) }
+[data-theme="dark"] .arch::after { background: linear-gradient(transparent, rgba(8, 11, 46, .86)) }
+[data-theme="dark"] .arch:focus-visible { outline: 0 }
+[data-theme="dark"] .arch:focus-visible span { text-decoration: underline }
+[data-theme="dark"] .arches .mosaic-badge { color: var(--ink) }
+[data-theme="dark"] .group-title span { color: var(--ink-2) }
+[data-theme="dark"] .card { border: 0; background: var(--nuit); color: #fff }
+[data-theme="dark"] .card-photo { background: none }
+[data-theme="dark"] .card-photo::after { background: linear-gradient(transparent, rgba(8, 11, 46, .9) 78%) }
+[data-theme="dark"] .card-body p { color: #e6e9ff }
+[data-theme="dark"] .card-go { color: var(--safran) }
+[data-theme="dark"] .card:has(.is-contain) { background: var(--menthe); color: #0c1242 }
+[data-theme="dark"] .card:nth-child(3):has(.is-contain) { background: var(--safran) }
+[data-theme="dark"] .card:nth-child(4):has(.is-contain) { background: var(--rose) }
+[data-theme="dark"] .card-photo.is-contain { background: #131941 }
+[data-theme="dark"] .card:has(.is-contain) .card-body p { color: var(--ink) }
+[data-theme="dark"] .card:has(.is-contain) .card-go { color: #bbc2fb }
+[data-theme="dark"] #confiance { background: var(--etoiles) 0 0 / 96px, var(--nuit); color: #fff }
+[data-theme="dark"] #confiance .eyebrow { color: var(--safran) }
+[data-theme="dark"] .feature, [data-theme="dark"] .feature:hover { background: none; border: 0; border-top: 1px solid var(--line) }
+[data-theme="dark"] #confiance .feature { border-color: rgba(255, 255, 255, .25) }
+[data-theme="dark"] #confiance .feature p { color: #d9deff }
+[data-theme="dark"] .feature .feature-icon, [data-theme="dark"] .feature:nth-child(n) .feature-icon { background: var(--safran); color: var(--nuit) }
+[data-theme="dark"] .feature:nth-child(3n+2) .feature-icon { background: var(--menthe) }
+[data-theme="dark"] .feature:nth-child(3n) .feature-icon { background: var(--rose) }
+[data-theme="dark"] .feature-kicker { color: var(--corail-ink) }
+[data-theme="dark"] #studio { background: var(--safran) }
+[data-theme="dark"] #studio .eyebrow { color: #bbc2fb }
+[data-theme="dark"] #studio .section-title p:not(.eyebrow) { color: var(--ink) }
+[data-theme="dark"] .workbench { border: 0 }
+[data-theme="dark"] .controls label, [data-theme="dark"] .controls legend { color: var(--ink) }
+[data-theme="dark"] .journey-panel { background: var(--majorelle); color: #fff }
+[data-theme="dark"] .journey-panel .eyebrow, [data-theme="dark"] .journey-list .icon { color: var(--safran) }
+[data-theme="dark"] .journey-list li { color: #fff }
+[data-theme="dark"] .browser { border: 0 }
+[data-theme="dark"] .finale { background: var(--corail); color: var(--nuit) }
+[data-theme="dark"] .finale-card { background: none; color: inherit }
+[data-theme="dark"] .finale-copy .eyebrow, [data-theme="dark"] .finale-copy h2 em, [data-theme="dark"] .finale-copy p { color: inherit }
+[data-theme="dark"] .finale .btn-light { background: var(--nuit); color: #fff }
+[data-theme="dark"] .finale .btn-light:hover { background: var(--majorelle-deep) }
+[data-theme="dark"] .site-foot { background: var(--nuit); color: #fff; border: 0 }
+[data-theme="dark"] .foot-grid p, [data-theme="dark"] .foot-grid nav a, [data-theme="dark"] .foot-grid nav a:hover { color: #d9deff }
+[data-theme="dark"] .site-foot .brand-mark { background: #151b45 }
+[data-theme="dark"] .my-businesses li { color: var(--ink) }
+[data-theme="dark"] .site-head { background: #151b45; color: #f0f3ff }
+[data-theme="dark"] .site-nav a, [data-theme="dark"] .site-nav a:hover, [data-theme="dark"] .head-actions .link { color: #f0f3ff }
+[data-theme="dark"] .link-switch { border-color: #2f3975 }
+[data-theme="dark"] .link-switch:hover { border-color: var(--majorelle) }
+[data-theme="dark"] .site-head .lang-switch { background: #2c3258 }
+[data-theme="dark"] .site-head .lang-switch a { color: var(--ink-2) }
+[data-theme="dark"] .site-head .lang-switch a.is-current { background: var(--majorelle); color: #fff }
+[data-theme="dark"] .site-head .lang-switch a:not(.is-current):hover { color: #f0f3ff }
+[data-theme="dark"] .site-head .avatar { background: var(--majorelle); color: #fff }
+[data-theme="dark"] .hero { background: linear-gradient(var(--majorelle), var(--majorelle)) top / 100% calc(100% - clamp(230px, 31vw, 450px)) no-repeat #151b45 }
+[data-theme="dark"] .hero .lead { color: #fff }
+[data-theme="dark"] .hero-points { color: #fff }

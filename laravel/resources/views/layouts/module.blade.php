@@ -4,19 +4,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#2437c6">
   <title>{{ $title }} · SYNKRA</title>
   <link rel="icon" href="{{ asset('assets/platform/brand/logo-3d-128.png') }}">
-  <link rel="stylesheet" href="{{ asset('css/module.css?v=shop4') }}">
-  <link rel="stylesheet" href="{{ asset('css/refonte.css?v=1') }}">
+  <link rel="stylesheet" href="{{ asset('css/module.css?v=sombre1') }}">
+  <link rel="stylesheet" href="{{ asset('css/refonte.css?v=sombre1') }}">
   @foreach ($options['styles'] ?? [] as $style)<link rel="stylesheet" href="{{ module_url($style) }}">@endforeach
-  <link rel="stylesheet" href="{{ asset('css/module-refonte.css?v=1') }}">@if ($vueAgrandie)<link rel="stylesheet" href="{{ asset('css/vue-agrandie.css?v=1') }}">@endif
+  <link rel="stylesheet" href="{{ asset('css/module-refonte.css?v=sombre1') }}">@if ($vueAgrandie)<link rel="stylesheet" href="{{ asset('css/vue-agrandie.css?v=sombre1') }}">@endif
   <script defer src="{{ asset('js/photo-upload.js?v=1') }}"></script>
-  <link rel="stylesheet" href="{{ asset('css/assistant.css?v=ia1') }}"><script defer src="{{ asset('js/assistant.js?v=ia2') }}"></script>
+  <link rel="stylesheet" href="{{ asset('css/assistant.css?v=sombre1') }}"><script defer src="{{ asset('js/assistant.js?v=langues1') }}"></script>
   @if ($shop !== null)<style>{!! business_shop_css($shop['palette']) !!}</style>@endif
   <script>document.documentElement.classList.replace('module-no-js', 'module-js');</script>
-  <script defer src="{{ asset('js/module.js?v=shop1') }}"></script>
+  <script defer src="{{ asset('js/module.js?v=langues1') }}"></script>
   @foreach ($options['scripts'] ?? [] as $script)<script defer src="{{ module_url($script) }}"></script>@endforeach
 </head>
 <body class="module-page module-area-{{ $area }}">
@@ -81,6 +80,7 @@
         {!! module_icon('menu') !!}<span class="module-sr-only">Ouvrir le menu</span>
       </button>
       <a class="module-topbar-brand" href="{{ route('platform') }}">SYNKRA</a>
+      {!! synkra_lang_switch() !!}
     </header>
 
     <main id="module-main" class="module-main">

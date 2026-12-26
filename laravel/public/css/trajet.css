@@ -7,3 +7,9 @@
 .trip-pin-a { background: #17795b; }
 .trip-pin-b { background: #b3402a; }
 @media (max-width: 600px) { .trip-map { height: 280px; } }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] .trip-map { border: 1px solid var(--module-line); background: #2c3258 }
+[data-theme="dark"] .trip-pin { border: 3px solid #2f3975; color: #fff }
+[data-theme="dark"] .trip-pin-a { background: #17795b }
+[data-theme="dark"] .trip-pin-b { background: #b3402a }

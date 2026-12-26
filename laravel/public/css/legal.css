@@ -1,6 +1,6 @@
 /* SYNKRA — pages légales (legal/*.php). Lisible avant tout, clair et sombre. */
-:root { --bg: #f4f8fc; --card: #fff; --ink: #275b91; --muted: #5b6778; --line: #e0e6ef; --accent: #c4673f; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --bg: #1a4268; --card: #215080; --ink: #f7fafd; --muted: #c8daeb; --line: #2e67a1; --accent: #f4b48a; } }
+:root { --bg: #f4f8fc; --card: #fff; --ink: #275b91; --muted: #5b6778; --line: #e0e6ef; --accent: #c4673f; color-scheme: light; }
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: var(--accent); }
@@ -21,3 +21,22 @@ a { color: var(--accent); }
 .legal-facts dd { margin: 0; }
 .legal-foot { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 1rem 2.5rem; }
 @media (max-width: 560px) { .legal-page table, .legal-page thead, .legal-page tbody, .legal-page tr, .legal-page td { display: block; } .legal-page thead { display: none; } .legal-page tr { padding: .5rem 0; border-bottom: 1px solid var(--line); } .legal-page td { border: 0; padding: .15rem 0; } .legal-page td:first-child { font-weight: 600; } .legal-facts { grid-template-columns: 1fr; gap: .1rem; } .legal-facts dd { margin-bottom: .6rem; } }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+:root[data-theme="dark"] { --bg: #101539; --card: #151b45; --ink: #abc9e8; --muted: #c5cbd3; --line: #2f3975 }
+[data-theme="dark"] body { background: var(--bg); color: var(--ink) }
+[data-theme="dark"] a { color: #e6bead }
+[data-theme="dark"] .legal-top { border-bottom: 1px solid var(--line); background: var(--card) }
+[data-theme="dark"] .legal-brand { text-decoration: none; color: var(--ink) }
+[data-theme="dark"] .legal-top nav a { text-decoration: none; color: var(--muted) }
+[data-theme="dark"] .legal-top nav a[aria-current="page"] { color: #e6bead }
+[data-theme="dark"] .legal-page { background: var(--card); border: 1px solid var(--line) }
+[data-theme="dark"] .legal-updated { color: var(--muted) }
+[data-theme="dark"] .legal-page th, [data-theme="dark"] .legal-page td { border-bottom: 1px solid var(--line) }
+[data-theme="dark"] .legal-page th { color: var(--muted) }
+[data-theme="dark"] .legal-facts dt { color: var(--muted) }
+[data-theme="dark"] .legal-foot { color: var(--muted) }
+@media (max-width: 560px) {
+  [data-theme="dark"] .legal-page tr { border-bottom: 1px solid var(--line) }
+  [data-theme="dark"] .legal-page td { border: 0 }
+}

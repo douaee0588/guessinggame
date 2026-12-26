@@ -33,8 +33,8 @@ function trip_assets(): string
     static $done = false;
     if ($done) return '';
     $done = true;
-    return '<link rel="stylesheet" href="' . module_h(asset('js/leaflet/leaflet.css')) . '"><link rel="stylesheet" href="' . module_h(asset('css/trajet.css?v=1')) . '">'
-        . '<script defer src="' . module_h(asset('js/leaflet/leaflet.js')) . '"></script><script defer src="' . module_h(asset('js/trajet.js?v=1')) . '"></script>';
+    return '<link rel="stylesheet" href="' . module_h(asset('js/leaflet/leaflet.css')) . '"><link rel="stylesheet" href="' . module_h(asset('css/trajet.css?v=sombre1')) . '">'
+        . '<script defer src="' . module_h(asset('js/leaflet/leaflet.js')) . '"></script><script defer src="' . module_h(asset('js/trajet.js?v=langues1')) . '"></script>';
 }
 
 /** Trajet d'un rendez-vous déjà pris, pour le client et le chauffeur. */

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f8fb"><title>{{ t('Infos et horaires') }} | SYNKRA</title>
-  <link rel="stylesheet" href="{{ asset('css/style.css?v=chaouen4') }}">
-  <link rel="stylesheet" href="{{ asset('css/pro-manage.css?v=1') }}">
+  <link rel="stylesheet" href="{{ asset('css/style.css?v=sombre1') }}">
+  <link rel="stylesheet" href="{{ asset('css/pro-manage.css?v=sombre1') }}">
 </head>
 <body class="account-body professional-body">
 <header class="navbar auth-navbar professional-navbar"><a href="{{ route('platform') }}#main" class="logo">SYNKRA<span>.</span></a><nav class="account-top-links" aria-label="{{ t('Navigation principale') }}">{!! synkra_lang_switch() !!}<a class="back-link" href="{{ route('business.dashboard') }}?business={!! rawurlencode($selectedBusinessPublicId) !!}">{{ t('Espace professionnel') }}</a><a class="back-link" href="{{ route('account') }}?theme=platform">{{ t('Mon compte') }}</a><form method="post" action="{{ route('logout') }}">@csrf<input type="hidden" name="return_to" value="platform"><button class="account-logout" type="submit">{{ t('Se déconnecter') }}</button></form></nav></header>

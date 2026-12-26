@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="{!! $accountTheme === 'platform' ? '#163a5e' : '#f5f8fb' !!}"><title>Mon compte | SYNKRA</title>
-  <link rel="stylesheet" href="{{ asset('css/style.css?v=chaouen4') }}">
-  @if ($accountTheme === 'platform')<link rel="stylesheet" href="{{ asset('css/platform-account.css?v=chaouen4') }}">@endif
+  <link rel="stylesheet" href="{{ asset('css/style.css?v=sombre1') }}">
+  @if ($accountTheme === 'platform')<link rel="stylesheet" href="{{ asset('css/platform-account.css?v=sombre1') }}">@endif
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('css/loading.css?v=chaouen4') }}">
+  <link rel="stylesheet" href="{{ asset('css/loading.css?v=sombre1') }}">
 </head>
 <body class="account-body{!! $accountTheme === 'platform' ? ' platform-account-body' : '' !!}">
-  <header class="navbar auth-navbar"><a href="{{ $accountReturnUrl }}" class="logo">SYNKRA<span>.</span></a><nav class="account-top-links" aria-label="Navigation principale"><a class="back-link" href="{{ $accountReturnUrl }}">{!! $businessPublicId !== '' ? 'Retour à l’entreprise' : ($accountTheme === 'platform' ? 'Retour à SYNKRA' : 'Voir les espaces') !!}</a><form method="post" data-loading-form action="{{ route('logout') }}">@csrf<input type="hidden" name="return_to" value="{{ $logoutReturnTo }}">@if ($businessPublicId !== '')<input type="hidden" name="business_public_id" value="{{ $businessPublicId }}">@endif<button class="account-logout" type="submit">Se déconnecter</button></form></nav></header>
+  <header class="navbar auth-navbar"><a href="{{ $accountReturnUrl }}" class="logo">SYNKRA<span>.</span></a><nav class="account-top-links" aria-label="Navigation principale">{!! synkra_lang_switch() !!}<a class="back-link" href="{{ $accountReturnUrl }}">{!! $businessPublicId !== '' ? 'Retour à l’entreprise' : ($accountTheme === 'platform' ? 'Retour à SYNKRA' : 'Voir les espaces') !!}</a><form method="post" data-loading-form action="{{ route('logout') }}">@csrf<input type="hidden" name="return_to" value="{{ $logoutReturnTo }}">@if ($businessPublicId !== '')<input type="hidden" name="business_public_id" value="{{ $businessPublicId }}">@endif<button class="account-logout" type="submit">Se déconnecter</button></form></nav></header>
   <main class="account-shell">
     <div class="account-heading"><div><p class="eyebrow">VOTRE COMPTE SYNKRA</p><h1>Bienvenue, {{ $account['first_name'] }}.</h1><p class="account-lead">Vos informations, votre sécurité et vos réservations.</p></div><a class="button button-dark" href="{{ $accountReturnUrl }}">{!! $businessPublicId !== '' ? 'Retour à l’entreprise' : ($accountTheme === 'platform' ? 'Retour à SYNKRA' : 'Voir les espaces') !!} <span>→</span></a></div>
     @if ($notice !== '')<p class="auth-feedback success" role="status">{{ $notice }}</p>@endif

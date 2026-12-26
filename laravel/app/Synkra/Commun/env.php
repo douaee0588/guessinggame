@@ -99,6 +99,10 @@ function response_status(?int $status = null): int
 /** Réponse JSON avec les options d'encodage du site. */
 function synkra_json(int $status, array $payload, int $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES): Illuminate\Http\JsonResponse
 {
+    // Les messages affichés suivent la langue choisie.
+    if (synkra_lang() !== 'fr') array_walk_recursive($payload, static function (mixed &$value, int|string $key): void {
+        if (is_string($value) && in_array($key, ['message', 'error', 'label', 'detail'], true)) $value = page_translate($value, synkra_lang()) ?? $value;
+    });
     return response()->json($payload, $status, ['Cache-Control' => 'no-store'], $flags | JSON_INVALID_UTF8_SUBSTITUTE);
 }
 

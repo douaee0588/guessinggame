@@ -5,6 +5,9 @@
  */
 (() => {
   'use strict';
+  // Langue de la page : L(français, anglais, arabe).
+  var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  function L(fr, en, ar) { return LANG === 'en' ? en : (LANG === 'ar' ? ar : fr); }
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
   let dialog, stage, img, title, zoom = 1, x = 0, y = 0, rx = 0, ry = 0;
@@ -25,10 +28,10 @@
     title = make('strong');
     const button = (text, label, action) => { const b = make('button', { type: 'button', textContent: text }); b.setAttribute('aria-label', label); b.addEventListener('click', action); return b; };
     dialog = make('dialog', { className: 'car-show' },
-      make('header', {}, title, button('Fermer', 'Fermer la vue agrandie', () => dialog.close())),
+      make('header', {}, title, button(L('Fermer', 'Close', 'إغلاق'), L('Fermer la vue agrandie', 'Close the large view', 'إغلاق العرض المكبر'), () => dialog.close())),
       stage,
-      make('footer', {}, make('p', { textContent: 'Bougez pour incliner la photo, zoomez puis glissez pour voir les détails.' }),
-        make('div', {}, button('−', 'Dézoomer', () => setZoom(zoom - .5)), button('+', 'Zoomer', () => setZoom(zoom + .5)), button('Recentrer', 'Recentrer la photo', reset))));
+      make('footer', {}, make('p', { textContent: L('Bougez pour incliner la photo, zoomez puis glissez pour voir les détails.', 'Move to tilt the photo, zoom then drag to see the details.', 'حرّك لإمالة الصورة، ثم كبّر واسحب لرؤية التفاصيل.') }),
+        make('div', {}, button('−', L('Dézoomer', 'Zoom out', 'تصغير'), () => setZoom(zoom - .5)), button('+', L('Zoomer', 'Zoom in', 'تكبير'), () => setZoom(zoom + .5)), button(L('Recentrer', 'Recentre', 'إعادة التوسيط'), L('Recentrer la photo', 'Recentre the photo', 'إعادة توسيط الصورة'), reset))));
     dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
     dialog.addEventListener('keydown', (e) => { if (e.key === '+' || e.key === '=') setZoom(zoom + .5); else if (e.key === '-') setZoom(zoom - .5); });
     stage.addEventListener('wheel', (e) => { e.preventDefault(); setZoom(zoom - e.deltaY * .002); }, { passive: false });
@@ -55,8 +58,8 @@
   document.querySelectorAll('img[data-large]').forEach((photo) => {
     let frame = photo.closest('.car-photo-art, .module-bike-art');
     if (!frame) { frame = make('div', { className: 'car-frame' }); photo.replaceWith(frame); frame.append(photo); }
-    const open = make('button', { type: 'button', className: 'car-zoom' }, make('span', { textContent: 'Agrandir' }));
-    open.setAttribute('aria-label', 'Agrandir : ' + photo.alt);
+    const open = make('button', { type: 'button', className: 'car-zoom' }, make('span', { textContent: L('Agrandir', 'Enlarge', 'تكبير') }));
+    open.setAttribute('aria-label', L('Agrandir : ', 'Enlarge: ', 'تكبير: ') + photo.alt);
     open.addEventListener('click', () => { if (!dialog) build(); img.src = photo.dataset.large; img.alt = photo.alt; title.textContent = photo.alt; dialog.showModal(); reset(); });
     frame.append(open);
   });

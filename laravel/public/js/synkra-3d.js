@@ -15,6 +15,9 @@
  */
 (function () {
   'use strict';
+  // Langue de la page : L(français, anglais, arabe).
+  var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  function L(fr, en, ar) { return LANG === 'en' ? en : (LANG === 'ar' ? ar : fr); }
   if (!window.THREE) return;
   var T = window.THREE;
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -103,7 +106,7 @@
   function initCar(host) {
     if (host.dataset.ready) return;
     host.dataset.ready = '1';
-    if (!webglAvailable()) { fail(host, 'La vue 3D n’est pas disponible sur cet appareil.'); return; }
+    if (!webglAvailable()) { fail(host, L('La vue 3D n’est pas disponible sur cet appareil.', 'The 3D view is not available on this device.', 'العرض ثلاثي الأبعاد غير متاح على هذا الجهاز.')); return; }
     var v = baseViewer(host, 34);
     var scene = v.scene;
     var env = new T.PMREMGenerator(v.renderer);
@@ -125,7 +128,7 @@
       frame(size.x, size.z, size.y);
       host.classList.remove('is-loading');
       host.classList.add('is-real');
-    }, undefined, function () { host.classList.remove('is-loading'); fail(host, 'Le modèle 3D de cette voiture n’a pas pu être chargé.'); });
+    }, undefined, function () { host.classList.remove('is-loading'); fail(host, L('Le modèle 3D de cette voiture n’a pas pu être chargé.', 'The 3D model of this car could not be loaded.', 'تعذر تحميل النموذج ثلاثي الأبعاد لهذه السيارة.')); });
     v.controls.maxPolarAngle = Math.PI * 0.49;
     v.controls.autoRotate = !reduceMotion;
     v.controls.autoRotateSpeed = 1.2;
@@ -192,7 +195,7 @@
   function zoomButtons(onZoom) {
     var box = document.createElement('div');
     box.className = 'synkra-zoom';
-    [['+', 'Zoomer', 1], ['−', 'Dézoomer', -1]].forEach(function (b) {
+    [['+', L('Zoomer', 'Zoom in', 'تكبير'), 1], ['−', L('Dézoomer', 'Zoom out', 'تصغير'), -1]].forEach(function (b) {
       var btn = document.createElement('button');
       btn.type = 'button'; btn.textContent = b[0]; btn.setAttribute('aria-label', b[1]);
       btn.addEventListener('click', function () { onZoom(b[2]); });
@@ -205,7 +208,7 @@
   function initPanorama(host) {
     if (host.dataset.ready) return;
     host.dataset.ready = '1';
-    if (!webglAvailable()) { fail(host, 'La visite à 360° n’est pas disponible sur cet appareil.'); return; }
+    if (!webglAvailable()) { fail(host, L('La visite à 360° n’est pas disponible sur cet appareil.', 'The 360° tour is not available on this device.', 'الجولة بزاوية 360° غير متاحة على هذا الجهاز.')); return; }
     var v = baseViewer(host, 75);
     v.camera.position.set(0, 0, 0.01);
     v.controls.target.set(0, 0, 0);
@@ -272,7 +275,7 @@
       geo.scale(-1, 1, 1);
       v.scene.add(new T.Mesh(geo, new T.MeshBasicMaterial({ map: tex, toneMapped: false })));
       host.classList.add('is-loaded');
-    }, undefined, function () { fail(host, 'La photo de cette salle n’a pas pu être chargée.'); });
+    }, undefined, function () { fail(host, L('La photo de cette salle n’a pas pu être chargée.', 'The photo of this room could not be loaded.', 'تعذر تحميل صورة هذه القاعة.')); });
   }
 
   function init(host) {

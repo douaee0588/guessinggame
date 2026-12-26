@@ -179,7 +179,7 @@ function food_composition_html(array $dish): string
         $html .= '<ul class="food-advice">';
         foreach ($conditions as $a) {
             $html .= '<li class="is-' . $a['level'] . '"><strong>' . ($a['level'] === 'avoid' ? 'Déconseillé' : 'Avec modération') . ' — '
-                . module_h($a['label']) . '</strong> : ' . module_h(implode(', ', $a['reasons'])) . '.</li>';
+                . module_h($a['label']) . '</strong> : ' . module_h(implode(', ', array_map('t', $a['reasons']))) . '.</li>';
         }
         $html .= '</ul>';
     }

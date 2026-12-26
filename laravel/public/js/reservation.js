@@ -1,5 +1,7 @@
 /* Dates déjà réservées : prévient avant l'envoi et bloque le bouton. Le serveur revérifie toujours. */
 (() => {
+  const LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  const L = (fr, en, ar) => (LANG === 'en' ? en : LANG === 'ar' ? ar : fr);
   const box = document.querySelector('[data-booked]');
   const form = box && (box.closest('form') || document.querySelector('form.module-checkout'));
   if (!form) return;
@@ -26,7 +28,7 @@
     const [from, to] = chosen();
     const hit = from.length === 16 && to && periods.some(([a, b]) => a < to && b > from);
     alertBox.hidden = !hit;
-    alertBox.textContent = hit ? 'Déjà réservé par un autre client à ces dates. Choisissez une autre date.' : '';
+    alertBox.textContent = hit ? L('Déjà réservé par un autre client à ces dates. Choisissez une autre date.', 'Already booked by another client on these dates. Choose another date.', 'محجوز من زبون آخر في هذه التواريخ. اختر تاريخا آخر.') : '';
     button.disabled = locked || hit;
     wait.hidden = !hit;
     [form.elements.wait_from.value, form.elements.wait_to.value] = hit ? [from, to] : ['', ''];

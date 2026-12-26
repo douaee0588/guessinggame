@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="{!! $platformTheme ? '#163a5e' : '#f5f8fb' !!}"><title>Mes réservations | SYNKRA</title>
-  <link rel="stylesheet" href="{{ asset('css/style.css?v=chaouen4') }}">
-  @if ($platformTheme)<link rel="stylesheet" href="{{ asset('css/platform-account.css?v=chaouen4') }}">@endif
+  <link rel="stylesheet" href="{{ asset('css/style.css?v=sombre1') }}">
+  @if ($platformTheme)<link rel="stylesheet" href="{{ asset('css/platform-account.css?v=sombre1') }}">@endif
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('css/loading.css?v=chaouen4') }}">
+  <link rel="stylesheet" href="{{ asset('css/loading.css?v=sombre1') }}">
 </head>
 <body class="account-body reservations-body{!! $platformTheme ? ' platform-account-body' : '' !!}">
   <header class="navbar auth-navbar reservations-navbar">
     <a href="{{ $reservationHome }}" class="logo">SYNKRA<span>.</span></a>
-    <nav class="account-top-links" aria-label="Navigation principale">
+    <nav class="account-top-links" aria-label="Navigation principale">{!! synkra_lang_switch() !!}
       <a class="back-link" href="{{ route('account') }}{!! $reservationContextQuery !!}">Mon compte</a>
       <a class="back-link" href="{{ $reservationHome }}">{!! $businessPublicId !== '' ? ($businessSiteAvailable ? 'Retour à l’entreprise' : 'Retour à SYNKRA') : ($platformTheme ? 'Retour à SYNKRA' : 'Voir les espaces') !!}</a>
       <form method="post" data-loading-form action="{{ route('logout') }}">@csrf<input type="hidden" name="return_to" value="{!! $businessPublicId !== '' ? 'business' : ($platformTheme ? 'platform' : 'coworking') !!}">@if ($businessPublicId !== '')<input type="hidden" name="business_public_id" value="{{ $businessPublicId }}">@endif<button class="account-logout" type="submit">Se déconnecter</button></form>

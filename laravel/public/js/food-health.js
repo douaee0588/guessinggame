@@ -5,6 +5,9 @@
  */
 (function () {
   'use strict';
+  // Langue de la page : L(français, anglais, arabe).
+  var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  function L(fr, en, ar) { return LANG === 'en' ? en : (LANG === 'ar' ? ar : fr); }
   var KEY = 'synkra-food-health';
   function load() {
     try { return JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
@@ -36,8 +39,8 @@
         dish.classList.toggle('is-limit', bad.length === 0 && care.length > 0);
         dish.hidden = bad.length > 0 && !!(hide && hide.checked);
         if (!alert) return;
-        if (bad.length) alert.textContent = 'Déconseillé pour vous : ' + bad.map(function (c) { return c.dataset.label; }).join(', ') + '.';
-        else if (care.length) alert.textContent = 'Avec modération pour vous : ' + care.map(function (c) { return c.dataset.label; }).join(', ') + '.';
+        if (bad.length) alert.textContent = L('Déconseillé pour vous : ', 'Not advised for you: ', 'غير منصوح به لك: ') + bad.map(function (c) { return c.dataset.label; }).join(', ') + '.';
+        else if (care.length) alert.textContent = L('Avec modération pour vous : ', 'In moderation for you: ', 'باعتدال بالنسبة لك: ') + care.map(function (c) { return c.dataset.label; }).join(', ') + '.';
         alert.hidden = !(bad.length || care.length);
         alert.className = 'food-health-alert ' + (bad.length ? 'is-avoid' : 'is-limit');
       });

@@ -8,11 +8,11 @@
 <title>{{ t($title) }}</title>
 <meta name="description" content="{{ t($description) }}">
 <link rel="icon" href="{{ asset('assets/platform/brand/logo-3d-128.png') }}">
-<link rel="stylesheet" href="{{ asset('css/synkra-platform.css') }}?v={{ $css ?? 'home4' }}">
-<link rel="stylesheet" href="{{ asset('css/refonte.css?v=1') }}"><link rel="stylesheet" href="{{ asset('css/refonte-public.css?v=1') }}">
-<link rel="stylesheet" href="{{ asset('css/assistant.css?v=ia1') }}">
-<script defer src="{{ asset('js/synkra-platform.js') }}?v={{ $css ?? 'home4' }}"></script>
-<script defer src="{{ asset('js/assistant.js?v=ia2') }}"></script>
+<link rel="stylesheet" href="{{ asset('css/synkra-platform.css') }}?v={{ $css ?? 'sombre1' }}">
+<link rel="stylesheet" href="{{ asset('css/refonte.css?v=sombre1') }}"><link rel="stylesheet" href="{{ asset('css/refonte-public.css?v=sombre1') }}">
+<link rel="stylesheet" href="{{ asset('css/assistant.css?v=sombre1') }}">
+<script defer src="{{ asset('js/synkra-platform.js') }}?v={{ $css ?? 'sombre1' }}"></script>
+<script defer src="{{ asset('js/assistant.js?v=langues1') }}"></script>
 </head>
 <body>
 <a class="skip" href="#main">{{ t('Aller au contenu') }}</a>

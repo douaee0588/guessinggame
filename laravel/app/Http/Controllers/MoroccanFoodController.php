@@ -71,7 +71,7 @@ class MoroccanFoodController extends Controller
         $value = static fn(string $key): string => (string)($values[$key] ?? '');
 
         $count ??= null;
-        return $this->page('food.menu', 'Ma carte', ['business' => $business, 'businesses' => $businesses, 'icon' => 'tajine', 'styles' => ['css/food-health.css?v=chaouen4'],
+        return $this->page('food.menu', 'Ma carte', ['business' => $business, 'businesses' => $businesses, 'icon' => 'tajine', 'styles' => ['css/food-health.css?v=sombre1'],
             'subtitle' => 'Vos plats traditionnels, vos prix et la façon dont vos clients commandent.',
             'actions' => $business ? '<a class="module-button" href="#ajouter">' . module_icon('plus') . 'Nouveau plat</a>' : ''], compact('business', 'count', 'db', 'editRow', 'errors', 'value', 'values'));
     }
@@ -164,7 +164,7 @@ class MoroccanFoodController extends Controller
         $isCaterer = food_list_of(module_business_type_key($db, (int)$business['id'])) === 'traiteur';
         if ($isCaterer) module_nav_type('traiteur');
         return $this->page('food.order', $business['display_name'], ['shop' => $business['public_id'], 'area' => 'client', 'icon' => 'tajine',
-            'styles' => ['css/food-health.css?v=chaouen4'], 'scripts' => ['js/food-health.js'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
+            'styles' => ['css/food-health.css?v=sombre1'], 'scripts' => ['js/food-health.js'], 'eyebrow' => module_business_type_name($db, $business['id']) . ' · ' . $business['city'],
             'subtitle' => $settings['delivery_area'] ? 'Livraison : ' . $settings['delivery_area'] : 'Commandez vos plats préférés, préparés le jour même.',
             'back' => $isCaterer ? ['Tous les traiteurs', route('food.order') . '?type=traiteur'] : ['Toutes les cuisines', route('food.order')]], compact('business', 'currency', 'errors', 'menu', 'modes', 'open', 'quantities', 'settings', 'value'));
     }

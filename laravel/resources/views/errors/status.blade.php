@@ -50,7 +50,7 @@
       <form method="post" action="{{ route('logout') }}">@csrf<input type="hidden" name="return_to" value="{{ $signOutReturnTo }}">
         @if ($businessId)<input type="hidden" name="business_public_id" value="{{ $businessId }}">@endif
 
-        <button class="status-button" type="submit">{{ $lang === 'fr' ? 'Changer de compte' : 'Use another account' }}</button></form>
+        <button class="status-button" type="submit">{{ t('Changer de compte') }}</button></form>
     @endif
   </div>
   @endif

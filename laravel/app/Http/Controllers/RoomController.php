@@ -123,7 +123,7 @@ class RoomController extends Controller
 
         return $this->page('rooms.browse', $space['name'], ['panel' => $space['business_public_id'], 'area' => 'client', 'icon' => 'building', 'eyebrow' => $space['business_name'] . ' · ' . $space['city'],
             'subtitle' => $daily ? 'Choisissez la date et le nombre de jours.' : 'Choisissez la date, l’heure de début et la durée.',
-            'photo' => $img, 'styles' => ['css/synkra-3d.css?v=scene1'], 'scripts' => ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js', 'js/synkra-3d.js?v=chaouen4'],
+            'photo' => $img, 'styles' => ['css/synkra-3d.css?v=sombre1'], 'scripts' => ['assets/platform/vendor/three/three.min.js', 'assets/platform/vendor/three/OrbitControls.js', 'js/synkra-3d.js?v=langues1'],
             'back' => ['Salles et coworking', route('rooms.browse')]], compact('amenityChips', 'daily', 'errors', 'space', 'spaceAmenities', 'times', 'tour', 'unit',
                     'v'));
     }

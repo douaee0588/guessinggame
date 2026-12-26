@@ -12,6 +12,9 @@
  */
 (() => {
   'use strict';
+  // Langue de la page : L(français, anglais, arabe).
+  var LANG = (document.documentElement.lang || 'fr').slice(0, 2);
+  function L(fr, en, ar) { return LANG === 'en' ? en : (LANG === 'ar' ? ar : fr); }
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* Apparition en cascade ------------------------------------------------ */
@@ -113,8 +116,8 @@
       try { await navigator.clipboard.writeText(button.dataset.copy); } catch { return; }
       const label = button.querySelector('span');
       button.classList.add('is-copied');
-      if (label) label.textContent = 'Copié';
-      setTimeout(() => { button.classList.remove('is-copied'); if (label) label.textContent = 'Copier'; }, 1800);
+      if (label) label.textContent = L('Copié', 'Copied', 'تم النسخ');
+      setTimeout(() => { button.classList.remove('is-copied'); if (label) label.textContent = L('Copier', 'Copy', 'نسخ'); }, 1800);
     });
   });
 

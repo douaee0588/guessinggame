@@ -52,3 +52,28 @@
 .platform-account-body .auth-feedback.success { border-color: rgba(143, 224, 184, .25); }
 .platform-account-body .auth-feedback.error { border-color: rgba(255, 170, 161, .25); }
 .platform-account-body .reservations-error { background: rgba(255, 110, 95, .06); }
+
+/* ===== Mode sombre : mêmes règles, couleurs adaptées (data-theme="dark" sur <html>) ===== */
+[data-theme="dark"] .platform-account-body { --paper: #1a4268; --paper-2: rgba(255, 255, 255, .06); --card: #1e4b75; --ink: #f7fafd; --ink-2: #dde9f5; --muted: #bcd2e7; --line: rgba(255, 255, 255, .08); --line-strong: rgba(255, 255, 255, .16); --accent-soft: rgba(244, 180, 138, .14); --ok-soft: rgba(80, 200, 140, .13); --warn-soft: rgba(244, 199, 122, .12); --danger-soft: rgba(255, 110, 95, .12); background: radial-gradient(900px 520px at 85% -10%, rgba(232, 135, 90, .22), transparent 60%),
+    radial-gradient(700px 500px at -10% 40%, rgba(131, 190, 235, .08), transparent 60%),
+    url("../assets/platform/zellige-chaouen.svg") 0 0 / 72px 72px,
+    #1a4268; background-attachment: fixed }
+[data-theme="dark"] .platform-account-body .navbar { background: rgba(26, 66, 104, .72) }
+[data-theme="dark"] .platform-account-body .logo { color: #fff }
+[data-theme="dark"] .platform-account-body .logo span { color: #f4b48a }
+[data-theme="dark"] .platform-account-body .button-dark { background: linear-gradient(135deg, #eb9a6c, #f4b48a 45%, #7fb2db); color: #1e4b75 }
+[data-theme="dark"] .platform-account-body .button-dark:hover { background: linear-gradient(135deg, #ee9f72, #424261 45%, #8dbde3) }
+[data-theme="dark"] .platform-account-body .button-outline:hover { background: rgba(255, 255, 255, .06); border-color: #f4b48a }
+[data-theme="dark"] .platform-account-body .account-logout { background: transparent }
+[data-theme="dark"] .platform-account-body .account-logout:hover { background: #151b45; color: #a9caea }
+[data-theme="dark"] .platform-account-body input, [data-theme="dark"] .platform-account-body select, [data-theme="dark"] .platform-account-body textarea { background-color: rgba(255, 255, 255, .04); color: var(--ink) }
+[data-theme="dark"] .platform-account-body select option { background: #1e4b75 }
+[data-theme="dark"] .platform-account-body .account-card, [data-theme="dark"] .platform-account-body .account-sidebar, [data-theme="dark"] .platform-account-body .reservation-card, [data-theme="dark"] .platform-account-body .reservation-stats article, [data-theme="dark"] .platform-account-body .reservation-filters, [data-theme="dark"] .platform-account-body .reservations-message { background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)) }
+[data-theme="dark"] .platform-account-body .account-nav-link.active { background: rgba(244, 180, 138, .16); color: #fff }
+[data-theme="dark"] .platform-account-body .account-summary div { background: rgba(255, 255, 255, .03) }
+[data-theme="dark"] .platform-account-body .account-danger-card { background: linear-gradient(180deg, rgba(255, 110, 95, .07), rgba(255, 255, 255, .015)); border-color: rgba(255, 170, 161, .2) }
+[data-theme="dark"] .platform-account-body .status-cancelled, [data-theme="dark"] .platform-account-body .status-expired, [data-theme="dark"] .platform-account-body .status-unknown { background: rgba(255, 255, 255, .07); color: #c8daeb }
+[data-theme="dark"] .platform-account-body .reservation-pagination a:hover { background: #151b45; color: #a9caea }
+[data-theme="dark"] .platform-account-body .auth-feedback.success { border-color: rgba(143, 224, 184, .25) }
+[data-theme="dark"] .platform-account-body .auth-feedback.error { border-color: rgba(255, 170, 161, .25) }
+[data-theme="dark"] .platform-account-body .reservations-error { background: rgba(255, 110, 95, .06) }

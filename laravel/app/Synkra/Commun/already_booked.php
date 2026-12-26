@@ -71,7 +71,7 @@ function booked_card(PDO $db, string $kind, int $id, string $timeZone = 'Africa/
         . ($periods === [] ? '<p class="module-meta">Aucune : toutes les dates à venir sont libres.</p>' : '<ul>' . $items . '</ul>' . (count($periods) > 8 ? '<p class="module-meta">et ' . (count($periods) - 8) . ' autre(s)</p>' : ''))
         . '<p class="booked-alert" role="alert" hidden></p>'
         . '<input type="hidden" name="wait_kind" value="' . module_h($kind) . '"><input type="hidden" name="wait_id" value="' . $id . '"><input type="hidden" name="wait_from"><input type="hidden" name="wait_to">'
-        . '<button class="module-button module-button-small module-button-light booked-wait" type="submit" formnovalidate formaction="' . module_h(route('waiting.join')) . '" hidden>' . module_icon('bell') . 'Me prévenir si ça se libère</button></div><script defer src="' . module_h(asset('js/reservation.js?v=1')) . '"></script>';
+        . '<button class="module-button module-button-small module-button-light booked-wait" type="submit" formnovalidate formaction="' . module_h(route('waiting.join')) . '" hidden>' . module_icon('bell') . 'Me prévenir si ça se libère</button></div><script defer src="' . module_h(asset('js/reservation.js?v=langues1')) . '"></script>';
 }
 
 /**
