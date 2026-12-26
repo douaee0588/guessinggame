@@ -13,7 +13,7 @@ jobs:
   xampp:
     name: Installation avec XAMPP
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -48,6 +48,16 @@ jobs:
           call installer.bat < nul > %TEMP%\1.txt
           type %TEMP%\1.txt
           findstr /c:"[OK] Termine" %TEMP%\1.txt || exit /b 1
+          rem Apache doit répondre ici : sinon lancer.bat ouvrirait son propre serveur et l'essai n'aurait pas de fin.
+          curl -s -m 60 -o %TEMP%\up.html -w "Apache : %%{http_code} en %%{time_total} s" http://localhost/syynkra/up
+          echo.
+          C:\xampp\php\php.exe outils\apache-pret.php syynkra
+          if errorlevel 1 (
+            type %TEMP%\up.html
+            type C:\xampp\apache\logs\error.log
+            type storage\logs\laravel.log
+            exit /b 1
+          )
           call cmd /c lancer.bat < nul > %TEMP%\1b.txt
           type %TEMP%\1b.txt
           findstr /c:"8000" %TEMP%\1b.txt && exit /b 1
