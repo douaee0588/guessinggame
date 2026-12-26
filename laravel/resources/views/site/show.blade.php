@@ -90,7 +90,7 @@ if (!$isPrivatePreview && !headers_sent()) {
   <meta name="theme-color" content="{{ $palette['background'] }}">
   @if ($isPrivatePreview)<meta name="robots" content="noindex,nofollow,noarchive">@endif
   <meta property="og:title" content="{{ $name }}"><meta property="og:description" content="{{ $settings['tagline'] }}">
-  <link rel="stylesheet" href="{{ asset('css/refonte.css?v=design1') }}"><link rel="stylesheet" href="{{ asset('css/business-site-template.css?v=design1') }}">
+  <link rel="stylesheet" href="{{ asset('css/refonte.css?v=design1') }}"><link rel="stylesheet" href="{{ asset('css/business-site-template.css?v=design4') }}">
   <link rel="stylesheet" href="{{ asset('css/moroccan-gate.css?v=sombre1') }}">
   <script src="{{ asset('js/moroccan-gate.js?v=1') }}"></script>
   <script defer src="{{ asset('js/business-site.js?v=design1') }}"></script>
@@ -268,7 +268,7 @@ $type = (string)$resource['resource_type'];
 <footer class="site-footer">
   <div class="site-footer-inner">
     <p class="site-footer-brand"><strong data-bind="business_name">{{ $name }}</strong><span data-bind="tagline">{{ $settings['tagline'] }}</span></p>
-    <nav aria-label="Footer"><a href="#spaces">{{ t('Prestations') }}</a><a href="#about">{{ t('À propos') }}</a><a href="#contact">{{ t('Contact') }}</a>@if (!$isPrivatePreview)<a href="{{ route('legal.terms') }}">{{ t('Conditions') }}</a><a href="{{ route('legal.privacy') }}">{{ t('Confidentialité') }}</a>@endif</nav>
+    <nav aria-label="Footer"><a href="#spaces">{{ t('Prestations') }}</a><a href="#about">{{ t('À propos') }}</a><a href="#contact">{{ t('Contact') }}</a>@if (!$isPrivatePreview)<a href="{{ route('services.index') }}">{{ t('Tous les services') }}</a><a href="{{ route('legal.terms') }}">{{ t('Conditions') }}</a><a href="{{ route('legal.privacy') }}">{{ t('Confidentialité') }}</a>@endif</nav>
     <p class="site-powered">{{ t('Créé avec') }} <a href="{{ route('platform') }}">SYNKRA</a></p>
   </div>
 </footer>
